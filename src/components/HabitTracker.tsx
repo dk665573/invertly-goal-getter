@@ -1,0 +1,319 @@
+
+import React, { useState, useEffect } from 'react';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+import { Clock, Calendar, Trash2, Settings } from 'lucide-react';
+
+interface Habit {
+  id: string;
+  title: string;
+  description: string;
+  frequency: string;
+  notification_time: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+interface HabitCompletion {
+  id: string;
+  habit_id: string;
+  completed_at: string;
+}
+
+const HabitTracker = () => {
+  const [habits, setHabits] = useState<Habit[]>([]);
+  const [completions, setCompletions] = useState<HabitCompletion[]>([]);
+  const [editingHabit, setEditingHabit] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    loadHabits();
+    loadCompletions();
+  }, []);
+
+  const generateTimeOptions = () => {
+    const times = [];
+    for (let hour = 0; hour < 24; hour++) {
+      for (let minute = 0; minute < 60; minute += 15) {
+        const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        times.push(timeString);
+      }
+    }
+    return times;
+  };
+
+  const loadHabits = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('habits')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error loading habits:', error);
+        return;
+      }
+
+      setHabits(data || []);
+    } catch (error) {
+      console.error('Error loading habits:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const loadCompletions = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('habit_completions')
+        .select('*')
+        .gte('completed_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
+
+      if (error) {
+        console.error('Error loading completions:', error);
+        return;
+      }
+
+      setCompletions(data || []);
+    } catch (error) {
+      console.error('Error loading completions:', error);
+    }
+  };
+
+  const toggleHabitCompletion = async (habitId: string) => {
+    const today = new Date().toISOString().split('T')[0];
+    const existingCompletion = completions.find(c => 
+      c.habit_id === habitId && 
+      c.completed_at.startsWith(today)
+    );
+
+    if (existingCompletion) {
+      // Remove completion
+      const { error } = await supabase
+        .from('habit_completions')
+        .delete()
+        .eq('id', existingCompletion.id);
+
+      if (!error) {
+        setCompletions(prev => prev.filter(c => c.id !== existingCompletion.id));
+      }
+    } else {
+      // Add completion
+      const { data, error } = await supabase
+        .from('habit_completions')
+        .insert({ habit_id: habitId })
+        .select();
+
+      if (!error && data) {
+        setCompletions(prev => [...prev, ...data]);
+      }
+    }
+  };
+
+  const updateHabit = async (habitId: string, updates: Partial<Habit>) => {
+    const { error } = await supabase
+      .from('habits')
+      .update(updates)
+      .eq('id', habitId);
+
+    if (!error) {
+      setHabits(prev => prev.map(h => 
+        h.id === habitId ? { ...h, ...updates } : h
+      ));
+      setEditingHabit(null);
+    }
+  };
+
+  const deleteHabit = async (habitId: string) => {
+    const { error } = await supabase
+      .from('habits')
+      .delete()
+      .eq('id', habitId);
+
+    if (!error) {
+      setHabits(prev => prev.filter(h => h.id !== habitId));
+      setCompletions(prev => prev.filter(c => c.habit_id !== habitId));
+    }
+  };
+
+  const isHabitCompletedToday = (habitId: string) => {
+    const today = new Date().toISOString().split('T')[0];
+    return completions.some(c => 
+      c.habit_id === habitId && 
+      c.completed_at.startsWith(today)
+    );
+  };
+
+  const getStreakCount = (habitId: string) => {
+    const habitCompletions = completions
+      .filter(c => c.habit_id === habitId)
+      .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime());
+
+    let streak = 0;
+    const today = new Date();
+    
+    for (let i = 0; i < habitCompletions.length; i++) {
+      const completionDate = new Date(habitCompletions[i].completed_at);
+      const daysDiff = Math.floor((today.getTime() - completionDate.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (daysDiff === streak) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    
+    return streak;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <div className="text-center space-y-4">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
+          <p className="text-gray-600">Loading your habits...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (habits.length === 0) {
+    return (
+      <div className="text-center py-12 space-y-4">
+        <div className="text-4xl mb-4">🎯</div>
+        <h3 className="text-xl font-semibold text-gray-800">No Habits Yet</h3>
+        <p className="text-gray-600 max-w-md mx-auto">
+          Create some goals first, and we'll help you generate habits to achieve them!
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-3xl border border-green-100">
+        <h2 className="text-2xl font-semibold text-gray-800 mb-2">🏆 Habit Tracker</h2>
+        <p className="text-sm text-gray-600">
+          Track your daily progress and build lasting habits. Consistency is key!
+        </p>
+      </div>
+
+      <div className="grid gap-4">
+        {habits.map((habit) => (
+          <Card key={habit.id} className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl overflow-hidden">
+            <CardContent className="p-6">
+              <div className="flex items-start justify-between">
+                <div className="flex items-start gap-4 flex-1">
+                  <Checkbox
+                    checked={isHabitCompletedToday(habit.id)}
+                    onCheckedChange={() => toggleHabitCompletion(habit.id)}
+                    className="mt-1"
+                  />
+                  
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium text-gray-800">{habit.title}</h4>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full">
+                          🔥 {getStreakCount(habit.id)} day streak
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingHabit(editingHabit === habit.id ? null : habit.id)}
+                          className="p-1 h-8 w-8"
+                        >
+                          <Settings size={14} />
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <p className="text-sm text-gray-600">{habit.description}</p>
+                    
+                    <div className="flex items-center gap-4 text-xs text-gray-500">
+                      <div className="flex items-center gap-1">
+                        <Calendar size={12} />
+                        {habit.frequency}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Clock size={12} />
+                        {habit.notification_time.slice(0, -3)}
+                      </div>
+                    </div>
+
+                    {editingHabit === habit.id && (
+                      <div className="mt-4 p-4 bg-gray-50 rounded-xl space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label className="text-sm font-medium">Frequency</Label>
+                            <Select 
+                              value={habit.frequency} 
+                              onValueChange={(value) => updateHabit(habit.id, { frequency: value })}
+                            >
+                              <SelectTrigger className="bg-white border-gray-200 rounded-xl">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="daily">Daily</SelectItem>
+                                <SelectItem value="weekly">Weekly</SelectItem>
+                                <SelectItem value="monthly">Monthly</SelectItem>
+                                <SelectItem value="quarterly">Quarterly</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label className="text-sm font-medium">Notification Time</Label>
+                            <Select 
+                              value={habit.notification_time.slice(0, -3)} 
+                              onValueChange={(value) => updateHabit(habit.id, { notification_time: value + ':00' })}
+                            >
+                              <SelectTrigger className="bg-white border-gray-200 rounded-xl">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="max-h-60">
+                                {generateTimeOptions().map(time => (
+                                  <SelectItem key={time} value={time}>{time}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                        
+                        <div className="flex justify-between">
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => deleteHabit(habit.id)}
+                            className="bg-red-500 hover:bg-red-600 rounded-xl"
+                          >
+                            <Trash2 size={14} className="mr-1" />
+                            Delete
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setEditingHabit(null)}
+                            className="rounded-xl"
+                          >
+                            Done
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default HabitTracker;

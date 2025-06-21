@@ -5,8 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import GoalInput from '@/components/GoalInput';
 import FailureInput from '@/components/FailureInput';
 import SuccessEditor from '@/components/SuccessEditor';
+import HabitGenerator from '@/components/HabitGenerator';
 import GoalHistory from '@/components/GoalHistory';
-import { Plus, History } from 'lucide-react';
+import HabitTracker from '@/components/HabitTracker';
+import Account from '@/components/Account';
+import Navigation from '@/components/Navigation';
+import { Plus } from 'lucide-react';
+import { supabase } from "@/integrations/supabase/client";
 
 export interface GoalSession {
   goal: string;
@@ -16,11 +21,13 @@ export interface GoalSession {
 }
 
 const Index = () => {
+  const [currentView, setCurrentView] = useState<'goals' | 'history' | 'habits' | 'account'>('goals');
   const [currentStep, setCurrentStep] = useState(1);
-  const [showHistory, setShowHistory] = useState(false);
   const [goal, setGoal] = useState('');
   const [failures, setFailures] = useState<string[]>(['', '', '', '', '']);
+  const [successes, setSuccesses] = useState<string[]>(['', '', '', '', '']);
   const [goalHistory, setGoalHistory] = useState<GoalSession[]>([]);
+  const [habitCount, setHabitCount] = useState(0);
 
   // Load history from localStorage on mount
   useEffect(() => {
@@ -28,12 +35,25 @@ const Index = () => {
     if (savedHistory) {
       setGoalHistory(JSON.parse(savedHistory));
     }
+    loadHabitCount();
   }, []);
 
   // Save to localStorage whenever history changes
   useEffect(() => {
     localStorage.setItem('invertly-history', JSON.stringify(goalHistory));
   }, [goalHistory]);
+
+  const loadHabitCount = async () => {
+    try {
+      const { count } = await supabase
+        .from('habits')
+        .select('*', { count: 'exact', head: true });
+      
+      setHabitCount(count || 0);
+    } catch (error) {
+      console.error('Error loading habit count:', error);
+    }
+  };
 
   const handleGoalSubmit = (goalText: string) => {
     setGoal(goalText);
@@ -46,6 +66,8 @@ const Index = () => {
   };
 
   const handleSuccessesSubmit = (editedSuccesses: string[]) => {
+    setSuccesses(editedSuccesses);
+    
     // Save the complete session
     const newSession: GoalSession = {
       goal,
@@ -58,65 +80,44 @@ const Index = () => {
     setCurrentStep(4);
   };
 
+  const handleHabitsComplete = () => {
+    setCurrentStep(5);
+    loadHabitCount();
+  };
+
   const resetFlow = () => {
     setCurrentStep(1);
     setGoal('');
     setFailures(['', '', '', '', '']);
-    setShowHistory(false);
+    setSuccesses(['', '', '', '', '']);
+    setCurrentView('goals');
   };
 
-  const toggleHistory = () => {
-    setShowHistory(!showHistory);
-  };
-
-  if (showHistory) {
+  const renderGoalsFlow = () => {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-        <div className="max-w-4xl mx-auto px-4 py-6">
-          <GoalHistory 
-            history={goalHistory}
-            onBack={() => setShowHistory(false)}
-            onAddAnother={resetFlow}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       <div className="max-w-2xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-semibold text-gray-900 mb-2">Invertly</h1>
-          <p className="text-gray-600 text-sm">Use Charlie Munger's inversion method to reach your goals</p>
-          <div className="flex justify-center mt-6">
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={toggleHistory}
-              className="flex items-center gap-2 bg-white/80 backdrop-blur-sm border-gray-200 text-gray-700 hover:bg-white/90 rounded-full px-4 py-2 shadow-sm"
-            >
-              <History size={14} />
-              History ({goalHistory.length})
-            </Button>
-          </div>
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-3">
+            Invertly
+          </h1>
+          <p className="text-gray-600 text-base">Use Charlie Munger's inversion method to reach your goals</p>
         </div>
 
         {/* Progress Indicator */}
         <div className="flex justify-center mb-8">
-          {[1, 2, 3, 4].map((step) => (
+          {[1, 2, 3, 4, 5].map((step) => (
             <div key={step} className="flex items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all ${
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all ${
                 step <= currentStep 
-                  ? 'bg-blue-500 text-white shadow-sm' 
-                  : 'bg-white text-gray-400 border border-gray-200'
+                  ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-lg transform scale-110' 
+                  : 'bg-white text-gray-400 border-2 border-gray-200'
               }`}>
                 {step}
               </div>
-              {step < 4 && (
-                <div className={`w-8 h-0.5 transition-all ${
-                  step < currentStep ? 'bg-blue-500' : 'bg-gray-200'
+              {step < 5 && (
+                <div className={`w-8 h-1 transition-all ${
+                  step < currentStep ? 'bg-gradient-to-r from-blue-500 to-indigo-500' : 'bg-gray-200'
                 }`} />
               )}
             </div>
@@ -124,16 +125,17 @@ const Index = () => {
         </div>
 
         {/* Step Content */}
-        <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-xl rounded-3xl overflow-hidden">
-          <CardHeader className="bg-white/50 border-b border-gray-100">
+        <Card className="bg-white/90 backdrop-blur-xl border-0 shadow-2xl rounded-3xl overflow-hidden">
+          <CardHeader className="bg-gradient-to-r from-white/80 to-gray-50/80 border-b border-gray-100">
             <CardTitle className="text-center text-xl font-semibold text-gray-800">
               {currentStep === 1 && "What's your goal?"}
               {currentStep === 2 && "AI-Generated Failure Analysis"}
-              {currentStep === 3 && "Your AI success plan"}
-              {currentStep === 4 && "Goal saved!"}
+              {currentStep === 3 && "Your AI Success Plan"}
+              {currentStep === 4 && "Generate Habits"}
+              {currentStep === 5 && "All Done! 🎉"}
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6">
+          <CardContent className="p-8">
             {currentStep === 1 && (
               <GoalInput onSubmit={handleGoalSubmit} />
             )}
@@ -154,30 +156,85 @@ const Index = () => {
             )}
             
             {currentStep === 4 && (
+              <HabitGenerator 
+                successes={successes}
+                onComplete={handleHabitsComplete}
+              />
+            )}
+            
+            {currentStep === 5 && (
               <div className="text-center space-y-6">
-                <div className="text-green-600 text-lg font-medium">
-                  ✅ Your goal and AI-powered success plan have been saved!
+                <div className="text-6xl mb-4">🎯</div>
+                <div className="text-green-600 text-xl font-semibold">
+                  Success! Your goal and habits are ready!
                 </div>
+                <p className="text-gray-600 max-w-md mx-auto">
+                  Your AI-powered success plan and habits have been saved. 
+                  Start tracking your progress in the Habits section.
+                </p>
                 <div className="space-y-3">
                   <Button 
                     onClick={resetFlow} 
-                    className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white rounded-full px-6 py-3 shadow-lg"
+                    className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-2xl px-8 py-4 shadow-lg transform hover:scale-105 transition-all"
                   >
-                    <Plus size={16} />
-                    Add Another Goal
+                    <Plus size={18} />
+                    Create Another Goal
                   </Button>
                   <Button 
                     variant="outline" 
-                    onClick={toggleHistory}
-                    className="bg-white/80 border-gray-200 text-gray-700 hover:bg-white/90 rounded-full px-6 py-3"
+                    onClick={() => setCurrentView('habits')}
+                    className="bg-white/80 border-gray-200 text-gray-700 hover:bg-white/90 rounded-2xl px-8 py-4"
                   >
-                    View History
+                    View Habit Tracker
                   </Button>
                 </div>
               </div>
             )}
           </CardContent>
         </Card>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      {/* Navigation */}
+      <div className="sticky top-0 z-50 bg-white/20 backdrop-blur-lg border-b border-white/20 p-4">
+        <div className="max-w-4xl mx-auto">
+          <Navigation 
+            currentView={currentView}
+            onViewChange={setCurrentView}
+            goalCount={goalHistory.length}
+            habitCount={habitCount}
+          />
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="pb-8">
+        {currentView === 'goals' && renderGoalsFlow()}
+        
+        {currentView === 'history' && (
+          <div className="max-w-4xl mx-auto px-4 py-6">
+            <GoalHistory 
+              history={goalHistory}
+              onBack={() => setCurrentView('goals')}
+              onAddAnother={resetFlow}
+            />
+          </div>
+        )}
+        
+        {currentView === 'habits' && (
+          <div className="max-w-4xl mx-auto px-4 py-6">
+            <HabitTracker />
+          </div>
+        )}
+        
+        {currentView === 'account' && (
+          <div className="max-w-2xl mx-auto px-4 py-6">
+            <Account />
+          </div>
+        )}
       </div>
     </div>
   );
