@@ -14,7 +14,25 @@ serve(async (req) => {
   try {
     const { goal } = await req.json()
 
-    const prompt = `Given the goal: "${goal}", list exactly 5 specific ways someone could fail at achieving this goal. Each failure should be a concise, specific scenario. Return only the failures, one per line, without numbering.`
+    const prompt = `Given the goal: "${goal}", generate exactly 5 specific, realistic ways someone could fail at achieving this goal. 
+
+Each failure should be:
+- Specific and detailed (not generic)
+- Realistic and common
+- Actionable (something that can be addressed)
+- Different from the others
+
+Focus on behavioral, strategic, and practical failures rather than external circumstances.
+
+Examples for context:
+Goal: "Get in better shape"
+- Delaying action due to fear, perfectionism, or overthinking
+- Inconsistent workout schedule without accountability
+- Focusing only on exercise while ignoring nutrition
+- Setting unrealistic expectations and giving up after setbacks
+- Lack of progress tracking and measurable milestones
+
+Return exactly 5 failures, one per line, without numbering or bullet points.`
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -23,26 +41,30 @@ serve(async (req) => {
         'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
       },
       body: JSON.stringify({
-        model: 'gpt-4',
+        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'user',
             content: prompt
           }
         ],
-        max_tokens: 300,
+        max_tokens: 400,
         temperature: 0.7
       })
     })
 
     if (!response.ok) {
+      console.error('OpenAI API error:', response.status, response.statusText)
       throw new Error('OpenAI API request failed')
     }
 
     const data = await response.json()
+    console.log('OpenAI response:', data)
+    
     const generatedFailures = data.choices[0].message.content
       .split('\n')
       .filter((line: string) => line.trim())
+      .map((line: string) => line.replace(/^\d+\.\s*/, '').trim()) // Remove any numbering
       .slice(0, 5)
 
     // Pad with empty strings if we got less than 5
@@ -50,11 +72,14 @@ serve(async (req) => {
       generatedFailures.push('')
     }
 
+    console.log('Generated failures:', generatedFailures)
+
     return new Response(
       JSON.stringify({ failures: generatedFailures }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   } catch (error) {
+    console.error('Error in generate-failures:', error)
     return new Response(
       JSON.stringify({ error: error.message }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
