@@ -1,7 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -56,20 +55,21 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
 
   return (
     <div className="space-y-6">
-      <div className="bg-amber-50 p-4 rounded-lg border border-amber-200">
-        <p className="text-amber-800 font-medium mb-2">Your Goal:</p>
-        <p className="text-amber-900">{goal}</p>
+      <div className="bg-amber-50/80 p-4 rounded-2xl border border-amber-100">
+        <p className="text-amber-800 font-medium mb-2 text-sm">Your Goal:</p>
+        <p className="text-amber-900 text-sm">{goal}</p>
       </div>
 
-      <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+      <div className="bg-green-50/80 p-4 rounded-2xl border border-green-100">
         <div className="flex justify-between items-center mb-3">
-          <p className="text-green-800 font-medium">Your AI-Generated Success Plan:</p>
+          <p className="text-green-800 font-medium text-sm">Your AI-Generated Success Plan:</p>
           <Button 
             type="button" 
             variant="outline" 
             size="sm"
             onClick={generateSuccesses}
             disabled={isGenerating}
+            className="bg-white/80 border-gray-200 text-gray-700 hover:bg-white/90 rounded-full px-3 py-1 text-xs"
           >
             {isGenerating ? 'Generating...' : 'Regenerate'}
           </Button>
@@ -79,31 +79,31 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {successes.map((success, index) => (
           <div key={index} className="space-y-3">
-            <div className="flex items-start gap-4 p-3 bg-gray-50 rounded-lg">
+            <div className="flex items-start gap-4 p-3 bg-gray-50/80 rounded-xl border border-gray-100">
               <div className="flex-1">
-                <Label className="text-xs text-gray-500 uppercase tracking-wide">
+                <Label className="text-xs text-gray-500 uppercase tracking-wide font-medium">
                   Failure #{index + 1}
                 </Label>
                 <p className="text-sm text-gray-700 mt-1">{failures[index]}</p>
               </div>
-              <div className="text-2xl text-gray-400">→</div>
+              <div className="text-xl text-gray-400 mt-2">→</div>
             </div>
             
             <div className="space-y-2">
               <Label htmlFor={`success-${index}`} className="text-sm font-medium text-green-700">
                 Success Action #{index + 1}
               </Label>
-              <Input
+              <textarea
                 id={`success-${index}`}
-                type="text"
                 value={success}
                 onChange={(e) => handleSuccessChange(index, e.target.value)}
-                className="h-11 border-green-200 focus:border-green-400"
+                className="w-full p-3 bg-white/80 border border-green-200 rounded-xl focus:border-green-400 focus:ring-green-400/20 transition-all resize-none text-sm"
                 placeholder={isGenerating ? "Generating..." : "Edit this success action..."}
                 disabled={isGenerating}
+                rows={2}
               />
             </div>
           </div>
@@ -112,7 +112,7 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
         <div className="pt-4">
           <Button 
             type="submit" 
-            className="w-full text-lg py-6 bg-green-600 hover:bg-green-700"
+            className="w-full text-base py-4 h-12 bg-green-500 hover:bg-green-600 text-white rounded-2xl shadow-lg transition-all"
             disabled={!isValid || isGenerating}
           >
             Save Goal & Success Plan
