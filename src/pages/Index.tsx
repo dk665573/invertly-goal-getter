@@ -20,7 +20,6 @@ const Index = () => {
   const [showHistory, setShowHistory] = useState(false);
   const [goal, setGoal] = useState('');
   const [failures, setFailures] = useState<string[]>(['', '', '', '', '']);
-  const [successes, setSuccesses] = useState<string[]>([]);
   const [goalHistory, setGoalHistory] = useState<GoalSession[]>([]);
 
   // Load history from localStorage on mount
@@ -43,17 +42,10 @@ const Index = () => {
 
   const handleFailuresSubmit = (failureList: string[]) => {
     setFailures(failureList);
-    // Generate initial success inversions
-    const invertedSuccesses = failureList.map(failure => 
-      `Do the opposite of: ${failure.toLowerCase()}`
-    );
-    setSuccesses(invertedSuccesses);
     setCurrentStep(3);
   };
 
   const handleSuccessesSubmit = (editedSuccesses: string[]) => {
-    setSuccesses(editedSuccesses);
-    
     // Save the complete session
     const newSession: GoalSession = {
       goal,
@@ -70,7 +62,6 @@ const Index = () => {
     setCurrentStep(1);
     setGoal('');
     setFailures(['', '', '', '', '']);
-    setSuccesses([]);
     setShowHistory(false);
   };
 
@@ -137,8 +128,8 @@ const Index = () => {
           <CardHeader>
             <CardTitle className="text-center">
               {currentStep === 1 && "What's your goal?"}
-              {currentStep === 2 && "How could you fail?"}
-              {currentStep === 3 && "Your success plan"}
+              {currentStep === 2 && "AI-Generated Failure Analysis"}
+              {currentStep === 3 && "Your AI success plan"}
               {currentStep === 4 && "Goal saved!"}
             </CardTitle>
           </CardHeader>
@@ -158,7 +149,6 @@ const Index = () => {
               <SuccessEditor 
                 goal={goal}
                 failures={failures}
-                initialSuccesses={successes}
                 onSubmit={handleSuccessesSubmit}
               />
             )}
@@ -166,7 +156,7 @@ const Index = () => {
             {currentStep === 4 && (
               <div className="text-center space-y-6">
                 <div className="text-green-600 text-lg">
-                  ✅ Your goal and success plan have been saved!
+                  ✅ Your goal and AI-powered success plan have been saved!
                 </div>
                 <div className="space-y-4">
                   <Button onClick={resetFlow} className="flex items-center gap-2">

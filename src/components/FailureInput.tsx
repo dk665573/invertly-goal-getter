@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +11,60 @@ interface FailureInputProps {
 
 const FailureInput = ({ goal, onSubmit }: FailureInputProps) => {
   const [failures, setFailures] = useState<string[]>(['', '', '', '', '']);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const generateFailures = async () => {
+    setIsGenerating(true);
+    try {
+      const prompt = `Given the goal: "${goal}", list exactly 5 specific ways someone could fail at achieving this goal. Each failure should be a concise, specific scenario. Return only the failures, one per line, without numbering.`;
+      
+      // Using OpenAI API (you'll need to add your API key)
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${process.env.REACT_APP_OPENAI_API_KEY || 'your-api-key-here'}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-4',
+          messages: [
+            {
+              role: 'user',
+              content: prompt
+            }
+          ],
+          max_tokens: 300,
+          temperature: 0.7
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const generatedFailures = data.choices[0].message.content
+          .split('\n')
+          .filter((line: string) => line.trim())
+          .slice(0, 5);
+        
+        // Pad with empty strings if we got less than 5
+        while (generatedFailures.length < 5) {
+          generatedFailures.push('');
+        }
+        
+        setFailures(generatedFailures);
+      } else {
+        // Fallback to manual input if API fails
+        console.error('Failed to generate failures');
+      }
+    } catch (error) {
+      console.error('Error generating failures:', error);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  useEffect(() => {
+    generateFailures();
+  }, [goal]);
 
   const handleFailureChange = (index: number, value: string) => {
     const newFailures = [...failures];
@@ -44,9 +98,20 @@ const FailureInput = ({ goal, onSubmit }: FailureInputProps) => {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Label className="text-base font-medium">
-          List 5 ways you could fail at this goal:
-        </Label>
+        <div className="flex justify-between items-center">
+          <Label className="text-base font-medium">
+            5 ways you could fail at this goal:
+          </Label>
+          <Button 
+            type="button" 
+            variant="outline" 
+            size="sm"
+            onClick={generateFailures}
+            disabled={isGenerating}
+          >
+            {isGenerating ? 'Generating...' : 'Regenerate'}
+          </Button>
+        </div>
         
         {failures.map((failure, index) => (
           <div key={index} className="space-y-2">
@@ -58,8 +123,9 @@ const FailureInput = ({ goal, onSubmit }: FailureInputProps) => {
               type="text"
               value={failure}
               onChange={(e) => handleFailureChange(index, e.target.value)}
-              placeholder={`How could you fail at "${goal}"?`}
+              placeholder={isGenerating ? 'Generating...' : `Edit this failure scenario...`}
               className="h-11"
+              disabled={isGenerating}
             />
           </div>
         ))}
@@ -74,7 +140,7 @@ const FailureInput = ({ goal, onSubmit }: FailureInputProps) => {
         <Button 
           type="submit" 
           className="w-full text-lg py-6"
-          disabled={!isValid}
+          disabled={!isValid || isGenerating}
         >
           Generate Success Plan
         </Button>
