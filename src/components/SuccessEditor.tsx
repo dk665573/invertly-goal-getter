@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
 
 interface SuccessEditorProps {
   goal: string;
@@ -17,61 +17,20 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
   const generateSuccesses = async () => {
     setIsGenerating(true);
     try {
-      const prompt = `Given the goal: "${goal}" and these failure scenarios:
-${failures.map((failure, index) => `${index + 1}. ${failure}`).join('\n')}
-
-For each failure scenario, generate a specific, actionable success strategy that directly counteracts that failure. Each success action should be concrete and implementable. Return exactly 5 success actions, one per line, without numbering.
-
-Example:
-Failure: "Delaying action due to fear, perfectionism, or overthinking"
-Success: "Taking imperfect action and iterating based on feedback"`;
-
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.REACT_APP_OPENAI_API_KEY || 'your-api-key-here'}`
-        },
-        body: JSON.stringify({
-          model: 'gpt-4',
-          messages: [
-            {
-              role: 'user',
-              content: prompt
-            }
-          ],
-          max_tokens: 400,
-          temperature: 0.7
-        })
+      const { data, error } = await supabase.functions.invoke('generate-successes', {
+        body: { goal, failures }
       });
 
-      if (response.ok) {
-        const data = await response.json();
-        const generatedSuccesses = data.choices[0].message.content
-          .split('\n')
-          .filter((line: string) => line.trim())
-          .slice(0, 5);
-        
-        // Pad with empty strings if we got less than 5
-        while (generatedSuccesses.length < 5) {
-          generatedSuccesses.push('');
-        }
-        
-        setSuccesses(generatedSuccesses);
-      } else {
-        // Fallback to simple inversion if API fails
-        const fallbackSuccesses = failures.map(failure => 
-          `Address: ${failure.toLowerCase()}`
-        );
-        setSuccesses(fallbackSuccesses);
+      if (error) {
+        console.error('Error generating successes:', error);
+        return;
+      }
+
+      if (data?.successes) {
+        setSuccesses(data.successes);
       }
     } catch (error) {
       console.error('Error generating successes:', error);
-      // Fallback to simple inversion if error occurs
-      const fallbackSuccesses = failures.map(failure => 
-        `Address: ${failure.toLowerCase()}`
-      );
-      setSuccesses(fallbackSuccesses);
     } finally {
       setIsGenerating(false);
     }

@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
 
 interface FailureInputProps {
   goal: string;
@@ -16,44 +16,17 @@ const FailureInput = ({ goal, onSubmit }: FailureInputProps) => {
   const generateFailures = async () => {
     setIsGenerating(true);
     try {
-      const prompt = `Given the goal: "${goal}", list exactly 5 specific ways someone could fail at achieving this goal. Each failure should be a concise, specific scenario. Return only the failures, one per line, without numbering.`;
-      
-      // Using OpenAI API (you'll need to add your API key)
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.REACT_APP_OPENAI_API_KEY || 'your-api-key-here'}`
-        },
-        body: JSON.stringify({
-          model: 'gpt-4',
-          messages: [
-            {
-              role: 'user',
-              content: prompt
-            }
-          ],
-          max_tokens: 300,
-          temperature: 0.7
-        })
+      const { data, error } = await supabase.functions.invoke('generate-failures', {
+        body: { goal }
       });
 
-      if (response.ok) {
-        const data = await response.json();
-        const generatedFailures = data.choices[0].message.content
-          .split('\n')
-          .filter((line: string) => line.trim())
-          .slice(0, 5);
-        
-        // Pad with empty strings if we got less than 5
-        while (generatedFailures.length < 5) {
-          generatedFailures.push('');
-        }
-        
-        setFailures(generatedFailures);
-      } else {
-        // Fallback to manual input if API fails
-        console.error('Failed to generate failures');
+      if (error) {
+        console.error('Error generating failures:', error);
+        return;
+      }
+
+      if (data?.failures) {
+        setFailures(data.failures);
       }
     } catch (error) {
       console.error('Error generating failures:', error);
