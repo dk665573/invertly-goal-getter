@@ -103,6 +103,17 @@ const Index = () => {
           setPendingHabitSave(false);
         }
       }
+
+      if (event === 'SIGNED_OUT' as AuthChangeEvent) {
+        console.log('User signed out, clearing data');
+        setGoalHistory([]);
+        setHabitCount(0);
+        setCurrentStep(1);
+        setGoal('');
+        setFailures(['', '', '', '', '']);
+        setSuccesses(['', '', '', '', '']);
+        setCurrentView('goals');
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -153,8 +164,10 @@ const Index = () => {
       const formattedHistory: GoalSession[] = data?.map(session => ({
         id: session.id,
         goal: session.goal,
-        failures: Array.isArray(session.failures) ? session.failures.map(f => String(f)) : [],
-        successes: Array.isArray(session.successes) ? session.successes.map(s => String(s)) : [],
+        failures: Array.isArray(session.failures) ? 
+          session.failures.map((f: any) => String(f)) : [],
+        successes: Array.isArray(session.successes) ? 
+          session.successes.map((s: any) => String(s)) : [],
         date: session.created_at,
         user_id: session.user_id
       })) || [];
@@ -228,8 +241,8 @@ const Index = () => {
       const formattedSession: GoalSession = {
         id: data.id,
         goal: data.goal,
-        failures: Array.isArray(data.failures) ? data.failures : [],
-        successes: Array.isArray(data.successes) ? data.successes : [],
+        failures: Array.isArray(data.failures) ? data.failures.map((f: any) => String(f)) : [],
+        successes: Array.isArray(data.successes) ? data.successes.map((s: any) => String(s)) : [],
         date: data.created_at,
         user_id: data.user_id
       };

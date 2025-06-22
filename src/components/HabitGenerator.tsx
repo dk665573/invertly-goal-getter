@@ -7,8 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, CalendarIcon, Loader2, Target, Sparkles, CheckCircle2, Plus, X } from 'lucide-react';
+import { Clock, CalendarIcon, Loader2, Target, Sparkles, CheckCircle2, Plus, X, Edit3 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +28,7 @@ interface GeneratedHabit {
   notificationTime: string;
   startDate: Date;
   isCustom?: boolean;
+  isEditing?: boolean;
 }
 
 const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false }: HabitGeneratorProps) => {
@@ -82,6 +84,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     return `${hours.padStart(2, '0')}:${minutes}`;
   };
 
+  const toggleEdit = (index: number) => {
+    setHabits(prev => prev.map((habit, i) => 
+      i === index ? { ...habit, isEditing: !habit.isEditing } : habit
+    ));
+  };
+
   const addCustomHabit = () => {
     if (!customHabit.title.trim()) {
       toast({
@@ -98,7 +106,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       frequency: customHabit.frequency,
       notificationTime: customHabit.notificationTime,
       startDate: customHabit.startDate,
-      isCustom: true
+      isCustom: true,
+      isEditing: false
     };
     
     setHabits(prev => [...prev, newHabit]);
@@ -141,7 +150,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               selected: true,
               frequency: 'daily' as const,
               notificationTime: getCurrentTimeRoundedUp(),
-              startDate: new Date()
+              startDate: new Date(),
+              isEditing: false
             }
           ];
           allHabits.push(...testHabits);
@@ -164,7 +174,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 selected: true,
                 frequency: habit.frequency || 'daily',
                 notificationTime: getCurrentTimeRoundedUp(),
-                startDate: new Date()
+                startDate: new Date(),
+                isEditing: false
               })) || [];
               
               allHabits.push(...generatedHabits);
@@ -174,7 +185,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 selected: true,
                 frequency: 'daily',
                 notificationTime: getCurrentTimeRoundedUp(),
-                startDate: new Date()
+                startDate: new Date(),
+                isEditing: false
               });
             }
           } catch (error) {
@@ -183,7 +195,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               selected: true,
               frequency: 'daily',
               notificationTime: getCurrentTimeRoundedUp(),
-              startDate: new Date()
+              startDate: new Date(),
+              isEditing: false
             });
           }
         }
@@ -398,27 +411,50 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           <Card key={index} className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg hover:shadow-xl transition-all">
             <CardContent className="p-6">
               <div className="flex items-start gap-4">
-                <Checkbox
-                  checked={habit.selected}
-                  onCheckedChange={(checked) => updateHabit(index, 'selected', checked)}
-                  className="mt-1 flex-shrink-0"
-                />
+                <div className="flex-shrink-0 mt-1">
+                  <Checkbox
+                    checked={habit.selected}
+                    onCheckedChange={(checked) => updateHabit(index, 'selected', checked)}
+                  />
+                </div>
                 
                 <div className="flex-1 space-y-4 min-w-0">
-                  <div className="flex items-start justify-between">
-                    <p className="text-base font-medium leading-relaxed break-words flex-1 text-gray-900 dark:text-gray-100">
-                      {habit.title}
-                    </p>
-                    {habit.isCustom && (
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      {habit.isEditing ? (
+                        <Textarea
+                          value={habit.title}
+                          onChange={(e) => updateHabit(index, 'title', e.target.value)}
+                          className="w-full min-h-[60px] text-base font-medium resize-none bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl"
+                          placeholder="Enter habit title"
+                        />
+                      ) : (
+                        <div className="text-base font-medium leading-relaxed break-words text-gray-900 dark:text-gray-100 whitespace-pre-wrap">
+                          {habit.title}
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="flex gap-2 flex-shrink-0">
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => removeHabit(index)}
-                        className="text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 ml-2"
+                        onClick={() => toggleEdit(index)}
+                        className="text-gray-400 hover:text-blue-500 dark:text-gray-500 dark:hover:text-blue-400"
                       >
-                        <X className="w-4 h-4" />
+                        <Edit3 className="w-4 h-4" />
                       </Button>
-                    )}
+                      {habit.isCustom && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => removeHabit(index)}
+                          className="text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400"
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
                   </div>
 
                   {habit.selected && (
@@ -514,11 +550,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium mb-2 block text-gray-700 dark:text-gray-300">Habit Title</label>
-                <Input
+                <Textarea
                   value={customHabit.title}
                   onChange={(e) => setCustomHabit(prev => ({ ...prev, title: e.target.value }))}
                   placeholder="Enter habit title"
-                  className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
+                  className="min-h-[60px] resize-none rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
                 />
               </div>
 
@@ -637,4 +673,3 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 };
 
 export default HabitGenerator;
-
