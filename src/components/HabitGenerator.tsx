@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Clock, CalendarIcon, Loader2, Target, Sparkles, CheckCircle2, Plus, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 interface HabitGeneratorProps {
   successes: string[];
@@ -39,6 +41,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     notificationTime: getCurrentTimeRoundedUp(),
     startDate: new Date()
   });
+  const { toast } = useToast();
 
   function getCurrentTimeRoundedUp() {
     const now = new Date();
@@ -204,6 +207,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     const selectedHabits = habits.filter(habit => habit.selected);
     
     if (selectedHabits.length === 0) {
+      toast({
+        title: "No habits selected",
+        description: "Please select at least one habit to save.",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -214,16 +222,25 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       
       if (testMode) {
         console.log('Test mode: simulating save success');
+        toast({
+          title: "Habits saved!",
+          description: `Successfully saved ${selectedHabits.length} habits.`,
+        });
         onComplete();
         setIsSaving(false);
         return;
       }
 
-      // Check authentication
+      // Check authentication first
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
         console.error('Session error:', sessionError);
+        toast({
+          title: "Authentication error",
+          description: "Please try signing in again.",
+          variant: "destructive",
+        });
         setIsSaving(false);
         return;
       }
@@ -235,25 +252,39 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           return;
         }
         
-        // Wait for authentication to complete
+        // Wait a moment for potential authentication
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
         const { data: { session: newSession } } = await supabase.auth.getSession();
         if (!newSession?.user) {
           console.error('Still no authenticated user after onSaveAttempt');
+          toast({
+            title: "Authentication required",
+            description: "Please sign in to save your habits.",
+            variant: "destructive",
+          });
           setIsSaving(false);
           return;
         }
       }
 
-      // Get fresh session
+      // Get fresh session for database operations
       const currentSession = await supabase.auth.getSession();
-      if (!currentSession.data.session?.user) {
+      const user = currentSession.data.session?.user;
+      
+      if (!user) {
         console.error('No user session available for saving habits');
+        toast({
+          title: "Authentication error",
+          description: "Unable to verify user session.",
+          variant: "destructive",
+        });
         setIsSaving(false);
         return;
       }
 
       const habitsToInsert = selectedHabits.map(habit => ({
-        user_id: currentSession.data.session!.user.id,
+        user_id: user.id,
         title: habit.title,
         description: habit.title,
         frequency: habit.frequency,
@@ -272,14 +303,27 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
       if (error) {
         console.error('Database error saving habits:', error);
+        toast({
+          title: "Save failed",
+          description: error.message,
+          variant: "destructive",
+        });
         throw error;
       }
 
       console.log('Habits saved successfully:', data);
+      toast({
+        title: "Habits saved!",
+        description: `Successfully saved ${selectedHabits.length} habits.`,
+      });
       onComplete();
     } catch (error) {
       console.error('Error saving habits:', error);
-      alert('Error saving habits. Please try again.');
+      toast({
+        title: "Save failed",
+        description: "Failed to save habits. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setIsSaving(false);
     }

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useNotifications } from "@/hooks/useNotifications";
+import AuthModal from './AuthModal';
 import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
@@ -15,6 +16,7 @@ const Account = () => {
   const [loading, setLoading] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
   const [autoGenerateHabits, setAutoGenerateHabits] = useState(true);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { permission, requestPermission, isSupported } = useNotifications();
   const { toast } = useToast();
@@ -31,6 +33,9 @@ const Account = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
         setUser(session?.user ?? null);
+        if (event === 'SIGNED_IN') {
+          setShowAuthModal(false);
+        }
       }
     );
 
@@ -134,9 +139,9 @@ const Account = () => {
               {/* Theme Toggle */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  {theme === 'dark' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+                  {theme === 'dark' ? <Moon className="w-5 h-5 text-gray-700 dark:text-gray-300" /> : <Sun className="w-5 h-5 text-gray-700 dark:text-gray-300" />}
                   <div>
-                    <Label className="text-base font-medium">Dark Mode</Label>
+                    <Label className="text-base font-medium text-gray-800 dark:text-gray-200">Dark Mode</Label>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Toggle dark theme</p>
                   </div>
                 </div>
@@ -150,9 +155,9 @@ const Account = () => {
               {isSupported && (
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    {permission === 'granted' ? <Bell className="w-5 h-5" /> : <BellOff className="w-5 h-5" />}
+                    {permission === 'granted' ? <Bell className="w-5 h-5 text-gray-700 dark:text-gray-300" /> : <BellOff className="w-5 h-5 text-gray-700 dark:text-gray-300" />}
                     <div>
-                      <Label className="text-base font-medium">Push Notifications</Label>
+                      <Label className="text-base font-medium text-gray-800 dark:text-gray-200">Push Notifications</Label>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
                         {permission === 'granted' ? 'Enabled' : 'Get reminders for your habits'}
                       </p>
@@ -171,9 +176,9 @@ const Account = () => {
               {/* Auto-generate Habits Toggle */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  {autoGenerateHabits ? <Bot className="w-5 h-5" /> : <BotOff className="w-5 h-5" />}
+                  {autoGenerateHabits ? <Bot className="w-5 h-5 text-gray-700 dark:text-gray-300" /> : <BotOff className="w-5 h-5 text-gray-700 dark:text-gray-300" />}
                   <div>
-                    <Label className="text-base font-medium">Auto-generate Habits</Label>
+                    <Label className="text-base font-medium text-gray-800 dark:text-gray-200">Auto-generate Habits</Label>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
                       Automatically create habits from your success actions
                     </p>
@@ -211,9 +216,30 @@ const Account = () => {
             <p className="text-gray-600 dark:text-gray-400 mb-6">
               Create an account or sign in to save your goals and track habits
             </p>
+            <div className="flex gap-3 justify-center">
+              <Button
+                onClick={() => setShowAuthModal(true)}
+                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl px-6 py-3"
+              >
+                Sign In
+              </Button>
+              <Button
+                onClick={() => setShowAuthModal(true)}
+                variant="outline"
+                className="border-gray-300 dark:border-gray-600 rounded-xl px-6 py-3"
+              >
+                Sign Up
+              </Button>
+            </div>
           </CardContent>
         </Card>
       )}
+
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onSuccess={() => setShowAuthModal(false)}
+      />
     </div>
   );
 };
