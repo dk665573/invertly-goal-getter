@@ -51,8 +51,8 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-200/70 p-4 z-50">
-      <div className="max-w-md mx-auto">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-gray-100/80 z-50">
+      <div className="max-w-md mx-auto px-4 py-3">
         <div className="flex justify-between items-center">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -65,22 +65,27 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
                 size="sm"
                 onClick={() => onViewChange(item.id)}
                 className={`
-                  relative flex flex-col items-center gap-1 px-3 py-2 h-auto min-w-[60px]
-                  transition-all duration-200 ease-out rounded-xl
+                  relative flex flex-col items-center gap-1.5 px-4 py-3 h-auto min-w-[70px]
+                  transition-all duration-300 ease-out rounded-2xl group
                   ${isActive 
-                    ? `text-${item.color}-600 bg-${item.color}-50` 
+                    ? 'text-blue-600 bg-blue-50 shadow-sm' 
                     : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                   }
                 `}
               >
                 <div className="relative">
-                  <Icon size={20} className={isActive ? 'scale-110' : ''} />
+                  <Icon 
+                    size={22} 
+                    className={`transition-all duration-200 ${
+                      isActive ? 'scale-110' : 'group-hover:scale-105'
+                    }`}
+                  />
                   {item.badge && (
                     <Badge 
                       variant="secondary" 
-                      className={`absolute -top-2 -right-2 text-xs px-1.5 py-0.5 rounded-full min-w-[18px] h-[18px] flex items-center justify-center ${
+                      className={`absolute -top-2 -right-2 text-xs px-1.5 py-0.5 rounded-full min-w-[20px] h-[20px] flex items-center justify-center border-2 border-white transition-all ${
                         isActive 
-                          ? `bg-${item.color}-500 text-white` 
+                          ? 'bg-blue-500 text-white' 
                           : 'bg-gray-200 text-gray-700'
                       }`}
                     >
@@ -88,9 +93,14 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
                     </Badge>
                   )}
                 </div>
-                <span className={`text-xs font-medium ${isActive ? 'font-semibold' : ''}`}>
+                <span className={`text-xs font-medium transition-all ${
+                  isActive ? 'font-semibold' : ''
+                }`}>
                   {item.label}
                 </span>
+                {isActive && (
+                  <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-blue-500 rounded-full"></div>
+                )}
               </Button>
             );
           })}

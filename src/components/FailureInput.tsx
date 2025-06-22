@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Loader2, Lightbulb } from 'lucide-react';
 
 interface FailureInputProps {
   goal: string;
@@ -24,7 +24,6 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
     setIsGenerating(true);
     
     if (testMode) {
-      // Test mode: Use predefined failures
       const testFailures = [
         "Lack of consistent daily routine and planning",
         "Getting distracted by social media and entertainment",
@@ -59,7 +58,6 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
       }
     } catch (error) {
       console.error('Error generating failures:', error);
-      // Fallback to manual entry
     } finally {
       setIsGenerating(false);
     }
@@ -75,60 +73,73 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
   };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-gradient-to-r from-red-50 to-pink-50 p-4 rounded-2xl border border-red-100">
-        <h3 className="font-semibold text-gray-800 mb-2">Think backwards - what could go wrong?</h3>
-        <p className="text-sm text-gray-600">
-          Let's identify the potential failure points that could prevent you from achieving: <strong>{goal}</strong>
-        </p>
+    <div className="space-y-8">
+      <div className="relative overflow-hidden bg-gradient-to-br from-red-50/80 via-pink-50/60 to-orange-50/40 rounded-2xl border border-red-100/50 p-6">
+        <div className="absolute inset-0 bg-gradient-to-r from-red-500/5 to-pink-500/5"></div>
+        <div className="relative">
+          <div className="flex items-start gap-4 mb-4">
+            <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <div className="text-red-600 text-lg">⚠️</div>
+            </div>
+            <div>
+              <h3 className="font-semibold text-red-900 mb-2">Think backwards - what could go wrong?</h3>
+              <p className="text-sm text-red-800 leading-relaxed">
+                Let's identify potential obstacles that could prevent you from achieving: <span className="font-medium">{goal}</span>
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-6">
         <div className="flex justify-between items-center">
-          <h4 className="font-medium text-gray-700">Potential failure points:</h4>
+          <h4 className="text-lg font-medium text-gray-900">Potential failure points</h4>
           <Button
             onClick={generateFailures}
             disabled={isGenerating}
             variant="outline"
             size="sm"
-            className="text-xs bg-red-50 border-red-200 text-red-700 hover:bg-red-100"
+            className="bg-white border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300 rounded-xl transition-all"
           >
             {isGenerating ? (
               <>
-                <Loader2 size={12} className="mr-1 animate-spin" />
+                <Loader2 size={14} className="mr-2 animate-spin" />
                 Generating...
               </>
             ) : (
-              'Generate Ideas'
+              <>
+                <Lightbulb size={14} className="mr-2" />
+                Generate Ideas
+              </>
             )}
           </Button>
         </div>
 
-        {failures.map((failure, index) => (
-          <div key={index} className="space-y-2">
-            <label className="text-sm text-gray-600 font-medium">
-              Failure point {index + 1}:
-            </label>
-            <Textarea
-              value={failure}
-              onChange={(e) => handleFailureChange(index, e.target.value)}
-              placeholder={`What could cause you to fail at ${goal}?`}
-              className="min-h-[80px] bg-red-50/50 border-red-200 focus:border-red-300 rounded-xl resize-none"
-              rows={3}
-            />
-          </div>
-        ))}
+        <div className="space-y-4">
+          {failures.map((failure, index) => (
+            <div key={index} className="space-y-3">
+              <label className="text-sm font-medium text-gray-700">
+                Failure point {index + 1}
+              </label>
+              <Textarea
+                value={failure}
+                onChange={(e) => handleFailureChange(index, e.target.value)}
+                placeholder={`What could prevent you from achieving ${goal}?`}
+                className="min-h-[100px] bg-white border-gray-200 focus:border-red-300 focus:ring-red-300/20 rounded-xl resize-none transition-all shadow-sm"
+                rows={3}
+              />
+            </div>
+          ))}
+        </div>
       </div>
 
-      <div className="flex gap-3 pt-4">
-        <Button
-          onClick={handleSubmit}
-          className="flex-1 bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white rounded-xl py-3 shadow-lg"
-        >
-          Continue to Success Planning
-          <ArrowRight size={16} className="ml-2" />
-        </Button>
-      </div>
+      <Button
+        onClick={handleSubmit}
+        className="w-full bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white rounded-2xl py-6 h-auto shadow-lg shadow-red-500/25 transition-all group"
+      >
+        Continue to Success Planning
+        <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
+      </Button>
     </div>
   );
 };

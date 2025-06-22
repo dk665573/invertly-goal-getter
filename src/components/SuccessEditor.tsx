@@ -1,7 +1,8 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowRight, Loader2, Edit3 } from 'lucide-react';
+import { ArrowRight, Loader2, Edit3, CheckCircle } from 'lucide-react';
 
 interface SuccessEditorProps {
   goal: string;
@@ -30,7 +31,6 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
     setIsGenerating(true);
     
     if (testMode) {
-      // Test mode: Use predefined successes
       const testSuccesses = [
         "Create and stick to a structured daily schedule with dedicated work blocks",
         "Use website blockers and put phone in airplane mode during focus sessions",
@@ -68,7 +68,6 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
       }
     } catch (error) {
       console.error('Error generating successes:', error);
-      // Keep the empty successes for manual entry
     } finally {
       setIsGenerating(false);
     }
@@ -84,64 +83,79 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
   };
 
   return (
-    <div className="space-y-6">
-      <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-2xl border border-green-100">
-        <h3 className="font-semibold text-gray-800 mb-2">Your action plan for success</h3>
-        <p className="text-sm text-gray-600">
-          Based on your potential failure points, here are specific actions to help you achieve: <strong>{goal}</strong>
-        </p>
+    <div className="space-y-8">
+      <div className="relative overflow-hidden bg-gradient-to-br from-green-50/80 via-emerald-50/60 to-teal-50/40 rounded-2xl border border-green-100/50 p-6">
+        <div className="absolute inset-0 bg-gradient-to-r from-green-500/5 to-emerald-500/5"></div>
+        <div className="relative">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <CheckCircle size={20} className="text-green-600" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-green-900 mb-2">Your personalized action plan</h3>
+              <p className="text-sm text-green-800 leading-relaxed">
+                Based on your potential obstacles, here are specific strategies to help you achieve: <span className="font-medium">{goal}</span>
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {isGenerating ? (
-        <div className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <Loader2 size={32} className="animate-spin text-green-500 mx-auto mb-4" />
-            <p className="text-gray-600">Generating your success plan...</p>
+        <div className="flex items-center justify-center py-16">
+          <div className="text-center space-y-4">
+            <div className="relative">
+              <div className="w-12 h-12 border-4 border-green-200 rounded-full animate-spin border-t-green-500 mx-auto"></div>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-lg font-medium text-gray-900">Crafting your success plan</h3>
+              <p className="text-sm text-gray-600">Analyzing your obstacles and creating actionable strategies...</p>
+            </div>
           </div>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="flex justify-between items-center">
-            <h4 className="font-medium text-gray-700">Success actions:</h4>
+            <h4 className="text-lg font-medium text-gray-900">Success strategies</h4>
             <Button
               onClick={generateSuccesses}
               disabled={isGenerating}
               variant="outline"
               size="sm"
-              className="text-xs bg-green-50 border-green-200 text-green-700 hover:bg-green-100"
+              className="bg-white border-green-200 text-green-700 hover:bg-green-50 hover:border-green-300 rounded-xl transition-all"
             >
-              <Edit3 size={12} className="mr-1" />
+              <Edit3 size={14} className="mr-2" />
               Regenerate
             </Button>
           </div>
 
-          {successes.map((success, index) => (
-            <div key={index} className="space-y-2">
-              <label className="text-sm text-gray-600 font-medium">
-                Action {index + 1}:
-              </label>
-              <Textarea
-                value={success}
-                onChange={(e) => handleSuccessChange(index, e.target.value)}
-                placeholder={`Specific action to avoid failure point ${index + 1}...`}
-                className="min-h-[80px] bg-green-50/50 border-green-200 focus:border-green-300 rounded-xl resize-none"
-                rows={3}
-              />
-            </div>
-          ))}
+          <div className="space-y-4">
+            {successes.map((success, index) => (
+              <div key={index} className="space-y-3">
+                <label className="text-sm font-medium text-gray-700">
+                  Strategy {index + 1}
+                </label>
+                <Textarea
+                  value={success}
+                  onChange={(e) => handleSuccessChange(index, e.target.value)}
+                  placeholder={`Specific action to overcome obstacle ${index + 1}...`}
+                  className="min-h-[100px] bg-white border-gray-200 focus:border-green-300 focus:ring-green-300/20 rounded-xl resize-none transition-all shadow-sm"
+                  rows={3}
+                />
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
-      <div className="flex gap-3 pt-4">
-        <Button
-          onClick={handleSubmit}
-          disabled={isGenerating}
-          className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white rounded-xl py-3 shadow-lg"
-        >
-          Generate Habits
-          <ArrowRight size={16} className="ml-2" />
-        </Button>
-      </div>
+      <Button
+        onClick={handleSubmit}
+        disabled={isGenerating}
+        className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-2xl py-6 h-auto shadow-lg shadow-green-500/25 transition-all group"
+      >
+        Generate Daily Habits
+        <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
+      </Button>
     </div>
   );
 };

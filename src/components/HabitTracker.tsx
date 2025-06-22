@@ -66,10 +66,15 @@ const HabitTracker = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-12">
-        <div className="text-center space-y-4">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
-          <p className="text-gray-600">Loading your habits...</p>
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center space-y-6">
+          <div className="relative">
+            <div className="w-12 h-12 border-4 border-gray-200 rounded-full animate-spin border-t-blue-500 mx-auto"></div>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-lg font-medium text-gray-900">Loading your habits</h3>
+            <p className="text-sm text-gray-500">Just a moment...</p>
+          </div>
         </div>
       </div>
     );
@@ -77,37 +82,58 @@ const HabitTracker = () => {
 
   if (habits.length === 0) {
     return (
-      <div className="text-center py-12 space-y-4">
-        <div className="text-4xl mb-4">🎯</div>
-        <h3 className="text-xl font-semibold text-gray-800">No Habits Yet</h3>
-        <p className="text-gray-600 max-w-md mx-auto">
-          Create some goals first, and we'll help you generate habits to achieve them!
-        </p>
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="text-center space-y-6 max-w-md">
+          <div className="w-16 h-16 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl flex items-center justify-center mx-auto">
+            <div className="text-2xl">🎯</div>
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-xl font-semibold text-gray-900">No habits yet</h3>
+            <p className="text-gray-600 leading-relaxed">
+              Create some goals first, and we'll help you generate personalized habits to achieve them.
+            </p>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-3xl border border-green-100">
-        <h2 className="text-2xl font-semibold text-gray-800 mb-2">🏆 Your Daily Habits</h2>
-        <p className="text-sm text-gray-600">
-          Track your daily progress and build lasting habits. Consistency is key!
-        </p>
+    <div className="space-y-8">
+      <div className="relative overflow-hidden bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/40 rounded-3xl border border-gray-100/50 backdrop-blur-sm">
+        <div className="absolute inset-0 bg-grid-gray-100/50 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]"></div>
+        <div className="relative p-8">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/25">
+              <div className="text-white text-xl">🏆</div>
+            </div>
+            <div className="flex-1">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Daily Habits</h2>
+              <p className="text-gray-600 leading-relaxed">
+                Build consistency through small daily actions. Every completion brings you closer to your goals.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="grid gap-4">
-        {habits.map((habit) => (
-          <HabitCard
+      <div className="space-y-4">
+        {habits.map((habit, index) => (
+          <div 
             key={habit.id}
-            habit={habit}
-            isCompleted={isHabitCompletedToday(habit.id)}
-            isCompleting={completingHabit === habit.id}
-            streakCount={getStreakCount(habit.id)}
-            onToggleCompletion={toggleHabitCompletion}
-            onUpdateHabit={updateHabit}
-            onDeleteHabit={deleteHabit}
-          />
+            className="animate-fade-in"
+            style={{ animationDelay: `${index * 100}ms` }}
+          >
+            <HabitCard
+              habit={habit}
+              isCompleted={isHabitCompletedToday(habit.id)}
+              isCompleting={completingHabit === habit.id}
+              streakCount={getStreakCount(habit.id)}
+              onToggleCompletion={toggleHabitCompletion}
+              onUpdateHabit={updateHabit}
+              onDeleteHabit={deleteHabit}
+            />
+          </div>
         ))}
       </div>
     </div>
