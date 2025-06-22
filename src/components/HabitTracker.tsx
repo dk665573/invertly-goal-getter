@@ -48,7 +48,8 @@ const HabitTracker = () => {
 
   const loadHabits = async () => {
     try {
-      const { data, error } = await supabase
+      // Use type assertion to work around missing types
+      const { data, error } = await (supabase as any)
         .from('habits')
         .select('*')
         .order('created_at', { ascending: false });
@@ -68,7 +69,8 @@ const HabitTracker = () => {
 
   const loadCompletions = async () => {
     try {
-      const { data, error } = await supabase
+      // Use type assertion to work around missing types
+      const { data, error } = await (supabase as any)
         .from('habit_completions')
         .select('*')
         .gte('completed_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
@@ -93,7 +95,7 @@ const HabitTracker = () => {
 
     if (existingCompletion) {
       // Remove completion
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('habit_completions')
         .delete()
         .eq('id', existingCompletion.id);
@@ -103,7 +105,7 @@ const HabitTracker = () => {
       }
     } else {
       // Add completion
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('habit_completions')
         .insert({ habit_id: habitId })
         .select();
@@ -115,7 +117,7 @@ const HabitTracker = () => {
   };
 
   const updateHabit = async (habitId: string, updates: Partial<Habit>) => {
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('habits')
       .update(updates)
       .eq('id', habitId);
@@ -129,7 +131,7 @@ const HabitTracker = () => {
   };
 
   const deleteHabit = async (habitId: string) => {
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('habits')
       .delete()
       .eq('id', habitId);

@@ -72,7 +72,8 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
         is_active: true
       }));
 
-      const { error } = await supabase
+      // Use type assertion to work around missing types
+      const { error } = await (supabase as any)
         .from('habits')
         .insert(habitsToInsert);
 

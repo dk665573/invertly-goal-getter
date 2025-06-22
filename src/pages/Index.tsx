@@ -45,7 +45,8 @@ const Index = () => {
 
   const loadHabitCount = async () => {
     try {
-      const { count } = await supabase
+      // Use type assertion to work around missing types
+      const { count } = await (supabase as any)
         .from('habits')
         .select('*', { count: 'exact', head: true });
       
