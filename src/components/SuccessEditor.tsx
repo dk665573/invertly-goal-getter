@@ -54,6 +54,7 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBoZmJjZnJrZGZqa2FlbmVlYnlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA1NDU4MDQsImV4cCI6MjA2NjEyMTgwNH0.YqcCVARFFB5ojgAmifRbHPJWiZyll0RvgIUJ4SuzLf4'}`,
         },
         body: JSON.stringify({ 
           goal,
@@ -62,7 +63,6 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
       });
 
       console.log('Response status:', response.status);
-      console.log('Response ok:', response.ok);
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -118,7 +118,7 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
           <div>
             <h3 className="font-semibold text-green-900 mb-2">Your personalized action plan</h3>
             <p className="text-sm text-green-800 leading-relaxed">
-              Based on your potential obstacles, here are specific strategies to help you achieve: <span className="font-medium">{goal}</span>
+              Based on your potential obstacles, here are specific actions to help you achieve: <span className="font-medium">{goal}</span>
             </p>
           </div>
         </div>
@@ -132,14 +132,14 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
             </div>
             <div className="space-y-2">
               <h3 className="text-lg font-medium text-gray-900">Crafting your success plan</h3>
-              <p className="text-sm text-gray-600">Analyzing your obstacles and creating actionable strategies...</p>
+              <p className="text-sm text-gray-600">Analyzing your obstacles and creating actionable solutions...</p>
             </div>
           </div>
         </div>
       ) : (
         <div className="space-y-6">
           <div className="flex justify-between items-center">
-            <h4 className="text-lg font-medium text-gray-900">Success strategies</h4>
+            <h4 className="text-lg font-medium text-gray-900">Success actions</h4>
             <Button
               onClick={generateSuccesses}
               disabled={isGenerating}
@@ -156,7 +156,7 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
             {successes.map((success, index) => (
               <div key={index} className="space-y-3">
                 <label className="text-sm font-medium text-gray-700">
-                  Strategy {index + 1}
+                  Action {index + 1}
                 </label>
                 <Textarea
                   value={success}

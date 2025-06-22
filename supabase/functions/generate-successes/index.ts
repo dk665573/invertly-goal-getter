@@ -54,11 +54,13 @@ serve(async (req) => {
       prompt = `Given the goal: "${goal}" and these specific failure scenarios:
 ${failuresList.map((failure: string, index: number) => `${index + 1}. ${failure}`).join('\n')}
 
-For each failure scenario, generate a specific, actionable success strategy that directly addresses and overcomes that particular failure. Each success action should be:
-- Concrete and implementable
-- Directly targeted at the root cause of the failure
-- Actionable (starts with a verb)
-- Specific to the context of the goal
+For each failure scenario, generate a specific, actionable success strategy that is the OPPOSITE and ANTIDOTE to that particular failure. Each success action should:
+- Directly counter and solve the specific failure mentioned
+- Be concrete and implementable
+- Start with an action verb
+- Be specific to achieving the goal: "${goal}"
+
+IMPORTANT: Generate strategies that are the direct opposite of each failure, not just generic advice.
 
 Return exactly 5 success actions, one per line, without numbering or bullet points.`
     } else {
@@ -101,7 +103,20 @@ Return exactly 5 success strategies, one per line, without numbering or bullet p
       console.error('OpenAI error response:', errorText)
       
       const fallbackSuccesses = failuresList.length > 0 ? 
-        failuresList.map((failure: string) => `Create specific action plan to overcome: ${failure}`) :
+        failuresList.map((failure: string, index: number) => {
+          // Create opposites for common failure patterns
+          if (failure.toLowerCase().includes('routine') || failure.toLowerCase().includes('planning')) {
+            return `Establish a structured daily routine with specific time blocks for ${goal}`
+          } else if (failure.toLowerCase().includes('distract')) {
+            return `Create distraction-free environment and use focus techniques for ${goal}`
+          } else if (failure.toLowerCase().includes('track') || failure.toLowerCase().includes('progress')) {
+            return `Set up detailed progress tracking and weekly reviews for ${goal}`
+          } else if (failure.toLowerCase().includes('procrastinat')) {
+            return `Break ${goal} into immediate actionable steps and start with the smallest one`
+          } else {
+            return `Develop specific strategy to counter: ${failure}`
+          }
+        }) :
         [
           `Set up structured daily routine for achieving: ${goal}`,
           `Establish accountability system for: ${goal}`,
@@ -122,7 +137,19 @@ Return exactly 5 success strategies, one per line, without numbering or bullet p
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
       console.error('Invalid OpenAI response structure')
       const fallbackSuccesses = failuresList.length > 0 ? 
-        failuresList.map((failure: string) => `Create specific action plan to overcome: ${failure}`) :
+        failuresList.map((failure: string, index: number) => {
+          if (failure.toLowerCase().includes('routine') || failure.toLowerCase().includes('planning')) {
+            return `Establish a structured daily routine with specific time blocks for ${goal}`
+          } else if (failure.toLowerCase().includes('distract')) {
+            return `Create distraction-free environment and use focus techniques for ${goal}`
+          } else if (failure.toLowerCase().includes('track') || failure.toLowerCase().includes('progress')) {
+            return `Set up detailed progress tracking and weekly reviews for ${goal}`
+          } else if (failure.toLowerCase().includes('procrastinat')) {
+            return `Break ${goal} into immediate actionable steps and start with the smallest one`
+          } else {
+            return `Develop specific strategy to counter: ${failure}`
+          }
+        }) :
         [
           `Set up structured daily routine for achieving: ${goal}`,
           `Establish accountability system for: ${goal}`, 

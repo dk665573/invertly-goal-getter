@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowRight, ArrowLeft, Loader2, Lightbulb } from 'lucide-react';
+import { ArrowRight, Loader2 } from 'lucide-react';
 
 interface FailureInputProps {
   goal: string;
@@ -13,6 +13,13 @@ interface FailureInputProps {
 const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) => {
   const [failures, setFailures] = useState<string[]>(['', '', '', '', '']);
   const [isGenerating, setIsGenerating] = useState(false);
+
+  // Auto-generate failures when component mounts or goal changes
+  useEffect(() => {
+    if (goal && goal.trim() !== '') {
+      generateFailures();
+    }
+  }, [goal]);
 
   const handleFailureChange = (index: number, value: string) => {
     const newFailures = [...failures];
@@ -25,11 +32,11 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
     
     if (testMode) {
       const testFailures = [
-        "Lack of consistent daily routine and planning",
-        "Getting distracted by social media and entertainment",
-        "Not having clear milestones and accountability measures",
-        "Procrastinating on important but difficult tasks",
-        "Insufficient knowledge or skills in the required area"
+        `Lack of consistent daily routine for achieving: ${goal}`,
+        `Getting distracted from focus on: ${goal}`,
+        `Not tracking progress properly toward: ${goal}`,
+        `Procrastinating on important tasks for: ${goal}`,
+        `Insufficient preparation and planning for: ${goal}`
       ];
       
       setTimeout(() => {
@@ -46,12 +53,12 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBoZmJjZnJrZGZqa2FlbmVlYnlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA1NDU4MDQsImV4cCI6MjA2NjEyMTgwNH0.YqcCVARFFB5ojgAmifRbHPJWiZyll0RvgIUJ4SuzLf4'}`,
         },
         body: JSON.stringify({ goal }),
       });
 
       console.log('Response status:', response.status);
-      console.log('Response ok:', response.ok);
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -70,13 +77,13 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
       }
     } catch (error) {
       console.error('Error generating failures:', error);
-      // Fallback to some default failures
+      // Fallback failures
       setFailures([
-        "Lack of consistent daily routine and planning",
-        "Getting distracted by competing priorities",
-        "Not having clear milestones and progress tracking",
-        "Procrastinating on difficult or uncomfortable tasks",
-        "Insufficient preparation and skill development"
+        `Lack of consistent daily routine for achieving: ${goal}`,
+        `Getting distracted from focus on: ${goal}`,
+        `Not tracking progress properly toward: ${goal}`,
+        `Procrastinating on important tasks for: ${goal}`,
+        `Insufficient preparation and planning for: ${goal}`
       ]);
     } finally {
       setIsGenerating(false);
@@ -91,6 +98,38 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
     }
     onSubmit(failures);
   };
+
+  if (isGenerating) {
+    return (
+      <div className="space-y-8">
+        <div className="relative overflow-hidden bg-red-50 rounded-2xl border border-red-100 p-6">
+          <div className="flex items-start gap-4 mb-4">
+            <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <div className="text-red-600 text-lg">⚠️</div>
+            </div>
+            <div>
+              <h3 className="font-semibold text-red-900 mb-2">Think backwards - what could go wrong?</h3>
+              <p className="text-sm text-red-800 leading-relaxed">
+                Let's identify potential obstacles that could prevent you from achieving: <span className="font-medium">{goal}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-center py-16">
+          <div className="text-center space-y-4">
+            <div className="relative">
+              <div className="w-12 h-12 border-4 border-red-200 rounded-full animate-spin border-t-red-500 mx-auto"></div>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-lg font-medium text-gray-900">Analyzing potential obstacles...</h3>
+              <p className="text-sm text-gray-600">Finding what could prevent your success</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -109,28 +148,7 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
       </div>
 
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h4 className="text-lg font-medium text-gray-900">Potential failure points</h4>
-          <Button
-            onClick={generateFailures}
-            disabled={isGenerating}
-            variant="outline"
-            size="sm"
-            className="bg-white border-red-200 text-red-700 hover:bg-red-50 hover:border-red-300 rounded-xl transition-all"
-          >
-            {isGenerating ? (
-              <>
-                <Loader2 size={14} className="mr-2 animate-spin" />
-                Generating...
-              </>
-            ) : (
-              <>
-                <Lightbulb size={14} className="mr-2" />
-                Generate Ideas
-              </>
-            )}
-          </Button>
-        </div>
+        <h4 className="text-lg font-medium text-gray-900">Potential failure points</h4>
 
         <div className="space-y-4">
           {failures.map((failure, index) => (

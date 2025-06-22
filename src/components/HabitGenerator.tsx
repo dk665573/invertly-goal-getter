@@ -100,6 +100,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
+                'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBoZmJjZnJrZGZqa2FlbmVlYnlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA1NDU4MDQsImV4cCI6MjA2NjEyMTgwNH0.YqcCVARFFB5ojgAmifRbHPJWiZyll0RvgIUJ4SuzLf4'}`,
               },
               body: JSON.stringify({ successItem: success }),
             });
@@ -235,14 +236,30 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
   if (isGenerating) {
     return (
-      <div className="flex items-center justify-center py-16">
-        <div className="text-center space-y-4">
-          <div className="relative">
-            <div className="w-12 h-12 border-4 border-green-200 rounded-full animate-spin border-t-green-500 mx-auto"></div>
+      <div className="space-y-8">
+        <div className="relative overflow-hidden bg-green-50 rounded-2xl border border-green-100 p-6">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <div className="text-green-600 text-lg">🎯</div>
+            </div>
+            <div>
+              <h3 className="font-semibold text-green-900 mb-2">Building your habit plan</h3>
+              <p className="text-sm text-green-800 leading-relaxed">
+                Creating personalized daily habits from your success actions
+              </p>
+            </div>
           </div>
-          <div className="space-y-2">
-            <h3 className="text-lg font-medium text-gray-900">Generating personalized habits...</h3>
-            <p className="text-sm text-gray-600">Creating actionable daily practices for your success</p>
+        </div>
+
+        <div className="flex items-center justify-center py-16">
+          <div className="text-center space-y-4">
+            <div className="relative">
+              <div className="w-12 h-12 border-4 border-green-200 rounded-full animate-spin border-t-green-500 mx-auto"></div>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-lg font-medium text-gray-900">Generating personalized habits...</h3>
+              <p className="text-sm text-gray-600">Creating actionable daily practices for your success</p>
+            </div>
           </div>
         </div>
       </div>
@@ -250,10 +267,24 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <div className="relative overflow-hidden bg-green-50 rounded-2xl border border-green-100 p-6">
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+            <div className="text-green-600 text-lg">🎯</div>
+          </div>
+          <div>
+            <h3 className="font-semibold text-green-900 mb-2">Your personalized habits</h3>
+            <p className="text-sm text-green-800 leading-relaxed">
+              Select and customize the habits you'd like to track daily
+            </p>
+          </div>
+        </div>
+      </div>
+
       <div className="space-y-4">
         {habits.map((habit, index) => (
-          <Card key={index} className="bg-white border border-gray-200 shadow-sm rounded-xl">
+          <Card key={index} className="bg-white border border-gray-200 shadow-sm rounded-2xl">
             <CardContent className="p-6">
               <div className="flex items-start gap-4">
                 <Checkbox
@@ -313,7 +344,9 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                       </div>
 
                       <div>
-                        <Select value={habit.notificationTime} onValueChange={(value) => updateHabit(index, 'notificationTime', value)}>
+                        <Select value={habit.not
+
+ificationTime} onValueChange={(value) => updateHabit(index, 'notificationTime', value)}>
                           <SelectTrigger className="h-10 bg-white border-gray-200 rounded-xl">
                             <Clock className="mr-2 h-4 w-4 flex-shrink-0" />
                             <SelectValue />
@@ -337,9 +370,16 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       <Button 
         onClick={saveHabits}
         disabled={isSaving || !habits.some(h => h.selected)}
-        className="w-full bg-green-600 hover:bg-green-700 text-white rounded-xl py-6 h-auto shadow-sm transition-all"
+        className="w-full bg-green-600 hover:bg-green-700 text-white rounded-2xl py-6 h-auto shadow-lg transition-all"
       >
-        {isSaving ? 'Saving Habits...' : `Save ${habits.filter(h => h.selected).length} Habits`}
+        {isSaving ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Saving Habits...
+          </>
+        ) : (
+          `Save ${habits.filter(h => h.selected).length} Habits`
+        )}
       </Button>
     </div>
   );
