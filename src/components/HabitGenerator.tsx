@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -91,7 +90,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           // Test mode: Generate simple habits
           const testHabits = [
             {
-              title: `Daily: ${success.substring(0, 30)}...`,
+              title: `Daily: ${success.substring(0, 30)}${success.length > 30 ? '...' : ''}`,
               description: `Practice this daily: ${success}`,
               selected: true,
               frequency: 'daily' as const,
@@ -99,7 +98,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               startDate: new Date()
             },
             {
-              title: `Weekly review: ${success.substring(0, 25)}...`,
+              title: `Weekly review: ${success.substring(0, 25)}${success.length > 25 ? '...' : ''}`,
               description: `Weekly review of progress on: ${success}`,
               selected: true,
               frequency: 'weekly' as const,
@@ -171,19 +170,26 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
   };
 
   const saveHabits = async () => {
+    const selectedHabits = habits.filter(habit => habit.selected);
+    
+    if (selectedHabits.length === 0) {
+      return;
+    }
+
+    // In test mode, skip authentication and just complete
+    if (testMode) {
+      console.log('Test mode: Habits saved locally', selectedHabits);
+      onComplete();
+      return;
+    }
+
+    // Check if save attempt is allowed (for auth/paywall)
     if (onSaveAttempt && !onSaveAttempt()) {
       return;
     }
 
     setIsSaving(true);
     try {
-      const selectedHabits = habits.filter(habit => habit.selected);
-      
-      if (selectedHabits.length === 0) {
-        setIsSaving(false);
-        return;
-      }
-
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError || !session?.user) {
@@ -242,6 +248,9 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         <div className="flex items-center gap-2 mb-2">
           <Lightbulb className="w-5 h-5 text-blue-600" />
           <h3 className="font-semibold text-gray-800">AI-Generated Habits</h3>
+          {testMode && (
+            <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">TEST MODE</span>
+          )}
         </div>
         <p className="text-sm text-gray-600">
           Specific habits generated from your success actions using AI. Each habit is designed to help you achieve your goals.
@@ -261,8 +270,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 
                 <div className="flex-1 space-y-3 min-w-0">
                   <div>
-                    <h4 className="font-medium text-gray-800 text-sm break-words">{habit.title}</h4>
-                    <p className="text-xs text-gray-600 mt-1 break-words whitespace-pre-wrap">{habit.description}</p>
+                    <h4 className="font-medium text-gray-800 text-sm leading-tight">{habit.title}</h4>
+                    <p className="text-xs text-gray-600 mt-1 leading-relaxed whitespace-pre-wrap">{habit.description}</p>
                   </div>
 
                   {habit.selected && (

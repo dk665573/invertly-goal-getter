@@ -253,6 +253,11 @@ const Index = () => {
   };
 
   const handleHabitSaveAttempt = () => {
+    // In test mode, skip auth and paywall
+    if (testMode) {
+      return true;
+    }
+    
     if (!user) {
       setPendingHabitSave(true);
       setShowAuthModal(true);
@@ -265,6 +270,10 @@ const Index = () => {
 
   const handlePaywallClose = () => {
     setShowPaywall(false);
+    // In test mode, allow bypassing paywall
+    if (testMode) {
+      return true;
+    }
     return true;
   };
 

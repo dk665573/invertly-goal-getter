@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -224,7 +223,7 @@ const HabitTracker = () => {
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-3xl border border-green-100">
-        <h2 className="text-2xl font-semibold text-gray-800 mb-2">🏆 Habit Tracker</h2>
+        <h2 className="text-2xl font-semibold text-gray-800 mb-2">🏆 Your Daily Habits</h2>
         <p className="text-sm text-gray-600">
           Track your daily progress and build lasting habits. Consistency is key!
         </p>
@@ -243,17 +242,17 @@ const HabitTracker = () => {
                   />
                   
                   <div className="flex-1 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-medium text-gray-800 break-words">{habit.title}</h4>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full">
+                    <div className="flex items-start justify-between gap-4">
+                      <h4 className="font-medium text-gray-800 leading-tight">{habit.title}</h4>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full whitespace-nowrap">
                           🔥 {getStreakCount(habit.id)} day streak
                         </span>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => setEditingHabit(editingHabit === habit.id ? null : habit.id)}
-                          className="p-1 h-8 w-8"
+                          className="p-1 h-8 w-8 flex-shrink-0"
                         >
                           <Settings size={14} />
                         </Button>
@@ -261,17 +260,17 @@ const HabitTracker = () => {
                     </div>
                     
                     {habit.description && (
-                      <p className="text-sm text-gray-600 break-words whitespace-pre-wrap">{habit.description}</p>
+                      <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">{habit.description}</p>
                     )}
                     
                     <div className="flex items-center gap-4 text-xs text-gray-500">
                       <div className="flex items-center gap-1">
                         <Calendar size={12} />
-                        {habit.frequency}
+                        <span>{habit.frequency}</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <Clock size={12} />
-                        {formatTime12Hour(habit.notification_time.slice(0, -3))}
+                        <span>{formatTime12Hour(habit.notification_time.slice(0, -3))}</span>
                       </div>
                     </div>
 
