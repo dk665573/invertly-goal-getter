@@ -326,10 +326,10 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 <Sparkles className="w-6 h-6 text-white" />
               </div>
               <div>
-                <CardTitle className="text-2xl font-bold">
+                <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
                   Building Your Habits
                 </CardTitle>
-                <p className="mt-1">
+                <p className="text-gray-600 dark:text-gray-300 mt-1">
                   Creating personalized daily habits from your ways to succeed
                 </p>
               </div>
@@ -344,8 +344,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 </div>
               </div>
               <div className="space-y-2">
-                <h3 className="text-xl font-semibold">Generating personalized habits...</h3>
-                <p>Creating actionable daily practices for your success</p>
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Generating personalized habits...</h3>
+                <p className="text-gray-600 dark:text-gray-300">Creating actionable daily practices for your success</p>
               </div>
             </div>
           </CardContent>
@@ -363,10 +363,10 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               <CheckCircle2 className="w-6 h-6 text-white" />
             </div>
             <div>
-              <CardTitle className="text-2xl font-bold">
+              <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
                 Your Personalized Habits
               </CardTitle>
-              <p className="mt-1">
+              <p className="text-gray-600 dark:text-gray-300 mt-1">
                 Select habits to track daily
               </p>
             </div>
@@ -377,14 +377,14 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       {habits.length === 0 && !showCustomForm && (
         <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
           <CardContent className="p-12 text-center">
-            <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <Target className="text-xl text-violet-600" />
+            <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-200 dark:from-violet-900/30 dark:to-purple-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Target className="text-xl text-violet-600 dark:text-violet-400" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">No habits generated</h3>
-            <p className="mb-6">Start by creating your own habit to track your progress</p>
+            <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">No habits generated</h3>
+            <p className="mb-6 text-gray-600 dark:text-gray-300">Start by creating your own habit to track your progress</p>
             <Button
               onClick={() => setShowCustomForm(true)}
-              className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 rounded-xl px-6 py-3"
+              className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl px-6 py-3"
             >
               <Plus className="w-4 h-4 mr-2" />
               Create Your First Habit
@@ -406,7 +406,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 
                 <div className="flex-1 space-y-4 min-w-0">
                   <div className="flex items-start justify-between">
-                    <p className="text-base font-medium leading-relaxed break-words flex-1">
+                    <p className="text-base font-medium leading-relaxed break-words flex-1 text-gray-900 dark:text-gray-100">
                       {habit.title}
                     </p>
                     {habit.isCustom && (
@@ -414,7 +414,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                         variant="ghost"
                         size="sm"
                         onClick={() => removeHabit(index)}
-                        className="text-gray-400 hover:text-red-500 ml-2"
+                        className="text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 ml-2"
                       >
                         <X className="w-4 h-4" />
                       </Button>
@@ -424,8 +424,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                   {habit.selected && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                       <div>
+                        <label className="text-sm font-medium mb-2 block text-gray-700 dark:text-gray-300">
+                          Frequency
+                        </label>
                         <Select value={habit.frequency} onValueChange={(value) => updateHabit(index, 'frequency', value)}>
-                          <SelectTrigger className="h-11 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl shadow-sm">
+                          <SelectTrigger className="h-11 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl shadow-sm text-gray-900 dark:text-gray-100">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -438,12 +441,15 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                       </div>
 
                       <div>
+                        <label className="text-sm font-medium mb-2 block text-gray-700 dark:text-gray-300">
+                          Start Date
+                        </label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button
                               variant="outline"
                               className={cn(
-                                "h-11 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl justify-start text-left font-normal w-full shadow-sm",
+                                "h-11 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl justify-start text-left font-normal w-full shadow-sm text-gray-900 dark:text-gray-100",
                                 !habit.startDate && "text-muted-foreground"
                               )}
                             >
@@ -465,8 +471,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                       </div>
 
                       <div>
+                        <label className="text-sm font-medium mb-2 block text-gray-700 dark:text-gray-300">
+                          Time
+                        </label>
                         <Select value={habit.notificationTime} onValueChange={(value) => updateHabit(index, 'notificationTime', value)}>
-                          <SelectTrigger className="h-11 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl shadow-sm">
+                          <SelectTrigger className="h-11 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl shadow-sm text-gray-900 dark:text-gray-100">
                             <Clock className="mr-2 h-4 w-4 flex-shrink-0" />
                             <SelectValue />
                           </SelectTrigger>
@@ -491,7 +500,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold">Create Your Own Habit</h3>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Create Your Own Habit</h3>
               <Button
                 variant="ghost"
                 size="sm"
@@ -504,23 +513,23 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
             
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium mb-2 block">Habit Title</label>
+                <label className="text-sm font-medium mb-2 block text-gray-700 dark:text-gray-300">Habit Title</label>
                 <Input
                   value={customHabit.title}
                   onChange={(e) => setCustomHabit(prev => ({ ...prev, title: e.target.value }))}
                   placeholder="Enter habit title"
-                  className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                  className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Frequency</label>
+                  <label className="text-sm font-medium mb-2 block text-gray-700 dark:text-gray-300">Frequency</label>
                   <Select 
                     value={customHabit.frequency} 
                     onValueChange={(value) => setCustomHabit(prev => ({ ...prev, frequency: value as any }))}
                   >
-                    <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl">
+                    <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-gray-100">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -533,13 +542,13 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Start Date</label>
+                  <label className="text-sm font-medium mb-2 block text-gray-700 dark:text-gray-300">Start Date</label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
                         className={cn(
-                          "h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl justify-start text-left font-normal w-full",
+                          "h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl justify-start text-left font-normal w-full text-gray-900 dark:text-gray-100",
                           !customHabit.startDate && "text-muted-foreground"
                         )}
                       >
@@ -559,12 +568,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Time</label>
+                  <label className="text-sm font-medium mb-2 block text-gray-700 dark:text-gray-300">Time</label>
                   <Select 
                     value={customHabit.notificationTime} 
                     onValueChange={(value) => setCustomHabit(prev => ({ ...prev, notificationTime: value }))}
                   >
-                    <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl">
+                    <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-gray-100">
                       <Clock className="mr-2 h-4 w-4" />
                       <SelectValue />
                     </SelectTrigger>
@@ -579,10 +588,10 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
             </div>
 
             <div className="flex gap-3 pt-4">
-              <Button onClick={addCustomHabit} className="flex-1 bg-green-600 hover:bg-green-700 rounded-xl">
+              <Button onClick={addCustomHabit} className="flex-1 bg-green-600 hover:bg-green-700 text-white rounded-xl">
                 Add Habit
               </Button>
-              <Button variant="outline" onClick={() => setShowCustomForm(false)} className="flex-1 border-gray-300 dark:border-gray-600 rounded-xl">
+              <Button variant="outline" onClick={() => setShowCustomForm(false)} className="flex-1 border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-gray-100">
                 Cancel
               </Button>
             </div>
@@ -597,7 +606,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
             <Button
               onClick={() => setShowCustomForm(true)}
               variant="outline"
-              className="w-full border-gray-300 dark:border-gray-600 rounded-xl py-3 hover:bg-gray-50 dark:hover:bg-gray-700"
+              className="w-full border-gray-300 dark:border-gray-600 rounded-xl py-3 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-900 dark:text-gray-100"
             >
               <Plus className="w-4 h-4 mr-2" />
               Create Another Habit
@@ -607,7 +616,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           <Button 
             onClick={saveHabits}
             disabled={isSaving || !habits.some(h => h.selected)}
-            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 rounded-2xl py-6 h-auto shadow-xl transition-all"
+            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-2xl py-6 h-auto shadow-xl transition-all"
           >
             {isSaving ? (
               <>
@@ -625,6 +634,120 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       )}
     </div>
   );
+
+  async function saveHabits() {
+    const selectedHabits = habits.filter(habit => habit.selected);
+    
+    if (selectedHabits.length === 0) {
+      toast({
+        title: "No habits selected",
+        description: "Please select at least one habit to save or add a custom habit.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSaving(true);
+    
+    try {
+      console.log('Starting habit save process...');
+      
+      if (testMode) {
+        console.log('Test mode: simulating save success');
+        await new Promise(resolve =>setTimeout(resolve, 1000));
+        toast({
+          title: "Habits saved!",
+          description: `Successfully saved ${selectedHabits.length} habits.`,
+        });
+        onComplete();
+        return;
+      }
+
+      // Check if we need authentication
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session?.user) {
+        console.log('No authenticated user, calling onSaveAttempt');
+        if (onSaveAttempt && !onSaveAttempt()) {
+          setIsSaving(false);
+          return;
+        }
+        
+        // Wait a bit for potential authentication
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Re-check session
+        const { data: { session: newSession } } = await supabase.auth.getSession();
+        if (!newSession?.user) {
+          console.error('Still no authenticated user after onSaveAttempt');
+          toast({
+            title: "Authentication required",
+            description: "Please sign in to save your habits.",
+            variant: "destructive",
+          });
+          setIsSaving(false);
+          return;
+        }
+      }
+
+      // Get the current user session
+      const currentSession = session || (await supabase.auth.getSession()).data.session;
+      if (!currentSession?.user) {
+        console.error('No user session available');
+        toast({
+          title: "Authentication error",
+          description: "Unable to verify user session.",
+          variant: "destructive",
+        });
+        setIsSaving(false);
+        return;
+      }
+
+      const habitsToInsert = selectedHabits.map(habit => ({
+        user_id: currentSession.user.id,
+        title: habit.title,
+        description: habit.title,
+        frequency: habit.frequency,
+        notification_time: convertTo24Hour(habit.notificationTime) + ':00',
+        start_date: habit.startDate.toISOString().split('T')[0],
+        next_due_date: habit.startDate.toISOString().split('T')[0],
+        is_active: true
+      }));
+
+      console.log('Inserting habits to database:', habitsToInsert);
+
+      const { data, error } = await supabase
+        .from('habits')
+        .insert(habitsToInsert)
+        .select();
+
+      if (error) {
+        console.error('Database error saving habits:', error);
+        toast({
+          title: "Save failed",
+          description: `Database error: ${error.message}`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      console.log('Habits saved successfully:', data);
+      toast({
+        title: "Habits saved!",
+        description: `Successfully saved ${selectedHabits.length} habits.`,
+      });
+      onComplete();
+    } catch (error) {
+      console.error('Error saving habits:', error);
+      toast({
+        title: "Save failed",
+        description: "Failed to save habits. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  }
 };
 
 export default HabitGenerator;

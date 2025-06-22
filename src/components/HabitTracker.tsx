@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -175,13 +176,13 @@ const HabitTracker = () => {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center space-y-4 max-w-md">
-          <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-200 rounded-2xl flex items-center justify-center mx-auto">
-            <Target className="text-xl text-violet-600" />
+          <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-200 dark:from-violet-900/30 dark:to-purple-900/30 rounded-2xl flex items-center justify-center mx-auto">
+            <Target className="text-xl text-violet-600 dark:text-violet-400" />
           </div>
-          <p className="text-slate-600 dark:text-slate-400 text-lg font-medium">
+          <p className="text-slate-600 dark:text-slate-300 text-lg font-medium">
             No habits yet
           </p>
-          <p className="text-slate-500 dark:text-slate-500 text-sm">
+          <p className="text-slate-500 dark:text-slate-400 text-sm">
             Create some goals first to generate personalized habits, or add custom habits below
           </p>
           <Button
@@ -246,6 +247,48 @@ const HabitTracker = () => {
       </div>
     </div>
   );
+
+  async function loadCompletions() {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session?.user) {
+        setCompletions([]);
+        return;
+      }
+
+      // Calculate 30 days ago
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+      const thirtyDaysAgoISO = thirtyDaysAgo.toISOString();
+
+      // Simplify query to avoid TypeScript issues
+      const completionsQuery = await supabase
+        .from('habit_completions')
+        .select('id, habit_id, completed_at')
+        .gte('completed_at', thirtyDaysAgoISO);
+
+      if (completionsQuery.error) {
+        console.error('Error loading completions:', completionsQuery.error);
+        return;
+      }
+
+      // Manually map the data to avoid type inference issues
+      const mappedCompletions: HabitCompletion[] = [];
+      if (completionsQuery.data) {
+        for (const item of completionsQuery.data) {
+          mappedCompletions.push({
+            id: item.id,
+            habit_id: item.habit_id,
+            completed_at: item.completed_at
+          });
+        }
+      }
+
+      setCompletions(mappedCompletions);
+    } catch (error) {
+      console.error('Error loading completions:', error);
+    }
+  }
 };
 
 export default HabitTracker;
