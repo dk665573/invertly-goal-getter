@@ -4,8 +4,11 @@ import { Button } from "@/components/ui/button";
 import { User, Bell, Settings as SettingsIcon, Shield, LogOut } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from '@tanstack/react-query';
+import { useToast } from "@/hooks/use-toast";
 
 const Account = () => {
+  const { toast } = useToast();
+  
   const { data: user } = useQuery({
     queryKey: ['user'],
     queryFn: async () => {
@@ -15,7 +18,31 @@ const Account = () => {
   });
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        console.error('Sign out error:', error);
+        toast({
+          title: "Error signing out",
+          description: error.message,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Signed out successfully",
+          description: "You have been signed out of your account.",
+        });
+        // Force a page reload to ensure all state is cleared
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Unexpected error during sign out:', error);
+      toast({
+        title: "Error signing out",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    }
   };
 
   const getUserDisplayName = () => {
