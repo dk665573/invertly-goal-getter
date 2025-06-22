@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -109,40 +108,30 @@ const HabitTracker = () => {
       const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
       const thirtyDaysAgoISO = thirtyDaysAgo.toISOString();
 
-      // Use rpc or direct SQL to avoid type inference issues
-      const { data, error } = await supabase.rpc('get_habit_completions', {
-        user_id_param: session.user.id,
-        since_date: thirtyDaysAgoISO
-      });
+      // Simplify query to avoid TypeScript issues
+      const completionsQuery = await supabase
+        .from('habit_completions')
+        .select('id, habit_id, completed_at')
+        .gte('completed_at', thirtyDaysAgoISO);
 
-      if (error) {
-        console.error('Error loading completions:', error);
-        // Fallback to direct query if RPC doesn't exist
-        const fallbackQuery = await supabase
-          .from('habit_completions')
-          .select('*')
-          .eq('user_id', session.user.id)
-          .gte('completed_at', thirtyDaysAgoISO);
-        
-        if (fallbackQuery.data) {
-          const completionsData: HabitCompletion[] = fallbackQuery.data.map((item: any) => ({
-            id: item.id,
-            habit_id: item.habit_id,
-            completed_at: item.completed_at
-          }));
-          setCompletions(completionsData);
-        }
+      if (completionsQuery.error) {
+        console.error('Error loading completions:', completionsQuery.error);
         return;
       }
 
-      if (data) {
-        const completionsData: HabitCompletion[] = data.map((item: any) => ({
-          id: item.id,
-          habit_id: item.habit_id,
-          completed_at: item.completed_at
-        }));
-        setCompletions(completionsData);
+      // Manually map the data to avoid type inference issues
+      const mappedCompletions: HabitCompletion[] = [];
+      if (completionsQuery.data) {
+        for (const item of completionsQuery.data) {
+          mappedCompletions.push({
+            id: item.id,
+            habit_id: item.habit_id,
+            completed_at: item.completed_at
+          });
+        }
       }
+
+      setCompletions(mappedCompletions);
     } catch (error) {
       console.error('Error loading completions:', error);
     }
