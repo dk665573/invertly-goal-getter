@@ -125,19 +125,14 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                 <div>
                   <h4 className="font-medium text-amber-700 dark:text-amber-300 mb-2 text-sm flex items-center gap-2">
                     <div className="w-1.5 h-1.5 bg-amber-500 dark:bg-amber-400 rounded-full flex-shrink-0"></div>
-                    Ways to Fail
+                    Ways to Fail ({session.failures.length})
                   </h4>
                   <div className="space-y-1.5">
-                    {session.failures.slice(0, 2).map((failure, failIndex) => (
+                    {session.failures.map((failure, failIndex) => (
                       <div key={failIndex} className="text-xs text-amber-800 dark:text-amber-200 bg-amber-50/80 dark:bg-amber-900/20 px-3 py-2 rounded-lg border border-amber-100 dark:border-amber-800 break-words leading-relaxed">
                         {failure}
                       </div>
                     ))}
-                    {session.failures.length > 2 && (
-                      <div className="text-xs text-gray-500 dark:text-gray-400 px-3">
-                        +{session.failures.length - 2} more ways to fail
-                      </div>
-                    )}
                   </div>
                 </div>
 
@@ -145,19 +140,14 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                 <div>
                   <h4 className="font-medium text-green-700 dark:text-green-300 mb-2 text-sm flex items-center gap-2">
                     <div className="w-1.5 h-1.5 bg-green-500 dark:bg-green-400 rounded-full flex-shrink-0"></div>
-                    Ways to Succeed
+                    Ways to Succeed ({session.successes.length})
                   </h4>
                   <div className="space-y-1.5">
-                    {session.successes.slice(0, 2).map((success, successIndex) => (
+                    {session.successes.map((success, successIndex) => (
                       <div key={successIndex} className="text-xs text-green-800 dark:text-green-200 bg-green-50/80 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-100 dark:border-green-800 break-words leading-relaxed">
                         {success}
                       </div>
                     ))}
-                    {session.successes.length > 2 && (
-                      <div className="text-xs text-gray-500 dark:text-gray-400 px-3">
-                        +{session.successes.length - 2} more ways to succeed
-                      </div>
-                    )}
                   </div>
                 </div>
 

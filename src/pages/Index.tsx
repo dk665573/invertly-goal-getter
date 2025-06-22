@@ -228,8 +228,8 @@ const Index = () => {
       const formattedSession: GoalSession = {
         id: data.id,
         goal: data.goal,
-        failures: Array.isArray(data.failures) ? data.failures.map(f => String(f)) : [],
-        successes: Array.isArray(data.successes) ? data.successes.map(s => String(s)) : [],
+        failures: Array.isArray(data.failures) ? data.failures : [],
+        successes: Array.isArray(data.successes) ? data.successes : [],
         date: data.created_at,
         user_id: data.user_id
       };

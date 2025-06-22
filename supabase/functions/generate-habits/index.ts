@@ -1,6 +1,5 @@
 
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
-import 'https://deno.land/x/xhr@0.1.0/mod.ts'
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -13,59 +12,41 @@ serve(async (req) => {
   }
 
   try {
-    const { successItem } = await req.json()
-
-    if (!successItem || !successItem.trim()) {
-      return new Response(
-        JSON.stringify({ error: 'Success item is required' }),
-        { 
-          status: 400, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      )
-    }
+    const { successes } = await req.json()
+    console.log('Received successes:', successes)
 
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY')
+    console.log('OpenAI API Key exists:', !!openAIApiKey)
+
     if (!openAIApiKey) {
-      return new Response(
-        JSON.stringify({ error: 'OpenAI API key not configured' }),
-        { 
-          status: 500, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      )
+      throw new Error('OpenAI API key not configured')
     }
 
-    const prompt = `Based on this success action: "${successItem}"
+    const prompt = `You are a habit formation expert. Based on these success strategies, create EXACTLY 10 highly specific, actionable daily habits that directly support achieving these goals.
 
-Generate exactly 1-2 VERY specific, actionable daily habits that would help implement this success action. Each habit should be:
-- Extremely specific and measurable (include numbers, amounts when possible)
-- Actionable (something concrete you can do)
-- Small enough to do consistently
-- VERY concise (under 40 characters for title)
-- Include suggested frequency (daily, weekly, monthly, quarterly)
-- MUST NOT include specific times or dates (like "at 7 AM", "every Sunday 2 PM") as these will be set separately
+Success strategies:
+${successes.map((success: string, index: number) => `${index + 1}. ${success}`).join('\n')}
 
-Examples of GOOD habits:
-- "Read 10 pages daily"
-- "Write 300 words"
-- "Do 20 push-ups"
-- "Review budget weekly"
-- "Save $50 monthly"
+CRITICAL REQUIREMENTS:
+1. Each habit must be DIRECTLY relevant to the success strategies provided above
+2. Habits should be small, specific daily actions (not big goals)
+3. Each habit should take 5-30 minutes to complete
+4. Focus on habits that prevent the failures mentioned in the strategies
+5. Make habits measurable and concrete
+6. Avoid generic habits - make them specific to the context of these strategies
+7. Each habit should clearly connect to preventing failure or achieving success
+8. Return EXACTLY 10 habits, no more, no less
 
-Examples of BAD habits (too vague or include times):
-- "Read more"
-- "Exercise at 6 AM daily"
-- "Review portfolio every Sunday 2 PM"
+Format: Return only the habit descriptions, one per line, without numbering or bullet points.
 
-Respond with ONLY a JSON array, no markdown or explanation:
-[
-  {
-    "title": "Brief specific habit (under 40 chars)",
-    "description": "Detailed description with exact actions",
-    "frequency": "daily|weekly|monthly|quarterly"
-  }
-]`
+Examples of good habits based on success strategies:
+- If strategy mentions "track food intake" → "Log every meal and snack in a food diary within 10 minutes of eating"
+- If strategy mentions "regular exercise schedule" → "Complete a 20-minute morning workout at 7 AM before breakfast"
+- If strategy mentions "manage stress triggers" → "Practice 5 minutes of deep breathing when feeling overwhelmed before taking any action"
+
+Generate habits that are this specific and directly tied to the provided success strategies:`
+
+    console.log('Making OpenAI API call for habits')
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -77,81 +58,42 @@ Respond with ONLY a JSON array, no markdown or explanation:
         model: 'gpt-4o-mini',
         messages: [
           {
-            role: 'system',
-            content: 'You are a habit formation expert. Always respond with valid JSON only, no markdown formatting. Focus on creating 1-2 very specific, concise habits per success item. Never include specific times or dates in habit titles.'
-          },
-          {
             role: 'user',
             content: prompt
           }
         ],
+        max_tokens: 1000,
         temperature: 0.7,
-        max_tokens: 300,
       }),
     })
 
-    if (!response.ok) {
-      console.error('OpenAI API error:', response.status, response.statusText)
-      throw new Error(`OpenAI API error: ${response.statusText}`)
-    }
+    console.log('OpenAI response status:', response.status)
 
     const data = await response.json()
-    console.log('OpenAI response:', data)
-    
-    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      throw new Error('Invalid response from OpenAI')
-    }
-    
-    let content = data.choices[0]?.message?.content?.trim()
+    console.log('OpenAI response data:', JSON.stringify(data, null, 2))
 
-    if (!content) {
-      throw new Error('No content received from OpenAI')
+    if (!response.ok) {
+      throw new Error(`OpenAI API error: ${data.error?.message || 'Unknown error'}`)
     }
 
-    // Clean up any markdown formatting
-    content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()
-
-    let habits
-    try {
-      habits = JSON.parse(content)
-    } catch (parseError) {
-      console.error('Failed to parse OpenAI response:', content)
-      console.error('Parse error:', parseError)
-      // Fallback habits if parsing fails
-      habits = [
-        {
-          title: "Daily progress review",
-          description: `Review progress on: ${successItem.substring(0, 100)} - spend 5 minutes daily`,
-          frequency: "daily"
-        }
-      ]
-    }
-
-    // Ensure we only return 1-2 habits maximum
-    if (Array.isArray(habits) && habits.length > 2) {
-      habits = habits.slice(0, 2)
-    }
-
-    // Ensure habits is an array
-    if (!Array.isArray(habits)) {
-      habits = [habits]
-    }
+    const habitText = data.choices[0].message.content.trim()
+    const habits = habitText.split('\n')
+      .map((habit: string) => habit.trim())
+      .filter((habit: string) => habit.length > 0)
+      .slice(0, 10) // Ensure exactly 10 habits
 
     console.log('Generated habits:', habits)
 
     return new Response(
       JSON.stringify({ habits }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-      }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
-
   } catch (error) {
     console.error('Error in generate-habits function:', error)
     return new Response(
       JSON.stringify({ error: error.message }),
       { 
-        status: 500, 
+        status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
       }
     )

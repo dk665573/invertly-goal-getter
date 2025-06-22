@@ -1,8 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Loader2, AlertTriangle, Lightbulb } from 'lucide-react';
+import { Loader2, AlertTriangle, RotateCcw } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 
 interface FailureInputProps {
@@ -15,12 +14,6 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
   const [failures, setFailures] = useState<string[]>(['', '', '', '', '']);
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const handleFailureChange = (index: number, value: string) => {
-    const newFailures = [...failures];
-    newFailures[index] = value;
-    setFailures(newFailures);
-  };
-
   const generateFailures = async () => {
     if (!goal.trim()) return;
     
@@ -29,11 +22,11 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
     try {
       if (testMode) {
         const testFailures = [
-          'Lack of clear planning and structure',
-          'Getting distracted by other priorities',
-          'Not tracking progress regularly',
-          'Giving up when facing obstacles',
-          'Not seeking help when needed'
+          'Lack of consistent daily routine leads to procrastination and missed opportunities',
+          'Not setting clear, measurable milestones makes progress impossible to track',
+          'Trying to do everything at once without prioritizing leads to burnout',
+          'Avoiding uncomfortable tasks and challenges prevents real growth',
+          'Not seeking feedback or help when stuck wastes valuable time and energy'
         ];
         setFailures(testFailures);
       } else {
@@ -53,10 +46,10 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
   };
 
   useEffect(() => {
-    if (goal) {
+    if (goal.trim()) {
       generateFailures();
     }
-  }, [goal]);
+  }, [goal, testMode]);
 
   const handleSubmit = () => {
     const filledFailures = failures.filter(f => f.trim() !== '');
@@ -65,8 +58,11 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
     }
   };
 
+  const handleRegenerate = () => {
+    generateFailures();
+  };
+
   const filledFailuresCount = failures.filter(f => f.trim() !== '').length;
-  const showEmpathyHook = filledFailuresCount >= 5;
 
   return (
     <div className="space-y-6">
@@ -75,9 +71,9 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
           <AlertTriangle className="w-6 h-6 text-amber-600" />
         </div>
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 mb-2">Identify Ways to Fail</h3>
-          <p className="text-gray-600 text-sm leading-relaxed">
-            Our brains are naturally wired to spot danger and obstacles. Let's use this superpower to identify what could go wrong, then flip it to create your success plan.
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Ways You Could Fail</h3>
+          <p className="text-gray-600 text-sm">
+            Here are the most common ways people fail at this goal. Understanding these helps us create a bulletproof plan.
           </p>
         </div>
       </div>
@@ -91,44 +87,44 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
         </div>
       ) : (
         <div className="space-y-4">
-          {failures.map((failure, index) => (
-            <div key={index} className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">
-                Way to fail #{index + 1}
-              </label>
-              <Textarea
-                value={failure}
-                onChange={(e) => handleFailureChange(index, e.target.value)}
-                placeholder={`What could prevent you from achieving: "${goal}"?`}
-                className="min-h-[80px] bg-white border-amber-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-200 rounded-xl resize-none"
-              />
-            </div>
-          ))}
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-medium text-gray-700">
+              Common ways people fail at this goal:
+            </h4>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRegenerate}
+              className="text-gray-600 hover:text-gray-800 border-gray-300 rounded-lg"
+            >
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Regenerate
+            </Button>
+          </div>
           
-          {showEmpathyHook && (
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 mt-6">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <Lightbulb className="w-4 h-4 text-white" />
-                </div>
-                <div>
-                  <p className="text-blue-800 text-sm font-medium mb-1">
-                    Sound familiar? You're not alone.
-                  </p>
-                  <p className="text-blue-700 text-sm leading-relaxed">
-                    It's incredibly hard to catch ourselves falling into these patterns. That's exactly why this method works - we're turning your natural ability to spot problems into your success strategy.
+          <div className="space-y-3">
+            {failures.filter(f => f.trim() !== '').map((failure, index) => (
+              <div key={index} className="bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 bg-amber-100 dark:bg-amber-800 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                      {index + 1}
+                    </span>
+                  </div>
+                  <p className="text-sm text-amber-800 dark:text-amber-200 leading-relaxed flex-1">
+                    {failure}
                   </p>
                 </div>
               </div>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
       )}
 
       <Button 
         onClick={handleSubmit}
         disabled={filledFailuresCount === 0}
-        className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl py-6 h-auto shadow-lg transition-all"
+        className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl py-6 h-auto shadow-lg transition-all"
       >
         Continue with {filledFailuresCount} ways to fail →
       </Button>
