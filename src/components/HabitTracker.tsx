@@ -19,9 +19,31 @@ const HabitTracker = () => {
   const { scheduleHabitNotification, permission } = useNotifications();
   const { toast } = useToast();
 
+  const convertTimeFormat = (time24: string): string => {
+    const time24Str = time24.slice(0, 5); // "HH:MM"
+    const [hours, minutes] = time24Str.split(':').map(Number);
+    const hour12 = hours % 12 || 12;
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    return `${hour12}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+  };
+
+  const scheduleNotifications = async (habitsList: Habit[]) => {
+    if (permission !== 'granted' || !habitsList) return;
+    
+    for (const habit of habitsList) {
+      if (habit.notification_time) {
+        try {
+          const time12 = convertTimeFormat(habit.notification_time);
+          await scheduleHabitNotification(habit.title, time12);
+        } catch (error) {
+          console.error('Error scheduling notification for habit:', habit.title, error);
+        }
+      }
+    }
+  };
+
   const loadHabits = async () => {
     try {
-      // Check if user is authenticated
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
@@ -57,23 +79,11 @@ const HabitTracker = () => {
       }
 
       console.log('Loaded habits:', data);
-      setHabits(data || []);
+      const habitsList = data || [];
+      setHabits(habitsList);
       
-      // Schedule notifications for all habits if permission is granted
-      if (permission === 'granted' && data) {
-        data.forEach(habit => {
-          if (habit.notification_time) {
-            // Convert 24-hour format back to 12-hour format for the notification service
-            const time24 = habit.notification_time.slice(0, 5); // "HH:MM"
-            const [hours, minutes] = time24.split(':').map(Number);
-            let hour12 = hours % 12 || 12;
-            const ampm = hours >= 12 ? 'PM' : 'AM';
-            const time12 = `${hour12}:${minutes.toString().padStart(2, '0')} ${ampm}`;
-            
-            scheduleHabitNotification(habit.title, time12);
-          }
-        });
-      }
+      // Schedule notifications separately to avoid type issues
+      await scheduleNotifications(habitsList);
     } catch (error) {
       console.error('Error loading habits:', error);
       toast({
@@ -95,11 +105,13 @@ const HabitTracker = () => {
         return;
       }
 
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+
       const { data, error } = await supabase
         .from('habit_completions')
         .select('*')
         .eq('user_id', session.user.id)
-        .gte('completed_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
+        .gte('completed_at', thirtyDaysAgo);
 
       if (error) {
         console.error('Error loading completions:', error);
