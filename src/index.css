@@ -93,30 +93,100 @@
     color: hsl(210 40% 98%);
   }
 
-  /* Force text colors for all elements - Light Mode */
-  h1, h2, h3, h4, h5, h6, p, span, div, li, label, button {
+  /* COMPREHENSIVE TEXT VISIBILITY FIXES */
+  
+  /* Base text colors - Light Mode */
+  h1, h2, h3, h4, h5, h6, p, span, div, li, label, button,
+  .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600, .text-gray-500 {
     color: rgb(17 24 39) !important; /* gray-900 for light mode */
   }
 
-  /* Force text colors for all elements - Dark Mode */
+  /* Base text colors - Dark Mode */
   .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6, 
-  .dark p, .dark span, .dark div, .dark li, .dark label, .dark button {
+  .dark p, .dark span, .dark div, .dark li, .dark label, .dark button,
+  .dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700, 
+  .dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400, .dark .text-gray-300 {
     color: rgb(243 244 246) !important; /* gray-100 for dark mode */
   }
 
-  /* Specific overrides for colored text that should remain colored */
-  .text-blue-600, .text-blue-500, .text-blue-800, .text-blue-900,
-  .text-green-600, .text-green-500, .text-green-800, .text-green-900,
-  .text-red-600, .text-red-500, .text-red-800, .text-red-900,
-  .text-violet-600, .text-violet-500, .text-violet-800, .text-violet-900,
-  .text-indigo-600, .text-indigo-500, .text-indigo-800, .text-indigo-900,
-  .text-emerald-600, .text-emerald-500, .text-emerald-800, .text-emerald-900,
-  .text-purple-600, .text-purple-500, .text-purple-800, .text-purple-900,
-  .text-amber-600, .text-amber-500, .text-amber-700, .text-amber-800, .text-amber-900 {
-    color: inherit !important;
+  /* NAVIGATION ICONS & TEXT - Dark Mode */
+  .dark nav, .dark .bg-white\/95 {
+    background: rgba(34, 41, 63, 0.95) !important;
+    color: rgb(243 244 246) !important;
   }
 
-  /* Ways to fail/succeed sections - Light Mode */
+  .dark nav *, .dark nav svg, .dark nav button, .dark nav span {
+    color: rgb(243 244 246) !important;
+  }
+
+  /* Navigation active states */
+  .dark .text-blue-600 {
+    color: rgb(96 165 250) !important; /* blue-400 for dark mode */
+  }
+
+  .dark .bg-blue-50 {
+    background-color: rgba(59 130 246, 0.1) !important;
+  }
+
+  /* HABIT TRACKER FIXES */
+  .dark .bg-white\/90, .dark .bg-white\/95 {
+    background: rgba(34, 41, 63, 0.9) !important;
+    color: rgb(243 244 246) !important;
+  }
+
+  .dark .bg-white\/90 *, .dark .bg-white\/95 * {
+    color: rgb(243 244 246) !important;
+  }
+
+  /* Habit card content */
+  .dark .bg-white\/90 h3, .dark .bg-white\/90 span, .dark .bg-white\/90 p {
+    color: rgb(243 244 246) !important;
+  }
+
+  /* INFO BOX FIXES */
+  .dark .bg-blue-50, .dark .bg-blue-100 {
+    background-color: rgba(59 130 246, 0.1) !important;
+    color: rgb(243 244 246) !important;
+  }
+
+  .dark .bg-blue-50 *, .dark .bg-blue-100 * {
+    color: rgb(243 244 246) !important;
+  }
+
+  /* Card backgrounds in dark mode */
+  .dark .bg-gray-50, .dark .bg-gray-100 {
+    background-color: hsl(217.2 32.6% 17.5%) !important;
+    color: rgb(243 244 246) !important;
+  }
+
+  .dark .bg-gray-50 *, .dark .bg-gray-100 * {
+    color: rgb(243 244 246) !important;
+  }
+
+  /* Ways to fail/succeed sections - Dark Mode */
+  .dark .bg-amber-50, .dark .bg-amber-50\/80,
+  .dark .bg-amber-900\/20, .dark .bg-amber-900\/30 {
+    background-color: rgba(245 158 11, 0.1) !important;
+    color: rgb(252 211 77) !important; /* amber-300 */
+  }
+
+  .dark .bg-amber-50 *, .dark .bg-amber-50\/80 *,
+  .dark .bg-amber-900\/20 *, .dark .bg-amber-900\/30 * {
+    color: rgb(252 211 77) !important; /* amber-300 */
+  }
+
+  .dark .bg-green-50, .dark .bg-green-50\/80,
+  .dark .bg-green-900\/20, .dark .bg-green-900\/30 {
+    background-color: rgba(34 197 94, 0.1) !important;
+    color: rgb(134 239 172) !important; /* green-300 */
+  }
+
+  .dark .bg-green-50 *, .dark .bg-green-50\/80 *,
+  .dark .bg-green-900\/20 *, .dark .bg-green-900\/30 * {
+    color: rgb(134 239 172) !important; /* green-300 */
+  }
+
+  /* Light mode sections */
   .bg-amber-50 *, .bg-amber-50\/80 * {
     color: rgb(146 64 14) !important; /* amber-800 */
   }
@@ -125,18 +195,19 @@
     color: rgb(22 101 52) !important; /* green-800 */
   }
 
-  /* Ways to fail/succeed sections - Dark Mode */
-  .dark .bg-amber-50 *, .dark .bg-amber-50\/80 *,
-  .dark .bg-amber-900\/20 *, .dark .bg-amber-900\/30 * {
-    color: rgb(252 211 77) !important; /* amber-300 */
+  /* Selected/Active states - Dark Mode */
+  .dark .bg-violet-50, .dark .bg-violet-100,
+  .dark .bg-violet-900\/20, .dark .bg-violet-900\/30 {
+    background-color: rgba(139 92 246, 0.1) !important;
+    color: rgb(237 233 254) !important; /* violet-100 */
   }
 
-  .dark .bg-green-50 *, .dark .bg-green-50\/80 *,
-  .dark .bg-green-900\/20 *, .dark .bg-green-900\/30 * {
-    color: rgb(134 239 172) !important; /* green-300 */
+  .dark .bg-violet-50 *, .dark .bg-violet-100 *,
+  .dark .bg-violet-900\/20 *, .dark .bg-violet-900\/30 * {
+    color: rgb(237 233 254) !important; /* violet-100 */
   }
 
-  /* Selected/Active states - Light Mode */
+  /* Light mode selected states */
   .bg-blue-50 *, .bg-blue-100 * {
     color: rgb(30 58 138) !important; /* blue-900 */
   }
@@ -145,25 +216,9 @@
     color: rgb(76 29 149) !important; /* violet-900 */
   }
 
-  /* Selected/Active states - Dark Mode */
-  .dark .bg-blue-50 *, .dark .bg-blue-100 *,
-  .dark .bg-blue-900\/20 *, .dark .bg-blue-900\/30 * {
-    color: rgb(219 234 254) !important; /* blue-100 */
-  }
-
-  .dark .bg-violet-50 *, .dark .bg-violet-100 *,
-  .dark .bg-violet-900\/20 *, .dark .bg-violet-900\/30 * {
-    color: rgb(237 233 254) !important; /* violet-100 */
-  }
-
-  /* Habit tracker specific fixes */
-  .bg-white\/90 *, .bg-white\/95 * {
-    color: rgb(17 24 39) !important; /* gray-900 */
-  }
-
-  .dark .bg-white\/90 *, .dark .bg-white\/95 *,
-  .dark .bg-gray-800\/90 *, .dark .bg-gray-800\/95 * {
-    color: rgb(243 244 246) !important; /* gray-100 */
+  /* ICON VISIBILITY */
+  .dark svg {
+    color: rgb(243 244 246) !important;
   }
 
   /* Button text visibility */
@@ -173,6 +228,15 @@
 
   .dark button, .dark button * {
     color: inherit !important;
+  }
+
+  /* TEST TOGGLE TEXT FIXES */
+  .dark .text-slate-600, .dark .text-slate-500, .dark .text-slate-400 {
+    color: rgb(203 213 225) !important; /* slate-300 */
+  }
+
+  .dark .text-slate-700, .dark .text-slate-800, .dark .text-slate-900 {
+    color: rgb(241 245 249) !important; /* slate-100 */
   }
 
   /* Input text visibility */
@@ -194,16 +258,6 @@
     color: rgb(156 163 175) !important; /* gray-400 */
   }
 
-  /* Card backgrounds */
-  .bg-white, .bg-gray-50, .bg-gray-100 {
-    color: rgb(17 24 39) !important;
-  }
-
-  .dark .bg-white, .dark .bg-gray-50, .dark .bg-gray-100 {
-    background-color: hsl(217.2 32.6% 17.5%) !important;
-    color: rgb(243 244 246) !important;
-  }
-
   /* Glass morphism containers */
   .glass-morphism {
     background: rgba(255, 255, 255, 0.9) !important;
@@ -215,24 +269,7 @@
     color: rgb(243 244 246) !important;
   }
 
-  /* Navigation and UI components */
-  .dark nav, .dark .bg-white\/95 {
-    background: rgba(34, 41, 63, 0.95) !important;
-    color: rgb(243 244 246) !important;
-  }
-
-  /* Checkbox and selection states */
-  .dark [data-state="checked"] {
-    background-color: rgb(79 70 229) !important; /* indigo-600 */
-    border-color: rgb(79 70 229) !important;
-  }
-
-  /* Icon visibility in dark mode */
-  .dark svg {
-    color: rgb(243 244 246) !important;
-  }
-
-  /* Ensure checkboxes are visible */
+  /* Checkbox visibility */
   input[type="checkbox"] {
     background-color: white !important;
     border-color: rgb(209 213 219) !important;
@@ -243,9 +280,61 @@
     border-color: rgb(75 85 99) !important;
   }
 
+  .dark [data-state="checked"] {
+    background-color: rgb(79 70 229) !important; /* indigo-600 */
+    border-color: rgb(79 70 229) !important;
+  }
+
+  /* Ensure colored text remains colored when appropriate */
+  .text-blue-600, .text-blue-500, .text-blue-800, .text-blue-900,
+  .text-green-600, .text-green-500, .text-green-800, .text-green-900,
+  .text-red-600, .text-red-500, .text-red-800, .text-red-900,
+  .text-violet-600, .text-violet-500, .text-violet-800, .text-violet-900,
+  .text-indigo-600, .text-indigo-500, .text-indigo-800, .text-indigo-900,
+  .text-emerald-600, .text-emerald-500, .text-emerald-800, .text-emerald-900,
+  .text-purple-600, .text-purple-500, .text-purple-800, .text-purple-900,
+  .text-amber-600, .text-amber-500, .text-amber-700, .text-amber-800, .text-amber-900 {
+    color: inherit !important;
+  }
+
   /* Gradient text overrides - these should remain gradients */
   .bg-gradient-to-r.from-blue-600.to-indigo-600.bg-clip-text.text-transparent {
     color: transparent !important;
+  }
+
+  /* SPECIFIC COMPONENT FIXES */
+  
+  /* Navigation component specific fixes */
+  .dark nav .text-gray-500 {
+    color: rgb(156 163 175) !important; /* gray-400 */
+  }
+
+  .dark nav .text-gray-700 {
+    color: rgb(209 213 219) !important; /* gray-300 */
+  }
+
+  .dark nav .hover\:text-gray-700:hover {
+    color: rgb(243 244 246) !important; /* gray-100 */
+  }
+
+  /* Badge text in navigation */
+  .dark .bg-gray-200 {
+    background-color: hsl(217.2 32.6% 17.5%) !important;
+    color: rgb(243 244 246) !important;
+  }
+
+  .dark .text-gray-700 {
+    color: rgb(243 244 246) !important;
+  }
+
+  /* Info box and modal text fixes */
+  .dark .bg-blue-50\/80, .dark .bg-blue-100\/80 {
+    background-color: rgba(59 130 246, 0.1) !important;
+    color: rgb(243 244 246) !important;
+  }
+
+  .dark .bg-blue-50\/80 *, .dark .bg-blue-100\/80 * {
+    color: rgb(243 244 246) !important;
   }
 }
 
