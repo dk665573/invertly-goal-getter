@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, CalendarIcon, Loader2 } from 'lucide-react';
+import { Clock, CalendarIcon, Loader2, Sparkles } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
 
@@ -235,29 +235,35 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
   if (isGenerating) {
     return (
-      <div className="space-y-8">
-        <div className="relative overflow-hidden bg-green-50 rounded-2xl border border-green-100 p-6">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
-              <div className="text-green-600 text-lg">🎯</div>
-            </div>
-            <div>
-              <h3 className="font-semibold text-green-900 mb-2">Building your habit plan</h3>
-              <p className="text-sm text-green-800 leading-relaxed">
-                Creating personalized daily habits from your success actions
-              </p>
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50">
+        <div className="max-w-3xl mx-auto px-6 py-8 space-y-8">
+          <div className="relative overflow-hidden bg-white/90 backdrop-blur-sm rounded-3xl border-0 shadow-2xl p-8">
+            <div className="absolute inset-0 bg-gradient-to-r from-green-500/5 to-emerald-500/5"></div>
+            <div className="relative flex items-start gap-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-green-100 to-emerald-200 rounded-3xl flex items-center justify-center flex-shrink-0">
+                <Sparkles className="text-green-600 text-xl" size={24} />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-green-900 mb-3">Building your habit plan</h3>
+                <p className="text-green-800 leading-relaxed">
+                  Creating personalized daily habits from your success actions using AI
+                </p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center justify-center py-16">
-          <div className="text-center space-y-4">
-            <div className="relative">
-              <div className="w-12 h-12 border-4 border-green-200 rounded-full animate-spin border-t-green-500 mx-auto"></div>
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-lg font-medium text-gray-900">Generating personalized habits...</h3>
-              <p className="text-sm text-gray-600">Creating actionable daily practices for your success</p>
+          <div className="flex items-center justify-center py-20">
+            <div className="text-center space-y-6">
+              <div className="relative">
+                <div className="w-16 h-16 border-4 border-green-200 rounded-full animate-spin border-t-green-500 mx-auto"></div>
+                <div className="absolute inset-0 w-16 h-16 border-4 border-transparent rounded-full animate-ping border-t-green-300 mx-auto"></div>
+              </div>
+              <div className="space-y-3">
+                <h3 className="text-2xl font-bold text-gray-900">Generating personalized habits...</h3>
+                <p className="text-gray-600 max-w-md">
+                  Creating actionable daily practices tailored to your success strategies
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -266,118 +272,131 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
   }
 
   return (
-    <div className="space-y-8">
-      <div className="relative overflow-hidden bg-green-50 rounded-2xl border border-green-100 p-6">
-        <div className="flex items-start gap-4">
-          <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
-            <div className="text-green-600 text-lg">🎯</div>
-          </div>
-          <div>
-            <h3 className="font-semibold text-green-900 mb-2">Your personalized habits</h3>
-            <p className="text-sm text-green-800 leading-relaxed">
-              Select and customize the habits you'd like to track daily
-            </p>
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50">
+      <div className="max-w-3xl mx-auto px-6 py-8 space-y-8">
+        <div className="relative overflow-hidden bg-white/90 backdrop-blur-sm rounded-3xl border-0 shadow-2xl p-8">
+          <div className="absolute inset-0 bg-gradient-to-r from-green-500/5 to-emerald-500/5"></div>
+          <div className="relative flex items-start gap-6">
+            <div className="w-16 h-16 bg-gradient-to-br from-green-100 to-emerald-200 rounded-3xl flex items-center justify-center flex-shrink-0">
+              <Sparkles className="text-green-600 text-xl" size={24} />
+            </div>
+            <div>
+              <h3 className="text-2xl font-bold text-green-900 mb-3">Your personalized habits</h3>
+              <p className="text-green-800 leading-relaxed">
+                Select and customize the habits you'd like to track. Set your preferred schedule and timing.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="space-y-4">
-        {habits.map((habit, index) => (
-          <Card key={index} className="bg-white border border-gray-200 shadow-sm rounded-2xl">
-            <CardContent className="p-6">
-              <div className="flex items-start gap-4">
-                <Checkbox
-                  checked={habit.selected}
-                  onCheckedChange={(checked) => updateHabit(index, 'selected', checked)}
-                  className="mt-1 flex-shrink-0"
-                />
-                
-                <div className="flex-1 space-y-4 min-w-0">
-                  <div className="pr-2">
-                    <p className="text-base font-medium text-gray-800 leading-relaxed break-words">
-                      {habit.title}
-                    </p>
+        <div className="space-y-6">
+          {habits.map((habit, index) => (
+            <Card key={index} className="bg-white/90 backdrop-blur-sm border-0 shadow-xl rounded-3xl hover:shadow-2xl transition-all duration-300 group overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-green-500/5 to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              
+              <CardContent className="p-8 relative">
+                <div className="flex items-start gap-6">
+                  <div className="relative flex-shrink-0 mt-1">
+                    <Checkbox
+                      checked={habit.selected}
+                      onCheckedChange={(checked) => updateHabit(index, 'selected', checked)}
+                      className="scale-125 border-2 border-green-300 data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500"
+                    />
                   </div>
-
-                  {habit.selected && (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                      <div>
-                        <Select value={habit.frequency} onValueChange={(value) => updateHabit(index, 'frequency', value)}>
-                          <SelectTrigger className="h-10 bg-white border-gray-200 rounded-xl">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="daily">Daily</SelectItem>
-                            <SelectItem value="weekly">Weekly</SelectItem>
-                            <SelectItem value="monthly">Monthly</SelectItem>
-                            <SelectItem value="quarterly">Quarterly</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <Button
-                              variant="outline"
-                              className={cn(
-                                "h-10 bg-white border-gray-200 rounded-xl justify-start text-left font-normal w-full",
-                                !habit.startDate && "text-muted-foreground"
-                              )}
-                            >
-                              <CalendarIcon className="mr-2 h-4 w-4 flex-shrink-0" />
-                              <span className="truncate">
-                                {habit.startDate ? format(habit.startDate, "MMM d, yyyy") : "Pick date"}
-                              </span>
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0">
-                            <Calendar
-                              mode="single"
-                              selected={habit.startDate}
-                              onSelect={(date) => date && updateHabit(index, 'startDate', date)}
-                              initialFocus
-                            />
-                          </PopoverContent>
-                        </Popover>
-                      </div>
-
-                      <div>
-                        <Select value={habit.notificationTime} onValueChange={(value) => updateHabit(index, 'notificationTime', value)}>
-                          <SelectTrigger className="h-10 bg-white border-gray-200 rounded-xl">
-                            <Clock className="mr-2 h-4 w-4 flex-shrink-0" />
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent className="max-h-48">
-                            {generateTimeOptions().map(time => (
-                              <SelectItem key={time} value={time}>{time}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                  
+                  <div className="flex-1 space-y-6 min-w-0">
+                    <div>
+                      <p className="text-lg font-semibold text-gray-800 leading-relaxed break-words">
+                        {habit.title}
+                      </p>
                     </div>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
 
-      <Button 
-        onClick={saveHabits}
-        disabled={isSaving || !habits.some(h => h.selected)}
-        className="w-full bg-green-600 hover:bg-green-700 text-white rounded-2xl py-6 h-auto shadow-lg transition-all"
-      >
-        {isSaving ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Saving Habits...
-          </>
-        ) : (
-          `Save ${habits.filter(h => h.selected).length} Habits`
-        )}
-      </Button>
+                    {habit.selected && (
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-gray-100/50">
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-gray-700">Frequency</label>
+                          <Select value={habit.frequency} onValueChange={(value) => updateHabit(index, 'frequency', value)}>
+                            <SelectTrigger className="h-12 bg-white/80 border-gray-200 rounded-2xl shadow-sm">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-2xl">
+                              <SelectItem value="daily">Daily</SelectItem>
+                              <SelectItem value="weekly">Weekly</SelectItem>
+                              <SelectItem value="monthly">Monthly</SelectItem>
+                              <SelectItem value="quarterly">Quarterly</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-gray-700">Start Date</label>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  "h-12 bg-white/80 border-gray-200 rounded-2xl justify-start text-left font-normal w-full shadow-sm",
+                                  !habit.startDate && "text-muted-foreground"
+                                )}
+                              >
+                                <CalendarIcon className="mr-3 h-4 w-4 flex-shrink-0" />
+                                <span className="truncate">
+                                  {habit.startDate ? format(habit.startDate, "MMM d, yyyy") : "Pick date"}
+                                </span>
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0 rounded-2xl">
+                              <Calendar
+                                mode="single"
+                                selected={habit.startDate}
+                                onSelect={(date) => date && updateHabit(index, 'startDate', date)}
+                                initialFocus
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+
+                        <div className="space-y-2">
+                          <label className="text-sm font-medium text-gray-700">Reminder Time</label>
+                          <Select value={habit.notificationTime} onValueChange={(value) => updateHabit(index, 'notificationTime', value)}>
+                            <SelectTrigger className="h-12 bg-white/80 border-gray-200 rounded-2xl shadow-sm">
+                              <Clock className="mr-3 h-4 w-4 flex-shrink-0" />
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="max-h-48 rounded-2xl">
+                              {generateTimeOptions().map(time => (
+                                <SelectItem key={time} value={time}>{time}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <Button 
+          onClick={saveHabits}
+          disabled={isSaving || !habits.some(h => h.selected)}
+          className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-3xl py-8 h-auto shadow-2xl transition-all transform hover:scale-[1.02] text-lg font-semibold"
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="mr-3 h-5 w-5 animate-spin" />
+              Saving Your Habits...
+            </>
+          ) : (
+            <>
+              <Sparkles className="mr-3 h-5 w-5" />
+              Save {habits.filter(h => h.selected).length} Habits & Start Tracking
+            </>
+          )}
+        </Button>
+      </div>
     </div>
   );
 };
