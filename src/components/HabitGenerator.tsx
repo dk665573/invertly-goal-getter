@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,6 +33,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showCustomForm, setShowCustomForm] = useState(false);
+  const [autoGenerateHabits, setAutoGenerateHabits] = useState(true);
   const [customHabit, setCustomHabit] = useState({
     title: '',
     frequency: 'daily' as const,
@@ -51,6 +53,14 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     
     return `${hours.toString()}:00 ${ampm}`;
   }
+
+  useEffect(() => {
+    // Load auto-generation preference
+    const savedPreference = localStorage.getItem('autoGenerateHabits');
+    if (savedPreference !== null) {
+      setAutoGenerateHabits(JSON.parse(savedPreference));
+    }
+  }, []);
 
   const generateTimeOptions = () => {
     const times = [];
@@ -107,9 +117,15 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
   useEffect(() => {
     if (successes.length > 0) {
-      generateHabitsFromSuccesses();
+      if (autoGenerateHabits) {
+        generateHabitsFromSuccesses();
+      } else {
+        // If auto-generation is disabled, show empty state with custom habit option
+        setHabits([]);
+        setShowCustomForm(true);
+      }
     }
-  }, [successes]);
+  }, [successes, autoGenerateHabits]);
 
   const generateHabitsFromSuccesses = async () => {
     setIsGenerating(true);
@@ -134,7 +150,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBoZmJjZnJrZGZqa2FlbmVlYnlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA1NDU4MDQsImV4cCI6MjA2NjEyMTgwNH0.YqcCVARFFB5ojgAmifRbHPJWiZyll0RvgIUJ4SuzLf4'}`,
+                'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBoZmJjZnJrZGZqa2FlbmVlYnlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA1NDU4MDQsImV4cCI6MjA2NjEyMTgwNH0.YqcCVARFFB5ojgAmifRbHPJWiZyll0RvgIUJ4SuzLf4`,
               },
               body: JSON.stringify({ successItem: success }),
             });
@@ -251,9 +267,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
       if (error) {
         console.error('Error saving habits:', error);
-        alert('Error saving habits. Please try again.');
-        setIsSaving(false);
-        return;
+        throw error;
       }
 
       console.log('Habits saved successfully:', data);
@@ -269,17 +283,17 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
   if (isGenerating) {
     return (
       <div className="space-y-6 max-w-2xl mx-auto">
-        <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-2xl shadow-lg">
-          <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b border-gray-100/50">
+        <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
+          <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-emerald-900/20 dark:to-green-900/20 border-b border-gray-100 dark:border-gray-700/50">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center">
                 <Sparkles className="w-6 h-6 text-white" />
               </div>
               <div>
-                <CardTitle className="text-2xl font-bold text-gray-800">
+                <CardTitle className="text-2xl font-bold text-gray-800 dark:text-gray-200">
                   Building Your Habits
                 </CardTitle>
-                <p className="text-gray-600 mt-1">
+                <p className="text-gray-600 dark:text-gray-400 mt-1">
                   Creating personalized daily habits from your ways to succeed
                 </p>
               </div>
@@ -294,8 +308,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 </div>
               </div>
               <div className="space-y-2">
-                <h3 className="text-xl font-semibold text-gray-900">Generating personalized habits...</h3>
-                <p className="text-gray-600">Creating actionable daily practices for your success</p>
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Generating personalized habits...</h3>
+                <p className="text-gray-600 dark:text-gray-400">Creating actionable daily practices for your success</p>
               </div>
             </div>
           </CardContent>
@@ -306,19 +320,22 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
-      <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-2xl shadow-lg">
-        <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b border-gray-100/50">
+      <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
+        <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-emerald-900/20 dark:to-green-900/20 border-b border-gray-100 dark:border-gray-700/50">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center">
                 <CheckCircle2 className="w-6 h-6 text-white" />
               </div>
               <div>
-                <CardTitle className="text-2xl font-bold text-gray-800">
-                  Your Personalized Habits
+                <CardTitle className="text-2xl font-bold text-gray-800 dark:text-gray-200">
+                  {autoGenerateHabits ? 'Your Personalized Habits' : 'Create Your Habits'}
                 </CardTitle>
-                <p className="text-gray-600 mt-1">
-                  Select and customize the habits you'd like to track daily
+                <p className="text-gray-600 dark:text-gray-400 mt-1">
+                  {autoGenerateHabits 
+                    ? 'Select and customize the habits you\'d like to track daily'
+                    : 'Create custom habits to track your progress'
+                  }
                 </p>
               </div>
             </div>
@@ -334,15 +351,15 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       </Card>
 
       {showCustomForm && (
-        <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-2xl shadow-lg">
+        <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-800">Add Custom Habit</h3>
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">Add Custom Habit</h3>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowCustomForm(false)}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
               >
                 <X className="w-4 h-4" />
               </Button>
@@ -350,12 +367,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
             
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">Habit Title</label>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Habit Title</label>
                 <Input
                   value={customHabit.title}
                   onChange={(e) => setCustomHabit(prev => ({ ...prev, title: e.target.value }))}
                   placeholder="Enter habit title"
-                  className="rounded-xl"
+                  className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                 />
               </div>
 
@@ -428,7 +445,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               <Button onClick={addCustomHabit} className="flex-1 bg-green-600 hover:bg-green-700 text-white rounded-xl">
                 Add Habit
               </Button>
-              <Button variant="outline" onClick={() => setShowCustomForm(false)} className="flex-1 border-gray-300 rounded-xl">
+              <Button variant="outline" onClick={() => setShowCustomForm(false)} className="flex-1 border-gray-300 dark:border-gray-600 rounded-xl">
                 Cancel
               </Button>
             </div>
@@ -438,7 +455,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
       <div className="space-y-4">
         {habits.map((habit, index) => (
-          <Card key={index} className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-2xl shadow-lg hover:shadow-xl transition-all">
+          <Card key={index} className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg hover:shadow-xl transition-all">
             <CardContent className="p-6">
               <div className="flex items-start gap-4">
                 <Checkbox
@@ -449,7 +466,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 
                 <div className="flex-1 space-y-4 min-w-0">
                   <div className="flex items-start justify-between">
-                    <p className="text-base font-medium text-gray-800 leading-relaxed break-words flex-1">
+                    <p className="text-base font-medium text-gray-800 dark:text-gray-200 leading-relaxed break-words flex-1">
                       {habit.title}
                     </p>
                     {habit.isCustom && (
@@ -529,23 +546,25 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         ))}
       </div>
 
-      <Button 
-        onClick={saveHabits}
-        disabled={isSaving || !habits.some(h => h.selected)}
-        className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-2xl py-6 h-auto shadow-xl transition-all"
-      >
-        {isSaving ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Saving Habits...
-          </>
-        ) : (
-          <>
-            <CheckCircle2 className="mr-2 h-4 w-4" />
-            Save {habits.filter(h => h.selected).length} Habits
-          </>
-        )}
-      </Button>
+      {(habits.length > 0 || !autoGenerateHabits) && (
+        <Button 
+          onClick={saveHabits}
+          disabled={isSaving || !habits.some(h => h.selected)}
+          className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-2xl py-6 h-auto shadow-xl transition-all"
+        >
+          {isSaving ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Saving Habits...
+            </>
+          ) : (
+            <>
+              <CheckCircle2 className="mr-2 h-4 w-4" />
+              Save {habits.filter(h => h.selected).length} Habits
+            </>
+          )}
+        </Button>
+      )}
     </div>
   );
 };

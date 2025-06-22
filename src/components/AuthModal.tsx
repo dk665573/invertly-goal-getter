@@ -50,10 +50,10 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           signUpOptions.options.emailConfirmationRequired = false;
         }
 
-        const { error } = await supabase.auth.signUp(signUpOptions);
+        const { data, error } = await supabase.auth.signUp(signUpOptions);
         if (error) throw error;
         
-        if (isTestMode) {
+        if (isTestMode || data.user?.email_confirmed_at) {
           setError('Account created successfully! You can now start using the app.');
           setTimeout(() => {
             onSuccess();
@@ -62,15 +62,19 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           setError('Please check your email to confirm your account.');
         }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
         if (error) throw error;
-        onSuccess();
+        
+        if (data.user) {
+          onSuccess();
+        }
       }
     } catch (error: any) {
-      setError(error.message);
+      console.error('Auth error:', error);
+      setError(error.message || 'Authentication failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -78,6 +82,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
   const handleGoogleAuth = async () => {
     setLoading(true);
+    setError('');
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -87,7 +92,8 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       });
       if (error) throw error;
     } catch (error: any) {
-      setError(error.message);
+      console.error('Google auth error:', error);
+      setError(error.message || 'Google authentication failed.');
     } finally {
       setLoading(false);
     }
@@ -95,6 +101,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
   const handleAppleAuth = async () => {
     setLoading(true);
+    setError('');
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'apple',
@@ -104,7 +111,8 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       });
       if (error) throw error;
     } catch (error: any) {
-      setError(error.message);
+      console.error('Apple auth error:', error);
+      setError(error.message || 'Apple authentication failed.');
     } finally {
       setLoading(false);
     }
@@ -112,10 +120,10 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-white rounded-3xl shadow-2xl">
+      <Card className="w-full max-w-md bg-white dark:bg-gray-800 rounded-3xl shadow-2xl">
         <CardHeader className="pb-4">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-2xl font-bold text-gray-800">
+            <CardTitle className="text-2xl font-bold text-gray-800 dark:text-gray-200">
               {mode === 'signin' ? 'Welcome Back' : 'Create Account'}
             </CardTitle>
             <Button
@@ -135,7 +143,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
               onClick={handleGoogleAuth}
               disabled={loading}
               variant="outline"
-              className="w-full h-12 bg-white border-gray-200 hover:bg-gray-50 rounded-xl"
+              className="w-full h-12 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 rounded-xl"
             >
               <div className="w-5 h-5 mr-3 bg-red-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
                 G
@@ -158,10 +166,10 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200"></div>
+              <div className="w-full border-t border-gray-200 dark:border-gray-600"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-white text-gray-500">or continue with email</span>
+              <span className="px-4 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">or continue with email</span>
             </div>
           </div>
 
@@ -169,20 +177,20 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           <form onSubmit={handleEmailAuth} className="space-y-4">
             {mode === 'signup' && (
               <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
+                <Label htmlFor="fullName" className="text-gray-700 dark:text-gray-300">Full Name</Label>
                 <Input
                   id="fullName"
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="h-12 rounded-xl"
+                  className="h-12 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                 />
               </div>
             )}
             
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-gray-700 dark:text-gray-300">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -190,12 +198,12 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 required
-                className="h-12 rounded-xl"
+                className="h-12 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
               />
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-gray-700 dark:text-gray-300">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -204,7 +212,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   required
-                  className="h-12 rounded-xl pr-12"
+                  className="h-12 rounded-xl pr-12 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                 />
                 <Button
                   type="button"
@@ -221,8 +229,8 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             {error && (
               <div className={`text-sm p-3 rounded-xl ${
                 error.includes('created') || error.includes('successfully') 
-                  ? 'text-green-600 bg-green-50' 
-                  : 'text-red-600 bg-red-50'
+                  ? 'text-green-600 bg-green-50 dark:bg-green-900/20 dark:text-green-400' 
+                  : 'text-red-600 bg-red-50 dark:bg-red-900/20 dark:text-red-400'
               }`}>
                 {error}
               </div>
@@ -245,7 +253,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 setError('');
                 setFullName('');
               }}
-              className="text-gray-600 hover:text-gray-800"
+              className="text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
             >
               {mode === 'signin' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
             </Button>

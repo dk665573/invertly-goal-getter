@@ -1,35 +1,56 @@
 
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { User, Bell, Settings as SettingsIcon, Shield, LogOut, Moon, Sun } from 'lucide-react';
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuery } from '@tanstack/react-query';
-import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useNotifications } from "@/hooks/useNotifications";
+import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 const Account = () => {
-  const { toast } = useToast();
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [signingOut, setSigningOut] = useState(false);
+  const [autoGenerateHabits, setAutoGenerateHabits] = useState(true);
   const { theme, toggleTheme } = useTheme();
-  const { isSupported, permission, requestPermission } = useNotifications();
-  
-  const { data: user } = useQuery({
-    queryKey: ['user'],
-    queryFn: async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      return user;
+  const { permission, requestPermission, isSupported } = useNotifications();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const getUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setUser(session?.user ?? null);
+      setLoading(false);
+    };
+
+    getUser();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setUser(session?.user ?? null);
+      }
+    );
+
+    // Load auto-generation preference
+    const savedPreference = localStorage.getItem('autoGenerateHabits');
+    if (savedPreference !== null) {
+      setAutoGenerateHabits(JSON.parse(savedPreference));
     }
-  });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   const handleSignOut = async () => {
+    setSigningOut(true);
     try {
       const { error } = await supabase.auth.signOut();
       if (error) {
         console.error('Sign out error:', error);
         toast({
-          title: "Error signing out",
+          title: "Sign out failed",
           description: error.message,
           variant: "destructive",
         });
@@ -38,139 +59,85 @@ const Account = () => {
           title: "Signed out successfully",
           description: "You have been signed out of your account.",
         });
-        // Force a page reload to ensure all state is cleared
+        // Force page reload to clear any cached state
         window.location.reload();
       }
     } catch (error) {
-      console.error('Unexpected error during sign out:', error);
+      console.error('Unexpected sign out error:', error);
       toast({
-        title: "Error signing out",
+        title: "Sign out failed",
         description: "An unexpected error occurred.",
         variant: "destructive",
       });
+    } finally {
+      setSigningOut(false);
     }
   };
 
-  const handleNotificationToggle = async (enabled: boolean) => {
-    if (enabled) {
+  const handleNotificationToggle = async () => {
+    if (permission === 'granted') {
+      // Already granted, show info
+      toast({
+        title: "Notifications enabled",
+        description: "You'll receive reminders for your habits.",
+      });
+    } else {
       await requestPermission();
     }
   };
 
-  const getUserDisplayName = () => {
-    if (!user) return '';
-    
-    // Try to get name from user metadata first (from third-party auth)
-    const fullName = user.user_metadata?.full_name || user.user_metadata?.name;
-    if (fullName) return fullName;
-    
-    // Fall back to email username
-    return user.email?.split('@')[0] || '';
+  const handleAutoGenerateToggle = (enabled: boolean) => {
+    setAutoGenerateHabits(enabled);
+    localStorage.setItem('autoGenerateHabits', JSON.stringify(enabled));
+    toast({
+      title: enabled ? "Auto-generation enabled" : "Auto-generation disabled",
+      description: enabled 
+        ? "Habits will be automatically generated from your success actions." 
+        : "You'll need to create habits manually.",
+    });
   };
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="w-8 h-8 border-2 border-violet-200 rounded-full animate-spin border-t-violet-500"></div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6">
-      <div className="bg-gradient-to-r from-gray-50 to-slate-50 dark:from-gray-800 dark:to-slate-800 p-6 rounded-3xl border border-gray-100 dark:border-gray-700">
-        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-2">⚙️ Account Settings</h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          Manage your profile, notifications, and app preferences.
-        </p>
+    <div className="max-w-2xl mx-auto space-y-6">
+      <div className="text-center mb-8">
+        <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+          Account Settings
+        </h1>
+        <p className="text-gray-600 dark:text-gray-400">Manage your preferences and account</p>
       </div>
 
-      <div className="grid gap-6">
-        <Card className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl overflow-hidden">
-          <CardHeader className="bg-white/50 dark:bg-gray-700/50 border-b border-gray-100 dark:border-gray-600">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <User size={20} className="text-blue-500" />
-              Profile
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6 space-y-4">
-            {user ? (
-              <div className="text-center py-4">
-                <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                  <User size={32} className="text-white" />
+      {user ? (
+        <>
+          <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
+            <CardHeader className="bg-gradient-to-r from-green-50/90 to-emerald-50/90 dark:from-emerald-900/20 dark:to-green-900/20 border-b border-gray-100 dark:border-gray-700">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center">
+                  <User className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">
-                  Hi, {getUserDisplayName()}!
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{user.email}</p>
-                <Button 
-                  onClick={handleSignOut}
-                  variant="outline" 
-                  className="rounded-2xl"
-                >
-                  <LogOut size={16} className="mr-2" />
-                  Sign Out
-                </Button>
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                  <User size={32} className="text-white" />
-                </div>
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">Welcome to Invertly!</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                  Sign in to save your goals and track your habits.
-                </p>
-                <Button variant="outline" className="rounded-2xl">
-                  Sign In
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl overflow-hidden">
-          <CardHeader className="bg-white/50 dark:bg-gray-700/50 border-b border-gray-100 dark:border-gray-600">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Bell size={20} className="text-green-500" />
-              Notifications
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/20 rounded-2xl border border-green-100 dark:border-green-800">
                 <div>
-                  <h4 className="font-medium text-gray-800 dark:text-gray-200">Habit Reminders</h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Get notified when it's time to complete your habits</p>
-                  {!isSupported && (
-                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Not supported in this browser</p>
-                  )}
+                  <CardTitle className="text-xl font-bold text-gray-800 dark:text-gray-200">
+                    Hi, {user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'}!
+                  </CardTitle>
+                  <p className="text-gray-600 dark:text-gray-400 text-sm">{user.email}</p>
                 </div>
-                <Switch
-                  checked={permission === 'granted'}
-                  onCheckedChange={handleNotificationToggle}
-                  disabled={!isSupported}
-                />
               </div>
-              
-              <div className="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-800">
-                <div>
-                  <h4 className="font-medium text-gray-800 dark:text-gray-200">Goal Progress</h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Weekly summaries of your goal achievements</p>
-                </div>
-                <Switch checked={true} disabled />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl overflow-hidden">
-          <CardHeader className="bg-white/50 dark:bg-gray-700/50 border-b border-gray-100 dark:border-gray-600">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <SettingsIcon size={20} className="text-purple-500" />
-              App Preferences
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-purple-50 dark:bg-purple-900/20 rounded-2xl border border-purple-100 dark:border-purple-800">
+            </CardHeader>
+            <CardContent className="p-6 space-y-6">
+              {/* Theme Toggle */}
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  {theme === 'dark' ? <Moon size={20} className="text-purple-600" /> : <Sun size={20} className="text-purple-600" />}
+                  {theme === 'dark' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
                   <div>
-                    <h4 className="font-medium text-gray-800 dark:text-gray-200">Dark Mode</h4>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Switch to dark theme</p>
+                    <Label className="text-base font-medium">Dark Mode</Label>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Toggle dark theme</p>
                   </div>
                 </div>
                 <Switch
@@ -178,40 +145,75 @@ const Account = () => {
                   onCheckedChange={toggleTheme}
                 />
               </div>
-              
-              <div className="flex items-center justify-between p-4 bg-amber-50 dark:bg-amber-900/20 rounded-2xl border border-amber-100 dark:border-amber-800">
-                <div>
-                  <h4 className="font-medium text-gray-800 dark:text-gray-200">Auto-generate Habits</h4>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Automatically create habits from success actions</p>
-                </div>
-                <Switch checked={true} disabled />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
 
-        <Card className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl overflow-hidden">
-          <CardHeader className="bg-white/50 dark:bg-gray-700/50 border-b border-gray-100 dark:border-gray-600">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Shield size={20} className="text-red-500" />
-              Data & Privacy
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="space-y-4">
-              <Button variant="outline" className="w-full justify-start rounded-2xl">
-                Export My Data
-              </Button>
-              <Button variant="outline" className="w-full justify-start rounded-2xl">
-                Privacy Policy
-              </Button>
-              <Button variant="outline" className="w-full justify-start rounded-2xl text-red-600 border-red-200 hover:bg-red-50 dark:hover:bg-red-900/20">
-                Delete Account
-              </Button>
+              {/* Notifications Toggle */}
+              {isSupported && (
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {permission === 'granted' ? <Bell className="w-5 h-5" /> : <BellOff className="w-5 h-5" />}
+                    <div>
+                      <Label className="text-base font-medium">Push Notifications</Label>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        {permission === 'granted' ? 'Enabled' : 'Get reminders for your habits'}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant={permission === 'granted' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={handleNotificationToggle}
+                  >
+                    {permission === 'granted' ? 'Enabled' : 'Enable'}
+                  </Button>
+                </div>
+              )}
+
+              {/* Auto-generate Habits Toggle */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  {autoGenerateHabits ? <Bot className="w-5 h-5" /> : <BotOff className="w-5 h-5" />}
+                  <div>
+                    <Label className="text-base font-medium">Auto-generate Habits</Label>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Automatically create habits from your success actions
+                    </p>
+                  </div>
+                </div>
+                <Switch
+                  checked={autoGenerateHabits}
+                  onCheckedChange={handleAutoGenerateToggle}
+                />
+              </div>
+
+              <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+                <Button
+                  onClick={handleSignOut}
+                  disabled={signingOut}
+                  variant="outline"
+                  className="w-full flex items-center gap-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                >
+                  <LogOut size={16} />
+                  {signingOut ? 'Signing out...' : 'Sign Out'}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      ) : (
+        <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
+          <CardContent className="p-8 text-center">
+            <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-200 dark:from-blue-900/50 dark:to-indigo-900/50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <User className="w-8 h-8 text-blue-600 dark:text-blue-400" />
             </div>
+            <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+              Sign in to access your account
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-6">
+              Create an account or sign in to save your goals and track habits
+            </p>
           </CardContent>
         </Card>
-      </div>
+      )}
     </div>
   );
 };

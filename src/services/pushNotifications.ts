@@ -80,17 +80,7 @@ export class PushNotificationService {
         icon: '/favicon.ico',
         badge: '/favicon.ico',
         tag: `habit-${habitTitle}`,
-        requireInteraction: true,
-        actions: [
-          {
-            action: 'complete',
-            title: 'Mark as Complete'
-          },
-          {
-            action: 'dismiss',
-            title: 'Dismiss'
-          }
-        ]
+        requireInteraction: true
       });
     }
   }
