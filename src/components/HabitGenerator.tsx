@@ -34,7 +34,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showCustomForm, setShowCustomForm] = useState(false);
-  const [autoGenerateHabits, setAutoGenerateHabits] = useState(true);
   const [customHabit, setCustomHabit] = useState({
     title: '',
     frequency: 'daily' as const,
@@ -55,14 +54,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     
     return `${hours.toString()}:00 ${ampm}`;
   }
-
-  useEffect(() => {
-    // Load auto-generation preference
-    const savedPreference = localStorage.getItem('autoGenerateHabits');
-    if (savedPreference !== null) {
-      setAutoGenerateHabits(JSON.parse(savedPreference));
-    }
-  }, []);
 
   const generateTimeOptions = () => {
     const times = [];
@@ -92,7 +83,14 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
   };
 
   const addCustomHabit = () => {
-    if (!customHabit.title.trim()) return;
+    if (!customHabit.title.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a habit title",
+        variant: "destructive",
+      });
+      return;
+    }
     
     const newHabit: GeneratedHabit = {
       title: customHabit.title,
@@ -111,6 +109,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       startDate: new Date()
     });
     setShowCustomForm(false);
+    
+    toast({
+      title: "Custom habit added!",
+      description: "You can now customize and save it.",
+    });
   };
 
   const removeHabit = (index: number) => {
@@ -119,15 +122,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
   useEffect(() => {
     if (successes.length > 0) {
-      if (autoGenerateHabits) {
-        generateHabitsFromSuccesses();
-      } else {
-        // If auto-generation is disabled, show empty state with custom habit option
-        setHabits([]);
-        setShowCustomForm(true);
-      }
+      generateHabitsFromSuccesses();
+    } else {
+      // If no successes, start with empty state and show custom form
+      setHabits([]);
     }
-  }, [successes, autoGenerateHabits]);
+  }, [successes]);
 
   const generateHabitsFromSuccesses = async () => {
     setIsGenerating(true);
@@ -209,7 +209,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     if (selectedHabits.length === 0) {
       toast({
         title: "No habits selected",
-        description: "Please select at least one habit to save.",
+        description: "Please select at least one habit to save or add a custom habit.",
         variant: "destructive",
       });
       return;
@@ -378,13 +378,10 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               </div>
               <div>
                 <CardTitle className="text-2xl font-bold text-gray-800 dark:text-gray-200">
-                  {autoGenerateHabits ? 'Your Personalized Habits' : 'Create Your Habits'}
+                  Your Personalized Habits
                 </CardTitle>
                 <p className="text-gray-600 dark:text-gray-400 mt-1">
-                  {autoGenerateHabits 
-                    ? 'Select and customize the habits you\'d like to track daily'
-                    : 'Create custom habits to track your progress'
-                  }
+                  Select habits to track daily, or add your own custom habits
                 </p>
               </div>
             </div>
@@ -502,6 +499,26 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         </Card>
       )}
 
+      {/* Show add custom habit button if no habits yet */}
+      {habits.length === 0 && !showCustomForm && (
+        <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
+          <CardContent className="p-12 text-center">
+            <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Target className="text-xl text-violet-600" />
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">No habits generated</h3>
+            <p className="text-gray-600 dark:text-gray-400 mb-6">Start by adding a custom habit to track your progress</p>
+            <Button
+              onClick={() => setShowCustomForm(true)}
+              className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl px-6 py-3"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Custom Habit
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="space-y-4">
         {habits.map((habit, index) => (
           <Card key={index} className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg hover:shadow-xl transition-all">
@@ -595,7 +612,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         ))}
       </div>
 
-      {(habits.length > 0 || !autoGenerateHabits) && (
+      {(habits.length > 0 || showCustomForm) && (
         <Button 
           onClick={saveHabits}
           disabled={isSaving || !habits.some(h => h.selected)}

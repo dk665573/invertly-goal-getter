@@ -30,6 +30,7 @@ const HabitTracker = () => {
         return;
       }
 
+      console.log('Loaded habits:', data);
       setHabits(data || []);
       
       // Schedule notifications for all habits if permission is granted
@@ -89,6 +90,7 @@ const HabitTracker = () => {
   const handleHabitAdded = () => {
     loadHabits();
     loadCompletions();
+    setShowAddForm(false);
   };
 
   if (isLoading) {
