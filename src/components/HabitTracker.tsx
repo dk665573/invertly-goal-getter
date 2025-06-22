@@ -247,48 +247,7 @@ const HabitTracker = () => {
       </div>
     </div>
   );
-
-  async function loadCompletions() {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session?.user) {
-        setCompletions([]);
-        return;
-      }
-
-      // Calculate 30 days ago
-      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-      const thirtyDaysAgoISO = thirtyDaysAgo.toISOString();
-
-      // Simplify query to avoid TypeScript issues
-      const completionsQuery = await supabase
-        .from('habit_completions')
-        .select('id, habit_id, completed_at')
-        .gte('completed_at', thirtyDaysAgoISO);
-
-      if (completionsQuery.error) {
-        console.error('Error loading completions:', completionsQuery.error);
-        return;
-      }
-
-      // Manually map the data to avoid type inference issues
-      const mappedCompletions: HabitCompletion[] = [];
-      if (completionsQuery.data) {
-        for (const item of completionsQuery.data) {
-          mappedCompletions.push({
-            id: item.id,
-            habit_id: item.habit_id,
-            completed_at: item.completed_at
-          });
-        }
-      }
-
-      setCompletions(mappedCompletions);
-    } catch (error) {
-      console.error('Error loading completions:', error);
-    }
-  }
 };
 
 export default HabitTracker;
+
