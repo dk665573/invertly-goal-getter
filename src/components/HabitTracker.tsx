@@ -9,6 +9,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import HabitCard from './habit-tracker/HabitCard';
 import AddHabitForm from './habit-tracker/AddHabitForm';
 import { Plus, Target } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 const HabitTracker = () => {
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -16,17 +17,42 @@ const HabitTracker = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const { scheduleHabitNotification, permission } = useNotifications();
+  const { toast } = useToast();
 
   const loadHabits = async () => {
     try {
+      // Check if user is authenticated
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError) {
+        console.error('Session error:', sessionError);
+        setIsLoading(false);
+        return;
+      }
+
+      if (!session?.user) {
+        console.log('No authenticated user');
+        setHabits([]);
+        setIsLoading(false);
+        return;
+      }
+
+      console.log('Loading habits for user:', session.user.id);
+
       const { data, error } = await supabase
         .from('habits')
         .select('*')
+        .eq('user_id', session.user.id)
         .order('next_due_date', { ascending: true })
         .order('created_at', { ascending: false });
 
       if (error) {
         console.error('Error loading habits:', error);
+        toast({
+          title: "Error loading habits",
+          description: error.message,
+          variant: "destructive",
+        });
         return;
       }
 
@@ -50,6 +76,11 @@ const HabitTracker = () => {
       }
     } catch (error) {
       console.error('Error loading habits:', error);
+      toast({
+        title: "Error loading habits",
+        description: "Failed to load habits. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -57,9 +88,17 @@ const HabitTracker = () => {
 
   const loadCompletions = async () => {
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session?.user) {
+        setCompletions([]);
+        return;
+      }
+
       const { data, error } = await supabase
         .from('habit_completions')
         .select('*')
+        .eq('user_id', session.user.id)
         .gte('completed_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
 
       if (error) {
@@ -91,6 +130,10 @@ const HabitTracker = () => {
     loadHabits();
     loadCompletions();
     setShowAddForm(false);
+    toast({
+      title: "Habit added!",
+      description: "Your new habit has been saved successfully.",
+    });
   };
 
   if (isLoading) {

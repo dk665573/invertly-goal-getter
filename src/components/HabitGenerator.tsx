@@ -220,16 +220,16 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       
       if (testMode) {
         console.log('Test mode: simulating save success');
+        await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate save delay
         toast({
           title: "Habits saved!",
           description: `Successfully saved ${selectedHabits.length} habits.`,
         });
         onComplete();
-        setIsSaving(false);
         return;
       }
 
-      // Check authentication with proper session handling
+      // Check authentication
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
@@ -239,18 +239,16 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           description: "Please try signing in again.",
           variant: "destructive",
         });
-        setIsSaving(false);
         return;
       }
       
       if (!session?.user) {
         console.log('No authenticated user, calling onSaveAttempt');
         if (onSaveAttempt && !onSaveAttempt()) {
-          setIsSaving(false);
           return;
         }
         
-        // Wait for potential authentication
+        // Wait for authentication
         await new Promise(resolve => setTimeout(resolve, 2000));
         
         // Re-check session after auth attempt
@@ -262,7 +260,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
             description: "Please sign in to save your habits.",
             variant: "destructive",
           });
-          setIsSaving(false);
           return;
         }
       }
@@ -277,7 +274,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           description: "Unable to verify user session.",
           variant: "destructive",
         });
-        setIsSaving(false);
         return;
       }
 
@@ -306,7 +302,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           description: `Database error: ${error.message}`,
           variant: "destructive",
         });
-        setIsSaving(false);
         return;
       }
 
