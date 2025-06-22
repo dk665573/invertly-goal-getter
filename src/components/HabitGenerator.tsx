@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 interface HabitGeneratorProps {
   successes: string[];
   onComplete: () => void;
+  onSaveAttempt?: () => boolean;
 }
 
 interface GeneratedHabit {
@@ -29,14 +30,22 @@ interface GeneratedHabit {
   isCustom?: boolean;
 }
 
-const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
+const HabitGenerator = ({ successes, onComplete, onSaveAttempt }: HabitGeneratorProps) => {
+  // Get current time rounded to next full hour
+  const getCurrentTimeRoundedUp = () => {
+    const now = new Date();
+    const nextHour = new Date(now);
+    nextHour.setHours(now.getHours() + 1, 0, 0, 0);
+    return nextHour.toTimeString().slice(0, 5);
+  };
+
   const [habits, setHabits] = useState<GeneratedHabit[]>(
     successes.map(success => ({
       title: success.length > 40 ? `${success.substring(0, 40)}...` : success,
       description: success,
       selected: true,
       frequency: getSuggestedFrequency(success),
-      notificationTime: '09:00',
+      notificationTime: getCurrentTimeRoundedUp(),
       startDate: new Date()
     }))
   );
@@ -46,7 +55,7 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
     title: '',
     description: '',
     frequency: 'daily' as const,
-    notificationTime: '09:00',
+    notificationTime: getCurrentTimeRoundedUp(),
     startDate: new Date()
   });
 
@@ -72,17 +81,27 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
       'monthly', 'month', 'quarterly review', 'long-term'
     ];
 
+    // Quarterly keywords - very long-term strategic actions
+    const quarterlyKeywords = [
+      'strategic', 'annual', 'quarterly', 'long-term planning',
+      'major review', 'goal setting', 'performance review'
+    ];
+
     // Check for specific patterns
-    if (dailyKeywords.some(keyword => actionLower.includes(keyword))) {
-      return 'daily';
+    if (quarterlyKeywords.some(keyword => actionLower.includes(keyword))) {
+      return 'quarterly';
+    }
+    
+    if (monthlyKeywords.some(keyword => actionLower.includes(keyword))) {
+      return 'monthly';
     }
     
     if (weeklyKeywords.some(keyword => actionLower.includes(keyword))) {
       return 'weekly';
     }
     
-    if (monthlyKeywords.some(keyword => actionLower.includes(keyword))) {
-      return 'monthly';
+    if (dailyKeywords.some(keyword => actionLower.includes(keyword))) {
+      return 'daily';
     }
     
     // Default to daily for most success actions
@@ -117,7 +136,7 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
         title: '',
         description: '',
         frequency: 'daily',
-        notificationTime: '09:00',
+        notificationTime: getCurrentTimeRoundedUp(),
         startDate: new Date()
       });
       setShowCustomForm(false);
@@ -129,6 +148,11 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
   };
 
   const saveHabits = async () => {
+    // Check if user should see paywall first
+    if (onSaveAttempt && !onSaveAttempt()) {
+      return;
+    }
+
     setIsSaving(true);
     try {
       const selectedHabits = habits.filter(habit => habit.selected);
@@ -201,7 +225,7 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
           <h3 className="font-semibold text-gray-800">Smart Habits</h3>
         </div>
         <p className="text-sm text-gray-600">
-          AI-suggested habits with smart frequency. Customize as needed.
+          AI-suggested habits with smart frequency. Notifications set to next full hour.
         </p>
       </div>
 
@@ -406,54 +430,5 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
     </div>
   );
 };
-
-function getSuggestedFrequency(action: string): 'daily' | 'weekly' | 'monthly' | 'quarterly' {
-  const actionLower = action.toLowerCase();
-  
-  // Daily keywords - actions that benefit from daily practice
-  const dailyKeywords = [
-    'track', 'log', 'record', 'practice', 'exercise', 'meditate', 
-    'read', 'write', 'check', 'review', 'morning', 'evening',
-    'routine', 'habit', 'daily', 'every day', 'consistent'
-  ];
-  
-  // Weekly keywords - actions that need regular but not daily attention
-  const weeklyKeywords = [
-    'plan', 'budget', 'assess', 'evaluate', 'analyze', 'reflect',
-    'organize', 'clean', 'backup', 'weekly', 'week', 'schedule'
-  ];
-  
-  // Monthly keywords - longer-term review and planning
-  const monthlyKeywords = [
-    'review goals', 'financial review', 'portfolio', 'strategy',
-    'monthly', 'month', 'quarterly review', 'long-term'
-  ];
-
-  // Quarterly keywords - very long-term strategic actions
-  const quarterlyKeywords = [
-    'strategic', 'annual', 'quarterly', 'long-term planning',
-    'major review', 'goal setting', 'performance review'
-  ];
-
-  // Check for specific patterns
-  if (quarterlyKeywords.some(keyword => actionLower.includes(keyword))) {
-    return 'quarterly';
-  }
-  
-  if (monthlyKeywords.some(keyword => actionLower.includes(keyword))) {
-    return 'monthly';
-  }
-  
-  if (weeklyKeywords.some(keyword => actionLower.includes(keyword))) {
-    return 'weekly';
-  }
-  
-  if (dailyKeywords.some(keyword => actionLower.includes(keyword))) {
-    return 'daily';
-  }
-  
-  // Default to daily for most success actions
-  return 'daily';
-}
 
 export default HabitGenerator;

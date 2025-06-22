@@ -3,15 +3,16 @@ import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GoalSession } from '@/pages/Index';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Plus, Target } from 'lucide-react';
 
 interface GoalHistoryProps {
   history: GoalSession[];
   onBack: () => void;
   onAddAnother: () => void;
+  onSelectGoal: (session: GoalSession) => void;
 }
 
-const GoalHistory = ({ history, onBack, onAddAnother }: GoalHistoryProps) => {
+const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistoryProps) => {
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', { 
@@ -69,15 +70,29 @@ const GoalHistory = ({ history, onBack, onAddAnother }: GoalHistoryProps) => {
       ) : (
         <div className="space-y-4">
           {history.map((session, index) => (
-            <Card key={index} className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-3xl hover:shadow-xl transition-all">
+            <Card key={index} className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-3xl hover:shadow-xl transition-all cursor-pointer group"
+                  onClick={() => onSelectGoal(session)}>
               <CardHeader className="pb-3">
                 <div className="flex justify-between items-start">
-                  <CardTitle className="text-lg text-gray-800 font-semibold">
+                  <CardTitle className="text-lg text-gray-800 font-semibold group-hover:text-blue-600 transition-colors">
                     {session.goal}
                   </CardTitle>
-                  <span className="text-xs text-gray-500 bg-gray-100/80 px-3 py-1 rounded-full">
-                    {formatDate(session.date)}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      className="bg-blue-500 hover:bg-blue-600 text-white rounded-full px-3 py-1 text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectGoal(session);
+                      }}
+                    >
+                      <Target size={14} className="mr-1" />
+                      Generate Habits
+                    </Button>
+                    <span className="text-xs text-gray-500 bg-gray-100/80 px-3 py-1 rounded-full">
+                      {formatDate(session.date)}
+                    </span>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -103,6 +118,12 @@ const GoalHistory = ({ history, onBack, onAddAnother }: GoalHistoryProps) => {
                       </div>
                     ))}
                   </div>
+                </div>
+
+                <div className="pt-2 border-t border-gray-100">
+                  <p className="text-xs text-gray-500 text-center">
+                    Click to generate habits from this goal
+                  </p>
                 </div>
               </CardContent>
             </Card>

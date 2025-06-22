@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,8 +10,11 @@ import GoalHistory from '@/components/GoalHistory';
 import HabitTracker from '@/components/HabitTracker';
 import Account from '@/components/Account';
 import Navigation from '@/components/Navigation';
+import AuthModal from '@/components/AuthModal';
+import PaywallModal from '@/components/PaywallModal';
 import { Plus, Target, CheckCircle2 } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
+import { User } from '@supabase/supabase-js';
 
 export interface GoalSession {
   goal: string;
@@ -27,6 +31,10 @@ const Index = () => {
   const [successes, setSuccesses] = useState<string[]>(['', '', '', '', '']);
   const [goalHistory, setGoalHistory] = useState<GoalSession[]>([]);
   const [habitCount, setHabitCount] = useState(0);
+  const [user, setUser] = useState<User | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [pendingHabitSave, setPendingHabitSave] = useState(false);
 
   useEffect(() => {
     const savedHistory = localStorage.getItem('invertly-history');
@@ -34,13 +42,30 @@ const Index = () => {
       setGoalHistory(JSON.parse(savedHistory));
     }
     loadHabitCount();
-  }, []);
+    
+    // Check auth state
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null);
+      if (session?.user && showAuthModal) {
+        setShowAuthModal(false);
+        if (pendingHabitSave) {
+          setShowPaywall(true);
+          setPendingHabitSave(false);
+        }
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [showAuthModal, pendingHabitSave]);
 
   useEffect(() => {
     localStorage.setItem('invertly-history', JSON.stringify(goalHistory));
   }, [goalHistory]);
 
-  // Load habit count whenever we switch to habits view or complete habit creation
   useEffect(() => {
     if (currentView === 'habits') {
       loadHabitCount();
@@ -88,9 +113,40 @@ const Index = () => {
     setCurrentStep(4);
   };
 
+  const handleSelectGoal = (session: GoalSession) => {
+    setGoal(session.goal);
+    setFailures(session.failures);
+    setSuccesses(session.successes);
+    setCurrentStep(4);
+    setCurrentView('goals');
+  };
+
   const handleHabitsComplete = () => {
     setCurrentStep(5);
-    loadHabitCount(); // Refresh habit count after completion
+    loadHabitCount();
+  };
+
+  const handleHabitSaveAttempt = () => {
+    if (!user) {
+      setPendingHabitSave(true);
+      setShowAuthModal(true);
+      return false;
+    }
+    
+    setShowPaywall(true);
+    return false; // Prevent saving until paywall is handled
+  };
+
+  const handlePaywallClose = () => {
+    setShowPaywall(false);
+    // Continue with habit saving
+    return true;
+  };
+
+  const handleUpgrade = () => {
+    // Here you would integrate with your payment system
+    console.log('Upgrade clicked');
+    setShowPaywall(false);
   };
 
   const resetFlow = () => {
@@ -151,7 +207,13 @@ const Index = () => {
             {currentStep === 1 && <GoalInput onSubmit={handleGoalSubmit} />}
             {currentStep === 2 && <FailureInput goal={goal} onSubmit={handleFailuresSubmit} />}
             {currentStep === 3 && <SuccessEditor goal={goal} failures={failures} onSubmit={handleSuccessesSubmit} />}
-            {currentStep === 4 && <HabitGenerator successes={successes} onComplete={handleHabitsComplete} />}
+            {currentStep === 4 && (
+              <HabitGenerator 
+                successes={successes} 
+                onComplete={handleHabitsComplete}
+                onSaveAttempt={handleHabitSaveAttempt}
+              />
+            )}
             {currentStep === 5 && (
               <div className="text-center space-y-6">
                 <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto" />
@@ -187,6 +249,7 @@ const Index = () => {
               history={goalHistory}
               onBack={() => setCurrentView('goals')}
               onAddAnother={resetFlow}
+              onSelectGoal={handleSelectGoal}
             />
           </div>
         )}
@@ -208,6 +271,19 @@ const Index = () => {
         onViewChange={setCurrentView}
         goalCount={goalHistory.length}
         habitCount={habitCount}
+      />
+
+      {/* Modals */}
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onSuccess={() => setShowAuthModal(false)}
+      />
+      
+      <PaywallModal
+        isOpen={showPaywall}
+        onClose={handlePaywallClose}
+        onUpgrade={handleUpgrade}
       />
     </div>
   );
