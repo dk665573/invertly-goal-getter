@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Habit, HabitCompletion } from './habit-tracker/types';
 import { useHabitCompletion } from './habit-tracker/useHabitCompletion';
-import { useHabitOperations } from './habit-tracker/useHa bitOperations';
+import { useHabitOperations } from './habit-tracker/useHabitOperations';
 import { useNotifications } from '@/hooks/useNotifications';
 import HabitCard from './habit-tracker/HabitCard';
 import AddHabitForm from './habit-tracker/AddHabitForm';
