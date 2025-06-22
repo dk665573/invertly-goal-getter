@@ -1,4 +1,3 @@
-
 -- Create habits table
 CREATE TABLE public.habits (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -7,6 +6,7 @@ CREATE TABLE public.habits (
   description TEXT,
   frequency TEXT NOT NULL DEFAULT 'daily',
   notification_time TIME NOT NULL DEFAULT '09:00:00',
+  start_date DATE NOT NULL DEFAULT CURRENT_DATE,
   is_active BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
   updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()

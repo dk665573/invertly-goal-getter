@@ -7,8 +7,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, Plus, X, Lightbulb } from 'lucide-react';
+import { Clock, Plus, X, Lightbulb, Calendar as CalendarIcon } from 'lucide-react';
+import { format } from 'date-fns';
+import { cn } from "@/lib/utils";
 
 interface HabitGeneratorProps {
   successes: string[];
@@ -21,6 +25,7 @@ interface GeneratedHabit {
   selected: boolean;
   frequency: 'daily' | 'weekly' | 'monthly' | 'quarterly';
   notificationTime: string;
+  startDate: Date;
   isCustom?: boolean;
 }
 
@@ -31,7 +36,8 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
       description: success,
       selected: true,
       frequency: getSuggestedFrequency(success),
-      notificationTime: '09:00'
+      notificationTime: '09:00',
+      startDate: new Date()
     }))
   );
   const [isSaving, setIsSaving] = useState(false);
@@ -40,7 +46,8 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
     title: '',
     description: '',
     frequency: 'daily' as const,
-    notificationTime: '09:00'
+    notificationTime: '09:00',
+    startDate: new Date()
   });
 
   function getSuggestedFrequency(action: string): 'daily' | 'weekly' | 'monthly' | 'quarterly' {
@@ -110,7 +117,8 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
         title: '',
         description: '',
         frequency: 'daily',
-        notificationTime: '09:00'
+        notificationTime: '09:00',
+        startDate: new Date()
       });
       setShowCustomForm(false);
     }
@@ -131,30 +139,33 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
         return;
       }
 
-      // Get current user
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      // Check if user is authenticated by getting the session
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
-      if (userError) {
-        console.error('Error getting user:', userError);
+      if (sessionError) {
+        console.error('Error getting session:', sessionError);
+        alert('Please sign in to save habits');
         setIsSaving(false);
         return;
       }
 
-      if (!user) {
-        console.error('No user found - authentication required');
+      if (!session || !session.user) {
+        console.error('No user session found - authentication required');
+        alert('Please sign in to save habits');
         setIsSaving(false);
         return;
       }
 
-      console.log('Saving habits for user:', user.id);
+      console.log('Saving habits for user:', session.user.id);
       console.log('Selected habits:', selectedHabits);
 
       const habitsToInsert = selectedHabits.map(habit => ({
-        user_id: user.id,
+        user_id: session.user.id,
         title: habit.title,
         description: habit.description,
         frequency: habit.frequency,
         notification_time: habit.notificationTime + ':00',
+        start_date: habit.startDate.toISOString().split('T')[0],
         is_active: true
       }));
 
@@ -167,6 +178,7 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
 
       if (error) {
         console.error('Error saving habits:', error);
+        alert('Error saving habits. Please try again.');
         setIsSaving(false);
         return;
       }
@@ -175,6 +187,7 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
       onComplete();
     } catch (error) {
       console.error('Error saving habits:', error);
+      alert('Error saving habits. Please try again.');
     } finally {
       setIsSaving(false);
     }
@@ -222,7 +235,7 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
                   </div>
 
                   {habit.selected && (
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-3 gap-3">
                       <div>
                         <Label className="text-xs text-gray-600 mb-1 block">Frequency</Label>
                         <Select value={habit.frequency} onValueChange={(value) => updateHabit(index, 'frequency', value)}>
@@ -233,8 +246,35 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
                             <SelectItem value="daily">Daily</SelectItem>
                             <SelectItem value="weekly">Weekly</SelectItem>
                             <SelectItem value="monthly">Monthly</SelectItem>
+                            <SelectItem value="quarterly">Quarterly</SelectItem>
                           </SelectContent>
                         </Select>
+                      </div>
+
+                      <div>
+                        <Label className="text-xs text-gray-600 mb-1 block">Start Date</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className={cn(
+                                "h-8 text-xs bg-white/80 justify-start text-left font-normal",
+                                !habit.startDate && "text-muted-foreground"
+                              )}
+                            >
+                              <CalendarIcon className="mr-1 h-3 w-3" />
+                              {habit.startDate ? format(habit.startDate, "MMM d") : "Pick date"}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0">
+                            <Calendar
+                              mode="single"
+                              selected={habit.startDate}
+                              onSelect={(date) => date && updateHabit(index, 'startDate', date)}
+                              initialFocus
+                            />
+                          </PopoverContent>
+                        </Popover>
                       </div>
 
                       <div>
@@ -301,7 +341,7 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
               rows={2}
             />
             
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               <Select value={customHabit.frequency} onValueChange={(value: any) => setCustomHabit(prev => ({ ...prev, frequency: value }))}>
                 <SelectTrigger className="h-8 text-xs">
                   <SelectValue />
@@ -310,8 +350,32 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
                   <SelectItem value="daily">Daily</SelectItem>
                   <SelectItem value="weekly">Weekly</SelectItem>
                   <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="quarterly">Quarterly</SelectItem>
                 </SelectContent>
               </Select>
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "h-8 text-xs justify-start text-left font-normal",
+                      !customHabit.startDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-1 h-3 w-3" />
+                    {customHabit.startDate ? format(customHabit.startDate, "MMM d") : "Pick date"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={customHabit.startDate}
+                    onSelect={(date) => date && setCustomHabit(prev => ({ ...prev, startDate: date }))}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
 
               <Select value={customHabit.notificationTime} onValueChange={(value) => setCustomHabit(prev => ({ ...prev, notificationTime: value }))}>
                 <SelectTrigger className="h-8 text-xs">
@@ -342,5 +406,54 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
     </div>
   );
 };
+
+function getSuggestedFrequency(action: string): 'daily' | 'weekly' | 'monthly' | 'quarterly' {
+  const actionLower = action.toLowerCase();
+  
+  // Daily keywords - actions that benefit from daily practice
+  const dailyKeywords = [
+    'track', 'log', 'record', 'practice', 'exercise', 'meditate', 
+    'read', 'write', 'check', 'review', 'morning', 'evening',
+    'routine', 'habit', 'daily', 'every day', 'consistent'
+  ];
+  
+  // Weekly keywords - actions that need regular but not daily attention
+  const weeklyKeywords = [
+    'plan', 'budget', 'assess', 'evaluate', 'analyze', 'reflect',
+    'organize', 'clean', 'backup', 'weekly', 'week', 'schedule'
+  ];
+  
+  // Monthly keywords - longer-term review and planning
+  const monthlyKeywords = [
+    'review goals', 'financial review', 'portfolio', 'strategy',
+    'monthly', 'month', 'quarterly review', 'long-term'
+  ];
+
+  // Quarterly keywords - very long-term strategic actions
+  const quarterlyKeywords = [
+    'strategic', 'annual', 'quarterly', 'long-term planning',
+    'major review', 'goal setting', 'performance review'
+  ];
+
+  // Check for specific patterns
+  if (quarterlyKeywords.some(keyword => actionLower.includes(keyword))) {
+    return 'quarterly';
+  }
+  
+  if (monthlyKeywords.some(keyword => actionLower.includes(keyword))) {
+    return 'monthly';
+  }
+  
+  if (weeklyKeywords.some(keyword => actionLower.includes(keyword))) {
+    return 'weekly';
+  }
+  
+  if (dailyKeywords.some(keyword => actionLower.includes(keyword))) {
+    return 'daily';
+  }
+  
+  // Default to daily for most success actions
+  return 'daily';
+}
 
 export default HabitGenerator;
