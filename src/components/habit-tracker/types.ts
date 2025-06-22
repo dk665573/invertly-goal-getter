@@ -10,6 +10,7 @@ export interface Habit {
   next_due_date: string;
   generation_count: number;
   parent_habit_id: string | null;
+  start_date: string;
 }
 
 export interface HabitCompletion {
