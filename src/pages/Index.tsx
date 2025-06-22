@@ -13,7 +13,7 @@ import AuthModal from '@/components/AuthModal';
 import PaywallModal from '@/components/PaywallModal';
 import { Plus, Target, CheckCircle2, Beaker } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
-import { User } from '@supabase/supabase-js';
+import { User, AuthChangeEvent } from '@supabase/supabase-js';
 
 export interface GoalSession {
   id?: string;
@@ -58,7 +58,7 @@ const Index = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       setUser(session?.user ?? null);
       
-      if (event === 'SIGNED_UP' && session?.user) {
+      if (event === 'SIGNED_UP' as AuthChangeEvent && session?.user) {
         // New user just signed up - redirect to habits after a brief delay
         setIsNewUser(true);
         setTimeout(() => {
