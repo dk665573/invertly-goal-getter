@@ -15,26 +15,22 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
     { 
       id: 'goals' as const, 
       icon: Target, 
-      label: 'Goals',
-      count: 0 // Remove count display
+      label: 'Goals'
     },
     { 
       id: 'history' as const, 
       icon: History, 
-      label: 'History',
-      count: 0 // Remove count display
+      label: 'History'
     },
     { 
       id: 'habits' as const, 
       icon: Calendar, 
-      label: 'Habits',
-      count: 0 // Remove count display
+      label: 'Habits'
     },
     { 
       id: 'account' as const, 
       icon: User, 
-      label: 'Account',
-      count: 0 // Remove count display
+      label: 'Account'
     },
   ];
 

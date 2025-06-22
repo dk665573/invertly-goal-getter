@@ -63,7 +63,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                 <div className="text-center mb-4">
                   <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">Monthly Pro</h3>
                   <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-2">
-                    $4.99<span className="text-base font-normal text-gray-500">/month</span>
+                    $2.99<span className="text-base font-normal text-gray-500">/month</span>
                   </div>
                 </div>
                 <ul className="space-y-3">
@@ -95,10 +95,10 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                 <div className="text-center mb-4">
                   <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">Annual Pro</h3>
                   <div className="text-3xl font-bold text-green-600 dark:text-green-400 mt-2">
-                    $19.99<span className="text-base font-normal text-gray-500">/year</span>
+                    $9.99<span className="text-base font-normal text-gray-500">/year</span>
                   </div>
                   <div className="text-sm text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-3 py-1 rounded-full mt-2">
-                    Save $40 • Just $1.67/month
+                    Save $26 • Just $0.83/month
                   </div>
                 </div>
                 <ul className="space-y-3">

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -362,8 +363,9 @@ const Index = () => {
       return false;
     }
     
-    console.log('User authenticated: allowing save');
-    return true;
+    // Show paywall for habit saving
+    setShowPaywall(true);
+    return false;
   };
 
   const handlePaywallClose = () => {

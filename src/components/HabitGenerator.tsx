@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Sparkles, Edit3, Save, X } from 'lucide-react';
+import { Loader2, Sparkles, Edit3, Save, X, Plus } from 'lucide-react';
 
 interface HabitGeneratorProps {
   successes: string[];
@@ -22,6 +22,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editText, setEditText] = useState('');
   const [hasGenerated, setHasGenerated] = useState(false);
+  const [customHabit, setCustomHabit] = useState('');
+  const [showCustomInput, setShowCustomInput] = useState(false);
   const textareaRefs = useRef<{ [key: number]: HTMLTextAreaElement | null }>({});
 
   const generateHabits = async () => {
@@ -34,6 +36,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         "Take a 5-minute break every hour to stretch and refresh your mind"
       ];
       setHabits(mockHabits);
+      // Select all habits by default
+      setSelectedHabits(new Set(mockHabits.map((_, index) => index)));
       setHasGenerated(true);
       return;
     }
@@ -48,6 +52,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
       if (data?.habits && Array.isArray(data.habits)) {
         setHabits(data.habits);
+        // Select all habits by default
+        setSelectedHabits(new Set(data.habits.map((_, index) => index)));
         setHasGenerated(true);
       } else {
         throw new Error('Invalid response format');
@@ -55,13 +61,16 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
     } catch (error) {
       console.error('Error generating habits:', error);
       // Fallback to manual habits if generation fails
-      setHabits([
+      const fallbackHabits = [
         "Review and update your daily priorities each morning",
         "Dedicate 30 minutes daily to skill development",
         "Practice regular breaks to maintain focus and energy",
         "Set clear boundaries for work and personal time",
         "Reflect on daily progress and plan for tomorrow"
-      ]);
+      ];
+      setHabits(fallbackHabits);
+      // Select all habits by default
+      setSelectedHabits(new Set(fallbackHabits.map((_, index) => index)));
       setHasGenerated(true);
     } finally {
       setIsGenerating(false);
@@ -76,6 +85,17 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
       newSelected.add(index);
     }
     setSelectedHabits(newSelected);
+  };
+
+  const addCustomHabit = () => {
+    if (customHabit.trim()) {
+      const newHabits = [...habits, customHabit.trim()];
+      const newIndex = newHabits.length - 1;
+      setHabits(newHabits);
+      setSelectedHabits(prev => new Set([...prev, newIndex]));
+      setCustomHabit('');
+      setShowCustomInput(false);
+    }
   };
 
   const startEditing = (index: number, currentText: string) => {
@@ -263,6 +283,54 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
             </CardContent>
           </Card>
         ))}
+
+        {/* Add Custom Habit Section */}
+        {showCustomInput ? (
+          <Card className="border-2 border-dashed border-green-300 dark:border-green-600">
+            <CardContent className="p-4">
+              <div className="space-y-3">
+                <Textarea
+                  value={customHabit}
+                  onChange={(e) => setCustomHabit(e.target.value)}
+                  placeholder="Enter your custom habit..."
+                  className="min-h-[60px] resize-none border-green-300 dark:border-green-600 focus:border-green-500 dark:focus:border-green-400 rounded-lg"
+                />
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    onClick={addCustomHabit}
+                    disabled={!customHabit.trim()}
+                    className="bg-green-500 hover:bg-green-600 text-white rounded-lg px-3 py-1.5 text-xs"
+                  >
+                    <Plus className="w-3 h-3 mr-1" />
+                    Add Habit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setShowCustomInput(false);
+                      setCustomHabit('');
+                    }}
+                    className="border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 text-xs"
+                  >
+                    <X className="w-3 h-3 mr-1" />
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Button
+            variant="outline"
+            onClick={() => setShowCustomInput(true)}
+            className="w-full border-2 border-dashed border-green-300 dark:border-green-600 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-xl py-3"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Add Custom Habit
+          </Button>
+        )}
       </div>
 
       {selectedHabits.size > 0 && (
