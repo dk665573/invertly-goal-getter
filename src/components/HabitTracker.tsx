@@ -105,13 +105,17 @@ const HabitTracker = () => {
         return;
       }
 
-      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      // Calculate 30 days ago with explicit typing
+      const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setTime(Date.now() - thirtyDaysInMs);
+      const thirtyDaysAgoISO = thirtyDaysAgo.toISOString();
 
       const { data, error } = await supabase
         .from('habit_completions')
         .select('*')
         .eq('user_id', session.user.id)
-        .gte('completed_at', thirtyDaysAgo);
+        .gte('completed_at', thirtyDaysAgoISO);
 
       if (error) {
         console.error('Error loading completions:', error);
