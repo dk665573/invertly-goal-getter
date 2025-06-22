@@ -1,16 +1,20 @@
 
 import React, { useState, useEffect } from 'react';
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Habit, HabitCompletion } from './habit-tracker/types';
 import { useHabitCompletion } from './habit-tracker/useHabitCompletion';
 import { useHabitOperations } from './habit-tracker/useHabitOperations';
 import { useNotifications } from '@/hooks/useNotifications';
 import HabitCard from './habit-tracker/HabitCard';
+import AddHabitForm from './habit-tracker/AddHabitForm';
+import { Plus, Target } from 'lucide-react';
 
 const HabitTracker = () => {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [completions, setCompletions] = useState<HabitCompletion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [showAddForm, setShowAddForm] = useState(false);
   const { scheduleHabitNotification, permission } = useNotifications();
 
   const loadHabits = async () => {
@@ -82,6 +86,11 @@ const HabitTracker = () => {
 
   const { updateHabit, deleteHabit } = useHabitOperations(setHabits, setCompletions);
 
+  const handleHabitAdded = () => {
+    loadHabits();
+    loadCompletions();
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -92,16 +101,26 @@ const HabitTracker = () => {
     );
   }
 
-  if (habits.length === 0) {
+  if (habits.length === 0 && !showAddForm) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center space-y-4 max-w-md">
           <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-200 rounded-2xl flex items-center justify-center mx-auto">
-            <div className="text-xl">🎯</div>
+            <Target className="text-xl text-violet-600" />
           </div>
           <p className="text-slate-600 dark:text-slate-400 text-lg font-medium">
-            Create some goals first to generate personalized habits
+            No habits yet
           </p>
+          <p className="text-slate-500 dark:text-slate-500 text-sm">
+            Create some goals first to generate personalized habits, or add custom habits below
+          </p>
+          <Button
+            onClick={() => setShowAddForm(true)}
+            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl px-6 py-3"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Custom Habit
+          </Button>
         </div>
       </div>
     );
@@ -109,6 +128,33 @@ const HabitTracker = () => {
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+            Your Habits
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400">
+            Track your daily progress
+          </p>
+        </div>
+        {!showAddForm && (
+          <Button
+            onClick={() => setShowAddForm(true)}
+            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl px-4 py-2"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Habit
+          </Button>
+        )}
+      </div>
+
+      {showAddForm && (
+        <AddHabitForm 
+          onClose={() => setShowAddForm(false)}
+          onHabitAdded={handleHabitAdded}
+        />
+      )}
+
       <div className="space-y-3">
         {habits.map((habit, index) => (
           <div 

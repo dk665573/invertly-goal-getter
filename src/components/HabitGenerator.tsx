@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -211,6 +210,16 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     setIsSaving(true);
     
     try {
+      console.log('Starting habit save process...');
+      
+      if (testMode) {
+        console.log('Test mode: simulating save success');
+        onComplete();
+        setIsSaving(false);
+        return;
+      }
+
+      // Check authentication
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
@@ -219,19 +228,14 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         return;
       }
       
-      if (testMode && !session?.user) {
-        console.log('Test mode: proceeding without authentication');
-        onComplete();
-        setIsSaving(false);
-        return;
-      }
-      
-      if (!testMode && (!session?.user)) {
+      if (!session?.user) {
         console.log('No authenticated user, calling onSaveAttempt');
         if (onSaveAttempt && !onSaveAttempt()) {
           setIsSaving(false);
           return;
         }
+        
+        // Wait for authentication to complete
         const { data: { session: newSession } } = await supabase.auth.getSession();
         if (!newSession?.user) {
           console.error('Still no authenticated user after onSaveAttempt');
@@ -240,6 +244,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         }
       }
 
+      // Get fresh session
       const currentSession = await supabase.auth.getSession();
       if (!currentSession.data.session?.user) {
         console.error('No user session available for saving habits');
@@ -258,7 +263,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         is_active: true
       }));
 
-      console.log('Saving habits:', habitsToInsert);
+      console.log('Inserting habits to database:', habitsToInsert);
 
       const { data, error } = await supabase
         .from('habits')
@@ -266,7 +271,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         .select();
 
       if (error) {
-        console.error('Error saving habits:', error);
+        console.error('Database error saving habits:', error);
         throw error;
       }
 
@@ -378,12 +383,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">Frequency</label>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Frequency</label>
                   <Select 
                     value={customHabit.frequency} 
                     onValueChange={(value) => setCustomHabit(prev => ({ ...prev, frequency: value as any }))}
                   >
-                    <SelectTrigger className="h-10 bg-white border-gray-300 rounded-xl">
+                    <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -396,13 +401,13 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">Start Date</label>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Start Date</label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
                         className={cn(
-                          "h-10 bg-white border-gray-300 rounded-xl justify-start text-left font-normal w-full",
+                          "h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl justify-start text-left font-normal w-full",
                           !customHabit.startDate && "text-muted-foreground"
                         )}
                       >
@@ -422,12 +427,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-gray-700 mb-2 block">Time</label>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Time</label>
                   <Select 
                     value={customHabit.notificationTime} 
                     onValueChange={(value) => setCustomHabit(prev => ({ ...prev, notificationTime: value }))}
                   >
-                    <SelectTrigger className="h-10 bg-white border-gray-300 rounded-xl">
+                    <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl">
                       <Clock className="mr-2 h-4 w-4" />
                       <SelectValue />
                     </SelectTrigger>
@@ -485,7 +490,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                       <div>
                         <Select value={habit.frequency} onValueChange={(value) => updateHabit(index, 'frequency', value)}>
-                          <SelectTrigger className="h-11 bg-white border-gray-200 rounded-xl shadow-sm">
+                          <SelectTrigger className="h-11 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl shadow-sm">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -503,7 +508,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                             <Button
                               variant="outline"
                               className={cn(
-                                "h-11 bg-white border-gray-200 rounded-xl justify-start text-left font-normal w-full shadow-sm",
+                                "h-11 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl justify-start text-left font-normal w-full shadow-sm",
                                 !habit.startDate && "text-muted-foreground"
                               )}
                             >
@@ -526,7 +531,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
                       <div>
                         <Select value={habit.notificationTime} onValueChange={(value) => updateHabit(index, 'notificationTime', value)}>
-                          <SelectTrigger className="h-11 bg-white border-gray-200 rounded-xl shadow-sm">
+                          <SelectTrigger className="h-11 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl shadow-sm">
                             <Clock className="mr-2 h-4 w-4 flex-shrink-0" />
                             <SelectValue />
                           </SelectTrigger>
