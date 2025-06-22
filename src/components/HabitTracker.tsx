@@ -37,8 +37,8 @@ const HabitTracker = () => {
 
   const generateTimeOptions = () => {
     const times = [];
-    for (let hour = 0; hour < 24; hour++) {
-      for (let minute = 0; minute < 60; minute += 15) {
+    for (let hour = 6; hour < 23; hour++) {
+      for (let minute = 0; minute < 60; minute += 30) {
         const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
         times.push(timeString);
       }
@@ -48,8 +48,7 @@ const HabitTracker = () => {
 
   const loadHabits = async () => {
     try {
-      // Use type assertion to work around missing types
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('habits')
         .select('*')
         .order('created_at', { ascending: false });
@@ -59,6 +58,7 @@ const HabitTracker = () => {
         return;
       }
 
+      console.log('Loaded habits:', data);
       setHabits(data || []);
     } catch (error) {
       console.error('Error loading habits:', error);
@@ -69,8 +69,7 @@ const HabitTracker = () => {
 
   const loadCompletions = async () => {
     try {
-      // Use type assertion to work around missing types
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('habit_completions')
         .select('*')
         .gte('completed_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
@@ -95,7 +94,7 @@ const HabitTracker = () => {
 
     if (existingCompletion) {
       // Remove completion
-      const { error } = await (supabase as any)
+      const { error } = await supabase
         .from('habit_completions')
         .delete()
         .eq('id', existingCompletion.id);
@@ -105,7 +104,7 @@ const HabitTracker = () => {
       }
     } else {
       // Add completion
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from('habit_completions')
         .insert({ habit_id: habitId })
         .select();
@@ -117,7 +116,7 @@ const HabitTracker = () => {
   };
 
   const updateHabit = async (habitId: string, updates: Partial<Habit>) => {
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from('habits')
       .update(updates)
       .eq('id', habitId);
@@ -131,7 +130,7 @@ const HabitTracker = () => {
   };
 
   const deleteHabit = async (habitId: string) => {
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from('habits')
       .delete()
       .eq('id', habitId);
@@ -234,7 +233,9 @@ const HabitTracker = () => {
                       </div>
                     </div>
                     
-                    <p className="text-sm text-gray-600">{habit.description}</p>
+                    {habit.description && (
+                      <p className="text-sm text-gray-600">{habit.description}</p>
+                    )}
                     
                     <div className="flex items-center gap-4 text-xs text-gray-500">
                       <div className="flex items-center gap-1">
@@ -263,7 +264,6 @@ const HabitTracker = () => {
                                 <SelectItem value="daily">Daily</SelectItem>
                                 <SelectItem value="weekly">Weekly</SelectItem>
                                 <SelectItem value="monthly">Monthly</SelectItem>
-                                <SelectItem value="quarterly">Quarterly</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>

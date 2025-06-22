@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,11 +40,23 @@ const Index = () => {
     localStorage.setItem('invertly-history', JSON.stringify(goalHistory));
   }, [goalHistory]);
 
+  // Load habit count whenever we switch to habits view or complete habit creation
+  useEffect(() => {
+    if (currentView === 'habits') {
+      loadHabitCount();
+    }
+  }, [currentView]);
+
   const loadHabitCount = async () => {
     try {
-      const { count } = await (supabase as any)
+      const { count, error } = await supabase
         .from('habits')
         .select('*', { count: 'exact', head: true });
+      
+      if (error) {
+        console.error('Error loading habit count:', error);
+        return;
+      }
       
       setHabitCount(count || 0);
     } catch (error) {
@@ -79,7 +90,7 @@ const Index = () => {
 
   const handleHabitsComplete = () => {
     setCurrentStep(5);
-    loadHabitCount();
+    loadHabitCount(); // Refresh habit count after completion
   };
 
   const resetFlow = () => {
@@ -93,20 +104,20 @@ const Index = () => {
   const stepTitles = [
     "What's your goal?",
     "What's been stopping you?",
-    "Your success roadmap",
-    "Build lasting habits",
+    "Your action plan",
+    "Build daily habits",
     "You're all set! 🎉"
   ];
 
   const renderGoalsFlow = () => {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-6">
+      <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-3">
             Invertly
           </h1>
-          <p className="text-gray-600">Transform failures into success with Charlie Munger's inversion method</p>
+          <p className="text-gray-600">Transform failures into habits using Charlie Munger's inversion method</p>
         </div>
 
         {/* Progress */}
@@ -167,23 +178,11 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      {/* Navigation */}
-      <div className="sticky top-0 z-50 bg-white/10 backdrop-blur-md border-b border-white/20 p-4">
-        <div className="max-w-4xl mx-auto">
-          <Navigation 
-            currentView={currentView}
-            onViewChange={setCurrentView}
-            goalCount={goalHistory.length}
-            habitCount={habitCount}
-          />
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="pb-8">
+      {/* Content with bottom padding for navigation */}
+      <div className="pb-20">
         {currentView === 'goals' && renderGoalsFlow()}
         {currentView === 'history' && (
-          <div className="max-w-4xl mx-auto px-4 py-6">
+          <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
             <GoalHistory 
               history={goalHistory}
               onBack={() => setCurrentView('goals')}
@@ -192,16 +191,24 @@ const Index = () => {
           </div>
         )}
         {currentView === 'habits' && (
-          <div className="max-w-4xl mx-auto px-4 py-6">
+          <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
             <HabitTracker />
           </div>
         )}
         {currentView === 'account' && (
-          <div className="max-w-2xl mx-auto px-4 py-6">
+          <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
             <Account />
           </div>
         )}
       </div>
+
+      {/* Bottom Navigation */}
+      <Navigation 
+        currentView={currentView}
+        onViewChange={setCurrentView}
+        goalCount={goalHistory.length}
+        habitCount={habitCount}
+      />
     </div>
   );
 };

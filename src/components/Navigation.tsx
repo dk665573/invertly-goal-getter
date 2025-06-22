@@ -6,7 +6,9 @@ import {
   Target,
   History,
   CheckSquare,
-  User
+  User,
+  Home,
+  BarChart3
 } from 'lucide-react';
 
 interface NavigationProps {
@@ -21,69 +23,78 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
     {
       id: 'goals' as const,
       label: 'Goals',
-      icon: Target,
+      icon: Home,
       badge: null,
-      gradient: 'from-blue-500 to-blue-600'
-    },
-    {
-      id: 'history' as const,
-      label: 'History',
-      icon: History,
-      badge: goalCount > 0 ? goalCount : null,
-      gradient: 'from-purple-500 to-purple-600'
+      color: 'blue'
     },
     {
       id: 'habits' as const,
       label: 'Habits',
       icon: CheckSquare,
       badge: habitCount > 0 ? habitCount : null,
-      gradient: 'from-green-500 to-green-600'
+      color: 'green'
+    },
+    {
+      id: 'history' as const,
+      label: 'History',
+      icon: BarChart3,
+      badge: goalCount > 0 ? goalCount : null,
+      color: 'purple'
     },
     {
       id: 'account' as const,
       label: 'Account',
       icon: User,
       badge: null,
-      gradient: 'from-gray-500 to-gray-600'
+      color: 'gray'
     }
   ];
 
   return (
-    <nav className="bg-white/90 backdrop-blur-md border border-gray-200/50 rounded-2xl p-1.5 shadow-lg">
-      <div className="flex gap-1">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = currentView === item.id;
-          
-          return (
-            <Button
-              key={item.id}
-              variant="ghost"
-              size="sm"
-              onClick={() => onViewChange(item.id)}
-              className={`
-                relative rounded-xl px-4 py-2.5 transition-all duration-300 ease-out
-                ${isActive 
-                  ? `bg-gradient-to-r ${item.gradient} text-white shadow-md transform scale-[1.02]` 
-                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100/70'
-                }
-              `}
-            >
-              <Icon size={16} className="mr-2" />
-              <span className="font-medium text-sm">{item.label}</span>
-              {item.badge && (
-                <Badge 
-                  variant="secondary" 
-                  className={`ml-2 text-xs px-1.5 py-0.5 rounded-full ${
-                    isActive ? 'bg-white/25 text-white' : 'bg-gray-200 text-gray-700'
-                  }`}
-                >
-                  {item.badge}
-                </Badge>
-              )}
-            </Button>
-          );
-        })}
+    <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-200/70 p-4 z-50">
+      <div className="max-w-md mx-auto">
+        <div className="flex justify-between items-center">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = currentView === item.id;
+            
+            return (
+              <Button
+                key={item.id}
+                variant="ghost"
+                size="sm"
+                onClick={() => onViewChange(item.id)}
+                className={`
+                  relative flex flex-col items-center gap-1 px-3 py-2 h-auto min-w-[60px]
+                  transition-all duration-200 ease-out rounded-xl
+                  ${isActive 
+                    ? `text-${item.color}-600 bg-${item.color}-50` 
+                    : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                  }
+                `}
+              >
+                <div className="relative">
+                  <Icon size={20} className={isActive ? 'scale-110' : ''} />
+                  {item.badge && (
+                    <Badge 
+                      variant="secondary" 
+                      className={`absolute -top-2 -right-2 text-xs px-1.5 py-0.5 rounded-full min-w-[18px] h-[18px] flex items-center justify-center ${
+                        isActive 
+                          ? `bg-${item.color}-500 text-white` 
+                          : 'bg-gray-200 text-gray-700'
+                      }`}
+                    >
+                      {item.badge}
+                    </Badge>
+                  )}
+                </div>
+                <span className={`text-xs font-medium ${isActive ? 'font-semibold' : ''}`}>
+                  {item.label}
+                </span>
+              </Button>
+            );
+          })}
+        </div>
       </div>
     </nav>
   );

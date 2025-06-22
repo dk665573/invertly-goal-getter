@@ -44,23 +44,48 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
   });
 
   function getSuggestedFrequency(action: string): 'daily' | 'weekly' | 'monthly' | 'quarterly' {
-    const dailyKeywords = ['daily', 'every day', 'routine', 'morning', 'evening', 'practice'];
-    const weeklyKeywords = ['weekly', 'week', 'review', 'plan', 'check'];
-    const monthlyKeywords = ['monthly', 'month', 'assess', 'evaluate'];
-    
     const actionLower = action.toLowerCase();
     
-    if (dailyKeywords.some(keyword => actionLower.includes(keyword))) return 'daily';
-    if (weeklyKeywords.some(keyword => actionLower.includes(keyword))) return 'weekly';
-    if (monthlyKeywords.some(keyword => actionLower.includes(keyword))) return 'monthly';
+    // Daily keywords - actions that benefit from daily practice
+    const dailyKeywords = [
+      'track', 'log', 'record', 'practice', 'exercise', 'meditate', 
+      'read', 'write', 'check', 'review', 'morning', 'evening',
+      'routine', 'habit', 'daily', 'every day', 'consistent'
+    ];
     
-    return 'daily'; // Default
+    // Weekly keywords - actions that need regular but not daily attention
+    const weeklyKeywords = [
+      'plan', 'budget', 'assess', 'evaluate', 'analyze', 'reflect',
+      'organize', 'clean', 'backup', 'weekly', 'week', 'schedule'
+    ];
+    
+    // Monthly keywords - longer-term review and planning
+    const monthlyKeywords = [
+      'review goals', 'financial review', 'portfolio', 'strategy',
+      'monthly', 'month', 'quarterly review', 'long-term'
+    ];
+
+    // Check for specific patterns
+    if (dailyKeywords.some(keyword => actionLower.includes(keyword))) {
+      return 'daily';
+    }
+    
+    if (weeklyKeywords.some(keyword => actionLower.includes(keyword))) {
+      return 'weekly';
+    }
+    
+    if (monthlyKeywords.some(keyword => actionLower.includes(keyword))) {
+      return 'monthly';
+    }
+    
+    // Default to daily for most success actions
+    return 'daily';
   }
 
   const generateTimeOptions = () => {
     const times = [];
-    for (let hour = 0; hour < 24; hour++) {
-      for (let minute = 0; minute < 60; minute += 15) {
+    for (let hour = 6; hour < 23; hour++) {
+      for (let minute = 0; minute < 60; minute += 30) {
         const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
         times.push(timeString);
       }
@@ -100,8 +125,29 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
     try {
       const selectedHabits = habits.filter(habit => habit.selected);
       
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (selectedHabits.length === 0) {
+        console.log('No habits selected');
+        setIsSaving(false);
+        return;
+      }
+
+      // Get current user
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      
+      if (userError) {
+        console.error('Error getting user:', userError);
+        setIsSaving(false);
+        return;
+      }
+
+      if (!user) {
+        console.error('No user found - authentication required');
+        setIsSaving(false);
+        return;
+      }
+
+      console.log('Saving habits for user:', user.id);
+      console.log('Selected habits:', selectedHabits);
 
       const habitsToInsert = selectedHabits.map(habit => ({
         user_id: user.id,
@@ -112,15 +158,20 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
         is_active: true
       }));
 
-      const { error } = await (supabase as any)
+      console.log('Habits to insert:', habitsToInsert);
+
+      const { data, error } = await supabase
         .from('habits')
-        .insert(habitsToInsert);
+        .insert(habitsToInsert)
+        .select();
 
       if (error) {
         console.error('Error saving habits:', error);
+        setIsSaving(false);
         return;
       }
 
+      console.log('Habits saved successfully:', data);
       onComplete();
     } catch (error) {
       console.error('Error saving habits:', error);
@@ -134,10 +185,10 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-2xl border border-blue-100">
         <div className="flex items-center gap-2 mb-2">
           <Lightbulb className="w-5 h-5 text-blue-600" />
-          <h3 className="font-semibold text-gray-800">Generated Habits</h3>
+          <h3 className="font-semibold text-gray-800">Smart Habits</h3>
         </div>
         <p className="text-sm text-gray-600">
-          AI-suggested habits with smart frequency recommendations. Customize as needed.
+          AI-suggested habits with smart frequency. Customize as needed.
         </p>
       </div>
 
@@ -156,7 +207,7 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
                   <div className="flex items-start justify-between">
                     <div>
                       <h4 className="font-medium text-gray-800 text-sm">{habit.title}</h4>
-                      <p className="text-xs text-gray-600 mt-1">{habit.description}</p>
+                      <p className="text-xs text-gray-600 mt-1 line-clamp-2">{habit.description}</p>
                     </div>
                     {habit.isCustom && (
                       <Button
@@ -182,7 +233,6 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
                             <SelectItem value="daily">Daily</SelectItem>
                             <SelectItem value="weekly">Weekly</SelectItem>
                             <SelectItem value="monthly">Monthly</SelectItem>
-                            <SelectItem value="quarterly">Quarterly</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -260,7 +310,6 @@ const HabitGenerator = ({ successes, onComplete }: HabitGeneratorProps) => {
                   <SelectItem value="daily">Daily</SelectItem>
                   <SelectItem value="weekly">Weekly</SelectItem>
                   <SelectItem value="monthly">Monthly</SelectItem>
-                  <SelectItem value="quarterly">Quarterly</SelectItem>
                 </SelectContent>
               </Select>
 

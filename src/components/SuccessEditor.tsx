@@ -28,7 +28,21 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
       }
 
       if (data?.successes) {
-        setSuccesses(data.successes);
+        // Make successes more concise and habit-like
+        const habitLikeSuccesses = data.successes.map((success: string) => {
+          // Convert to more actionable, habit-like language
+          return success
+            .replace(/^Create a detailed/, 'Set up')
+            .replace(/^Establish/, 'Create')
+            .replace(/^Develop a/, 'Build')
+            .replace(/regularly review and adjust/, 'review weekly')
+            .replace(/consistently track/, 'track daily')
+            .replace(/maintain discipline/, 'stay disciplined')
+            .replace(/avoid the temptation/, 'resist')
+            .replace(/focus on long-term/, 'think long-term')
+            .split('.')[0]; // Take only first sentence for conciseness
+        });
+        setSuccesses(habitLikeSuccesses);
       }
     } catch (error) {
       console.error('Error generating successes:', error);
@@ -65,7 +79,7 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
         <div className="flex justify-between items-center mb-2">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-green-600" />
-            <p className="text-green-800 font-medium text-sm">AI Success Plan</p>
+            <p className="text-green-800 font-medium text-sm">Success Actions</p>
           </div>
           <Button 
             type="button" 
@@ -80,7 +94,7 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
           </Button>
         </div>
         <p className="text-sm text-green-700">
-          AI analyzed your failures and created actionable success steps.
+          AI created actionable habits from your failures.
         </p>
       </div>
 
@@ -90,7 +104,7 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
             <div className="flex items-start gap-3 p-3 bg-gray-50/80 rounded-lg border border-gray-100">
               <div className="flex-1">
                 <Label className="text-xs text-gray-500 uppercase tracking-wide font-medium">
-                  Issue #{index + 1}
+                  Problem #{index + 1}
                 </Label>
                 <p className="text-sm text-gray-700 mt-1">{failures[index]}</p>
               </div>
@@ -99,14 +113,14 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
             
             <div className="space-y-1">
               <Label htmlFor={`success-${index}`} className="text-sm font-medium text-green-700">
-                Solution #{index + 1}
+                Action #{index + 1}
               </Label>
               <textarea
                 id={`success-${index}`}
                 value={success}
                 onChange={(e) => handleSuccessChange(index, e.target.value)}
                 className="w-full p-3 bg-white/90 border border-green-200 rounded-lg focus:border-green-400 focus:ring-green-400/20 transition-all resize-none text-sm"
-                placeholder={isGenerating ? "Generating..." : "Edit this solution..."}
+                placeholder={isGenerating ? "Generating..." : "Edit this action..."}
                 disabled={isGenerating}
                 rows={2}
               />
@@ -119,7 +133,7 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
           className="w-full py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl shadow-lg transition-all"
           disabled={!isValid || isGenerating}
         >
-          Create Habit Plan
+          Create Habits
         </Button>
       </form>
     </div>
