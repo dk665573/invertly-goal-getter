@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -110,13 +111,12 @@ const HabitTracker = () => {
       thirtyDaysAgo.setTime(Date.now() - thirtyDaysInMs);
       const thirtyDaysAgoISO = thirtyDaysAgo.toISOString();
 
-      // Break down the query to avoid type inference issues
-      const query = supabase
+      // Use explicit typing for the query result
+      const { data, error }: { data: HabitCompletion[] | null; error: any } = await supabase
         .from('habit_completions')
         .select('*')
-        .eq('user_id', session.user.id);
-
-      const { data, error } = await query.gte('completed_at', thirtyDaysAgoISO);
+        .eq('user_id', session.user.id)
+        .gte('completed_at', thirtyDaysAgoISO);
 
       if (error) {
         console.error('Error loading completions:', error);
