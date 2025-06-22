@@ -39,30 +39,26 @@ serve(async (req) => {
     const prompt = `Based on this success action: "${successItem}"
 
 Generate exactly 1-2 VERY specific, actionable daily habits that would help implement this success action. Each habit should be:
-- Extremely specific and measurable (include numbers, amounts when possible)
+- Extremely specific and measurable (include numbers, times, amounts when possible)
 - Actionable (something concrete you can do)
 - Small enough to do consistently
-- VERY concise (under 40 characters for title)
+- VERY concise (under 50 characters for title)
 - Include suggested frequency (daily, weekly, monthly, quarterly)
-- DO NOT include specific times, dates, or scheduling details - only the action itself
 
 Examples of GOOD habits:
-- "Read 10 pages daily"
-- "Write 300 words"
-- "Do 20 push-ups"
-- "Review budget weekly"
-- "Meditate 5 minutes"
-
-Examples of BAD habits (too vague or include timing):
-- "Read more books"  
-- "Exercise regularly"
 - "Read 10 pages at 7 AM daily"
+- "Write 300 words before bed"
+- "Do 20 push-ups after waking"
 - "Review budget every Sunday 2 PM"
+
+Examples of BAD habits (too vague):
+- "Read more"
+- "Exercise regularly"
 
 Respond with ONLY a JSON array, no markdown or explanation:
 [
   {
-    "title": "Brief specific habit (under 40 chars)",
+    "title": "Brief specific habit (under 50 chars)",
     "description": "Detailed description with exact actions",
     "frequency": "daily|weekly|monthly|quarterly"
   }
@@ -79,7 +75,7 @@ Respond with ONLY a JSON array, no markdown or explanation:
         messages: [
           {
             role: 'system',
-            content: 'You are a habit formation expert. Always respond with valid JSON only, no markdown formatting. Focus on creating 1-2 very specific, concise habits per success item. Never include specific times or dates.'
+            content: 'You are a habit formation expert. Always respond with valid JSON only, no markdown formatting. Focus on creating 1-2 very specific, concise habits per success item.'
           },
           {
             role: 'user',
@@ -87,7 +83,7 @@ Respond with ONLY a JSON array, no markdown or explanation:
           }
         ],
         temperature: 0.7,
-        max_tokens: 250,
+        max_tokens: 300,
       }),
     })
 
@@ -121,8 +117,8 @@ Respond with ONLY a JSON array, no markdown or explanation:
       // Fallback habits if parsing fails
       habits = [
         {
-          title: "Daily progress review",
-          description: `Review progress on: ${successItem.substring(0, 80)} - spend 5 minutes daily`,
+          title: "Daily progress review (5 min)",
+          description: `Review progress on: ${successItem.substring(0, 100)} - spend 5 minutes every evening at 8 PM`,
           frequency: "daily"
         }
       ]

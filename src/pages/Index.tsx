@@ -1,257 +1,434 @@
-
 import React, { useState, useEffect } from 'react';
-import GoalInput from '../components/GoalInput';
-import FailureInput from '../components/FailureInput';
-import SuccessEditor from '../components/SuccessEditor';
-import HabitGenerator from '../components/HabitGenerator';
-import HabitTracker from '../components/HabitTracker';
-import GoalHistory from '../components/GoalHistory';
-import Navigation from '../components/Navigation';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import GoalInput from '@/components/GoalInput';
+import FailureInput from '@/components/FailureInput';
+import SuccessEditor from '@/components/SuccessEditor';
+import HabitGenerator from '@/components/HabitGenerator';
+import GoalHistory from '@/components/GoalHistory';
+import HabitTracker from '@/components/HabitTracker';
+import Account from '@/components/Account';
+import Navigation from '@/components/Navigation';
+import AuthModal from '@/components/AuthModal';
+import PaywallModal from '@/components/PaywallModal';
+import { Plus, Target, CheckCircle2, Beaker } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
-import { User } from '@supabase/supabase-js';
+import { User, AuthChangeEvent } from '@supabase/supabase-js';
 
 export interface GoalSession {
+  id?: string;
   goal: string;
   failures: string[];
   successes: string[];
   date: string;
+  user_id?: string;
 }
 
 const Index = () => {
-  const [currentStep, setCurrentStep] = useState('goal');
+  const [currentView, setCurrentView] = useState<'goals' | 'history' | 'habits' | 'account'>('goals');
+  const [currentStep, setCurrentStep] = useState(1);
   const [goal, setGoal] = useState('');
-  const [failures, setFailures] = useState<string[]>([]);
-  const [successes, setSuccesses] = useState<string[]>([]);
-  const [history, setHistory] = useState<GoalSession[]>([]);
+  const [failures, setFailures] = useState<string[]>(['', '', '', '', '']);
+  const [successes, setSuccesses] = useState<string[]>(['', '', '', '', '']);
+  const [goalHistory, setGoalHistory] = useState<GoalSession[]>([]);
+  const [habitCount, setHabitCount] = useState(0);
   const [user, setUser] = useState<User | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [pendingHabitSave, setPendingHabitSave] = useState(false);
+  const [testMode, setTestMode] = useState(false);
+  const [isNewUser, setIsNewUser] = useState(false);
 
   useEffect(() => {
-    const getSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+    supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
-    };
+      if (session?.user) {
+        loadGoalHistory();
+        loadHabitCount();
+        // Check if this is a new user by checking if they have any goal sessions
+        checkIfNewUser(session.user.id);
+      } else {
+        const savedHistory = localStorage.getItem('invertly-history');
+        if (savedHistory) {
+          setGoalHistory(JSON.parse(savedHistory));
+        }
+      }
+    });
 
-    getSession();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       setUser(session?.user ?? null);
+      
+      if (event === 'SIGNED_UP' as AuthChangeEvent && session?.user) {
+        // New user just signed up - redirect to habits after a brief delay
+        setIsNewUser(true);
+        setTimeout(() => {
+          setCurrentView('habits');
+        }, 1000);
+      }
+      
+      if (session?.user && showAuthModal) {
+        setShowAuthModal(false);
+        loadGoalHistory();
+        if (pendingHabitSave) {
+          setShowPaywall(true);
+          setPendingHabitSave(false);
+        }
+      }
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [showAuthModal, pendingHabitSave]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('goalHistory');
-    if (saved) {
-      try {
-        setHistory(JSON.parse(saved));
-      } catch (error) {
-        console.error('Error parsing saved history:', error);
-      }
+    if (currentView === 'habits') {
+      loadHabitCount();
     }
-  }, []);
+  }, [currentView]);
 
-  const saveToHistory = () => {
-    const session: GoalSession = {
-      goal,
-      failures,
-      successes,
-      date: new Date().toISOString()
-    };
+  const checkIfNewUser = async (userId: string) => {
+    try {
+      const { count, error } = await supabase
+        .from('goal_sessions')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', userId);
+      
+      if (error) {
+        console.error('Error checking user goal sessions:', error);
+        return;
+      }
+      
+      setIsNewUser((count || 0) === 0);
+    } catch (error) {
+      console.error('Error checking if new user:', error);
+    }
+  };
+
+  const loadGoalHistory = async () => {
+    if (!user) return;
     
-    const newHistory = [session, ...history];
-    setHistory(newHistory);
-    localStorage.setItem('goalHistory', JSON.stringify(newHistory));
+    try {
+      const { data, error } = await supabase
+        .from('goal_sessions')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) {
+        console.error('Error loading goal history:', error);
+        return;
+      }
+      
+      const formattedHistory: GoalSession[] = data?.map(session => ({
+        id: session.id,
+        goal: session.goal,
+        failures: Array.isArray(session.failures) ? session.failures.map(f => String(f)) : [],
+        successes: Array.isArray(session.successes) ? session.successes.map(s => String(s)) : [],
+        date: session.created_at,
+        user_id: session.user_id
+      })) || [];
+      
+      setGoalHistory(formattedHistory);
+    } catch (error) {
+      console.error('Error loading goal history:', error);
+    }
+  };
+
+  const loadHabitCount = async () => {
+    if (!user) return;
+    
+    try {
+      const { count, error } = await supabase
+        .from('habits')
+        .select('*', { count: 'exact', head: true });
+      
+      if (error) {
+        console.error('Error loading habit count:', error);
+        return;
+      }
+      
+      setHabitCount(count || 0);
+    } catch (error) {
+      console.error('Error loading habit count:', error);
+    }
+  };
+
+  const saveGoalSession = async (session: GoalSession) => {
+    if (!user) {
+      const savedHistory = JSON.parse(localStorage.getItem('invertly-history') || '[]');
+      const newHistory = [session, ...savedHistory];
+      localStorage.setItem('invertly-history', JSON.stringify(newHistory));
+      setGoalHistory(newHistory);
+      return null;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('goal_sessions')
+        .insert({
+          user_id: user.id,
+          goal: session.goal,
+          failures: session.failures,
+          successes: session.successes
+        })
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error saving goal session:', error);
+        return null;
+      }
+
+      // Also save success items separately
+      if (data && session.successes.length > 0) {
+        const successItems = session.successes
+          .filter(s => s.trim() !== '')
+          .map(success => ({
+            user_id: user.id,
+            goal_session_id: data.id,
+            content: success
+          }));
+
+        if (successItems.length > 0) {
+          const { error: successError } = await supabase
+            .from('success_items')
+            .insert(successItems);
+
+          if (successError) {
+            console.error('Error saving success items:', successError);
+          }
+        }
+      }
+
+      const formattedSession: GoalSession = {
+        id: data.id,
+        goal: data.goal,
+        failures: Array.isArray(data.failures) ? data.failures.map(f => String(f)) : [],
+        successes: Array.isArray(data.successes) ? data.successes.map(s => String(s)) : [],
+        date: data.created_at,
+        user_id: data.user_id
+      };
+
+      setGoalHistory(prev => [formattedSession, ...prev]);
+      return data.id;
+    } catch (error) {
+      console.error('Error saving goal session:', error);
+      return null;
+    }
   };
 
   const handleGoalSubmit = (goalText: string) => {
     setGoal(goalText);
-    setCurrentStep('failures');
+    setCurrentStep(2);
   };
 
-  const handleFailuresComplete = (failureList: string[]) => {
+  const handleFailuresSubmit = (failureList: string[]) => {
     setFailures(failureList);
-    setCurrentStep('successes');
+    setCurrentStep(3);
   };
 
-  const handleSuccessesComplete = (successList: string[]) => {
-    setSuccesses(successList);
-    saveToHistory();
-    setCurrentStep('habits');
-  };
-
-  const handleHabitsComplete = () => {
-    setCurrentStep('tracker');
-  };
-
-  const handleStartOver = () => {
-    setGoal('');
-    setFailures([]);
-    setSuccesses([]);
-    setCurrentStep('goal');
-  };
-
-  const handleViewHistory = () => {
-    setCurrentStep('history');
-  };
-
-  const handleHistoryBack = () => {
-    setCurrentStep('goal');
+  const handleSuccessesSubmit = (editedSuccesses: string[]) => {
+    setSuccesses(editedSuccesses);
+    
+    const newSession: GoalSession = {
+      goal,
+      failures,
+      successes: editedSuccesses,
+      date: new Date().toISOString()
+    };
+    
+    saveGoalSession(newSession);
+    setCurrentStep(4);
   };
 
   const handleSelectGoal = (session: GoalSession) => {
     setGoal(session.goal);
     setFailures(session.failures);
     setSuccesses(session.successes);
-    setCurrentStep('habits');
+    setCurrentStep(4);
+    setCurrentView('goals');
   };
 
-  const handleStartFreeTrial = () => {
-    setCurrentStep('tracker');
+  const handleHabitsComplete = () => {
+    setCurrentStep(5);
+    loadHabitCount();
   };
 
-  const handleSaveAttempt = () => {
+  const handleHabitSaveAttempt = () => {
+    // In test mode, skip auth and paywall
+    if (testMode) {
+      return true;
+    }
+    
     if (!user) {
+      setPendingHabitSave(true);
+      setShowAuthModal(true);
       return false;
+    }
+    
+    setShowPaywall(true);
+    return false;
+  };
+
+  const handlePaywallClose = () => {
+    setShowPaywall(false);
+    // In test mode, allow bypassing paywall
+    if (testMode) {
+      return true;
     }
     return true;
   };
 
-  const getCurrentView = () => {
-    switch (currentStep) {
-      case 'goal':
-      case 'failures':
-      case 'successes':
-      case 'habits':
-        return 'goals';
-      case 'tracker':
-        return 'habits';
-      case 'history':
-        return 'history';
-      default:
-        return 'goals';
-    }
+  const handleUpgrade = () => {
+    console.log('Upgrade clicked');
+    setShowPaywall(false);
   };
 
-  const getGoalCount = () => history.length;
-  const getHabitCount = () => 0; // This would need to be calculated from actual habits
+  const resetFlow = () => {
+    setCurrentStep(1);
+    setGoal('');
+    setFailures(['', '', '', '', '']);
+    setSuccesses(['', '', '', '', '']);
+    setCurrentView('goals');
+  };
 
-  if (currentStep === 'goal') {
-    return (
-      <>
-        <Navigation 
-          currentView={getCurrentView() as 'goals' | 'history' | 'habits' | 'account'}
-          onViewChange={(view) => {
-            if (view === 'goals') handleStartOver();
-            if (view === 'history') handleViewHistory();
-            if (view === 'habits') handleStartFreeTrial();
-          }}
-          goalCount={getGoalCount()}
-          habitCount={getHabitCount()}
-        />
-        <GoalInput onSubmit={handleGoalSubmit} />
-      </>
-    );
-  }
+  const stepTitles = [
+    "What's your goal?",
+    "What's been stopping you?",
+    "Your action plan",
+    "Build daily habits",
+    "You're all set! 🎉"
+  ];
 
-  if (currentStep === 'failures') {
+  const renderGoalsFlow = () => {
     return (
-      <>
-        <Navigation 
-          currentView={getCurrentView() as 'goals' | 'history' | 'habits' | 'account'}
-          onViewChange={(view) => {
-            if (view === 'goals') handleStartOver();
-            if (view === 'history') handleViewHistory();
-            if (view === 'habits') handleStartFreeTrial();
-          }}
-          goalCount={getGoalCount()}
-          habitCount={getHabitCount()}
-        />
-        <FailureInput goal={goal} onSubmit={handleFailuresComplete} />
-      </>
-    );
-  }
+      <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center gap-3 mb-3">
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              Invertly
+            </h1>
+            <Button
+              variant={testMode ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTestMode(!testMode)}
+              className="rounded-full"
+            >
+              <Beaker size={14} className="mr-1" />
+              {testMode ? "Test Mode" : "Live Mode"}
+            </Button>
+          </div>
+          <p className="text-gray-600">Transform failures into habits using Charlie Munger's inversion method</p>
+        </div>
 
-  if (currentStep === 'successes') {
-    return (
-      <>
-        <Navigation 
-          currentView={getCurrentView() as 'goals' | 'history' | 'habits' | 'account'}
-          onViewChange={(view) => {
-            if (view === 'goals') handleStartOver();
-            if (view === 'history') handleViewHistory();
-            if (view === 'habits') handleStartFreeTrial();
-          }}
-          goalCount={getGoalCount()}
-          habitCount={getHabitCount()}
-        />
-        <SuccessEditor goal={goal} failures={failures} onSubmit={handleSuccessesComplete} />
-      </>
-    );
-  }
-
-  if (currentStep === 'habits') {
-    return (
-      <>
-        <Navigation 
-          currentView={getCurrentView() as 'goals' | 'history' | 'habits' | 'account'}
-          onViewChange={(view) => {
-            if (view === 'goals') handleStartOver();
-            if (view === 'history') handleViewHistory();
-            if (view === 'habits') handleStartFreeTrial();
-          }}
-          goalCount={getGoalCount()}
-          habitCount={getHabitCount()}
-        />
-        <HabitGenerator 
-          successes={successes} 
-          onComplete={handleHabitsComplete}
-          onSaveAttempt={handleSaveAttempt}
-        />
-      </>
-    );
-  }
-
-  if (currentStep === 'tracker') {
-    return (
-      <>
-        <Navigation 
-          currentView={getCurrentView() as 'goals' | 'history' | 'habits' | 'account'}
-          onViewChange={(view) => {
-            if (view === 'goals') handleStartOver();
-            if (view === 'history') handleViewHistory();
-            if (view === 'habits') handleStartFreeTrial();
-          }}
-          goalCount={getGoalCount()}
-          habitCount={getHabitCount()}
-        />
-        <div className="min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-50">
-          <div className="max-w-4xl mx-auto px-6 py-8">
-            <div className="text-center mb-8">
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent mb-4">
-                Habit Tracker
-              </h1>
-              <p className="text-gray-600">Track your daily habits and build lasting success</p>
+        {/* Progress */}
+        <div className="flex justify-center mb-8">
+          {[1, 2, 3, 4, 5].map((step) => (
+            <div key={step} className="flex items-center">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all ${
+                step <= currentStep 
+                  ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
+                  : 'bg-white text-gray-400 border-2 border-gray-200'
+              }`}>
+                {step}
+              </div>
+              {step < 5 && (
+                <div className={`w-6 h-0.5 transition-all ${
+                  step < currentStep ? 'bg-gradient-to-r from-blue-500 to-indigo-500' : 'bg-gray-200'
+                }`} />
+              )}
             </div>
+          ))}
+        </div>
+
+        {/* Content */}
+        <Card className="bg-white/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl overflow-hidden">
+          <CardHeader className="bg-gradient-to-r from-white/90 to-gray-50/90 border-b border-gray-100">
+            <CardTitle className="text-center text-lg font-semibold text-gray-800">
+              {stepTitles[currentStep - 1]}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            {currentStep === 1 && <GoalInput onSubmit={handleGoalSubmit} />}
+            {currentStep === 2 && <FailureInput goal={goal} onSubmit={handleFailuresSubmit} testMode={testMode} />}
+            {currentStep === 3 && <SuccessEditor goal={goal} failures={failures} onSubmit={handleSuccessesSubmit} testMode={testMode} />}
+            {currentStep === 4 && (
+              <HabitGenerator 
+                successes={successes} 
+                onComplete={handleHabitsComplete}
+                onSaveAttempt={handleHabitSaveAttempt}
+                testMode={testMode}
+              />
+            )}
+            {currentStep === 5 && (
+              <div className="text-center space-y-6">
+                <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto" />
+                <div>
+                  <h3 className="text-xl font-semibold text-green-600 mb-2">Success!</h3>
+                  <p className="text-gray-600">Your habits are ready to track!</p>
+                </div>
+                <div className="flex gap-3 justify-center">
+                  <Button onClick={resetFlow} className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-xl px-6">
+                    <Plus size={16} className="mr-2" />
+                    New Goal
+                  </Button>
+                  <Button variant="outline" onClick={() => setCurrentView('habits')} className="rounded-xl px-6">
+                    View Habits
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      <div className="pb-20">
+        {currentView === 'goals' && renderGoalsFlow()}
+        {currentView === 'history' && (
+          <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
+            <GoalHistory 
+              history={goalHistory}
+              onBack={() => setCurrentView('goals')}
+              onAddAnother={resetFlow}
+              onSelectGoal={handleSelectGoal}
+            />
+          </div>
+        )}
+        {currentView === 'habits' && (
+          <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
             <HabitTracker />
           </div>
-        </div>
-      </>
-    );
-  }
+        )}
+        {currentView === 'account' && (
+          <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
+            <Account />
+          </div>
+        )}
+      </div>
 
-  if (currentStep === 'history') {
-    return (
-      <GoalHistory 
-        history={history}
-        onBack={handleHistoryBack}
-        onAddAnother={handleStartOver}
-        onSelectGoal={handleSelectGoal}
+      <Navigation 
+        currentView={currentView}
+        onViewChange={setCurrentView}
+        goalCount={goalHistory.length}
+        habitCount={habitCount}
       />
-    );
-  }
 
-  return null;
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onSuccess={() => setShowAuthModal(false)}
+      />
+      
+      <PaywallModal
+        isOpen={showPaywall}
+        onClose={handlePaywallClose}
+        onUpgrade={handleUpgrade}
+      />
+    </div>
+  );
 };
 
 export default Index;
