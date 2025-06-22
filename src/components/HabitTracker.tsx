@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { Clock, Calendar, Trash2, Settings } from 'lucide-react';
+import { toast } from "@/components/ui/use-toast";
 
 interface Habit {
   id: string;
@@ -15,6 +17,9 @@ interface Habit {
   notification_time: string;
   is_active: boolean;
   created_at: string;
+  next_due_date: string;
+  generation_count: number;
+  parent_habit_id: string | null;
 }
 
 interface HabitCompletion {
@@ -28,6 +33,7 @@ const HabitTracker = () => {
   const [completions, setCompletions] = useState<HabitCompletion[]>([]);
   const [editingHabit, setEditingHabit] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [completingHabit, setCompletingHabit] = useState<string | null>(null);
 
   useEffect(() => {
     loadHabits();
@@ -74,6 +80,7 @@ const HabitTracker = () => {
       const { data, error } = await supabase
         .from('habits')
         .select('*')
+        .order('next_due_date', { ascending: true })
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -94,7 +101,7 @@ const HabitTracker = () => {
       const { data, error } = await supabase
         .from('habit_completions')
         .select('*')
-        .gte('completed_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
+        .gte('completed_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
 
       if (error) {
         console.error('Error loading completions:', error);
@@ -107,12 +114,77 @@ const HabitTracker = () => {
     }
   };
 
+  const createNextHabit = async (habit: Habit) => {
+    try {
+      // Calculate next due date using the database function
+      const { data: nextDueDateResult, error: dueDateError } = await supabase
+        .rpc('calculate_next_due_date', {
+          input_date: habit.next_due_date,
+          frequency: habit.frequency
+        });
+
+      if (dueDateError) {
+        console.error('Error calculating next due date:', dueDateError);
+        return;
+      }
+
+      // Create the next habit
+      const nextHabit = {
+        title: habit.title,
+        description: habit.description,
+        frequency: habit.frequency,
+        notification_time: habit.notification_time,
+        next_due_date: nextDueDateResult,
+        generation_count: (habit.generation_count || 1) + 1,
+        parent_habit_id: habit.parent_habit_id || habit.id,
+        is_active: true
+      };
+
+      const { data, error } = await supabase
+        .from('habits')
+        .insert(nextHabit)
+        .select();
+
+      if (!error && data) {
+        // Refresh habits to include the new one
+        loadHabits();
+      }
+    } catch (error) {
+      console.error('Error creating next habit:', error);
+    }
+  };
+
+  const showMilestoneToast = (streakCount: number) => {
+    const milestones = [3, 7, 14, 21, 30, 60, 90, 180, 365];
+    if (milestones.includes(streakCount)) {
+      const messages = {
+        3: "🔥 3 days strong! You're building momentum!",
+        7: "🌟 One week down! You're on fire!",
+        14: "💪 Two weeks of consistency! Incredible!",
+        21: "🏆 21 days! You're forming a solid habit!",
+        30: "🎉 One month milestone! You're unstoppable!",
+        60: "⭐ 60 days! This is becoming second nature!",
+        90: "🚀 90 days! You're a habit master!",
+        180: "👑 6 months! You're truly committed!",
+        365: "🎊 One full year! You're absolutely amazing!"
+      };
+
+      toast({
+        title: "Milestone Achieved! 🎉",
+        description: messages[streakCount as keyof typeof messages],
+        duration: 5000,
+      });
+    }
+  };
+
   const toggleHabitCompletion = async (habitId: string) => {
     const today = new Date().toISOString().split('T')[0];
     const existingCompletion = completions.find(c => 
       c.habit_id === habitId && 
       c.completed_at.startsWith(today)
     );
+
+    setCompletingHabit(habitId);
 
     if (existingCompletion) {
       const { error } = await supabase
@@ -131,8 +203,27 @@ const HabitTracker = () => {
 
       if (!error && data) {
         setCompletions(prev => [...prev, ...data]);
+        
+        const habit = habits.find(h => h.id === habitId);
+        if (habit) {
+          // Show completion toast with animation
+          toast({
+            title: "Well done! ✨",
+            description: `You completed "${habit.title}"! Keep up the great work!`,
+            duration: 3000,
+          });
+
+          // Check for milestone and show congratulations
+          const newStreakCount = getStreakCount(habitId) + 1;
+          setTimeout(() => showMilestoneToast(newStreakCount), 1000);
+
+          // Create next habit according to frequency
+          await createNextHabit(habit);
+        }
       }
     }
+
+    setCompletingHabit(null);
   };
 
   const updateHabit = async (habitId: string, updates: Partial<Habit>) => {
@@ -176,8 +267,19 @@ const HabitTracker = () => {
   };
 
   const getStreakCount = (habitId: string) => {
+    const habit = habits.find(h => h.id === habitId);
+    if (!habit) return 0;
+
+    // Get all completions for this habit and its parent/children
+    const parentId = habit.parent_habit_id || habitId;
+    const habitFamily = habits.filter(h => 
+      h.id === parentId || 
+      h.parent_habit_id === parentId || 
+      h.id === habitId
+    ).map(h => h.id);
+
     const habitCompletions = completions
-      .filter(c => c.habit_id === habitId)
+      .filter(c => habitFamily.includes(c.habit_id))
       .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime());
 
     let streak = 0;
@@ -195,6 +297,21 @@ const HabitTracker = () => {
     }
     
     return streak;
+  };
+
+  const formatDueDate = (dueDateStr: string) => {
+    const dueDate = new Date(dueDateStr);
+    const today = new Date();
+    const diffTime = dueDate.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) return "Today";
+    if (diffDays === 1) return "Tomorrow";
+    if (diffDays === -1) return "Yesterday";
+    if (diffDays < 0) return `${Math.abs(diffDays)} days overdue`;
+    if (diffDays <= 7) return `In ${diffDays} days`;
+    
+    return dueDate.toLocaleDateString();
   };
 
   if (isLoading) {
@@ -231,19 +348,36 @@ const HabitTracker = () => {
 
       <div className="grid gap-4">
         {habits.map((habit) => (
-          <Card key={habit.id} className="bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl overflow-hidden">
+          <Card key={habit.id} className={`bg-white/80 backdrop-blur-sm border-0 shadow-lg rounded-2xl overflow-hidden transition-all duration-300 ${
+            completingHabit === habit.id ? 'scale-105 shadow-xl' : ''
+          }`}>
             <CardContent className="p-6">
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-4 flex-1">
-                  <Checkbox
-                    checked={isHabitCompletedToday(habit.id)}
-                    onCheckedChange={() => toggleHabitCompletion(habit.id)}
-                    className="mt-1"
-                  />
+                  <div className="relative">
+                    <Checkbox
+                      checked={isHabitCompletedToday(habit.id)}
+                      onCheckedChange={() => toggleHabitCompletion(habit.id)}
+                      className={`mt-1 transition-all duration-300 ${
+                        completingHabit === habit.id ? 'scale-110' : ''
+                      }`}
+                      disabled={completingHabit === habit.id}
+                    />
+                    {completingHabit === habit.id && (
+                      <div className="absolute -inset-2 bg-green-200 rounded-full animate-ping opacity-75"></div>
+                    )}
+                  </div>
                   
                   <div className="flex-1 space-y-2">
                     <div className="flex items-start justify-between gap-4">
-                      <h4 className="font-medium text-gray-800 leading-tight">{habit.title}</h4>
+                      <div className="flex-1">
+                        <h4 className="font-medium text-gray-800 leading-tight">{habit.title}</h4>
+                        {habit.generation_count && habit.generation_count > 1 && (
+                          <span className="text-xs text-blue-600 font-medium">
+                            Generation {habit.generation_count}
+                          </span>
+                        )}
+                      </div>
                       <div className="flex items-center gap-2 flex-shrink-0">
                         <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full whitespace-nowrap">
                           🔥 {getStreakCount(habit.id)} day streak
@@ -271,6 +405,9 @@ const HabitTracker = () => {
                       <div className="flex items-center gap-1">
                         <Clock size={12} />
                         <span>{formatTime12Hour(habit.notification_time.slice(0, -3))}</span>
+                      </div>
+                      <div className="flex items-center gap-1 text-blue-600 font-medium">
+                        <span>Due: {formatDueDate(habit.next_due_date)}</span>
                       </div>
                     </div>
 

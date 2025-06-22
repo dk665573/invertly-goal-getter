@@ -73,9 +73,12 @@ export type Database = {
           created_at: string
           description: string | null
           frequency: string
+          generation_count: number | null
           id: string
           is_active: boolean
+          next_due_date: string | null
           notification_time: string
+          parent_habit_id: string | null
           start_date: string
           success_item_id: string | null
           title: string
@@ -86,9 +89,12 @@ export type Database = {
           created_at?: string
           description?: string | null
           frequency?: string
+          generation_count?: number | null
           id?: string
           is_active?: boolean
+          next_due_date?: string | null
           notification_time?: string
+          parent_habit_id?: string | null
           start_date?: string
           success_item_id?: string | null
           title: string
@@ -99,9 +105,12 @@ export type Database = {
           created_at?: string
           description?: string | null
           frequency?: string
+          generation_count?: number | null
           id?: string
           is_active?: boolean
+          next_due_date?: string | null
           notification_time?: string
+          parent_habit_id?: string | null
           start_date?: string
           success_item_id?: string | null
           title?: string
@@ -109,6 +118,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "habits_parent_habit_id_fkey"
+            columns: ["parent_habit_id"]
+            isOneToOne: false
+            referencedRelation: "habits"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "habits_success_item_id_fkey"
             columns: ["success_item_id"]
@@ -182,7 +198,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      calculate_next_due_date: {
+        Args: { input_date: string; frequency: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
