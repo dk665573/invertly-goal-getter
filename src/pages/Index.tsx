@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +11,7 @@ import Account from '@/components/Account';
 import Navigation from '@/components/Navigation';
 import AuthModal from '@/components/AuthModal';
 import PaywallModal from '@/components/PaywallModal';
-import { Plus, Target, CheckCircle2, Flask } from 'lucide-react';
+import { Plus, Target, CheckCircle2, Beaker } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 import { User } from '@supabase/supabase-js';
 
@@ -40,14 +39,12 @@ const Index = () => {
   const [testMode, setTestMode] = useState(false);
 
   useEffect(() => {
-    // Check auth state
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       if (session?.user) {
         loadGoalHistory();
         loadHabitCount();
       } else {
-        // Load from localStorage if not authenticated
         const savedHistory = localStorage.getItem('invertly-history');
         if (savedHistory) {
           setGoalHistory(JSON.parse(savedHistory));
@@ -90,11 +87,11 @@ const Index = () => {
         return;
       }
       
-      const formattedHistory = data?.map(session => ({
+      const formattedHistory: GoalSession[] = data?.map(session => ({
         id: session.id,
         goal: session.goal,
-        failures: Array.isArray(session.failures) ? session.failures : [],
-        successes: Array.isArray(session.successes) ? session.successes : [],
+        failures: Array.isArray(session.failures) ? session.failures.map(f => String(f)) : [],
+        successes: Array.isArray(session.successes) ? session.successes.map(s => String(s)) : [],
         date: session.created_at,
         user_id: session.user_id
       })) || [];
@@ -126,7 +123,6 @@ const Index = () => {
 
   const saveGoalSession = async (session: GoalSession) => {
     if (!user) {
-      // Save to localStorage if not authenticated
       const savedHistory = JSON.parse(localStorage.getItem('invertly-history') || '[]');
       const newHistory = [session, ...savedHistory];
       localStorage.setItem('invertly-history', JSON.stringify(newHistory));
@@ -151,11 +147,11 @@ const Index = () => {
         return;
       }
 
-      const formattedSession = {
+      const formattedSession: GoalSession = {
         id: data.id,
         goal: data.goal,
-        failures: data.failures,
-        successes: data.successes,
+        failures: Array.isArray(data.failures) ? data.failures.map(f => String(f)) : [],
+        successes: Array.isArray(data.successes) ? data.successes.map(s => String(s)) : [],
         date: data.created_at,
         user_id: data.user_id
       };
@@ -255,7 +251,7 @@ const Index = () => {
               onClick={() => setTestMode(!testMode)}
               className="rounded-full"
             >
-              <Flask size={14} className="mr-1" />
+              <Beaker size={14} className="mr-1" />
               {testMode ? "Test Mode" : "Live Mode"}
             </Button>
           </div>

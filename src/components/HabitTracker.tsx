@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,7 +39,7 @@ const HabitTracker = () => {
     const hour24 = parseInt(hours, 10);
     const hour12 = hour24 % 12 || 12;
     const ampm = hour24 >= 12 ? 'PM' : 'AM';
-    return `${hour12}:${minutes} ${ampm}`;
+    return `${hour12.toString()}:${minutes} ${ampm}`;
   };
 
   const convertTo24Hour = (time12h: string) => {
@@ -50,7 +49,7 @@ const HabitTracker = () => {
       hours = '00';
     }
     if (modifier === 'PM') {
-      hours = parseInt(hours, 10) + 12;
+      hours = (parseInt(hours, 10) + 12).toString();
     }
     return `${hours.padStart(2, '0')}:${minutes}`;
   };
@@ -63,7 +62,7 @@ const HabitTracker = () => {
         displayHour = displayHour ? displayHour : 12;
         const ampm = hour >= 12 ? 'PM' : 'AM';
         const minuteStr = minute.toString().padStart(2, '0');
-        const timeString = `${displayHour}:${minuteStr} ${ampm}`;
+        const timeString = `${displayHour.toString()}:${minuteStr} ${ampm}`;
         times.push(timeString);
       }
     }

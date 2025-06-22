@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,7 +41,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt }: HabitGenerator
     hours = hours % 12;
     hours = hours ? hours : 12; // the hour '0' should be '12'
     
-    return `${hours}:00 ${ampm}`;
+    return `${hours.toString()}:00 ${ampm}`;
   };
 
   const [habits, setHabits] = useState<GeneratedHabit[]>(
@@ -116,7 +115,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt }: HabitGenerator
         displayHour = displayHour ? displayHour : 12;
         const ampm = hour >= 12 ? 'PM' : 'AM';
         const minuteStr = minute.toString().padStart(2, '0');
-        const timeString = `${displayHour}:${minuteStr} ${ampm}`;
+        const timeString = `${displayHour.toString()}:${minuteStr} ${ampm}`;
         times.push(timeString);
       }
     }
@@ -131,7 +130,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt }: HabitGenerator
       hours = '00';
     }
     if (modifier === 'PM') {
-      hours = parseInt(hours, 10) + 12;
+      hours = (parseInt(hours, 10) + 12).toString();
     }
     return `${hours.padStart(2, '0')}:${minutes}`;
   };
