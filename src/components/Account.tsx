@@ -1,10 +1,34 @@
-
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { User, Bell, Settings as SettingsIcon, Shield } from 'lucide-react';
+import { User, Bell, Settings as SettingsIcon, Shield, LogOut } from 'lucide-react';
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from '@tanstack/react-query';
 
 const Account = () => {
+  const { data: user } = useQuery({
+    queryKey: ['user'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      return user;
+    }
+  });
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+  };
+
+  const getUserDisplayName = () => {
+    if (!user) return '';
+    
+    // Try to get name from user metadata first (from third-party auth)
+    const fullName = user.user_metadata?.full_name || user.user_metadata?.name;
+    if (fullName) return fullName;
+    
+    // Fall back to email username
+    return user.email?.split('@')[0] || '';
+  };
+
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-gray-50 to-slate-50 p-6 rounded-3xl border border-gray-100">
@@ -19,22 +43,42 @@ const Account = () => {
           <CardHeader className="bg-white/50 border-b border-gray-100">
             <CardTitle className="flex items-center gap-2 text-lg">
               <User size={20} className="text-blue-500" />
-              Profile Information
+              Profile
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
-            <div className="text-center py-8">
-              <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <User size={32} className="text-white" />
+            {user ? (
+              <div className="text-center py-4">
+                <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+                  <User size={32} className="text-white" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                  Hi, {getUserDisplayName()}!
+                </h3>
+                <p className="text-sm text-gray-600 mb-4">{user.email}</p>
+                <Button 
+                  onClick={handleSignOut}
+                  variant="outline" 
+                  className="rounded-2xl"
+                >
+                  <LogOut size={16} className="mr-2" />
+                  Sign Out
+                </Button>
               </div>
-              <h3 className="text-lg font-semibold text-gray-800 mb-2">Welcome to Invertly!</h3>
-              <p className="text-sm text-gray-600 mb-4">
-                Authentication will be implemented in a future version.
-              </p>
-              <Button variant="outline" className="rounded-2xl">
-                Set Up Profile
-              </Button>
-            </div>
+            ) : (
+              <div className="text-center py-8">
+                <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+                  <User size={32} className="text-white" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-800 mb-2">Welcome to Invertly!</h3>
+                <p className="text-sm text-gray-600 mb-4">
+                  Sign in to save your goals and track your habits.
+                </p>
+                <Button variant="outline" className="rounded-2xl">
+                  Sign In
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 

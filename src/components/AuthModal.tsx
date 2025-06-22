@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { X, Mail, Eye, EyeOff } from 'lucide-react';
+import { X, Mail, Eye, EyeOff, User } from 'lucide-react';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -17,9 +17,13 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // Check if we're in test mode (you can adjust this condition as needed)
+  const isTestMode = window.location.hostname === 'localhost' || window.location.hostname.includes('lovable');
 
   if (!isOpen) return null;
 
@@ -30,23 +34,33 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
     try {
       if (mode === 'signup') {
-        const { error } = await supabase.auth.signUp({
+        const signUpOptions: any = {
           email,
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/`,
             data: {
-              full_name: email.split('@')[0]
+              full_name: fullName || email.split('@')[0]
             }
           }
-        });
+        };
+
+        // Skip email confirmation in test mode
+        if (isTestMode) {
+          signUpOptions.options.emailConfirmationRequired = false;
+        }
+
+        const { error } = await supabase.auth.signUp(signUpOptions);
         if (error) throw error;
         
-        // For development, we'll proceed immediately without email confirmation
-        setError('Account created successfully! You can now start using the app.');
-        setTimeout(() => {
-          onSuccess();
-        }, 1500);
+        if (isTestMode) {
+          setError('Account created successfully! You can now start using the app.');
+          setTimeout(() => {
+            onSuccess();
+          }, 1500);
+        } else {
+          setError('Please check your email to confirm your account.');
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -153,6 +167,20 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
           {/* Email Form */}
           <form onSubmit={handleEmailAuth} className="space-y-4">
+            {mode === 'signup' && (
+              <div className="space-y-2">
+                <Label htmlFor="fullName">Full Name</Label>
+                <Input
+                  id="fullName"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Enter your full name"
+                  className="h-12 rounded-xl"
+                />
+              </div>
+            )}
+            
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -215,6 +243,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
               onClick={() => {
                 setMode(mode === 'signin' ? 'signup' : 'signin');
                 setError('');
+                setFullName('');
               }}
               className="text-gray-600 hover:text-gray-800"
             >

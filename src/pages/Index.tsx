@@ -312,7 +312,7 @@ const Index = () => {
 
   const stepTitles = [
     "What's your goal?",
-    "What's been stopping you?",
+    "What would it take to fail?",
     "Your action plan",
     "Build daily habits",
     "You're all set! 🎉"
