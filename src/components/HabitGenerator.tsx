@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -176,20 +177,52 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       return;
     }
 
-    // In test mode, skip authentication and just complete
-    if (testMode) {
-      console.log('Test mode: Habits saved locally', selectedHabits);
-      onComplete();
-      return;
-    }
-
-    // Check if save attempt is allowed (for auth/paywall)
-    if (onSaveAttempt && !onSaveAttempt()) {
-      return;
-    }
-
     setIsSaving(true);
+    
     try {
+      if (testMode) {
+        // In test mode, try to save directly without authentication checks
+        console.log('Test mode: Attempting to save habits to database', selectedHabits);
+        
+        // Get current session to use user ID if available
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        
+        if (session?.user) {
+          // User is authenticated, save normally
+          const habitsToInsert = selectedHabits.map(habit => ({
+            user_id: session.user.id,
+            title: habit.title,
+            description: habit.description,
+            frequency: habit.frequency,
+            notification_time: convertTo24Hour(habit.notificationTime) + ':00',
+            start_date: habit.startDate.toISOString().split('T')[0],
+            is_active: true
+          }));
+
+          const { data, error } = await supabase
+            .from('habits')
+            .insert(habitsToInsert)
+            .select();
+
+          if (error) {
+            console.error('Error saving habits in test mode:', error);
+          } else {
+            console.log('Test mode: Habits saved successfully:', data);
+          }
+        } else {
+          console.log('Test mode: No user session, completing without saving to database');
+        }
+        
+        onComplete();
+        return;
+      }
+
+      // Check if save attempt is allowed (for auth/paywall)
+      if (onSaveAttempt && !onSaveAttempt()) {
+        setIsSaving(false);
+        return;
+      }
+
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError || !session?.user) {
@@ -270,8 +303,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 
                 <div className="flex-1 space-y-3 min-w-0">
                   <div>
-                    <h4 className="font-medium text-gray-800 text-sm leading-tight">{habit.title}</h4>
-                    <p className="text-xs text-gray-600 mt-1 leading-relaxed whitespace-pre-wrap">{habit.description}</p>
+                    <h4 className="font-medium text-gray-800 text-sm leading-tight break-words">{habit.title}</h4>
+                    <p className="text-xs text-gray-600 mt-1 leading-relaxed whitespace-pre-wrap break-words">{habit.description}</p>
                   </div>
 
                   {habit.selected && (
