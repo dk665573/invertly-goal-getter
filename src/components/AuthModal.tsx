@@ -41,10 +41,12 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           }
         });
         if (error) throw error;
-        setError('Account created! Please check your email to verify your account.');
+        
+        // For development, we'll proceed immediately without email confirmation
+        setError('Account created successfully! You can now start using the app.');
         setTimeout(() => {
           onSuccess();
-        }, 2000);
+        }, 1500);
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -190,7 +192,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
             {error && (
               <div className={`text-sm p-3 rounded-xl ${
-                error.includes('created') || error.includes('check your email') 
+                error.includes('created') || error.includes('successfully') 
                   ? 'text-green-600 bg-green-50' 
                   : 'text-red-600 bg-red-50'
               }`}>

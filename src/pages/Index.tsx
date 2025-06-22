@@ -37,6 +37,7 @@ const Index = () => {
   const [showPaywall, setShowPaywall] = useState(false);
   const [pendingHabitSave, setPendingHabitSave] = useState(false);
   const [testMode, setTestMode] = useState(false);
+  const [isNewUser, setIsNewUser] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -44,6 +45,8 @@ const Index = () => {
       if (session?.user) {
         loadGoalHistory();
         loadHabitCount();
+        // Check if this is a new user by checking if they have any goal sessions
+        checkIfNewUser(session.user.id);
       } else {
         const savedHistory = localStorage.getItem('invertly-history');
         if (savedHistory) {
@@ -52,8 +55,17 @@ const Index = () => {
       }
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       setUser(session?.user ?? null);
+      
+      if (event === 'SIGNED_UP' && session?.user) {
+        // New user just signed up - redirect to habits after a brief delay
+        setIsNewUser(true);
+        setTimeout(() => {
+          setCurrentView('habits');
+        }, 1000);
+      }
+      
       if (session?.user && showAuthModal) {
         setShowAuthModal(false);
         loadGoalHistory();
@@ -72,6 +84,24 @@ const Index = () => {
       loadHabitCount();
     }
   }, [currentView]);
+
+  const checkIfNewUser = async (userId: string) => {
+    try {
+      const { count, error } = await supabase
+        .from('goal_sessions')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', userId);
+      
+      if (error) {
+        console.error('Error checking user goal sessions:', error);
+        return;
+      }
+      
+      setIsNewUser((count || 0) === 0);
+    } catch (error) {
+      console.error('Error checking if new user:', error);
+    }
+  };
 
   const loadGoalHistory = async () => {
     if (!user) return;
@@ -127,7 +157,7 @@ const Index = () => {
       const newHistory = [session, ...savedHistory];
       localStorage.setItem('invertly-history', JSON.stringify(newHistory));
       setGoalHistory(newHistory);
-      return;
+      return null;
     }
 
     try {
@@ -144,7 +174,28 @@ const Index = () => {
 
       if (error) {
         console.error('Error saving goal session:', error);
-        return;
+        return null;
+      }
+
+      // Also save success items separately
+      if (data && session.successes.length > 0) {
+        const successItems = session.successes
+          .filter(s => s.trim() !== '')
+          .map(success => ({
+            user_id: user.id,
+            goal_session_id: data.id,
+            content: success
+          }));
+
+        if (successItems.length > 0) {
+          const { error: successError } = await supabase
+            .from('success_items')
+            .insert(successItems);
+
+          if (successError) {
+            console.error('Error saving success items:', successError);
+          }
+        }
       }
 
       const formattedSession: GoalSession = {
@@ -157,8 +208,10 @@ const Index = () => {
       };
 
       setGoalHistory(prev => [formattedSession, ...prev]);
+      return data.id;
     } catch (error) {
       console.error('Error saving goal session:', error);
+      return null;
     }
   };
 
@@ -294,6 +347,7 @@ const Index = () => {
                 successes={successes} 
                 onComplete={handleHabitsComplete}
                 onSaveAttempt={handleHabitSaveAttempt}
+                testMode={testMode}
               />
             )}
             {currentStep === 5 && (

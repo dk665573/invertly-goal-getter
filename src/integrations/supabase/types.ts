@@ -77,6 +77,7 @@ export type Database = {
           is_active: boolean
           notification_time: string
           start_date: string
+          success_item_id: string | null
           title: string
           updated_at: string
           user_id: string
@@ -89,6 +90,7 @@ export type Database = {
           is_active?: boolean
           notification_time?: string
           start_date?: string
+          success_item_id?: string | null
           title: string
           updated_at?: string
           user_id: string
@@ -101,11 +103,20 @@ export type Database = {
           is_active?: boolean
           notification_time?: string
           start_date?: string
+          success_item_id?: string | null
           title?: string
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "habits_success_item_id_fkey"
+            columns: ["success_item_id"]
+            isOneToOne: false
+            referencedRelation: "success_items"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -130,6 +141,41 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      success_items: {
+        Row: {
+          content: string
+          created_at: string
+          goal_session_id: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          goal_session_id: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          goal_session_id?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "success_items_goal_session_id_fkey"
+            columns: ["goal_session_id"]
+            isOneToOne: false
+            referencedRelation: "goal_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
