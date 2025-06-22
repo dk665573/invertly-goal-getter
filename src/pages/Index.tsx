@@ -117,14 +117,37 @@ const Index = () => {
     return true;
   };
 
+  const getCurrentView = () => {
+    switch (currentStep) {
+      case 'goal':
+      case 'failures':
+      case 'successes':
+      case 'habits':
+        return 'goals';
+      case 'tracker':
+        return 'habits';
+      case 'history':
+        return 'history';
+      default:
+        return 'goals';
+    }
+  };
+
+  const getGoalCount = () => history.length;
+  const getHabitCount = () => 0; // This would need to be calculated from actual habits
+
   if (currentStep === 'goal') {
     return (
       <>
         <Navigation 
-          onStartOver={handleStartOver} 
-          onViewHistory={handleViewHistory}
-          onStartFreeTrial={handleStartFreeTrial}
-          user={user}
+          currentView={getCurrentView() as 'goals' | 'history' | 'habits' | 'account'}
+          onViewChange={(view) => {
+            if (view === 'goals') handleStartOver();
+            if (view === 'history') handleViewHistory();
+            if (view === 'habits') handleStartFreeTrial();
+          }}
+          goalCount={getGoalCount()}
+          habitCount={getHabitCount()}
         />
         <GoalInput onSubmit={handleGoalSubmit} />
       </>
@@ -135,12 +158,16 @@ const Index = () => {
     return (
       <>
         <Navigation 
-          onStartOver={handleStartOver} 
-          onViewHistory={handleViewHistory}
-          onStartFreeTrial={handleStartFreeTrial}
-          user={user}
+          currentView={getCurrentView() as 'goals' | 'history' | 'habits' | 'account'}
+          onViewChange={(view) => {
+            if (view === 'goals') handleStartOver();
+            if (view === 'history') handleViewHistory();
+            if (view === 'habits') handleStartFreeTrial();
+          }}
+          goalCount={getGoalCount()}
+          habitCount={getHabitCount()}
         />
-        <FailureInput goal={goal} onComplete={handleFailuresComplete} />
+        <FailureInput goal={goal} onSubmit={handleFailuresComplete} />
       </>
     );
   }
@@ -149,12 +176,16 @@ const Index = () => {
     return (
       <>
         <Navigation 
-          onStartOver={handleStartOver} 
-          onViewHistory={handleViewHistory}
-          onStartFreeTrial={handleStartFreeTrial}
-          user={user}
+          currentView={getCurrentView() as 'goals' | 'history' | 'habits' | 'account'}
+          onViewChange={(view) => {
+            if (view === 'goals') handleStartOver();
+            if (view === 'history') handleViewHistory();
+            if (view === 'habits') handleStartFreeTrial();
+          }}
+          goalCount={getGoalCount()}
+          habitCount={getHabitCount()}
         />
-        <SuccessEditor failures={failures} onComplete={handleSuccessesComplete} />
+        <SuccessEditor goal={goal} failures={failures} onSubmit={handleSuccessesComplete} />
       </>
     );
   }
@@ -163,10 +194,14 @@ const Index = () => {
     return (
       <>
         <Navigation 
-          onStartOver={handleStartOver} 
-          onViewHistory={handleViewHistory}
-          onStartFreeTrial={handleStartFreeTrial}
-          user={user}
+          currentView={getCurrentView() as 'goals' | 'history' | 'habits' | 'account'}
+          onViewChange={(view) => {
+            if (view === 'goals') handleStartOver();
+            if (view === 'history') handleViewHistory();
+            if (view === 'habits') handleStartFreeTrial();
+          }}
+          goalCount={getGoalCount()}
+          habitCount={getHabitCount()}
         />
         <HabitGenerator 
           successes={successes} 
@@ -181,10 +216,14 @@ const Index = () => {
     return (
       <>
         <Navigation 
-          onStartOver={handleStartOver} 
-          onViewHistory={handleViewHistory}
-          onStartFreeTrial={handleStartFreeTrial}
-          user={user}
+          currentView={getCurrentView() as 'goals' | 'history' | 'habits' | 'account'}
+          onViewChange={(view) => {
+            if (view === 'goals') handleStartOver();
+            if (view === 'history') handleViewHistory();
+            if (view === 'habits') handleStartFreeTrial();
+          }}
+          goalCount={getGoalCount()}
+          habitCount={getHabitCount()}
         />
         <div className="min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-50">
           <div className="max-w-4xl mx-auto px-6 py-8">
