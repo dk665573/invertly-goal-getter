@@ -7,20 +7,16 @@ import { Crown, Check, X, Sparkles } from 'lucide-react';
 
 interface PaywallModalProps {
   isOpen: boolean;
-  onClose: () => boolean;
-  onUpgrade: () => void;
+  onClose: () => void;
+  onUpgrade: (plan: 'monthly' | 'annual') => void;
 }
 
 const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
-  const handleUpgrade = () => {
-    // For now, just close the modal and allow the user to continue
-    // In production, this would integrate with payment processing
-    onUpgrade();
-    onClose();
+  const handleUpgrade = (plan: 'monthly' | 'annual') => {
+    onUpgrade(plan);
   };
 
   const handleSkip = () => {
-    // Allow skipping for testing purposes
     onClose();
   };
 
@@ -66,7 +62,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                     $2.99<span className="text-base font-normal text-gray-500">/month</span>
                   </div>
                 </div>
-                <ul className="space-y-3">
+                <ul className="space-y-3 mb-4">
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-green-500" />
                     <span className="text-gray-700 dark:text-gray-300">Unlimited habits</span>
@@ -84,6 +80,12 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                     <span className="text-gray-700 dark:text-gray-300">Priority support</span>
                   </li>
                 </ul>
+                <Button
+                  onClick={() => handleUpgrade('monthly')}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  Choose Monthly
+                </Button>
               </CardContent>
             </Card>
 
@@ -101,7 +103,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                     Save $26 • Just $0.83/month
                   </div>
                 </div>
-                <ul className="space-y-3">
+                <ul className="space-y-3 mb-4">
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-green-500" />
                     <span className="text-gray-700 dark:text-gray-300">Everything in Monthly</span>
@@ -119,30 +121,26 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                     <span className="text-gray-700 dark:text-gray-300">Custom themes</span>
                   </li>
                 </ul>
+                <Button
+                  onClick={() => handleUpgrade('annual')}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white"
+                >
+                  Choose Annual
+                </Button>
               </CardContent>
             </Card>
           </div>
 
-          <div className="space-y-3">
-            <Button
-              onClick={handleUpgrade}
-              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl py-3 h-auto text-base font-semibold"
-            >
-              <Crown className="mr-2 h-5 w-5" />
-              Start 3-Day Free Trial
-            </Button>
-            
-            <Button
-              variant="outline"
-              onClick={handleSkip}
-              className="w-full border-gray-300 dark:border-gray-600 rounded-xl py-3 h-auto"
-            >
-              Skip for Now (Testing)
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            onClick={handleSkip}
+            className="w-full border-gray-300 dark:border-gray-600 rounded-xl py-3 h-auto"
+          >
+            Skip for Now
+          </Button>
 
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            3-day free trial • Cancel anytime • No hidden fees
+            Cancel anytime • No hidden fees
           </p>
         </div>
       </DialogContent>

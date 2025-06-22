@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useNotifications } from "@/hooks/useNotifications";
 import AuthModal from './AuthModal';
+import PaywallModal from './PaywallModal';
+import SubscriptionManager from './SubscriptionManager';
 import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff, Crown, CreditCard } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
@@ -17,7 +19,9 @@ const Account = () => {
   const [signingOut, setSigningOut] = useState(false);
   const [autoGenerateHabits, setAutoGenerateHabits] = useState(true);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [subscriptionStatus, setSubscriptionStatus] = useState<'free' | 'premium'>('free');
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [showSubscriptionManager, setShowSubscriptionManager] = useState(false);
+  const [subscriptionStatus, setSubscriptionStatus] = useState<'free' | 'monthly' | 'annual'>('free');
   const [isManagingSubscription, setIsManagingSubscription] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { permission, requestPermission, isSupported } = useNotifications();
@@ -47,10 +51,10 @@ const Account = () => {
       setAutoGenerateHabits(JSON.parse(savedPreference));
     }
 
-    // Load subscription status (mock for now)
+    // Load subscription status
     const savedSubscription = localStorage.getItem('subscriptionStatus');
     if (savedSubscription) {
-      setSubscriptionStatus(savedSubscription as 'free' | 'premium');
+      setSubscriptionStatus(savedSubscription as 'free' | 'monthly' | 'annual');
     }
 
     return () => subscription.unsubscribe();
@@ -72,7 +76,6 @@ const Account = () => {
           title: "Signed out successfully",
           description: "You have been signed out of your account.",
         });
-        // Force page reload to clear any cached state
         window.location.reload();
       }
     } catch (error) {
@@ -89,7 +92,6 @@ const Account = () => {
 
   const handleNotificationToggle = async () => {
     if (permission === 'granted') {
-      // Already granted, show info
       toast({
         title: "Notifications enabled",
         description: "You'll receive reminders for your habits.",
@@ -111,39 +113,34 @@ const Account = () => {
   };
 
   const handleUpgradeToPremium = () => {
-    setSubscriptionStatus('premium');
-    localStorage.setItem('subscriptionStatus', 'premium');
-    toast({
-      title: "Upgraded to Premium!",
-      description: "You now have access to all premium features.",
-    });
+    setShowPaywall(true);
   };
 
-  const handleManageSubscription = async () => {
-    setIsManagingSubscription(true);
-    
-    try {
-      if (subscriptionStatus === 'premium') {
-        // Mock cancellation
-        setSubscriptionStatus('free');
-        localStorage.setItem('subscriptionStatus', 'free');
-        toast({
-          title: "Subscription cancelled",
-          description: "Your subscription has been cancelled. You'll retain access until the end of your billing period.",
-        });
-      } else {
-        // Mock upgrade
-        handleUpgradeToPremium();
-      }
-    } catch (error) {
-      toast({
-        title: "Error managing subscription",
-        description: "Please try again later.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsManagingSubscription(false);
+  const handleManageSubscription = () => {
+    if (subscriptionStatus === 'free') {
+      setShowPaywall(true);
+    } else {
+      setShowSubscriptionManager(true);
     }
+  };
+
+  const handlePaywallClose = () => {
+    setShowPaywall(false);
+  };
+
+  const handlePaywallUpgrade = (plan: 'monthly' | 'annual') => {
+    setSubscriptionStatus(plan);
+    localStorage.setItem('subscriptionStatus', plan);
+    toast({
+      title: "Upgraded to Premium!",
+      description: `You now have access to all premium features with the ${plan} plan.`,
+    });
+    setShowPaywall(false);
+  };
+
+  const handlePlanChange = (newPlan: 'free' | 'monthly' | 'annual') => {
+    setSubscriptionStatus(newPlan);
+    localStorage.setItem('subscriptionStatus', newPlan);
   };
 
   if (loading) {
@@ -178,10 +175,10 @@ const Account = () => {
                   <p className="text-gray-600 dark:text-gray-400 text-sm">{user.email}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  {subscriptionStatus === 'premium' ? (
+                  {subscriptionStatus !== 'free' ? (
                     <div className="flex items-center gap-1 bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/30 dark:to-yellow-900/30 px-3 py-1 rounded-full">
                       <Crown className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">Premium</span>
+                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 capitalize">{subscriptionStatus}</span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
@@ -199,30 +196,24 @@ const Account = () => {
                     <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                     <div>
                       <Label className="text-base font-medium text-blue-800 dark:text-blue-200">
-                        {subscriptionStatus === 'premium' ? 'Premium Subscription' : 'Upgrade to Premium'}
+                        {subscriptionStatus === 'free' ? 'Upgrade to Premium' : 'Premium Subscription'}
                       </Label>
                       <p className="text-sm text-blue-600 dark:text-blue-300">
-                        {subscriptionStatus === 'premium' 
-                          ? 'You have access to all premium features' 
-                          : 'Unlock unlimited habits and advanced features'}
+                        {subscriptionStatus === 'free' 
+                          ? 'Unlock unlimited habits and advanced features' 
+                          : `You have access to all premium features (${subscriptionStatus} plan)`}
                       </p>
                     </div>
                   </div>
                   <Button
                     onClick={handleManageSubscription}
                     disabled={isManagingSubscription}
-                    className={subscriptionStatus === 'premium' 
-                      ? "bg-red-500 hover:bg-red-600 text-white" 
-                      : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
+                    className={subscriptionStatus === 'free'
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
+                      : "bg-indigo-600 hover:bg-indigo-700 text-white"
                     }
                   >
-                    {isManagingSubscription ? (
-                      "Processing..."
-                    ) : subscriptionStatus === 'premium' ? (
-                      "Cancel"
-                    ) : (
-                      "Upgrade"
-                    )}
+                    {isManagingSubscription ? "Processing..." : subscriptionStatus === 'free' ? "Upgrade" : "Manage"}
                   </Button>
                 </div>
               </div>
@@ -330,6 +321,19 @@ const Account = () => {
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
         onSuccess={() => setShowAuthModal(false)}
+      />
+
+      <PaywallModal
+        isOpen={showPaywall}
+        onClose={handlePaywallClose}
+        onUpgrade={handlePaywallUpgrade}
+      />
+
+      <SubscriptionManager
+        isOpen={showSubscriptionManager}
+        onClose={() => setShowSubscriptionManager(false)}
+        currentPlan={subscriptionStatus}
+        onPlanChange={handlePlanChange}
       />
     </div>
   );

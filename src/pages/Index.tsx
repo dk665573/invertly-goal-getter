@@ -367,9 +367,8 @@ const Index = () => {
       return false;
     }
     
-    // Show paywall for habit saving
-    setShowPaywall(true);
-    return false;
+    // Allow saving habits directly without paywall for now
+    return true;
   };
 
   const handlePaywallClose = () => {
