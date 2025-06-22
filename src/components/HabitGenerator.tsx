@@ -152,24 +152,32 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         throw new Error('User not authenticated');
       }
 
+      // Calculate today's date for next_due_date
+      const today = new Date().toISOString().split('T')[0];
+
       const habitsToSave = selectedHabitTexts.map(habit => ({
         user_id: user.id,
         title: habit,
         description: habit,
         frequency: 'daily',
         is_active: true,
-        start_date: new Date().toISOString().split('T')[0],
+        next_due_date: today,
         notification_time: '09:00:00'
       }));
 
-      const { error } = await supabase
+      console.log('Saving habits to database:', habitsToSave);
+
+      const { data, error } = await supabase
         .from('habits')
-        .insert(habitsToSave);
+        .insert(habitsToSave)
+        .select();
 
       if (error) {
+        console.error('Error saving habits:', error);
         throw error;
       }
 
+      console.log('Successfully saved habits:', data);
       onComplete();
     } catch (error) {
       console.error('Error saving habits:', error);
@@ -226,7 +234,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
       <div className="space-y-3">
         {habits.map((habit, index) => (
-          <Card key={index} className="border border-gray-200 dark:border-gray-700 hover:border-green-300 dark:hover:border-green-600 transition-all">
+          <Card key={index} className="border border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-600 transition-all">
             <CardContent className="p-4">
               <div className="flex items-start gap-3">
                 <Checkbox
@@ -244,14 +252,14 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                           setEditText(e.target.value);
                           adjustTextareaHeight(e.target);
                         }}
-                        className="min-h-[60px] resize-none border-green-300 dark:border-green-600 focus:border-green-500 dark:focus:border-green-400 rounded-lg"
+                        className="min-h-[60px] resize-none border-indigo-300 dark:border-indigo-600 focus:border-indigo-500 dark:focus:border-indigo-400 rounded-lg"
                         placeholder="Edit your habit..."
                       />
                       <div className="flex gap-2">
                         <Button
                           size="sm"
                           onClick={() => saveEdit(index)}
-                          className="bg-green-500 hover:bg-green-600 text-white rounded-lg px-3 py-1.5 text-xs"
+                          className="bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg px-3 py-1.5 text-xs"
                         >
                           <Save className="w-3 h-3 mr-1" />
                           Save
@@ -269,12 +277,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                     </div>
                   ) : (
                     <div
-                      className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed cursor-pointer hover:text-green-600 dark:hover:text-green-400 transition-colors group"
+                      className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors group"
                       onClick={() => startEditing(index, habit)}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span className="flex-1 break-words">{habit}</span>
-                        <Edit3 className="w-3 h-3 text-gray-400 group-hover:text-green-500 flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <Edit3 className="w-3 h-3 text-gray-400 group-hover:text-indigo-500 flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                       </div>
                     </div>
                   )}
@@ -286,21 +294,21 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
         {/* Add Custom Habit Section */}
         {showCustomInput ? (
-          <Card className="border-2 border-dashed border-green-300 dark:border-green-600">
+          <Card className="border-2 border-dashed border-indigo-300 dark:border-indigo-600">
             <CardContent className="p-4">
               <div className="space-y-3">
                 <Textarea
                   value={customHabit}
                   onChange={(e) => setCustomHabit(e.target.value)}
                   placeholder="Enter your custom habit..."
-                  className="min-h-[60px] resize-none border-green-300 dark:border-green-600 focus:border-green-500 dark:focus:border-green-400 rounded-lg"
+                  className="min-h-[60px] resize-none border-indigo-300 dark:border-indigo-600 focus:border-indigo-500 dark:focus:border-indigo-400 rounded-lg"
                 />
                 <div className="flex gap-2">
                   <Button
                     size="sm"
                     onClick={addCustomHabit}
                     disabled={!customHabit.trim()}
-                    className="bg-green-500 hover:bg-green-600 text-white rounded-lg px-3 py-1.5 text-xs"
+                    className="bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg px-3 py-1.5 text-xs"
                   >
                     <Plus className="w-3 h-3 mr-1" />
                     Add Habit
@@ -325,7 +333,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
           <Button
             variant="outline"
             onClick={() => setShowCustomInput(true)}
-            className="w-full border-2 border-dashed border-green-300 dark:border-green-600 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-xl py-3"
+            className="w-full border-2 border-dashed border-indigo-300 dark:border-indigo-600 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-xl py-3"
           >
             <Plus className="mr-2 h-4 w-4" />
             Add Custom Habit
@@ -336,7 +344,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
       {selectedHabits.size > 0 && (
         <div className="space-y-3">
           <div className="text-center">
-            <p className="text-sm text-green-600 dark:text-green-400 font-medium">
+            <p className="text-sm text-indigo-600 dark:text-indigo-400 font-medium">
               {selectedHabits.size} habit{selectedHabits.size !== 1 ? 's' : ''} selected
             </p>
           </div>
@@ -344,7 +352,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
           <Button
             onClick={saveSelectedHabits}
             disabled={isSaving}
-            className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-xl py-3 text-base font-semibold"
+            className="w-full bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white rounded-xl py-3 text-base font-semibold"
           >
             {isSaving ? (
               <>
@@ -361,7 +369,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
       <Button
         onClick={generateHabits}
         variant="outline"
-        className="w-full border-green-300 dark:border-green-600 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-xl py-3"
+        className="w-full border-indigo-300 dark:border-indigo-600 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-xl py-3"
       >
         <Sparkles className="mr-2 h-4 w-4" />
         Generate New Habits

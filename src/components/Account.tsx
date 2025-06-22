@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useNotifications } from "@/hooks/useNotifications";
 import AuthModal from './AuthModal';
-import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff } from 'lucide-react';
+import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff, Crown, CreditCard } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 const Account = () => {
@@ -17,6 +17,8 @@ const Account = () => {
   const [signingOut, setSigningOut] = useState(false);
   const [autoGenerateHabits, setAutoGenerateHabits] = useState(true);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [subscriptionStatus, setSubscriptionStatus] = useState<'free' | 'premium'>('free');
+  const [isManagingSubscription, setIsManagingSubscription] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { permission, requestPermission, isSupported } = useNotifications();
   const { toast } = useToast();
@@ -43,6 +45,12 @@ const Account = () => {
     const savedPreference = localStorage.getItem('autoGenerateHabits');
     if (savedPreference !== null) {
       setAutoGenerateHabits(JSON.parse(savedPreference));
+    }
+
+    // Load subscription status (mock for now)
+    const savedSubscription = localStorage.getItem('subscriptionStatus');
+    if (savedSubscription) {
+      setSubscriptionStatus(savedSubscription as 'free' | 'premium');
     }
 
     return () => subscription.unsubscribe();
@@ -102,6 +110,42 @@ const Account = () => {
     });
   };
 
+  const handleUpgradeToPremium = () => {
+    setSubscriptionStatus('premium');
+    localStorage.setItem('subscriptionStatus', 'premium');
+    toast({
+      title: "Upgraded to Premium!",
+      description: "You now have access to all premium features.",
+    });
+  };
+
+  const handleManageSubscription = async () => {
+    setIsManagingSubscription(true);
+    
+    try {
+      if (subscriptionStatus === 'premium') {
+        // Mock cancellation
+        setSubscriptionStatus('free');
+        localStorage.setItem('subscriptionStatus', 'free');
+        toast({
+          title: "Subscription cancelled",
+          description: "Your subscription has been cancelled. You'll retain access until the end of your billing period.",
+        });
+      } else {
+        // Mock upgrade
+        handleUpgradeToPremium();
+      }
+    } catch (error) {
+      toast({
+        title: "Error managing subscription",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsManagingSubscription(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -127,15 +171,62 @@ const Account = () => {
                 <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center">
                   <User className="w-6 h-6 text-white" />
                 </div>
-                <div>
+                <div className="flex-1">
                   <CardTitle className="text-xl font-bold text-gray-800 dark:text-gray-200">
                     Hi, {user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'}!
                   </CardTitle>
                   <p className="text-gray-600 dark:text-gray-400 text-sm">{user.email}</p>
                 </div>
+                <div className="flex items-center gap-2">
+                  {subscriptionStatus === 'premium' ? (
+                    <div className="flex items-center gap-1 bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/30 dark:to-yellow-900/30 px-3 py-1 rounded-full">
+                      <Crown className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">Premium</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
+                      <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">Free</span>
+                    </div>
+                  )}
+                </div>
               </div>
             </CardHeader>
             <CardContent className="p-6 space-y-6">
+              {/* Subscription Management */}
+              <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-200 dark:border-blue-700">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                    <div>
+                      <Label className="text-base font-medium text-blue-800 dark:text-blue-200">
+                        {subscriptionStatus === 'premium' ? 'Premium Subscription' : 'Upgrade to Premium'}
+                      </Label>
+                      <p className="text-sm text-blue-600 dark:text-blue-300">
+                        {subscriptionStatus === 'premium' 
+                          ? 'You have access to all premium features' 
+                          : 'Unlock unlimited habits and advanced features'}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={handleManageSubscription}
+                    disabled={isManagingSubscription}
+                    className={subscriptionStatus === 'premium' 
+                      ? "bg-red-500 hover:bg-red-600 text-white" 
+                      : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
+                    }
+                  >
+                    {isManagingSubscription ? (
+                      "Processing..."
+                    ) : subscriptionStatus === 'premium' ? (
+                      "Cancel"
+                    ) : (
+                      "Upgrade"
+                    )}
+                  </Button>
+                </div>
+              </div>
+
               {/* Theme Toggle */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">

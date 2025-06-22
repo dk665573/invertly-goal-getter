@@ -407,7 +407,7 @@ const Index = () => {
               Welcome to Invertly
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mb-8">
-              Transform ways to fail into habits using Charlie Munger's inversion method
+              Transform ways to fail into habits using the inversion method
             </p>
           </div>
           
@@ -453,7 +453,7 @@ const Index = () => {
               {testMode ? "Test Mode" : "Live Mode"}
             </Button>
           </div>
-          <p className="text-base text-gray-600 dark:text-gray-400">Transform ways to fail into habits using Charlie Munger's inversion method</p>
+          <p className="text-base text-gray-600 dark:text-gray-400">Transform ways to fail into habits using the inversion method</p>
           
           <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-800">
             <div className="flex items-start gap-3">
