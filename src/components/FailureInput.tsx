@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { Loader2, AlertTriangle, Lightbulb } from 'lucide-react';
+import { supabase } from "@/integrations/supabase/client";
 
 interface FailureInputProps {
   goal: string;
@@ -14,13 +15,6 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
   const [failures, setFailures] = useState<string[]>(['', '', '', '', '']);
   const [isGenerating, setIsGenerating] = useState(false);
 
-  // Auto-generate failures when component mounts or goal changes
-  useEffect(() => {
-    if (goal && goal.trim() !== '') {
-      generateFailures();
-    }
-  }, [goal]);
-
   const handleFailureChange = (index: number, value: string) => {
     const newFailures = [...failures];
     newFailures[index] = value;
@@ -28,152 +22,115 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
   };
 
   const generateFailures = async () => {
+    if (!goal.trim()) return;
+    
     setIsGenerating(true);
     
-    if (testMode) {
-      const testFailures = [
-        `Lack of consistent daily routine for achieving: ${goal}`,
-        `Getting distracted from focus on: ${goal}`,
-        `Not tracking progress properly toward: ${goal}`,
-        `Procrastinating on important tasks for: ${goal}`,
-        `Insufficient preparation and planning for: ${goal}`
-      ];
-      
-      setTimeout(() => {
-        setFailures(testFailures);
-        setIsGenerating(false);
-      }, 1500);
-      return;
-    }
-
     try {
-      console.log('Generating failures for goal:', goal);
-      
-      const response = await fetch('https://phfbcfrkdfjkaeneebya.supabase.co/functions/v1/generate-failures', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBoZmJjZnJrZGZqa2FlbmVlYnlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA1NDU4MDQsImV4cCI6MjA2NjEyMTgwNH0.YqcCVARFFB5ojgAmifRbHPJWiZyll0RvgIUJ4SuzLf4'}`,
-        },
-        body: JSON.stringify({ goal }),
-      });
-
-      console.log('Response status:', response.status);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('API error response:', errorText);
-        throw new Error(`Failed to generate failures: ${response.status}`);
-      }
-
-      const data = await response.json();
-      console.log('Generated failures data:', data);
-      
-      if (data.failures && Array.isArray(data.failures)) {
-        setFailures(data.failures);
+      if (testMode) {
+        const testFailures = [
+          'Lack of clear planning and structure',
+          'Getting distracted by other priorities',
+          'Not tracking progress regularly',
+          'Giving up when facing obstacles',
+          'Not seeking help when needed'
+        ];
+        setFailures(testFailures);
       } else {
-        console.error('Invalid response format:', data);
-        throw new Error('Invalid response format from API');
+        const response = await supabase.functions.invoke('generate-failures', {
+          body: { goal }
+        });
+
+        if (response.data?.failures) {
+          setFailures(response.data.failures);
+        }
       }
     } catch (error) {
       console.error('Error generating failures:', error);
-      // Fallback failures
-      setFailures([
-        `Lack of consistent daily routine for achieving: ${goal}`,
-        `Getting distracted from focus on: ${goal}`,
-        `Not tracking progress properly toward: ${goal}`,
-        `Procrastinating on important tasks for: ${goal}`,
-        `Insufficient preparation and planning for: ${goal}`
-      ]);
     } finally {
       setIsGenerating(false);
     }
   };
 
-  const handleSubmit = () => {
-    const nonEmptyFailures = failures.filter(f => f.trim() !== '');
-    if (nonEmptyFailures.length === 0) {
-      alert('Please add at least one failure point.');
-      return;
+  useEffect(() => {
+    if (goal) {
+      generateFailures();
     }
-    onSubmit(failures);
+  }, [goal]);
+
+  const handleSubmit = () => {
+    const filledFailures = failures.filter(f => f.trim() !== '');
+    if (filledFailures.length > 0) {
+      onSubmit(failures);
+    }
   };
 
-  if (isGenerating) {
-    return (
-      <div className="space-y-8">
-        <div className="relative overflow-hidden bg-red-50 rounded-2xl border border-red-100 p-6">
-          <div className="flex items-start gap-4 mb-4">
-            <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
-              <div className="text-red-600 text-lg">⚠️</div>
-            </div>
-            <div>
-              <h3 className="font-semibold text-red-900 mb-2">Think backwards - what could go wrong?</h3>
-              <p className="text-sm text-red-800 leading-relaxed">
-                Let's identify potential obstacles that could prevent you from achieving: <span className="font-medium">{goal}</span>
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-center py-16">
-          <div className="text-center space-y-4">
-            <div className="relative">
-              <div className="w-12 h-12 border-4 border-red-200 rounded-full animate-spin border-t-red-500 mx-auto"></div>
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-lg font-medium text-gray-900">Analyzing potential obstacles...</h3>
-              <p className="text-sm text-gray-600">Finding what could prevent your success</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const filledFailuresCount = failures.filter(f => f.trim() !== '').length;
+  const showEmpathyHook = filledFailuresCount >= 5;
 
   return (
-    <div className="space-y-8">
-      <div className="relative overflow-hidden bg-red-50 rounded-2xl border border-red-100 p-6">
-        <div className="flex items-start gap-4 mb-4">
-          <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
-            <div className="text-red-600 text-lg">⚠️</div>
-          </div>
-          <div>
-            <h3 className="font-semibold text-red-900 mb-2">Think backwards - what could go wrong?</h3>
-            <p className="text-sm text-red-800 leading-relaxed">
-              Let's identify potential obstacles that could prevent you from achieving: <span className="font-medium">{goal}</span>
-            </p>
-          </div>
+    <div className="space-y-6">
+      <div className="text-center space-y-3">
+        <div className="w-12 h-12 bg-gradient-to-br from-amber-100 to-orange-200 rounded-2xl flex items-center justify-center mx-auto">
+          <AlertTriangle className="w-6 h-6 text-amber-600" />
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">Identify Ways to Fail</h3>
+          <p className="text-gray-600 text-sm leading-relaxed">
+            Our brains are naturally wired to spot danger and obstacles. Let's use this superpower to identify what could go wrong, then flip it to create your success plan.
+          </p>
         </div>
       </div>
 
-      <div className="space-y-6">
-        <h4 className="text-lg font-medium text-gray-900">Potential failure points</h4>
-
+      {isGenerating ? (
+        <div className="flex items-center justify-center py-8">
+          <div className="text-center space-y-4">
+            <Loader2 className="w-8 h-8 animate-spin text-amber-500 mx-auto" />
+            <p className="text-gray-600">Analyzing potential obstacles...</p>
+          </div>
+        </div>
+      ) : (
         <div className="space-y-4">
           {failures.map((failure, index) => (
-            <div key={index} className="space-y-3">
+            <div key={index} className="space-y-2">
               <label className="text-sm font-medium text-gray-700">
-                Failure point {index + 1}
+                Way to fail #{index + 1}
               </label>
               <Textarea
                 value={failure}
                 onChange={(e) => handleFailureChange(index, e.target.value)}
-                placeholder={`What could prevent you from achieving ${goal}?`}
-                className="min-h-[100px] bg-white border-gray-200 focus:border-red-300 focus:ring-red-300/20 rounded-xl resize-none transition-all shadow-sm"
-                rows={3}
+                placeholder={`What could prevent you from achieving: "${goal}"?`}
+                className="min-h-[80px] bg-white border-amber-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-200 rounded-xl resize-none"
               />
             </div>
           ))}
+          
+          {showEmpathyHook && (
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 mt-6">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Lightbulb className="w-4 h-4 text-white" />
+                </div>
+                <div>
+                  <p className="text-blue-800 text-sm font-medium mb-1">
+                    Sound familiar? You're not alone.
+                  </p>
+                  <p className="text-blue-700 text-sm leading-relaxed">
+                    It's incredibly hard to catch ourselves falling into these patterns. That's exactly why this method works - we're turning your natural ability to spot problems into your success strategy.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
-      <Button
+      <Button 
         onClick={handleSubmit}
-        className="w-full bg-red-600 hover:bg-red-700 text-white rounded-2xl py-6 h-auto shadow-lg transition-all group"
+        disabled={filledFailuresCount === 0}
+        className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl py-6 h-auto shadow-lg transition-all"
       >
-        Continue to Success Planning
-        <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
+        Continue with {filledFailuresCount} ways to fail →
       </Button>
     </div>
   );
