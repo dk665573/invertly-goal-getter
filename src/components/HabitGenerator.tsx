@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -363,10 +362,10 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               <CheckCircle2 className="w-6 h-6 text-white" />
             </div>
             <div>
-              <CardTitle className="text-2xl font-bold text-gray-800 dark:text-gray-200">
+              <CardTitle className="text-2xl font-bold text-gray-800 dark:text-white">
                 Your Personalized Habits
               </CardTitle>
-              <p className="text-gray-600 dark:text-gray-400 mt-1">
+              <p className="text-gray-600 dark:text-gray-300 mt-1">
                 Select habits to track daily
               </p>
             </div>
@@ -380,14 +379,14 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
             <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Target className="text-xl text-violet-600" />
             </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">No habits generated</h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">Start by adding a custom habit to track your progress</p>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No habits generated</h3>
+            <p className="text-gray-600 dark:text-gray-300 mb-6">Start by creating your own habit to track your progress</p>
             <Button
               onClick={() => setShowCustomForm(true)}
               className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl px-6 py-3"
             >
               <Plus className="w-4 h-4 mr-2" />
-              Add Custom Habit
+              Create Your First Habit
             </Button>
           </CardContent>
         </Card>
@@ -406,7 +405,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 
                 <div className="flex-1 space-y-4 min-w-0">
                   <div className="flex items-start justify-between">
-                    <p className="text-base font-medium text-gray-800 dark:text-gray-200 leading-relaxed break-words flex-1">
+                    <p className="text-base font-medium text-gray-800 dark:text-white leading-relaxed break-words flex-1">
                       {habit.title}
                     </p>
                     {habit.isCustom && (
@@ -486,12 +485,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         ))}
       </div>
 
-      {/* Custom habit form moved to the end */}
+      {/* Custom habit form */}
       {showCustomForm && (
         <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">Add Custom Habit</h3>
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-white">Create Your Own Habit</h3>
               <Button
                 variant="ghost"
                 size="sm"
@@ -509,7 +508,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                   value={customHabit.title}
                   onChange={(e) => setCustomHabit(prev => ({ ...prev, title: e.target.value }))}
                   placeholder="Enter habit title"
-                  className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                  className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white"
                 />
               </div>
 
@@ -539,7 +538,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                       <Button
                         variant="outline"
                         className={cn(
-                          "h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl justify-start text-left font-normal w-full",
+                          "h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl justify-start text-left font-normal w-full text-gray-900 dark:text-white",
                           !customHabit.startDate && "text-muted-foreground"
                         )}
                       >
@@ -582,7 +581,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               <Button onClick={addCustomHabit} className="flex-1 bg-green-600 hover:bg-green-700 text-white rounded-xl">
                 Add Habit
               </Button>
-              <Button variant="outline" onClick={() => setShowCustomForm(false)} className="flex-1 border-gray-300 dark:border-gray-600 rounded-xl">
+              <Button variant="outline" onClick={() => setShowCustomForm(false)} className="flex-1 border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white">
                 Cancel
               </Button>
             </div>
@@ -590,9 +589,20 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         </Card>
       )}
 
-      {/* Save habits button and add custom habit button moved to the end */}
+      {/* Action buttons - moved custom habit button above save */}
       {(habits.length > 0) && (
         <div className="space-y-4">
+          {!showCustomForm && (
+            <Button
+              onClick={() => setShowCustomForm(true)}
+              variant="outline"
+              className="w-full border-gray-300 dark:border-gray-600 rounded-xl py-3 text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Create Another Habit
+            </Button>
+          )}
+          
           <Button 
             onClick={saveHabits}
             disabled={isSaving || !habits.some(h => h.selected)}
@@ -610,17 +620,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               </>
             )}
           </Button>
-          
-          {!showCustomForm && (
-            <Button
-              onClick={() => setShowCustomForm(true)}
-              variant="outline"
-              className="w-full border-gray-300 dark:border-gray-600 rounded-xl py-3"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Custom Habit
-            </Button>
-          )}
         </div>
       )}
     </div>

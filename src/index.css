@@ -93,14 +93,54 @@
     color: hsl(210 40% 98%);
   }
 
+  /* Ensure proper text colors in light mode */
+  h1, h2, h3, h4, h5, h6 {
+    color: hsl(222.2 84% 4.9%);
+  }
+
+  p {
+    color: hsl(222.2 47.4% 11.2%);
+  }
+
+  /* Ensure proper text colors in dark mode */
   .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
-    color: hsl(210 40% 98%);
+    color: hsl(210 40% 98%) !important;
   }
 
   .dark p {
-    color: hsl(215 20.2% 65.1%);
+    color: hsl(215 20.2% 65.1%) !important;
   }
 
+  /* Fix specific text color classes */
+  .text-gray-900 {
+    color: hsl(222.2 84% 4.9%) !important;
+  }
+
+  .text-gray-800 {
+    color: hsl(222.2 47.4% 11.2%) !important;
+  }
+
+  .text-gray-700 {
+    color: hsl(215.4 16.3% 46.9%) !important;
+  }
+
+  .text-gray-600 {
+    color: hsl(215.4 16.3% 46.9%) !important;
+  }
+
+  .text-gray-500 {
+    color: hsl(217.9 10.6% 64.9%) !important;
+  }
+
+  .text-slate-600 {
+    color: hsl(215.4 16.3% 46.9%) !important;
+  }
+
+  .text-slate-500 {
+    color: hsl(217.9 10.6% 64.9%) !important;
+  }
+
+  /* Dark mode overrides */
   .dark .text-gray-900 {
     color: hsl(210 40% 98%) !important;
   }
@@ -127,6 +167,34 @@
 
   .dark .text-slate-500 {
     color: hsl(217.9 10.6% 64.9%) !important;
+  }
+
+  /* Ensure input text is visible */
+  .dark input {
+    color: hsl(210 40% 98%) !important;
+  }
+
+  .dark input::placeholder {
+    color: hsl(215 20.2% 65.1%) !important;
+  }
+
+  /* Ensure select dropdown text is visible */
+  .dark [role="combobox"] {
+    color: hsl(210 40% 98%) !important;
+  }
+
+  /* Ensure button text is visible */
+  .dark button {
+    color: inherit;
+  }
+
+  /* Ensure card content text is visible */
+  .dark .bg-white\/90 {
+    background: rgba(34, 41, 63, 0.9) !important;
+  }
+
+  .dark .bg-gray-800\/90 {
+    background: rgba(34, 41, 63, 0.9) !important;
   }
 }
 
