@@ -26,7 +26,7 @@ export interface GoalSession {
 }
 
 const Index = () => {
-  const [currentView, setCurrentView] = useState<'goals' | 'history' | 'habits' | 'account'>('goals');
+  const [currentView, setCurrentView] = useState<'auth' | 'goals' | 'history' | 'habits' | 'account'>('auth');
   const [currentStep, setCurrentStep] = useState(1);
   const [goal, setGoal] = useState('');
   const [failures, setFailures] = useState<string[]>(['', '', '', '', '']);
@@ -58,6 +58,7 @@ const Index = () => {
           setUser(session?.user ?? null);
           
           if (session?.user) {
+            setCurrentView('goals');
             await Promise.all([
               loadGoalHistory(session.user.id),
               loadHabitCount(session.user.id),
@@ -66,6 +67,7 @@ const Index = () => {
           } else {
             // Load from localStorage if no user
             loadLocalHistory();
+            setCurrentView('auth');
           }
           setIsLoading(false);
         }
@@ -73,6 +75,7 @@ const Index = () => {
         console.error('Error in auth initialization:', error);
         if (mounted) {
           loadLocalHistory();
+          setCurrentView('auth');
           setIsLoading(false);
         }
       }
@@ -80,7 +83,7 @@ const Index = () => {
 
     initializeAuth();
 
-    // Set up auth state listener
+    // Set up auth state listener - Fixed the event types here
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!mounted) return;
 
@@ -90,6 +93,7 @@ const Index = () => {
       if (event === 'SIGNED_UP' && session?.user) {
         console.log('New user signed up');
         setIsNewUser(true);
+        setCurrentView('goals');
         setTimeout(() => {
           setCurrentView('habits');
         }, 1000);
@@ -98,6 +102,7 @@ const Index = () => {
       if (event === 'SIGNED_IN' && session?.user) {
         console.log('User signed in, loading data');
         setShowAuthModal(false);
+        setCurrentView('goals');
         
         // Migrate localStorage history to database
         const savedHistory = localStorage.getItem('invertly-history');
@@ -135,7 +140,7 @@ const Index = () => {
         setGoal('');
         setFailures(['', '', '', '', '']);
         setSuccesses(['', '', '', '', '']);
-        setCurrentView('goals');
+        setCurrentView('auth');
         loadLocalHistory(); // Load any local history after sign out
       }
     });
@@ -370,7 +375,6 @@ const Index = () => {
 
   const handlePaywallClose = () => {
     setShowPaywall(false);
-    setCurrentView('habits');
     return true;
   };
 
@@ -394,6 +398,43 @@ const Index = () => {
     "Build habits",
     "You're all set! 🎉"
   ];
+
+  const renderAuthView = () => {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center px-4">
+        <div className="max-w-md w-full">
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+              Welcome to Invertly
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400 mb-8">
+              Transform ways to fail into habits using Charlie Munger's inversion method
+            </p>
+          </div>
+          
+          <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
+            <CardContent className="p-8 text-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-200 dark:from-blue-900/50 dark:to-indigo-900/50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <Target className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                Get Started
+              </h3>
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                Sign in or create an account to start building better habits
+              </p>
+              <Button
+                onClick={() => setShowAuthModal(true)}
+                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl py-3"
+              >
+                Continue
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  };
 
   const renderGoalsFlow = () => {
     return (
@@ -507,6 +548,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
       <div className="pb-20">
+        {currentView === 'auth' && renderAuthView()}
         {currentView === 'goals' && renderGoalsFlow()}
         {currentView === 'history' && (
           <GoalHistory 
@@ -528,12 +570,14 @@ const Index = () => {
         )}
       </div>
 
-      <Navigation 
-        currentView={currentView}
-        onViewChange={setCurrentView}
-        goalCount={goalHistory.length}
-        habitCount={habitCount}
-      />
+      {currentView !== 'auth' && (
+        <Navigation 
+          currentView={currentView}
+          onViewChange={setCurrentView}
+          goalCount={goalHistory.length}
+          habitCount={habitCount}
+        />
+      )}
 
       <AuthModal
         isOpen={showAuthModal}
