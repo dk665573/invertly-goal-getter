@@ -12,15 +12,17 @@ import Account from '@/components/Account';
 import Navigation from '@/components/Navigation';
 import AuthModal from '@/components/AuthModal';
 import PaywallModal from '@/components/PaywallModal';
-import { Plus, Target, CheckCircle2 } from 'lucide-react';
+import { Plus, Target, CheckCircle2, Flask } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 import { User } from '@supabase/supabase-js';
 
 export interface GoalSession {
+  id?: string;
   goal: string;
   failures: string[];
   successes: string[];
   date: string;
+  user_id?: string;
 }
 
 const Index = () => {
@@ -35,23 +37,29 @@ const Index = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
   const [pendingHabitSave, setPendingHabitSave] = useState(false);
+  const [testMode, setTestMode] = useState(false);
 
   useEffect(() => {
-    const savedHistory = localStorage.getItem('invertly-history');
-    if (savedHistory) {
-      setGoalHistory(JSON.parse(savedHistory));
-    }
-    loadHabitCount();
-    
     // Check auth state
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
+      if (session?.user) {
+        loadGoalHistory();
+        loadHabitCount();
+      } else {
+        // Load from localStorage if not authenticated
+        const savedHistory = localStorage.getItem('invertly-history');
+        if (savedHistory) {
+          setGoalHistory(JSON.parse(savedHistory));
+        }
+      }
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
       if (session?.user && showAuthModal) {
         setShowAuthModal(false);
+        loadGoalHistory();
         if (pendingHabitSave) {
           setShowPaywall(true);
           setPendingHabitSave(false);
@@ -63,16 +71,43 @@ const Index = () => {
   }, [showAuthModal, pendingHabitSave]);
 
   useEffect(() => {
-    localStorage.setItem('invertly-history', JSON.stringify(goalHistory));
-  }, [goalHistory]);
-
-  useEffect(() => {
     if (currentView === 'habits') {
       loadHabitCount();
     }
   }, [currentView]);
 
+  const loadGoalHistory = async () => {
+    if (!user) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('goal_sessions')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) {
+        console.error('Error loading goal history:', error);
+        return;
+      }
+      
+      const formattedHistory = data?.map(session => ({
+        id: session.id,
+        goal: session.goal,
+        failures: Array.isArray(session.failures) ? session.failures : [],
+        successes: Array.isArray(session.successes) ? session.successes : [],
+        date: session.created_at,
+        user_id: session.user_id
+      })) || [];
+      
+      setGoalHistory(formattedHistory);
+    } catch (error) {
+      console.error('Error loading goal history:', error);
+    }
+  };
+
   const loadHabitCount = async () => {
+    if (!user) return;
+    
     try {
       const { count, error } = await supabase
         .from('habits')
@@ -86,6 +121,48 @@ const Index = () => {
       setHabitCount(count || 0);
     } catch (error) {
       console.error('Error loading habit count:', error);
+    }
+  };
+
+  const saveGoalSession = async (session: GoalSession) => {
+    if (!user) {
+      // Save to localStorage if not authenticated
+      const savedHistory = JSON.parse(localStorage.getItem('invertly-history') || '[]');
+      const newHistory = [session, ...savedHistory];
+      localStorage.setItem('invertly-history', JSON.stringify(newHistory));
+      setGoalHistory(newHistory);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('goal_sessions')
+        .insert({
+          user_id: user.id,
+          goal: session.goal,
+          failures: session.failures,
+          successes: session.successes
+        })
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error saving goal session:', error);
+        return;
+      }
+
+      const formattedSession = {
+        id: data.id,
+        goal: data.goal,
+        failures: data.failures,
+        successes: data.successes,
+        date: data.created_at,
+        user_id: data.user_id
+      };
+
+      setGoalHistory(prev => [formattedSession, ...prev]);
+    } catch (error) {
+      console.error('Error saving goal session:', error);
     }
   };
 
@@ -109,7 +186,7 @@ const Index = () => {
       date: new Date().toISOString()
     };
     
-    setGoalHistory(prev => [newSession, ...prev]);
+    saveGoalSession(newSession);
     setCurrentStep(4);
   };
 
@@ -134,17 +211,15 @@ const Index = () => {
     }
     
     setShowPaywall(true);
-    return false; // Prevent saving until paywall is handled
+    return false;
   };
 
   const handlePaywallClose = () => {
     setShowPaywall(false);
-    // Continue with habit saving
     return true;
   };
 
   const handleUpgrade = () => {
-    // Here you would integrate with your payment system
     console.log('Upgrade clicked');
     setShowPaywall(false);
   };
@@ -170,9 +245,20 @@ const Index = () => {
       <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-3">
-            Invertly
-          </h1>
+          <div className="flex items-center justify-center gap-3 mb-3">
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              Invertly
+            </h1>
+            <Button
+              variant={testMode ? "default" : "outline"}
+              size="sm"
+              onClick={() => setTestMode(!testMode)}
+              className="rounded-full"
+            >
+              <Flask size={14} className="mr-1" />
+              {testMode ? "Test Mode" : "Live Mode"}
+            </Button>
+          </div>
           <p className="text-gray-600">Transform failures into habits using Charlie Munger's inversion method</p>
         </div>
 
@@ -205,8 +291,8 @@ const Index = () => {
           </CardHeader>
           <CardContent className="p-6">
             {currentStep === 1 && <GoalInput onSubmit={handleGoalSubmit} />}
-            {currentStep === 2 && <FailureInput goal={goal} onSubmit={handleFailuresSubmit} />}
-            {currentStep === 3 && <SuccessEditor goal={goal} failures={failures} onSubmit={handleSuccessesSubmit} />}
+            {currentStep === 2 && <FailureInput goal={goal} onSubmit={handleFailuresSubmit} testMode={testMode} />}
+            {currentStep === 3 && <SuccessEditor goal={goal} failures={failures} onSubmit={handleSuccessesSubmit} testMode={testMode} />}
             {currentStep === 4 && (
               <HabitGenerator 
                 successes={successes} 
@@ -240,7 +326,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      {/* Content with bottom padding for navigation */}
       <div className="pb-20">
         {currentView === 'goals' && renderGoalsFlow()}
         {currentView === 'history' && (
@@ -265,7 +350,6 @@ const Index = () => {
         )}
       </div>
 
-      {/* Bottom Navigation */}
       <Navigation 
         currentView={currentView}
         onViewChange={setCurrentView}
@@ -273,7 +357,6 @@ const Index = () => {
         habitCount={habitCount}
       />
 
-      {/* Modals */}
       <AuthModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}

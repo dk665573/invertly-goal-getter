@@ -31,12 +31,18 @@ interface GeneratedHabit {
 }
 
 const HabitGenerator = ({ successes, onComplete, onSaveAttempt }: HabitGeneratorProps) => {
-  // Get current time rounded to next full hour
+  // Get current time rounded to next full hour in 12-hour format
   const getCurrentTimeRoundedUp = () => {
     const now = new Date();
     const nextHour = new Date(now);
     nextHour.setHours(now.getHours() + 1, 0, 0, 0);
-    return nextHour.toTimeString().slice(0, 5);
+    
+    let hours = nextHour.getHours();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12; // the hour '0' should be '12'
+    
+    return `${hours}:00 ${ampm}`;
   };
 
   const [habits, setHabits] = useState<GeneratedHabit[]>(
@@ -62,32 +68,27 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt }: HabitGenerator
   function getSuggestedFrequency(action: string): 'daily' | 'weekly' | 'monthly' | 'quarterly' {
     const actionLower = action.toLowerCase();
     
-    // Daily keywords - actions that benefit from daily practice
     const dailyKeywords = [
       'track', 'log', 'record', 'practice', 'exercise', 'meditate', 
       'read', 'write', 'check', 'review', 'morning', 'evening',
       'routine', 'habit', 'daily', 'every day', 'consistent'
     ];
     
-    // Weekly keywords - actions that need regular but not daily attention
     const weeklyKeywords = [
       'plan', 'budget', 'assess', 'evaluate', 'analyze', 'reflect',
       'organize', 'clean', 'backup', 'weekly', 'week', 'schedule'
     ];
     
-    // Monthly keywords - longer-term review and planning
     const monthlyKeywords = [
       'review goals', 'financial review', 'portfolio', 'strategy',
       'monthly', 'month', 'quarterly review', 'long-term'
     ];
 
-    // Quarterly keywords - very long-term strategic actions
     const quarterlyKeywords = [
       'strategic', 'annual', 'quarterly', 'long-term planning',
       'major review', 'goal setting', 'performance review'
     ];
 
-    // Check for specific patterns
     if (quarterlyKeywords.some(keyword => actionLower.includes(keyword))) {
       return 'quarterly';
     }
@@ -104,19 +105,35 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt }: HabitGenerator
       return 'daily';
     }
     
-    // Default to daily for most success actions
     return 'daily';
   }
 
   const generateTimeOptions = () => {
     const times = [];
-    for (let hour = 6; hour < 23; hour++) {
+    for (let hour = 6; hour <= 23; hour++) {
       for (let minute = 0; minute < 60; minute += 30) {
-        const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        let displayHour = hour % 12;
+        displayHour = displayHour ? displayHour : 12;
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const minuteStr = minute.toString().padStart(2, '0');
+        const timeString = `${displayHour}:${minuteStr} ${ampm}`;
         times.push(timeString);
       }
     }
     return times;
+  };
+
+  // Convert 12-hour format to 24-hour format for database storage
+  const convertTo24Hour = (time12h: string) => {
+    const [time, modifier] = time12h.split(' ');
+    let [hours, minutes] = time.split(':');
+    if (hours === '12') {
+      hours = '00';
+    }
+    if (modifier === 'PM') {
+      hours = parseInt(hours, 10) + 12;
+    }
+    return `${hours.padStart(2, '0')}:${minutes}`;
   };
 
   const updateHabit = (index: number, field: keyof GeneratedHabit, value: any) => {
@@ -148,7 +165,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt }: HabitGenerator
   };
 
   const saveHabits = async () => {
-    // Check if user should see paywall first
     if (onSaveAttempt && !onSaveAttempt()) {
       return;
     }
@@ -163,7 +179,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt }: HabitGenerator
         return;
       }
 
-      // Check if user is authenticated by getting the session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
@@ -180,20 +195,15 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt }: HabitGenerator
         return;
       }
 
-      console.log('Saving habits for user:', session.user.id);
-      console.log('Selected habits:', selectedHabits);
-
       const habitsToInsert = selectedHabits.map(habit => ({
         user_id: session.user.id,
         title: habit.title,
         description: habit.description,
         frequency: habit.frequency,
-        notification_time: habit.notificationTime + ':00',
+        notification_time: convertTo24Hour(habit.notificationTime) + ':00',
         start_date: habit.startDate.toISOString().split('T')[0],
         is_active: true
       }));
-
-      console.log('Habits to insert:', habitsToInsert);
 
       const { data, error } = await supabase
         .from('habits')

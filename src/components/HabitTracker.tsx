@@ -35,11 +35,35 @@ const HabitTracker = () => {
     loadCompletions();
   }, []);
 
+  const formatTime12Hour = (time24: string) => {
+    const [hours, minutes] = time24.split(':');
+    const hour24 = parseInt(hours, 10);
+    const hour12 = hour24 % 12 || 12;
+    const ampm = hour24 >= 12 ? 'PM' : 'AM';
+    return `${hour12}:${minutes} ${ampm}`;
+  };
+
+  const convertTo24Hour = (time12h: string) => {
+    const [time, modifier] = time12h.split(' ');
+    let [hours, minutes] = time.split(':');
+    if (hours === '12') {
+      hours = '00';
+    }
+    if (modifier === 'PM') {
+      hours = parseInt(hours, 10) + 12;
+    }
+    return `${hours.padStart(2, '0')}:${minutes}`;
+  };
+
   const generateTimeOptions = () => {
     const times = [];
-    for (let hour = 6; hour < 23; hour++) {
+    for (let hour = 6; hour <= 23; hour++) {
       for (let minute = 0; minute < 60; minute += 30) {
-        const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        let displayHour = hour % 12;
+        displayHour = displayHour ? displayHour : 12;
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const minuteStr = minute.toString().padStart(2, '0');
+        const timeString = `${displayHour}:${minuteStr} ${ampm}`;
         times.push(timeString);
       }
     }
@@ -58,7 +82,6 @@ const HabitTracker = () => {
         return;
       }
 
-      console.log('Loaded habits:', data);
       setHabits(data || []);
     } catch (error) {
       console.error('Error loading habits:', error);
@@ -93,7 +116,6 @@ const HabitTracker = () => {
     );
 
     if (existingCompletion) {
-      // Remove completion
       const { error } = await supabase
         .from('habit_completions')
         .delete()
@@ -103,7 +125,6 @@ const HabitTracker = () => {
         setCompletions(prev => prev.filter(c => c.id !== existingCompletion.id));
       }
     } else {
-      // Add completion
       const { data, error } = await supabase
         .from('habit_completions')
         .insert({ habit_id: habitId })
@@ -116,14 +137,20 @@ const HabitTracker = () => {
   };
 
   const updateHabit = async (habitId: string, updates: Partial<Habit>) => {
+    // Convert 12-hour time to 24-hour if notification_time is being updated
+    const processedUpdates = { ...updates };
+    if (updates.notification_time && updates.notification_time.includes(' ')) {
+      processedUpdates.notification_time = convertTo24Hour(updates.notification_time) + ':00';
+    }
+
     const { error } = await supabase
       .from('habits')
-      .update(updates)
+      .update(processedUpdates)
       .eq('id', habitId);
 
     if (!error) {
       setHabits(prev => prev.map(h => 
-        h.id === habitId ? { ...h, ...updates } : h
+        h.id === habitId ? { ...h, ...processedUpdates } : h
       ));
       setEditingHabit(null);
     }
@@ -244,7 +271,7 @@ const HabitTracker = () => {
                       </div>
                       <div className="flex items-center gap-1">
                         <Clock size={12} />
-                        {habit.notification_time.slice(0, -3)}
+                        {formatTime12Hour(habit.notification_time.slice(0, -3))}
                       </div>
                     </div>
 
@@ -272,8 +299,8 @@ const HabitTracker = () => {
                           <div className="space-y-2">
                             <Label className="text-sm font-medium">Notification Time</Label>
                             <Select 
-                              value={habit.notification_time.slice(0, -3)} 
-                              onValueChange={(value) => updateHabit(habit.id, { notification_time: value + ':00' })}
+                              value={formatTime12Hour(habit.notification_time.slice(0, -3))} 
+                              onValueChange={(value) => updateHabit(habit.id, { notification_time: value })}
                             >
                               <SelectTrigger className="bg-white border-gray-200 rounded-xl">
                                 <SelectValue />

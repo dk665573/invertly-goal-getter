@@ -34,11 +34,17 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/`
+            emailRedirectTo: `${window.location.origin}/`,
+            data: {
+              full_name: email.split('@')[0]
+            }
           }
         });
         if (error) throw error;
-        setError('Check your email for the confirmation link!');
+        setError('Account created! Please check your email to verify your account.');
+        setTimeout(() => {
+          onSuccess();
+        }, 2000);
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -183,7 +189,11 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             </div>
 
             {error && (
-              <div className="text-sm text-red-600 bg-red-50 p-3 rounded-xl">
+              <div className={`text-sm p-3 rounded-xl ${
+                error.includes('created') || error.includes('check your email') 
+                  ? 'text-green-600 bg-green-50' 
+                  : 'text-red-600 bg-red-50'
+              }`}>
                 {error}
               </div>
             )}

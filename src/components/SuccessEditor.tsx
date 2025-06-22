@@ -1,59 +1,24 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
-import { Sparkles, RefreshCw } from 'lucide-react';
+import { Textarea } from "@/components/ui/textarea";
+import { ArrowRight, Loader2, Edit3 } from 'lucide-react';
 
 interface SuccessEditorProps {
   goal: string;
   failures: string[];
   onSubmit: (successes: string[]) => void;
+  testMode?: boolean;
 }
 
-const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
+const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEditorProps) => {
   const [successes, setSuccesses] = useState<string[]>(['', '', '', '', '']);
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const generateSuccesses = async () => {
-    setIsGenerating(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('generate-successes', {
-        body: { goal, failures }
-      });
-
-      if (error) {
-        console.error('Error generating successes:', error);
-        return;
-      }
-
-      if (data?.successes) {
-        // Make successes more concise and habit-like
-        const habitLikeSuccesses = data.successes.map((success: string) => {
-          // Convert to more actionable, habit-like language
-          return success
-            .replace(/^Create a detailed/, 'Set up')
-            .replace(/^Establish/, 'Create')
-            .replace(/^Develop a/, 'Build')
-            .replace(/regularly review and adjust/, 'review weekly')
-            .replace(/consistently track/, 'track daily')
-            .replace(/maintain discipline/, 'stay disciplined')
-            .replace(/avoid the temptation/, 'resist')
-            .replace(/focus on long-term/, 'think long-term')
-            .split('.')[0]; // Take only first sentence for conciseness
-        });
-        setSuccesses(habitLikeSuccesses);
-      }
-    } catch (error) {
-      console.error('Error generating successes:', error);
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
   useEffect(() => {
-    generateSuccesses();
-  }, [failures]);
+    if (failures.some(f => f.trim() !== '')) {
+      generateSuccesses();
+    }
+  }, []);
 
   const handleSuccessChange = (index: number, value: string) => {
     const newSuccesses = [...successes];
@@ -61,81 +26,122 @@ const SuccessEditor = ({ goal, failures, onSubmit }: SuccessEditorProps) => {
     setSuccesses(newSuccesses);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit(successes.map(s => s.trim()));
+  const generateSuccesses = async () => {
+    setIsGenerating(true);
+    
+    if (testMode) {
+      // Test mode: Use predefined successes
+      const testSuccesses = [
+        "Create and stick to a structured daily schedule with dedicated work blocks",
+        "Use website blockers and put phone in airplane mode during focus sessions",
+        "Set up weekly progress reviews and find an accountability partner",
+        "Break down large tasks into smaller, manageable 25-minute chunks",
+        "Take online courses and practice skills for 30 minutes daily"
+      ];
+      
+      setTimeout(() => {
+        setSuccesses(testSuccesses);
+        setIsGenerating(false);
+      }, 2000);
+      return;
+    }
+
+    try {
+      const response = await fetch('https://phfbcfrkdfjkaeneebya.supabase.co/functions/v1/generate-successes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          goal,
+          failures: failures.filter(f => f.trim() !== '')
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate successes');
+      }
+
+      const data = await response.json();
+      if (data.successes && Array.isArray(data.successes)) {
+        setSuccesses(data.successes);
+      }
+    } catch (error) {
+      console.error('Error generating successes:', error);
+      // Keep the empty successes for manual entry
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
-  const isValid = successes.every(s => s.trim() !== '');
+  const handleSubmit = () => {
+    const nonEmptySuccesses = successes.filter(s => s.trim() !== '');
+    if (nonEmptySuccesses.length === 0) {
+      alert('Please add at least one success action.');
+      return;
+    }
+    onSubmit(successes);
+  };
 
   return (
     <div className="space-y-6">
-      <div className="bg-amber-50/80 p-4 rounded-xl border border-amber-100">
-        <p className="text-amber-800 font-medium mb-1 text-sm">Goal:</p>
-        <p className="text-amber-900 text-sm">{goal}</p>
-      </div>
-
-      <div className="bg-green-50/80 p-4 rounded-xl border border-green-100">
-        <div className="flex justify-between items-center mb-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-green-600" />
-            <p className="text-green-800 font-medium text-sm">Success Actions</p>
-          </div>
-          <Button 
-            type="button" 
-            variant="outline" 
-            size="sm"
-            onClick={generateSuccesses}
-            disabled={isGenerating}
-            className="bg-white/80 border-gray-200 text-gray-700 hover:bg-white/90 rounded-full px-3 py-1 text-xs h-7"
-          >
-            <RefreshCw size={12} className={`mr-1 ${isGenerating ? 'animate-spin' : ''}`} />
-            {isGenerating ? 'Generating...' : 'Regenerate'}
-          </Button>
-        </div>
-        <p className="text-sm text-green-700">
-          AI created actionable habits from your failures.
+      <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-2xl border border-green-100">
+        <h3 className="font-semibold text-gray-800 mb-2">Your action plan for success</h3>
+        <p className="text-sm text-gray-600">
+          Based on your potential failure points, here are specific actions to help you achieve: <strong>{goal}</strong>
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {successes.map((success, index) => (
-          <div key={index} className="space-y-2">
-            <div className="flex items-start gap-3 p-3 bg-gray-50/80 rounded-lg border border-gray-100">
-              <div className="flex-1">
-                <Label className="text-xs text-gray-500 uppercase tracking-wide font-medium">
-                  Problem #{index + 1}
-                </Label>
-                <p className="text-sm text-gray-700 mt-1">{failures[index]}</p>
-              </div>
-              <div className="text-lg text-gray-400">→</div>
-            </div>
-            
-            <div className="space-y-1">
-              <Label htmlFor={`success-${index}`} className="text-sm font-medium text-green-700">
-                Action #{index + 1}
-              </Label>
-              <textarea
-                id={`success-${index}`}
+      {isGenerating ? (
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center">
+            <Loader2 size={32} className="animate-spin text-green-500 mx-auto mb-4" />
+            <p className="text-gray-600">Generating your success plan...</p>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h4 className="font-medium text-gray-700">Success actions:</h4>
+            <Button
+              onClick={generateSuccesses}
+              disabled={isGenerating}
+              variant="outline"
+              size="sm"
+              className="text-xs bg-green-50 border-green-200 text-green-700 hover:bg-green-100"
+            >
+              <Edit3 size={12} className="mr-1" />
+              Regenerate
+            </Button>
+          </div>
+
+          {successes.map((success, index) => (
+            <div key={index} className="space-y-2">
+              <label className="text-sm text-gray-600 font-medium">
+                Action {index + 1}:
+              </label>
+              <Textarea
                 value={success}
                 onChange={(e) => handleSuccessChange(index, e.target.value)}
-                className="w-full p-3 bg-white/90 border border-green-200 rounded-lg focus:border-green-400 focus:ring-green-400/20 transition-all resize-none text-sm"
-                placeholder={isGenerating ? "Generating..." : "Edit this action..."}
-                disabled={isGenerating}
-                rows={2}
+                placeholder={`Specific action to avoid failure point ${index + 1}...`}
+                className="min-h-[80px] bg-green-50/50 border-green-200 focus:border-green-300 rounded-xl resize-none"
+                rows={3}
               />
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
+      )}
 
-        <Button 
-          type="submit" 
-          className="w-full py-3 bg-green-500 hover:bg-green-600 text-white rounded-xl shadow-lg transition-all"
-          disabled={!isValid || isGenerating}
+      <div className="flex gap-3 pt-4">
+        <Button
+          onClick={handleSubmit}
+          disabled={isGenerating}
+          className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white rounded-xl py-3 shadow-lg"
         >
-          Create Habits
+          Generate Habits
+          <ArrowRight size={16} className="ml-2" />
         </Button>
-      </form>
+      </div>
     </div>
   );
 };
