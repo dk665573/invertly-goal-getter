@@ -25,12 +25,11 @@ serve(async (req) => {
     }
 
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY')
-    const failuresList = Array.isArray(failures) ? failures.filter(f => f && f.trim()) : []
+    const failuresList = Array.isArray(failures) ? failures.filter((f: string) => f && f.trim()) : []
     
     if (!openAIApiKey) {
-      // Generate dynamic fallback based on goal and failures
       const fallbackSuccesses = failuresList.length > 0 ? 
-        failuresList.map(failure => `Create specific action plan to overcome: ${failure}`) :
+        failuresList.map((failure: string) => `Create specific action plan to overcome: ${failure}`) :
         [
           `Set up structured daily routine for achieving: ${goal}`,
           `Establish accountability system for: ${goal}`,
@@ -46,7 +45,7 @@ serve(async (req) => {
     }
 
     const prompt = `Given the goal: "${goal}" and these specific failure scenarios:
-${failuresList.map((failure, index) => `${index + 1}. ${failure}`).join('\n')}
+${failuresList.map((failure: string, index: number) => `${index + 1}. ${failure}`).join('\n')}
 
 For each failure scenario, generate a specific, actionable success strategy that directly addresses and overcomes that particular failure. Each success action should be:
 - Concrete and implementable
@@ -76,9 +75,9 @@ Return exactly 5 success actions, one per line, without numbering or bullet poin
     })
 
     if (!response.ok) {
-      // Generate dynamic fallback based on goal and failures
+      console.error('OpenAI API error:', response.status, response.statusText)
       const fallbackSuccesses = failuresList.length > 0 ? 
-        failuresList.map(failure => `Create specific action plan to overcome: ${failure}`) :
+        failuresList.map((failure: string) => `Create specific action plan to overcome: ${failure}`) :
         [
           `Set up structured daily routine for achieving: ${goal}`,
           `Establish accountability system for: ${goal}`,
@@ -96,9 +95,8 @@ Return exactly 5 success actions, one per line, without numbering or bullet poin
     const data = await response.json()
     
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      // Generate dynamic fallback based on goal and failures
       const fallbackSuccesses = failuresList.length > 0 ? 
-        failuresList.map(failure => `Create specific action plan to overcome: ${failure}`) :
+        failuresList.map((failure: string) => `Create specific action plan to overcome: ${failure}`) :
         [
           `Set up structured daily routine for achieving: ${goal}`,
           `Establish accountability system for: ${goal}`, 
@@ -120,7 +118,14 @@ Return exactly 5 success actions, one per line, without numbering or bullet poin
       .slice(0, 5)
 
     while (generatedSuccesses.length < 5) {
-      generatedSuccesses.push('')
+      const fallbackSuccesses = [
+        `Set up structured daily routine for achieving: ${goal}`,
+        `Establish accountability system for: ${goal}`,
+        `Break down ${goal} into manageable daily tasks`,
+        `Create progress tracking system for: ${goal}`,
+        `Develop consistent habits that support: ${goal}`
+      ];
+      generatedSuccesses.push(fallbackSuccesses[generatedSuccesses.length] || '');
     }
 
     return new Response(
@@ -129,14 +134,13 @@ Return exactly 5 success actions, one per line, without numbering or bullet poin
     )
   } catch (error) {
     console.error('Error in generate-successes:', error)
-    // Generate dynamic fallback based on goal
-    const goal = 'your goal';
+    const { goal: errorGoal } = await req.json().catch(() => ({ goal: 'your goal' }));
     const fallbackSuccesses = [
-      `Set up structured daily routine for achieving: ${goal}`,
-      `Establish accountability system for: ${goal}`,
-      `Break down ${goal} into manageable daily tasks`, 
-      `Create progress tracking system for: ${goal}`,
-      `Develop consistent habits that support: ${goal}`
+      `Set up structured daily routine for achieving: ${errorGoal}`,
+      `Establish accountability system for: ${errorGoal}`,
+      `Break down ${errorGoal} into manageable daily tasks`, 
+      `Create progress tracking system for: ${errorGoal}`,
+      `Develop consistent habits that support: ${errorGoal}`
     ];
     
     return new Response(

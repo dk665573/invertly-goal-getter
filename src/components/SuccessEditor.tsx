@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -31,11 +32,11 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
     
     if (testMode) {
       const testSuccesses = [
-        "Create and stick to a structured daily schedule with dedicated work blocks",
-        "Use website blockers and put phone in airplane mode during focus sessions",
-        "Set up weekly progress reviews and find an accountability partner",
-        "Break down large tasks into smaller, manageable 25-minute chunks",
-        "Take online courses and practice skills for 30 minutes daily"
+        `Create and stick to a structured daily schedule with dedicated work blocks for: ${goal}`,
+        `Use website blockers and put phone in airplane mode during focus sessions for: ${goal}`,
+        `Set up weekly progress reviews and find an accountability partner for: ${goal}`,
+        `Break down ${goal} into smaller, manageable 25-minute chunks`,
+        `Take online courses and practice skills for 30 minutes daily toward: ${goal}`
       ];
       
       setTimeout(() => {
@@ -80,14 +81,19 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
       }
     } catch (error) {
       console.error('Error generating successes:', error);
-      // Fallback to some default successes
-      setSuccesses([
-        "Create and maintain a structured daily routine with specific time blocks",
-        "Eliminate distractions by using focus tools and dedicated workspaces",
-        "Set up regular accountability check-ins and progress tracking systems",
-        "Break down large goals into smaller, actionable daily tasks",
-        "Invest in continuous learning and skill development in the target area"
-      ]);
+      // Dynamic fallback based on goal and failures
+      const failuresList = failures.filter(f => f.trim() !== '');
+      const fallbackSuccesses = failuresList.length > 0 ? 
+        failuresList.map(failure => `Create specific action plan to overcome: ${failure}`) :
+        [
+          `Set up structured daily routine for achieving: ${goal}`,
+          `Establish accountability system for: ${goal}`,
+          `Break down ${goal} into manageable daily tasks`,
+          `Create progress tracking system for: ${goal}`,
+          `Develop consistent habits that support: ${goal}`
+        ];
+      
+      setSuccesses(fallbackSuccesses.slice(0, 5));
     } finally {
       setIsGenerating(false);
     }
@@ -168,7 +174,7 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
       <Button
         onClick={handleSubmit}
         disabled={isGenerating}
-        className="w-full bg-green-600 hover:bg-green-700 text-white rounded-2xl py-6 h-auto shadow-lg transition-all group"
+        className="w-full bg-green-600 hover:bg-green-700 text-white rounded-xl py-6 h-auto shadow-sm transition-all group"
       >
         Generate Daily Habits
         <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />

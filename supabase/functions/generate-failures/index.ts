@@ -26,13 +26,12 @@ serve(async (req) => {
 
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY')
     if (!openAIApiKey) {
-      // Return fallback failures instead of error
       const fallbackFailures = [
-        "Lack of consistent daily routine and planning",
-        "Getting distracted by competing priorities", 
-        "Not having clear milestones and progress tracking",
-        "Procrastinating on difficult or uncomfortable tasks",
-        "Insufficient preparation and skill development"
+        `Lack of consistent daily routine for achieving: ${goal}`,
+        `Getting distracted from focus on: ${goal}`,
+        `Not tracking progress properly toward: ${goal}`,
+        `Procrastinating on important tasks for: ${goal}`,
+        `Insufficient preparation and planning for: ${goal}`
       ];
       
       return new Response(
@@ -74,13 +73,12 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
 
     if (!response.ok) {
       console.error('OpenAI API error:', response.status, response.statusText)
-      // Return fallback instead of throwing error
       const fallbackFailures = [
-        "Lack of consistent daily routine and planning",
-        "Getting distracted by competing priorities",
-        "Not having clear milestones and progress tracking", 
-        "Procrastinating on difficult or uncomfortable tasks",
-        "Insufficient preparation and skill development"
+        `Lack of consistent daily routine for achieving: ${goal}`,
+        `Getting distracted from focus on: ${goal}`,
+        `Not tracking progress properly toward: ${goal}`,
+        `Procrastinating on important tasks for: ${goal}`,
+        `Insufficient preparation and planning for: ${goal}`
       ];
       
       return new Response(
@@ -92,13 +90,12 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
     const data = await response.json()
     
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      // Return fallback instead of throwing error
       const fallbackFailures = [
-        "Lack of consistent daily routine and planning",
-        "Getting distracted by competing priorities",
-        "Not having clear milestones and progress tracking",
-        "Procrastinating on difficult or uncomfortable tasks", 
-        "Insufficient preparation and skill development"
+        `Lack of consistent daily routine for achieving: ${goal}`,
+        `Getting distracted from focus on: ${goal}`,
+        `Not tracking progress properly toward: ${goal}`,
+        `Procrastinating on important tasks for: ${goal}`,
+        `Insufficient preparation and planning for: ${goal}`
       ];
       
       return new Response(
@@ -114,7 +111,14 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
       .slice(0, 5)
 
     while (generatedFailures.length < 5) {
-      generatedFailures.push('')
+      const fallbackFailures = [
+        `Lack of consistent daily routine for achieving: ${goal}`,
+        `Getting distracted from focus on: ${goal}`,
+        `Not tracking progress properly toward: ${goal}`,
+        `Procrastinating on important tasks for: ${goal}`,
+        `Insufficient preparation and planning for: ${goal}`
+      ];
+      generatedFailures.push(fallbackFailures[generatedFailures.length] || '');
     }
 
     return new Response(
@@ -123,7 +127,6 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
     )
   } catch (error) {
     console.error('Error in generate-failures:', error)
-    // Return fallback instead of error
     const fallbackFailures = [
       "Lack of consistent daily routine and planning",
       "Getting distracted by competing priorities", 

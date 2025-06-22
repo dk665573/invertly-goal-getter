@@ -86,16 +86,9 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         if (testMode) {
           const testHabits = [
             {
-              title: `Daily: ${success.substring(0, 30)}${success.length > 30 ? '...' : ''}`,
+              title: `Daily: ${success.substring(0, 50)}${success.length > 50 ? '...' : ''}`,
               selected: true,
               frequency: 'daily' as const,
-              notificationTime: getCurrentTimeRoundedUp(),
-              startDate: new Date()
-            },
-            {
-              title: `Weekly review: ${success.substring(0, 25)}${success.length > 25 ? '...' : ''}`,
-              selected: true,
-              frequency: 'weekly' as const,
               notificationTime: getCurrentTimeRoundedUp(),
               startDate: new Date()
             }
@@ -125,7 +118,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               allHabits.push(...generatedHabits);
             } else {
               allHabits.push({
-                title: success.length > 40 ? `${success.substring(0, 40)}...` : success,
+                title: success.length > 60 ? `${success.substring(0, 60)}...` : success,
                 selected: true,
                 frequency: 'daily',
                 notificationTime: getCurrentTimeRoundedUp(),
@@ -134,7 +127,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
             }
           } catch (error) {
             allHabits.push({
-              title: success.length > 40 ? `${success.substring(0, 40)}...` : success,
+              title: success.length > 60 ? `${success.substring(0, 60)}...` : success,
               selected: true,
               frequency: 'daily',
               notificationTime: getCurrentTimeRoundedUp(),
@@ -242,10 +235,15 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
   if (isGenerating) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <div className="text-center">
-          <Loader2 size={32} className="animate-spin text-slate-600 mx-auto mb-4" />
-          <p className="text-slate-600">Generating personalized habits...</p>
+      <div className="flex items-center justify-center py-16">
+        <div className="text-center space-y-4">
+          <div className="relative">
+            <div className="w-12 h-12 border-4 border-green-200 rounded-full animate-spin border-t-green-500 mx-auto"></div>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-lg font-medium text-gray-900">Generating personalized habits...</h3>
+            <p className="text-sm text-gray-600">Creating actionable daily practices for your success</p>
+          </div>
         </div>
       </div>
     );
@@ -253,27 +251,29 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3">
+      <div className="space-y-4">
         {habits.map((habit, index) => (
-          <Card key={index} className="bg-white border border-slate-200 shadow-sm">
-            <CardContent className="p-4">
-              <div className="flex items-start gap-3">
+          <Card key={index} className="bg-white border border-gray-200 shadow-sm rounded-xl">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
                 <Checkbox
                   checked={habit.selected}
                   onCheckedChange={(checked) => updateHabit(index, 'selected', checked)}
                   className="mt-1 flex-shrink-0"
                 />
                 
-                <div className="flex-1 space-y-3 min-w-0">
-                  <div>
-                    <p className="font-medium text-slate-800 leading-tight break-words">{habit.title}</p>
+                <div className="flex-1 space-y-4 min-w-0">
+                  <div className="pr-2">
+                    <p className="text-base font-medium text-gray-800 leading-relaxed break-words">
+                      {habit.title}
+                    </p>
                   </div>
 
                   {habit.selected && (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                       <div>
                         <Select value={habit.frequency} onValueChange={(value) => updateHabit(index, 'frequency', value)}>
-                          <SelectTrigger className="h-8 text-xs bg-white">
+                          <SelectTrigger className="h-10 bg-white border-gray-200 rounded-xl">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -291,13 +291,13 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                             <Button
                               variant="outline"
                               className={cn(
-                                "h-8 text-xs bg-white justify-start text-left font-normal w-full",
+                                "h-10 bg-white border-gray-200 rounded-xl justify-start text-left font-normal w-full",
                                 !habit.startDate && "text-muted-foreground"
                               )}
                             >
-                              <CalendarIcon className="mr-1 h-3 w-3 flex-shrink-0" />
+                              <CalendarIcon className="mr-2 h-4 w-4 flex-shrink-0" />
                               <span className="truncate">
-                                {habit.startDate ? format(habit.startDate, "MMM d") : "Pick date"}
+                                {habit.startDate ? format(habit.startDate, "MMM d, yyyy") : "Pick date"}
                               </span>
                             </Button>
                           </PopoverTrigger>
@@ -314,12 +314,13 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
                       <div>
                         <Select value={habit.notificationTime} onValueChange={(value) => updateHabit(index, 'notificationTime', value)}>
-                          <SelectTrigger className="h-8 text-xs bg-white">
+                          <SelectTrigger className="h-10 bg-white border-gray-200 rounded-xl">
+                            <Clock className="mr-2 h-4 w-4 flex-shrink-0" />
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent className="max-h-48">
                             {generateTimeOptions().map(time => (
-                              <SelectItem key={time} value={time} className="text-xs">{time}</SelectItem>
+                              <SelectItem key={time} value={time}>{time}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
@@ -336,7 +337,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       <Button 
         onClick={saveHabits}
         disabled={isSaving || !habits.some(h => h.selected)}
-        className="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 shadow-sm"
+        className="w-full bg-green-600 hover:bg-green-700 text-white rounded-xl py-6 h-auto shadow-sm transition-all"
       >
         {isSaving ? 'Saving Habits...' : `Save ${habits.filter(h => h.selected).length} Habits`}
       </Button>
