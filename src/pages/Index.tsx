@@ -38,34 +38,55 @@ const Index = () => {
   const [pendingHabitSave, setPendingHabitSave] = useState(false);
   const [testMode, setTestMode] = useState(false);
   const [isNewUser, setIsNewUser] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      console.log('Initial session check:', session?.user?.id);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        loadGoalHistory();
-        loadHabitCount();
-        checkIfNewUser(session.user.id);
-      } else {
-        const savedHistory = localStorage.getItem('invertly-history');
-        if (savedHistory) {
-          try {
-            const parsedHistory = JSON.parse(savedHistory);
-            setGoalHistory(parsedHistory);
-          } catch (error) {
-            console.error('Error parsing saved history:', error);
-            setGoalHistory([]);
+    let mounted = true;
+
+    const initializeAuth = async () => {
+      try {
+        // Get initial session
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (error) {
+          console.error('Error getting session:', error);
+          return;
+        }
+
+        if (mounted) {
+          console.log('Initial session check:', session?.user?.id);
+          setUser(session?.user ?? null);
+          
+          if (session?.user) {
+            await Promise.all([
+              loadGoalHistory(session.user.id),
+              loadHabitCount(session.user.id),
+              checkIfNewUser(session.user.id)
+            ]);
+          } else {
+            // Load from localStorage if no user
+            loadLocalHistory();
           }
+          setIsLoading(false);
+        }
+      } catch (error) {
+        console.error('Error in auth initialization:', error);
+        if (mounted) {
+          loadLocalHistory();
+          setIsLoading(false);
         }
       }
-    });
+    };
 
+    initializeAuth();
+
+    // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (!mounted) return;
+
       console.log('Auth state change:', event, session?.user?.id);
       setUser(session?.user ?? null);
       
-      if (event === 'SIGNED_UP' as AuthChangeEvent && session?.user) {
+      if (event === 'SIGNED_UP' && session?.user) {
         console.log('New user signed up');
         setIsNewUser(true);
         setTimeout(() => {
@@ -73,8 +94,8 @@ const Index = () => {
         }, 1000);
       }
       
-      if (event === 'SIGNED_IN' as AuthChangeEvent && session?.user) {
-        console.log('User signed in, checking for pending habit save');
+      if (event === 'SIGNED_IN' && session?.user) {
+        console.log('User signed in, loading data');
         setShowAuthModal(false);
         
         // Migrate localStorage history to database
@@ -84,8 +105,8 @@ const Index = () => {
             const parsedHistory = JSON.parse(savedHistory);
             if (parsedHistory.length > 0) {
               console.log('Migrating localStorage history to database');
-              for (const session of parsedHistory) {
-                await saveGoalSession(session);
+              for (const historySession of parsedHistory) {
+                await saveGoalSession(historySession, session.user.id);
               }
               localStorage.removeItem('invertly-history');
             }
@@ -94,17 +115,18 @@ const Index = () => {
           }
         }
         
-        loadGoalHistory();
-        loadHabitCount();
+        await Promise.all([
+          loadGoalHistory(session.user.id),
+          loadHabitCount(session.user.id)
+        ]);
         
-        // If there was a pending habit save, allow it to proceed
         if (pendingHabitSave) {
           console.log('Processing pending habit save');
           setPendingHabitSave(false);
         }
       }
 
-      if (event === 'SIGNED_OUT' as AuthChangeEvent) {
+      if (event === 'SIGNED_OUT') {
         console.log('User signed out, clearing data');
         setGoalHistory([]);
         setHabitCount(0);
@@ -113,17 +135,34 @@ const Index = () => {
         setFailures(['', '', '', '', '']);
         setSuccesses(['', '', '', '', '']);
         setCurrentView('goals');
+        loadLocalHistory(); // Load any local history after sign out
       }
     });
 
-    return () => subscription.unsubscribe();
-  }, [pendingHabitSave]);
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
-    if (currentView === 'habits') {
-      loadHabitCount();
+    if (currentView === 'habits' && user) {
+      loadHabitCount(user.id);
     }
-  }, [currentView]);
+  }, [currentView, user]);
+
+  const loadLocalHistory = () => {
+    const savedHistory = localStorage.getItem('invertly-history');
+    if (savedHistory) {
+      try {
+        const parsedHistory = JSON.parse(savedHistory);
+        setGoalHistory(parsedHistory);
+      } catch (error) {
+        console.error('Error parsing saved history:', error);
+        setGoalHistory([]);
+      }
+    }
+  };
 
   const checkIfNewUser = async (userId: string) => {
     try {
@@ -143,19 +182,24 @@ const Index = () => {
     }
   };
 
-  const loadGoalHistory = async () => {
-    if (!user) return;
+  const loadGoalHistory = async (userId?: string) => {
+    const userIdToUse = userId || user?.id;
+    if (!userIdToUse) {
+      loadLocalHistory();
+      return;
+    }
     
     try {
-      console.log('Loading goal history for user:', user.id);
+      console.log('Loading goal history for user:', userIdToUse);
       const { data, error } = await supabase
         .from('goal_sessions')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userIdToUse)
         .order('created_at', { ascending: false });
       
       if (error) {
         console.error('Error loading goal history:', error);
+        loadLocalHistory();
         return;
       }
       
@@ -175,17 +219,19 @@ const Index = () => {
       setGoalHistory(formattedHistory);
     } catch (error) {
       console.error('Error loading goal history:', error);
+      loadLocalHistory();
     }
   };
 
-  const loadHabitCount = async () => {
-    if (!user) return;
+  const loadHabitCount = async (userId?: string) => {
+    const userIdToUse = userId || user?.id;
+    if (!userIdToUse) return;
     
     try {
       const { count, error } = await supabase
         .from('habits')
         .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id);
+        .eq('user_id', userIdToUse);
       
       if (error) {
         console.error('Error loading habit count:', error);
@@ -198,11 +244,12 @@ const Index = () => {
     }
   };
 
-  const saveGoalSession = async (session: GoalSession) => {
+  const saveGoalSession = async (session: GoalSession, userId?: string) => {
     console.log('Saving goal session:', session);
-    console.log('Current user:', user);
     
-    if (!user) {
+    const userIdToUse = userId || user?.id;
+    
+    if (!userIdToUse) {
       console.log('No user, saving to localStorage');
       const savedHistory = JSON.parse(localStorage.getItem('invertly-history') || '[]');
       const sessionWithDate = {
@@ -217,7 +264,7 @@ const Index = () => {
 
     try {
       const sessionToSave = {
-        user_id: user.id,
+        user_id: userIdToUse,
         goal: session.goal,
         failures: session.failures.filter(f => f.trim() !== ''),
         successes: session.successes.filter(s => s.trim() !== '')
@@ -248,7 +295,6 @@ const Index = () => {
       };
 
       setGoalHistory(prev => {
-        console.log('Updating goal history, previous:', prev);
         const updated = [formattedSession, ...prev];
         console.log('Updated goal history:', updated);
         return updated;
@@ -296,7 +342,9 @@ const Index = () => {
 
   const handleHabitsComplete = () => {
     setCurrentStep(5);
-    loadHabitCount();
+    if (user) {
+      loadHabitCount(user.id);
+    }
   };
 
   const handleHabitSaveAttempt = () => {
@@ -442,6 +490,17 @@ const Index = () => {
       </div>
     );
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-blue-200 rounded-full animate-spin border-t-blue-500 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">

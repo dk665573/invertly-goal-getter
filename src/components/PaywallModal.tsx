@@ -63,7 +63,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                 <div className="text-center mb-4">
                   <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">Monthly Pro</h3>
                   <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-2">
-                    $5.99<span className="text-base font-normal text-gray-500">/month</span>
+                    $4.99<span className="text-base font-normal text-gray-500">/month</span>
                   </div>
                 </div>
                 <ul className="space-y-3">
@@ -87,15 +87,18 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
               </CardContent>
             </Card>
 
-            <Card className="border border-gray-200 dark:border-gray-700">
+            <Card className="border-2 border-green-500 relative overflow-hidden">
+              <div className="absolute top-0 right-0 bg-green-500 text-white px-3 py-1 text-xs font-semibold rounded-bl-lg">
+                BEST VALUE
+              </div>
               <CardContent className="p-6">
                 <div className="text-center mb-4">
                   <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">Annual Pro</h3>
                   <div className="text-3xl font-bold text-green-600 dark:text-green-400 mt-2">
-                    $29.99<span className="text-base font-normal text-gray-500">/year</span>
+                    $19.99<span className="text-base font-normal text-gray-500">/year</span>
                   </div>
-                  <div className="text-sm text-green-600 dark:text-green-400 font-semibold">
-                    Save 50% • Just $2.50/month
+                  <div className="text-sm text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-3 py-1 rounded-full mt-2">
+                    Save $40 • Just $1.67/month
                   </div>
                 </div>
                 <ul className="space-y-3">
@@ -123,10 +126,10 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
           <div className="space-y-3">
             <Button
               onClick={handleUpgrade}
-              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl py-3 h-auto"
+              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl py-3 h-auto text-base font-semibold"
             >
-              <Crown className="mr-2 h-4 w-4" />
-              Upgrade Now
+              <Crown className="mr-2 h-5 w-5" />
+              Start 3-Day Free Trial
             </Button>
             
             <Button
@@ -139,7 +142,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
           </div>
 
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Cancel anytime • 7-day free trial • No hidden fees
+            3-day free trial • Cancel anytime • No hidden fees
           </p>
         </div>
       </DialogContent>
