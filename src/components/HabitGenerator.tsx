@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -220,7 +221,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       
       if (testMode) {
         console.log('Test mode: simulating save success');
-        await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate save delay
+        await new Promise(resolve => setTimeout(resolve, 1000));
         toast({
           title: "Habits saved!",
           description: `Successfully saved ${selectedHabits.length} habits.`,
@@ -229,29 +230,20 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         return;
       }
 
-      // Check authentication
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      
-      if (sessionError) {
-        console.error('Session error:', sessionError);
-        toast({
-          title: "Authentication error",
-          description: "Please try signing in again.",
-          variant: "destructive",
-        });
-        return;
-      }
+      // Check if we need authentication
+      const { data: { session } } = await supabase.auth.getSession();
       
       if (!session?.user) {
         console.log('No authenticated user, calling onSaveAttempt');
         if (onSaveAttempt && !onSaveAttempt()) {
+          setIsSaving(false);
           return;
         }
         
-        // Wait for authentication
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        // Wait a bit for potential authentication
+        await new Promise(resolve => setTimeout(resolve, 1000));
         
-        // Re-check session after auth attempt
+        // Re-check session
         const { data: { session: newSession } } = await supabase.auth.getSession();
         if (!newSession?.user) {
           console.error('Still no authenticated user after onSaveAttempt');
@@ -260,25 +252,26 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
             description: "Please sign in to save your habits.",
             variant: "destructive",
           });
+          setIsSaving(false);
           return;
         }
       }
 
-      // Get the current user
-      const currentUser = session?.user || (await supabase.auth.getSession()).data.session?.user;
-      
-      if (!currentUser) {
-        console.error('No user available for saving habits');
+      // Get the current user session
+      const currentSession = session || (await supabase.auth.getSession()).data.session;
+      if (!currentSession?.user) {
+        console.error('No user session available');
         toast({
           title: "Authentication error",
           description: "Unable to verify user session.",
           variant: "destructive",
         });
+        setIsSaving(false);
         return;
       }
 
       const habitsToInsert = selectedHabits.map(habit => ({
-        user_id: currentUser.id,
+        user_id: currentSession.user.id,
         title: habit.title,
         description: habit.title,
         frequency: habit.frequency,
@@ -365,133 +358,21 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     <div className="space-y-6 max-w-2xl mx-auto">
       <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
         <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-emerald-900/20 dark:to-green-900/20 border-b border-gray-100 dark:border-gray-700/50">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center">
-                <CheckCircle2 className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <CardTitle className="text-2xl font-bold text-gray-800 dark:text-gray-200">
-                  Your Personalized Habits
-                </CardTitle>
-                <p className="text-gray-600 dark:text-gray-400 mt-1">
-                  Select habits to track daily and add custom habits
-                </p>
-              </div>
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center">
+              <CheckCircle2 className="w-6 h-6 text-white" />
             </div>
-            <Button
-              onClick={() => setShowCustomForm(true)}
-              className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl px-4 py-2"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Custom
-            </Button>
+            <div>
+              <CardTitle className="text-2xl font-bold text-gray-800 dark:text-gray-200">
+                Your Personalized Habits
+              </CardTitle>
+              <p className="text-gray-600 dark:text-gray-400 mt-1">
+                Select habits to track daily
+              </p>
+            </div>
           </div>
         </CardHeader>
       </Card>
-
-      {showCustomForm && (
-        <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">Add Custom Habit</h3>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowCustomForm(false)}
-                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Habit Title</label>
-                <Input
-                  value={customHabit.title}
-                  onChange={(e) => setCustomHabit(prev => ({ ...prev, title: e.target.value }))}
-                  placeholder="Enter habit title"
-                  className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Frequency</label>
-                  <Select 
-                    value={customHabit.frequency} 
-                    onValueChange={(value) => setCustomHabit(prev => ({ ...prev, frequency: value as any }))}
-                  >
-                    <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="daily">Daily</SelectItem>
-                      <SelectItem value="weekly">Weekly</SelectItem>
-                      <SelectItem value="monthly">Monthly</SelectItem>
-                      <SelectItem value="quarterly">Quarterly</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Start Date</label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl justify-start text-left font-normal w-full",
-                          !customHabit.startDate && "text-muted-foreground"
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {customHabit.startDate ? format(customHabit.startDate, "MMM d, yyyy") : "Pick date"}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                      <Calendar
-                        mode="single"
-                        selected={customHabit.startDate}
-                        onSelect={(date) => date && setCustomHabit(prev => ({ ...prev, startDate: date }))}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Time</label>
-                  <Select 
-                    value={customHabit.notificationTime} 
-                    onValueChange={(value) => setCustomHabit(prev => ({ ...prev, notificationTime: value }))}
-                  >
-                    <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl">
-                      <Clock className="mr-2 h-4 w-4" />
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="max-h-48">
-                      {generateTimeOptions().map(time => (
-                        <SelectItem key={time} value={time}>{time}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-3 pt-4">
-              <Button onClick={addCustomHabit} className="flex-1 bg-green-600 hover:bg-green-700 text-white rounded-xl">
-                Add Habit
-              </Button>
-              <Button variant="outline" onClick={() => setShowCustomForm(false)} className="flex-1 border-gray-300 dark:border-gray-600 rounded-xl">
-                Cancel
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {habits.length === 0 && !showCustomForm && (
         <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
@@ -605,24 +486,142 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         ))}
       </div>
 
-      {(habits.length > 0 || showCustomForm) && (
-        <Button 
-          onClick={saveHabits}
-          disabled={isSaving || !habits.some(h => h.selected)}
-          className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-2xl py-6 h-auto shadow-xl transition-all"
-        >
-          {isSaving ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Saving Habits...
-            </>
-          ) : (
-            <>
-              <CheckCircle2 className="mr-2 h-4 w-4" />
-              Save {habits.filter(h => h.selected).length} Habits
-            </>
+      {/* Custom habit form moved to the end */}
+      {showCustomForm && (
+        <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">Add Custom Habit</h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowCustomForm(false)}
+                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Habit Title</label>
+                <Input
+                  value={customHabit.title}
+                  onChange={(e) => setCustomHabit(prev => ({ ...prev, title: e.target.value }))}
+                  placeholder="Enter habit title"
+                  className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Frequency</label>
+                  <Select 
+                    value={customHabit.frequency} 
+                    onValueChange={(value) => setCustomHabit(prev => ({ ...prev, frequency: value as any }))}
+                  >
+                    <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="daily">Daily</SelectItem>
+                      <SelectItem value="weekly">Weekly</SelectItem>
+                      <SelectItem value="monthly">Monthly</SelectItem>
+                      <SelectItem value="quarterly">Quarterly</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Start Date</label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl justify-start text-left font-normal w-full",
+                          !customHabit.startDate && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {customHabit.startDate ? format(customHabit.startDate, "MMM d, yyyy") : "Pick date"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0">
+                      <Calendar
+                        mode="single"
+                        selected={customHabit.startDate}
+                        onSelect={(date) => date && setCustomHabit(prev => ({ ...prev, startDate: date }))}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Time</label>
+                  <Select 
+                    value={customHabit.notificationTime} 
+                    onValueChange={(value) => setCustomHabit(prev => ({ ...prev, notificationTime: value }))}
+                  >
+                    <SelectTrigger className="h-10 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl">
+                      <Clock className="mr-2 h-4 w-4" />
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-48">
+                      {generateTimeOptions().map(time => (
+                        <SelectItem key={time} value={time}>{time}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-4">
+              <Button onClick={addCustomHabit} className="flex-1 bg-green-600 hover:bg-green-700 text-white rounded-xl">
+                Add Habit
+              </Button>
+              <Button variant="outline" onClick={() => setShowCustomForm(false)} className="flex-1 border-gray-300 dark:border-gray-600 rounded-xl">
+                Cancel
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Save habits button and add custom habit button moved to the end */}
+      {(habits.length > 0) && (
+        <div className="space-y-4">
+          <Button 
+            onClick={saveHabits}
+            disabled={isSaving || !habits.some(h => h.selected)}
+            className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-2xl py-6 h-auto shadow-xl transition-all"
+          >
+            {isSaving ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving Habits...
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="mr-2 h-4 w-4" />
+                Save {habits.filter(h => h.selected).length} Habits
+              </>
+            )}
+          </Button>
+          
+          {!showCustomForm && (
+            <Button
+              onClick={() => setShowCustomForm(true)}
+              variant="outline"
+              className="w-full border-gray-300 dark:border-gray-600 rounded-xl py-3"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Custom Habit
+            </Button>
           )}
-        </Button>
+        </div>
       )}
     </div>
   );
