@@ -31,11 +31,11 @@ serve(async (req) => {
     if (!openAIApiKey) {
       console.log('No OpenAI API key, using fallback')
       const fallbackFailures = [
-        `Lack of consistent daily routine for achieving: ${goal}`,
-        `Getting distracted from focus on: ${goal}`,
-        `Not tracking progress properly toward: ${goal}`,
-        `Procrastinating on important tasks for: ${goal}`,
-        `Insufficient preparation and planning for: ${goal}`
+        `Lack of daily routine for: ${goal}`,
+        `Getting distracted from: ${goal}`,
+        `Not tracking progress toward: ${goal}`,
+        `Procrastinating on: ${goal}`,
+        `Insufficient planning for: ${goal}`
       ];
       
       return new Response(
@@ -47,7 +47,7 @@ serve(async (req) => {
     const prompt = `Given the goal: "${goal}", generate exactly 5 specific, realistic ways someone could fail at achieving this goal. 
 
 Each failure should be:
-- Specific and detailed (not generic)
+- Specific and detailed but CONCISE (1-2 sentences max)
 - Realistic and common
 - Actionable (something that can be addressed)
 - Different from the others
@@ -71,7 +71,7 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
             content: prompt
           }
         ],
-        max_tokens: 400,
+        max_tokens: 300,
         temperature: 0.7
       })
     })
@@ -84,11 +84,11 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
       console.error('OpenAI error response:', errorText)
       
       const fallbackFailures = [
-        `Lack of consistent daily routine for achieving: ${goal}`,
-        `Getting distracted from focus on: ${goal}`,
-        `Not tracking progress properly toward: ${goal}`,
-        `Procrastinating on important tasks for: ${goal}`,
-        `Insufficient preparation and planning for: ${goal}`
+        `Lack of daily routine for: ${goal}`,
+        `Getting distracted from: ${goal}`,
+        `Not tracking progress toward: ${goal}`,
+        `Procrastinating on: ${goal}`,
+        `Insufficient planning for: ${goal}`
       ];
       
       return new Response(
@@ -103,11 +103,11 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
       console.error('Invalid OpenAI response structure')
       const fallbackFailures = [
-        `Lack of consistent daily routine for achieving: ${goal}`,
-        `Getting distracted from focus on: ${goal}`,
-        `Not tracking progress properly toward: ${goal}`,
-        `Procrastinating on important tasks for: ${goal}`,
-        `Insufficient preparation and planning for: ${goal}`
+        `Lack of daily routine for: ${goal}`,
+        `Getting distracted from: ${goal}`,
+        `Not tracking progress toward: ${goal}`,
+        `Procrastinating on: ${goal}`,
+        `Insufficient planning for: ${goal}`
       ];
       
       return new Response(
@@ -127,11 +127,11 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
     // Ensure we have exactly 5 failures
     while (generatedFailures.length < 5) {
       const fallbackFailures = [
-        `Lack of consistent daily routine for achieving: ${goal}`,
-        `Getting distracted from focus on: ${goal}`,
-        `Not tracking progress properly toward: ${goal}`,
-        `Procrastinating on important tasks for: ${goal}`,
-        `Insufficient preparation and planning for: ${goal}`
+        `Lack of daily routine for: ${goal}`,
+        `Getting distracted from: ${goal}`,
+        `Not tracking progress toward: ${goal}`,
+        `Procrastinating on: ${goal}`,
+        `Insufficient planning for: ${goal}`
       ];
       generatedFailures.push(fallbackFailures[generatedFailures.length] || '');
     }
@@ -144,11 +144,11 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
     console.error('Error in generate-failures:', error)
     const { goal: errorGoal } = await req.json().catch(() => ({ goal: 'your goal' }));
     const fallbackFailures = [
-      `Lack of consistent daily routine for achieving: ${errorGoal}`,
-      `Getting distracted from focus on: ${errorGoal}`,
-      `Not tracking progress properly toward: ${errorGoal}`,
-      `Procrastinating on important tasks for: ${errorGoal}`,
-      `Insufficient preparation and planning for: ${errorGoal}`
+      `Lack of daily routine for: ${errorGoal}`,
+      `Getting distracted from: ${errorGoal}`,
+      `Not tracking progress toward: ${errorGoal}`,
+      `Procrastinating on: ${errorGoal}`,
+      `Insufficient planning for: ${errorGoal}`
     ];
     
     return new Response(

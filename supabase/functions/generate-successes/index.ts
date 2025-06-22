@@ -34,13 +34,13 @@ serve(async (req) => {
     if (!openAIApiKey) {
       console.log('No OpenAI API key, using fallback')
       const fallbackSuccesses = failuresList.length > 0 ? 
-        failuresList.map((failure: string) => `Create specific action plan to overcome: ${failure}`) :
+        failuresList.map((failure: string) => `Counter: ${failure.substring(0, 80)}`) :
         [
-          `Set up structured daily routine for achieving: ${goal}`,
-          `Establish accountability system for: ${goal}`,
-          `Break down ${goal} into manageable daily tasks`,
-          `Create progress tracking system for: ${goal}`,
-          `Develop consistent habits that support: ${goal}`
+          `Set daily routine for: ${goal}`,
+          `Create accountability for: ${goal}`,
+          `Break down ${goal} into tasks`,
+          `Track progress on: ${goal}`,
+          `Build habits for: ${goal}`
         ];
       
       return new Response(
@@ -51,28 +51,24 @@ serve(async (req) => {
 
     let prompt
     if (failuresList.length > 0) {
-      prompt = `Given the goal: "${goal}" and these specific failure scenarios:
+      prompt = `Given the goal: "${goal}" and these failure scenarios:
 ${failuresList.map((failure: string, index: number) => `${index + 1}. ${failure}`).join('\n')}
 
-For each failure scenario, generate a specific, actionable success strategy that is the OPPOSITE and ANTIDOTE to that particular failure. Each success action should:
-- Directly counter and solve the specific failure mentioned
-- Be concrete and implementable
-- Start with an action verb
-- Be specific to achieving the goal: "${goal}"
+For each failure, generate a CONCISE, specific success action that directly counters it. Each success action should be:
+- Direct opposite/antidote to the specific failure
+- Concrete and actionable (1-2 sentences max)
+- Specific to achieving: "${goal}"
 
-IMPORTANT: Generate strategies that are the direct opposite of each failure, not just generic advice.
-
-Return exactly 5 success actions, one per line, without numbering or bullet points.`
+Return exactly 5 success actions, one per line, without numbering.`
     } else {
-      prompt = `Given the goal: "${goal}", generate exactly 5 specific, actionable strategies to achieve this goal successfully.
+      prompt = `Given the goal: "${goal}", generate exactly 5 specific, actionable success actions to achieve this goal.
 
-Each strategy should be:
-- Concrete and implementable
-- Actionable (starts with a verb)
-- Specific to the context of the goal
+Each action should be:
+- Concrete and actionable (1-2 sentences max)
+- Specific to the goal context
 - Different from the others
 
-Return exactly 5 success strategies, one per line, without numbering or bullet points.`
+Return exactly 5 success actions, one per line, without numbering.`
     }
 
     console.log('Making OpenAI API call for successes')
@@ -90,7 +86,7 @@ Return exactly 5 success strategies, one per line, without numbering or bullet p
             content: prompt
           }
         ],
-        max_tokens: 500,
+        max_tokens: 350,
         temperature: 0.7
       })
     })
@@ -104,25 +100,24 @@ Return exactly 5 success strategies, one per line, without numbering or bullet p
       
       const fallbackSuccesses = failuresList.length > 0 ? 
         failuresList.map((failure: string, index: number) => {
-          // Create opposites for common failure patterns
           if (failure.toLowerCase().includes('routine') || failure.toLowerCase().includes('planning')) {
-            return `Establish a structured daily routine with specific time blocks for ${goal}`
+            return `Establish structured daily routine for ${goal}`
           } else if (failure.toLowerCase().includes('distract')) {
-            return `Create distraction-free environment and use focus techniques for ${goal}`
+            return `Create distraction-free environment for ${goal}`
           } else if (failure.toLowerCase().includes('track') || failure.toLowerCase().includes('progress')) {
-            return `Set up detailed progress tracking and weekly reviews for ${goal}`
+            return `Set up progress tracking for ${goal}`
           } else if (failure.toLowerCase().includes('procrastinat')) {
-            return `Break ${goal} into immediate actionable steps and start with the smallest one`
+            return `Break ${goal} into immediate actionable steps`
           } else {
-            return `Develop specific strategy to counter: ${failure}`
+            return `Develop specific strategy for: ${goal}`
           }
         }) :
         [
-          `Set up structured daily routine for achieving: ${goal}`,
-          `Establish accountability system for: ${goal}`,
-          `Break down ${goal} into manageable daily tasks`,
-          `Create progress tracking system for: ${goal}`,
-          `Develop consistent habits that support: ${goal}`
+          `Set daily routine for: ${goal}`,
+          `Create accountability for: ${goal}`,
+          `Break down ${goal} into tasks`,
+          `Track progress on: ${goal}`,
+          `Build habits for: ${goal}`
         ];
       
       return new Response(
@@ -136,30 +131,16 @@ Return exactly 5 success strategies, one per line, without numbering or bullet p
     
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
       console.error('Invalid OpenAI response structure')
-      const fallbackSuccesses = failuresList.length > 0 ? 
-        failuresList.map((failure: string, index: number) => {
-          if (failure.toLowerCase().includes('routine') || failure.toLowerCase().includes('planning')) {
-            return `Establish a structured daily routine with specific time blocks for ${goal}`
-          } else if (failure.toLowerCase().includes('distract')) {
-            return `Create distraction-free environment and use focus techniques for ${goal}`
-          } else if (failure.toLowerCase().includes('track') || failure.toLowerCase().includes('progress')) {
-            return `Set up detailed progress tracking and weekly reviews for ${goal}`
-          } else if (failure.toLowerCase().includes('procrastinat')) {
-            return `Break ${goal} into immediate actionable steps and start with the smallest one`
-          } else {
-            return `Develop specific strategy to counter: ${failure}`
-          }
-        }) :
-        [
-          `Set up structured daily routine for achieving: ${goal}`,
-          `Establish accountability system for: ${goal}`, 
-          `Break down ${goal} into manageable daily tasks`,
-          `Create progress tracking system for: ${goal}`,
-          `Develop consistent habits that support: ${goal}`
-        ];
+      const fallbackSuccesses = [
+        `Set daily routine for: ${goal}`,
+        `Create accountability for: ${goal}`,
+        `Break down ${goal} into tasks`,
+        `Track progress on: ${goal}`,
+        `Build habits for: ${goal}`
+      ];
       
       return new Response(
-        JSON.stringify({ successes: fallbackSuccesses.slice(0, 5) }),
+        JSON.stringify({ successes: fallbackSuccesses }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
@@ -175,11 +156,11 @@ Return exactly 5 success strategies, one per line, without numbering or bullet p
     // Ensure we have exactly 5 successes
     while (generatedSuccesses.length < 5) {
       const fallbackSuccesses = [
-        `Set up structured daily routine for achieving: ${goal}`,
-        `Establish accountability system for: ${goal}`,
-        `Break down ${goal} into manageable daily tasks`,
-        `Create progress tracking system for: ${goal}`,
-        `Develop consistent habits that support: ${goal}`
+        `Set daily routine for: ${goal}`,
+        `Create accountability for: ${goal}`,
+        `Break down ${goal} into tasks`,
+        `Track progress on: ${goal}`,
+        `Build habits for: ${goal}`
       ];
       generatedSuccesses.push(fallbackSuccesses[generatedSuccesses.length] || '');
     }
@@ -192,11 +173,11 @@ Return exactly 5 success strategies, one per line, without numbering or bullet p
     console.error('Error in generate-successes:', error)
     const { goal: errorGoal } = await req.json().catch(() => ({ goal: 'your goal' }));
     const fallbackSuccesses = [
-      `Set up structured daily routine for achieving: ${errorGoal}`,
-      `Establish accountability system for: ${errorGoal}`,
-      `Break down ${errorGoal} into manageable daily tasks`, 
-      `Create progress tracking system for: ${errorGoal}`,
-      `Develop consistent habits that support: ${errorGoal}`
+      `Set daily routine for: ${errorGoal}`,
+      `Create accountability for: ${errorGoal}`,
+      `Break down ${errorGoal} into tasks`,
+      `Track progress on: ${errorGoal}`,
+      `Build habits for: ${errorGoal}`
     ];
     
     return new Response(

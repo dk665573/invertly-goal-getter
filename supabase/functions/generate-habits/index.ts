@@ -42,29 +42,27 @@ Generate exactly 1-2 VERY specific, actionable daily habits that would help impl
 - Extremely specific and measurable (include numbers, times, amounts when possible)
 - Actionable (something concrete you can do)
 - Small enough to do consistently
+- VERY concise (under 50 characters for title)
 - Include suggested frequency (daily, weekly, monthly, quarterly)
 
 Examples of GOOD habits:
-- "Read 10 pages of industry books every morning at 7 AM"
-- "Write 300 words in journal every evening before bed"
-- "Do 20 push-ups immediately after waking up"
-- "Review and update budget spreadsheet every Sunday at 2 PM"
+- "Read 10 pages at 7 AM daily"
+- "Write 300 words before bed"
+- "Do 20 push-ups after waking"
+- "Review budget every Sunday 2 PM"
 
 Examples of BAD habits (too vague):
 - "Read more"
 - "Exercise regularly"
-- "Be more organized"
 
-Format your response as a JSON array with this structure:
+Respond with ONLY a JSON array, no markdown or explanation:
 [
   {
-    "title": "Brief but specific habit title (under 60 characters)",
-    "description": "Detailed, specific description with exact actions, times, or amounts",
+    "title": "Brief specific habit (under 50 chars)",
+    "description": "Detailed description with exact actions",
     "frequency": "daily|weekly|monthly|quarterly"
   }
-]
-
-Make the habits EXTREMELY specific and actionable.`
+]`
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -77,7 +75,7 @@ Make the habits EXTREMELY specific and actionable.`
         messages: [
           {
             role: 'system',
-            content: 'You are a habit formation expert who creates extremely specific, measurable habits. Always respond with valid JSON only. Focus on creating 1-2 very specific habits per success item.'
+            content: 'You are a habit formation expert. Always respond with valid JSON only, no markdown formatting. Focus on creating 1-2 very specific, concise habits per success item.'
           },
           {
             role: 'user',
@@ -85,14 +83,12 @@ Make the habits EXTREMELY specific and actionable.`
           }
         ],
         temperature: 0.7,
-        max_tokens: 500,
+        max_tokens: 300,
       }),
     })
 
     if (!response.ok) {
       console.error('OpenAI API error:', response.status, response.statusText)
-      const errorText = await response.text()
-      console.error('OpenAI error response:', errorText)
       throw new Error(`OpenAI API error: ${response.statusText}`)
     }
 
@@ -103,11 +99,14 @@ Make the habits EXTREMELY specific and actionable.`
       throw new Error('Invalid response from OpenAI')
     }
     
-    const content = data.choices[0]?.message?.content?.trim()
+    let content = data.choices[0]?.message?.content?.trim()
 
     if (!content) {
       throw new Error('No content received from OpenAI')
     }
+
+    // Clean up any markdown formatting
+    content = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()
 
     let habits
     try {
@@ -118,8 +117,8 @@ Make the habits EXTREMELY specific and actionable.`
       // Fallback habits if parsing fails
       habits = [
         {
-          title: "Daily progress review",
-          description: `Review progress on: ${successItem} - spend 5 minutes every evening at 8 PM writing down what you accomplished today`,
+          title: "Daily progress review (5 min)",
+          description: `Review progress on: ${successItem.substring(0, 100)} - spend 5 minutes every evening at 8 PM`,
           frequency: "daily"
         }
       ]
