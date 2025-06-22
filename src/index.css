@@ -109,6 +109,27 @@
     color: rgb(243 244 246) !important; /* gray-100 for dark mode */
   }
 
+  /* RESPONSIVE TEXT SCALING */
+  h1 {
+    @apply text-2xl sm:text-3xl md:text-4xl;
+  }
+  
+  h2 {
+    @apply text-xl sm:text-2xl md:text-3xl;
+  }
+  
+  h3 {
+    @apply text-lg sm:text-xl md:text-2xl;
+  }
+  
+  h4, h5, h6 {
+    @apply text-base sm:text-lg md:text-xl;
+  }
+  
+  p, span, div, li {
+    @apply text-sm sm:text-base;
+  }
+
   /* NAVIGATION ICONS & TEXT - Universal Fix */
   nav {
     background: rgba(255, 255, 255, 0.95) !important;
@@ -335,20 +356,29 @@
     color: rgb(243 244 246) !important;
   }
 
-  /* Checkbox visibility - Universal */
-  input[type="checkbox"] {
+  /* CHECKBOX VISIBILITY - FIXED FOR LIGHT MODE */
+  input[type="checkbox"], [data-radix-collection-item] input[type="checkbox"] {
     background-color: white !important;
     border-color: rgb(209 213 219) !important;
+    border-width: 1px !important;
   }
 
-  .dark input[type="checkbox"] {
+  .dark input[type="checkbox"], .dark [data-radix-collection-item] input[type="checkbox"] {
     background-color: hsl(217.2 32.6% 17.5%) !important;
     border-color: rgb(75 85 99) !important;
+  }
+
+  /* Checkbox component specific fixes */
+  [data-state="checked"] {
+    background-color: rgb(79 70 229) !important; /* indigo-600 */
+    border-color: rgb(79 70 229) !important;
+    color: white !important;
   }
 
   .dark [data-state="checked"] {
     background-color: rgb(79 70 229) !important; /* indigo-600 */
     border-color: rgb(79 70 229) !important;
+    color: white !important;
   }
 
   /* Switch and Toggle visibility fixes */
@@ -422,6 +452,36 @@
     background-color: hsl(217.2 32.6% 17.5%) !important;
     color: rgb(243 244 246) !important;
   }
+
+  /* MOBILE RESPONSIVE IMPROVEMENTS */
+  @media (max-width: 640px) {
+    body {
+      font-size: 14px;
+    }
+    
+    h1 {
+      font-size: 1.5rem;
+      line-height: 2rem;
+    }
+    
+    h2 {
+      font-size: 1.25rem;
+      line-height: 1.75rem;
+    }
+    
+    h3 {
+      font-size: 1.125rem;
+      line-height: 1.5rem;
+    }
+    
+    .card-content {
+      padding: 1rem;
+    }
+    
+    button {
+      min-height: 44px; /* Touch target size */
+    }
+  }
 }
 
 @layer utilities {
@@ -470,5 +530,22 @@
 
   .dark .shadow-soft {
     box-shadow: 0 2px 20px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Mobile touch improvements */
+  @media (max-width: 640px) {
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    
+    /* Improve readability for small screens */
+    .text-xs {
+      font-size: 0.75rem;
+    }
+    
+    .text-sm {
+      font-size: 0.875rem;
+    }
   }
 }

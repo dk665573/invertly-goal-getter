@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { Habit, HabitCompletion } from './habit-tracker/types';
 import { useHabitCompletion } from './habit-tracker/useHabitCompletion';
-import { useHabitOperations } from './habit-tracker/useHabitOperations';
+import { useHabitOperations } from './habit-tracker/useHa bitOperations';
 import { useNotifications } from '@/hooks/useNotifications';
 import HabitCard from './habit-tracker/HabitCard';
 import AddHabitForm from './habit-tracker/AddHabitForm';
@@ -82,7 +82,6 @@ const HabitTracker = () => {
       const habitsList = data || [];
       setHabits(habitsList);
       
-      // Schedule notifications separately to avoid type issues
       await scheduleNotifications(habitsList);
     } catch (error) {
       console.error('Error loading habits:', error);
@@ -105,11 +104,9 @@ const HabitTracker = () => {
         return;
       }
 
-      // Calculate 30 days ago
       const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
       const thirtyDaysAgoISO = thirtyDaysAgo.toISOString();
 
-      // Simplify query to avoid TypeScript issues
       const completionsQuery = await supabase
         .from('habit_completions')
         .select('id, habit_id, completed_at')
@@ -120,7 +117,6 @@ const HabitTracker = () => {
         return;
       }
 
-      // Manually map the data to avoid type inference issues
       const mappedCompletions: HabitCompletion[] = [];
       if (completionsQuery.data) {
         for (const item of completionsQuery.data) {
@@ -174,8 +170,8 @@ const HabitTracker = () => {
 
   if (habits.length === 0 && !showAddForm) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center space-y-4 max-w-md">
+      <div className="flex items-center justify-center min-h-[60vh] px-4">
+        <div className="text-center space-y-4 max-w-md w-full">
           <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-200 dark:from-violet-900/30 dark:to-purple-900/30 rounded-2xl flex items-center justify-center mx-auto">
             <Target className="text-xl text-violet-600 dark:text-violet-400" />
           </div>
@@ -198,35 +194,38 @@ const HabitTracker = () => {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 max-w-4xl mx-auto">
+      <div className="flex items-center justify-between px-4 sm:px-0">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">
             Your Habits
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
             Track your daily progress
           </p>
         </div>
         {!showAddForm && (
           <Button
             onClick={() => setShowAddForm(true)}
-            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl px-4 py-2"
+            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl px-3 sm:px-4 py-2"
           >
-            <Plus className="w-4 h-4 mr-2" />
-            Add Habit
+            <Plus className="w-4 h-4 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">Add Habit</span>
+            <span className="sm:hidden">Add</span>
           </Button>
         )}
       </div>
 
       {showAddForm && (
-        <AddHabitForm 
-          onClose={() => setShowAddForm(false)}
-          onHabitAdded={handleHabitAdded}
-        />
+        <div className="px-4 sm:px-0">
+          <AddHabitForm 
+            onClose={() => setShowAddForm(false)}
+            onHabitAdded={handleHabitAdded}
+          />
+        </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-3 px-4 sm:px-0">
         {habits.map((habit, index) => (
           <div 
             key={habit.id}
@@ -250,4 +249,3 @@ const HabitTracker = () => {
 };
 
 export default HabitTracker;
-

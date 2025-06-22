@@ -50,7 +50,13 @@ const Index = () => {
       } else {
         const savedHistory = localStorage.getItem('invertly-history');
         if (savedHistory) {
-          setGoalHistory(JSON.parse(savedHistory));
+          try {
+            const parsedHistory = JSON.parse(savedHistory);
+            setGoalHistory(parsedHistory);
+          } catch (error) {
+            console.error('Error parsing saved history:', error);
+            setGoalHistory([]);
+          }
         }
       }
     });
@@ -70,6 +76,24 @@ const Index = () => {
       if (event === 'SIGNED_IN' as AuthChangeEvent && session?.user) {
         console.log('User signed in, checking for pending habit save');
         setShowAuthModal(false);
+        
+        // Migrate localStorage history to database
+        const savedHistory = localStorage.getItem('invertly-history');
+        if (savedHistory) {
+          try {
+            const parsedHistory = JSON.parse(savedHistory);
+            if (parsedHistory.length > 0) {
+              console.log('Migrating localStorage history to database');
+              for (const session of parsedHistory) {
+                await saveGoalSession(session);
+              }
+              localStorage.removeItem('invertly-history');
+            }
+          } catch (error) {
+            console.error('Error migrating history:', error);
+          }
+        }
+        
         loadGoalHistory();
         loadHabitCount();
         
@@ -77,8 +101,6 @@ const Index = () => {
         if (pendingHabitSave) {
           console.log('Processing pending habit save');
           setPendingHabitSave(false);
-          // Instead of showing paywall, allow the save to complete
-          // The HabitGenerator will handle the actual saving
         }
       }
     });
@@ -170,7 +192,11 @@ const Index = () => {
     if (!user) {
       console.log('No user, saving to localStorage');
       const savedHistory = JSON.parse(localStorage.getItem('invertly-history') || '[]');
-      const newHistory = [session, ...savedHistory];
+      const sessionWithDate = {
+        ...session,
+        date: session.date || new Date().toISOString()
+      };
+      const newHistory = [sessionWithDate, ...savedHistory];
       localStorage.setItem('invertly-history', JSON.stringify(newHistory));
       setGoalHistory(newHistory);
       return null;
@@ -180,8 +206,8 @@ const Index = () => {
       const sessionToSave = {
         user_id: user.id,
         goal: session.goal,
-        failures: session.failures,
-        successes: session.successes
+        failures: session.failures.filter(f => f.trim() !== ''),
+        successes: session.successes.filter(s => s.trim() !== '')
       };
       
       console.log('Inserting goal session:', sessionToSave);
@@ -198,30 +224,6 @@ const Index = () => {
       }
 
       console.log('Goal session saved successfully:', data);
-
-      // Also save success items separately
-      if (data && session.successes.length > 0) {
-        const successItems = session.successes
-          .filter(s => s.trim() !== '')
-          .map(success => ({
-            user_id: user.id,
-            goal_session_id: data.id,
-            content: success
-          }));
-
-        if (successItems.length > 0) {
-          console.log('Saving success items:', successItems);
-          const { error: successError } = await supabase
-            .from('success_items')
-            .insert(successItems);
-
-          if (successError) {
-            console.error('Error saving success items:', successError);
-          } else {
-            console.log('Success items saved successfully');
-          }
-        }
-      }
 
       const formattedSession: GoalSession = {
         id: data.id,
@@ -300,7 +302,6 @@ const Index = () => {
     }
     
     console.log('User authenticated: allowing save');
-    // User is authenticated, allow the save to proceed
     return true;
   };
 
@@ -327,7 +328,7 @@ const Index = () => {
     "What's your goal?",
     "What would it take to fail?",
     "Your action plan",
-    "Build daily habits",
+    "Build habits",
     "You're all set! 🎉"
   ];
 
@@ -336,20 +337,20 @@ const Index = () => {
       <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-3 mb-3">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               Invertly
             </h1>
             <Button
               variant={testMode ? "default" : "outline"}
               size="sm"
               onClick={() => setTestMode(!testMode)}
-              className="rounded-full"
+              className="rounded-full text-sm"
             >
               <Beaker size={14} className="mr-1" />
               {testMode ? "Test Mode" : "Live Mode"}
             </Button>
           </div>
-          <p className="text-gray-600 dark:text-gray-400">Transform ways to fail into habits using Charlie Munger's inversion method</p>
+          <p className="text-base text-gray-600 dark:text-gray-400">Transform ways to fail into habits using Charlie Munger's inversion method</p>
           
           <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-800">
             <div className="flex items-start gap-3">
@@ -357,7 +358,7 @@ const Index = () => {
                 <AlertTriangle size={16} className="text-white" />
               </div>
               <div className="text-left">
-                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">Why This Method Works</h3>
+                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2 text-base">Why This Method Works</h3>
                 <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
                   Our brains are naturally wired to spot danger and avoid failure. By first identifying what could go wrong, 
                   we activate this powerful instinct. Then we flip those ways to fail into positive habits that prevent them - 
@@ -410,7 +411,7 @@ const Index = () => {
                 <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto" />
                 <div>
                   <h3 className="text-xl font-semibold text-green-600 dark:text-green-400 mb-2">Success!</h3>
-                  <p className="text-gray-600 dark:text-gray-400">Your habits are ready to track!</p>
+                  <p className="text-base text-gray-600 dark:text-gray-400">Your habits are ready to track!</p>
                 </div>
                 <div className="flex gap-3 justify-center">
                   <Button onClick={resetFlow} className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-xl px-6">
