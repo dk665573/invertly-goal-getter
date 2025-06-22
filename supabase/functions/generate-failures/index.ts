@@ -13,6 +13,7 @@ serve(async (req) => {
 
   try {
     const { goal } = await req.json()
+    console.log('Received goal:', goal)
 
     if (!goal || !goal.trim()) {
       return new Response(
@@ -25,7 +26,10 @@ serve(async (req) => {
     }
 
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY')
+    console.log('OpenAI API Key exists:', !!openAIApiKey)
+    
     if (!openAIApiKey) {
+      console.log('No OpenAI API key, using fallback')
       const fallbackFailures = [
         `Lack of consistent daily routine for achieving: ${goal}`,
         `Getting distracted from focus on: ${goal}`,
@@ -52,6 +56,7 @@ Focus on behavioral, strategic, and practical failures rather than external circ
 
 Return exactly 5 failures, one per line, without numbering or bullet points.`
 
+    console.log('Making OpenAI API call')
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -71,8 +76,13 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
       })
     })
 
+    console.log('OpenAI response status:', response.status)
+
     if (!response.ok) {
       console.error('OpenAI API error:', response.status, response.statusText)
+      const errorText = await response.text()
+      console.error('OpenAI error response:', errorText)
+      
       const fallbackFailures = [
         `Lack of consistent daily routine for achieving: ${goal}`,
         `Getting distracted from focus on: ${goal}`,
@@ -88,8 +98,10 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
     }
 
     const data = await response.json()
+    console.log('OpenAI response data:', JSON.stringify(data, null, 2))
     
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      console.error('Invalid OpenAI response structure')
       const fallbackFailures = [
         `Lack of consistent daily routine for achieving: ${goal}`,
         `Getting distracted from focus on: ${goal}`,
@@ -107,9 +119,12 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
     const generatedFailures = data.choices[0].message.content
       .split('\n')
       .filter((line: string) => line.trim())
-      .map((line: string) => line.replace(/^\d+\.\s*/, '').trim())
+      .map((line: string) => line.replace(/^\d+\.\s*/, '').replace(/^-\s*/, '').trim())
       .slice(0, 5)
 
+    console.log('Generated failures:', generatedFailures)
+
+    // Ensure we have exactly 5 failures
     while (generatedFailures.length < 5) {
       const fallbackFailures = [
         `Lack of consistent daily routine for achieving: ${goal}`,
@@ -127,12 +142,13 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
     )
   } catch (error) {
     console.error('Error in generate-failures:', error)
+    const { goal: errorGoal } = await req.json().catch(() => ({ goal: 'your goal' }));
     const fallbackFailures = [
-      "Lack of consistent daily routine and planning",
-      "Getting distracted by competing priorities", 
-      "Not having clear milestones and progress tracking",
-      "Procrastinating on difficult or uncomfortable tasks",
-      "Insufficient preparation and skill development"
+      `Lack of consistent daily routine for achieving: ${errorGoal}`,
+      `Getting distracted from focus on: ${errorGoal}`,
+      `Not tracking progress properly toward: ${errorGoal}`,
+      `Procrastinating on important tasks for: ${errorGoal}`,
+      `Insufficient preparation and planning for: ${errorGoal}`
     ];
     
     return new Response(
