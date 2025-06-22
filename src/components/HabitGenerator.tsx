@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -344,9 +343,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                       </div>
 
                       <div>
-                        <Select value={habit.not
-
-ificationTime} onValueChange={(value) => updateHabit(index, 'notificationTime', value)}>
+                        <Select value={habit.notificationTime} onValueChange={(value) => updateHabit(index, 'notificationTime', value)}>
                           <SelectTrigger className="h-10 bg-white border-gray-200 rounded-xl">
                             <Clock className="mr-2 h-4 w-4 flex-shrink-0" />
                             <SelectValue />
