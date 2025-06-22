@@ -45,7 +45,6 @@ const Index = () => {
       if (session?.user) {
         loadGoalHistory();
         loadHabitCount();
-        // Check if this is a new user by checking if they have any goal sessions
         checkIfNewUser(session.user.id);
       } else {
         const savedHistory = localStorage.getItem('invertly-history');
@@ -59,7 +58,6 @@ const Index = () => {
       setUser(session?.user ?? null);
       
       if (event === 'SIGNED_UP' as AuthChangeEvent && session?.user) {
-        // New user just signed up - redirect to habits after a brief delay
         setIsNewUser(true);
         setTimeout(() => {
           setCurrentView('habits');
@@ -107,15 +105,19 @@ const Index = () => {
     if (!user) return;
     
     try {
+      console.log('Loading goal history for user:', user.id);
       const { data, error } = await supabase
         .from('goal_sessions')
         .select('*')
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false });
       
       if (error) {
         console.error('Error loading goal history:', error);
         return;
       }
+      
+      console.log('Loaded goal history:', data);
       
       const formattedHistory: GoalSession[] = data?.map(session => ({
         id: session.id,
@@ -138,7 +140,8 @@ const Index = () => {
     try {
       const { count, error } = await supabase
         .from('habits')
-        .select('*', { count: 'exact', head: true });
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id);
       
       if (error) {
         console.error('Error loading habit count:', error);
@@ -152,7 +155,11 @@ const Index = () => {
   };
 
   const saveGoalSession = async (session: GoalSession) => {
+    console.log('Saving goal session:', session);
+    console.log('Current user:', user);
+    
     if (!user) {
+      console.log('No user, saving to localStorage');
       const savedHistory = JSON.parse(localStorage.getItem('invertly-history') || '[]');
       const newHistory = [session, ...savedHistory];
       localStorage.setItem('invertly-history', JSON.stringify(newHistory));
@@ -161,14 +168,18 @@ const Index = () => {
     }
 
     try {
+      const sessionToSave = {
+        user_id: user.id,
+        goal: session.goal,
+        failures: session.failures,
+        successes: session.successes
+      };
+      
+      console.log('Inserting goal session:', sessionToSave);
+
       const { data, error } = await supabase
         .from('goal_sessions')
-        .insert({
-          user_id: user.id,
-          goal: session.goal,
-          failures: session.failures,
-          successes: session.successes
-        })
+        .insert(sessionToSave)
         .select()
         .single();
 
@@ -176,6 +187,8 @@ const Index = () => {
         console.error('Error saving goal session:', error);
         return null;
       }
+
+      console.log('Goal session saved successfully:', data);
 
       // Also save success items separately
       if (data && session.successes.length > 0) {
@@ -188,12 +201,15 @@ const Index = () => {
           }));
 
         if (successItems.length > 0) {
+          console.log('Saving success items:', successItems);
           const { error: successError } = await supabase
             .from('success_items')
             .insert(successItems);
 
           if (successError) {
             console.error('Error saving success items:', successError);
+          } else {
+            console.log('Success items saved successfully');
           }
         }
       }
@@ -207,7 +223,13 @@ const Index = () => {
         user_id: data.user_id
       };
 
-      setGoalHistory(prev => [formattedSession, ...prev]);
+      setGoalHistory(prev => {
+        console.log('Updating goal history, previous:', prev);
+        const updated = [formattedSession, ...prev];
+        console.log('Updated goal history:', updated);
+        return updated;
+      });
+      
       return data.id;
     } catch (error) {
       console.error('Error saving goal session:', error);
@@ -235,6 +257,7 @@ const Index = () => {
       date: new Date().toISOString()
     };
     
+    console.log('Submitting successes, saving session:', newSession);
     saveGoalSession(newSession);
     setCurrentStep(4);
   };
@@ -253,7 +276,6 @@ const Index = () => {
   };
 
   const handleHabitSaveAttempt = () => {
-    // In test mode, skip auth and paywall
     if (testMode) {
       return true;
     }
@@ -270,7 +292,6 @@ const Index = () => {
 
   const handlePaywallClose = () => {
     setShowPaywall(false);
-    // Navigate to habit tracker when "Start Free Trial" is clicked
     setCurrentView('habits');
     return true;
   };
@@ -299,7 +320,6 @@ const Index = () => {
   const renderGoalsFlow = () => {
     return (
       <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
-        {/* Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-3 mb-3">
             <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
@@ -318,7 +338,6 @@ const Index = () => {
           <p className="text-gray-600">Transform failures into habits using Charlie Munger's inversion method</p>
         </div>
 
-        {/* Progress */}
         <div className="flex justify-center mb-8">
           {[1, 2, 3, 4, 5].map((step) => (
             <div key={step} className="flex items-center">
@@ -338,7 +357,6 @@ const Index = () => {
           ))}
         </div>
 
-        {/* Content */}
         <Card className="bg-white/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-white/90 to-gray-50/90 border-b border-gray-100">
             <CardTitle className="text-center text-lg font-semibold text-gray-800">

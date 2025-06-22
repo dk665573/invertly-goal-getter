@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -161,57 +160,59 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     setIsSaving(true);
     
     try {
-      if (testMode) {
-        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-        
-        if (session?.user) {
-          const habitsToInsert = selectedHabits.map(habit => ({
-            user_id: session.user.id,
-            title: habit.title,
-            description: habit.title,
-            frequency: habit.frequency,
-            notification_time: convertTo24Hour(habit.notificationTime) + ':00',
-            start_date: habit.startDate.toISOString().split('T')[0],
-            is_active: true
-          }));
-
-          const { data, error } = await supabase
-            .from('habits')
-            .insert(habitsToInsert)
-            .select();
-
-          if (error) {
-            console.error('Error saving habits in test mode:', error);
-          }
-        }
-        
-        onComplete();
-        return;
-      }
-
-      if (onSaveAttempt && !onSaveAttempt()) {
+      // Get current user session first
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError) {
+        console.error('Session error:', sessionError);
         setIsSaving(false);
         return;
       }
-
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
-      if (sessionError || !session?.user) {
-        console.error('Authentication required');
-        alert('Please sign in to save habits');
+      // In test mode, proceed even without auth for testing
+      if (testMode && !session?.user) {
+        console.log('Test mode: proceeding without authentication');
+        onComplete();
+        setIsSaving(false);
+        return;
+      }
+      
+      // For live mode, handle authentication properly
+      if (!testMode && (!session?.user)) {
+        console.log('No authenticated user, calling onSaveAttempt');
+        if (onSaveAttempt && !onSaveAttempt()) {
+          setIsSaving(false);
+          return;
+        }
+        // If onSaveAttempt succeeded, try to get session again
+        const { data: { session: newSession } } = await supabase.auth.getSession();
+        if (!newSession?.user) {
+          console.error('Still no authenticated user after onSaveAttempt');
+          setIsSaving(false);
+          return;
+        }
+      }
+
+      // Now we should have a valid session, prepare habits for insertion
+      const currentSession = await supabase.auth.getSession();
+      if (!currentSession.data.session?.user) {
+        console.error('No user session available for saving habits');
         setIsSaving(false);
         return;
       }
 
       const habitsToInsert = selectedHabits.map(habit => ({
-        user_id: session.user.id,
+        user_id: currentSession.data.session!.user.id,
         title: habit.title,
         description: habit.title,
         frequency: habit.frequency,
         notification_time: convertTo24Hour(habit.notificationTime) + ':00',
         start_date: habit.startDate.toISOString().split('T')[0],
+        next_due_date: habit.startDate.toISOString().split('T')[0],
         is_active: true
       }));
+
+      console.log('Saving habits:', habitsToInsert);
 
       const { data, error } = await supabase
         .from('habits')
@@ -225,6 +226,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         return;
       }
 
+      console.log('Habits saved successfully:', data);
       onComplete();
     } catch (error) {
       console.error('Error saving habits:', error);
@@ -238,7 +240,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
         <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
-          {/* Header Card */}
           <Card className="bg-white/80 backdrop-blur-xl border-0 shadow-xl rounded-3xl overflow-hidden">
             <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b border-gray-100/50">
               <div className="flex items-center gap-4">
@@ -281,7 +282,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
-        {/* Header Card */}
         <Card className="bg-white/80 backdrop-blur-xl border-0 shadow-xl rounded-3xl overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b border-gray-100/50">
             <div className="flex items-center gap-4">
