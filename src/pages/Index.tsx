@@ -336,7 +336,23 @@ const Index = () => {
               {testMode ? "Test Mode" : "Live Mode"}
             </Button>
           </div>
-          <p className="text-gray-600">Transform failures into habits using Charlie Munger's inversion method</p>
+          <p className="text-gray-600 dark:text-gray-400">Transform ways to fail into habits using Charlie Munger's inversion method</p>
+          
+          <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-800">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                <AlertTriangle size={16} className="text-white" />
+              </div>
+              <div className="text-left">
+                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">Why This Method Works</h3>
+                <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
+                  Our brains are naturally wired to spot danger and avoid failure. By first identifying what could go wrong, 
+                  we activate this powerful instinct. Then we flip those ways to fail into positive habits that prevent them - 
+                  creating a bulletproof path to success.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="flex justify-center mb-8">
@@ -345,22 +361,22 @@ const Index = () => {
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all ${
                 step <= currentStep 
                   ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
-                  : 'bg-white text-gray-400 border-2 border-gray-200'
+                  : 'bg-white dark:bg-gray-700 text-gray-400 dark:text-gray-500 border-2 border-gray-200 dark:border-gray-600'
               }`}>
                 {step}
               </div>
               {step < 5 && (
                 <div className={`w-6 h-0.5 transition-all ${
-                  step < currentStep ? 'bg-gradient-to-r from-blue-500 to-indigo-500' : 'bg-gray-200'
+                  step < currentStep ? 'bg-gradient-to-r from-blue-500 to-indigo-500' : 'bg-gray-200 dark:bg-gray-600'
                 }`} />
               )}
             </div>
           ))}
         </div>
 
-        <Card className="bg-white/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl overflow-hidden">
-          <CardHeader className="bg-gradient-to-r from-white/90 to-gray-50/90 border-b border-gray-100">
-            <CardTitle className="text-center text-lg font-semibold text-gray-800">
+        <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl overflow-hidden">
+          <CardHeader className="bg-gradient-to-r from-white/90 to-gray-50/90 dark:from-gray-700/90 dark:to-gray-800/90 border-b border-gray-100 dark:border-gray-600">
+            <CardTitle className="text-center text-lg font-semibold text-gray-800 dark:text-gray-200">
               {stepTitles[currentStep - 1]}
             </CardTitle>
           </CardHeader>
@@ -380,8 +396,8 @@ const Index = () => {
               <div className="text-center space-y-6">
                 <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto" />
                 <div>
-                  <h3 className="text-xl font-semibold text-green-600 mb-2">Success!</h3>
-                  <p className="text-gray-600">Your habits are ready to track!</p>
+                  <h3 className="text-xl font-semibold text-green-600 dark:text-green-400 mb-2">Success!</h3>
+                  <p className="text-gray-600 dark:text-gray-400">Your habits are ready to track!</p>
                 </div>
                 <div className="flex gap-3 justify-center">
                   <Button onClick={resetFlow} className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-xl px-6">
@@ -401,7 +417,7 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
       <div className="pb-20">
         {currentView === 'goals' && renderGoalsFlow()}
         {currentView === 'history' && (

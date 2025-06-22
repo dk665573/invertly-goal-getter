@@ -1,14 +1,17 @@
+
 import React, { useState, useEffect } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { Habit, HabitCompletion } from './habit-tracker/types';
 import { useHabitCompletion } from './habit-tracker/useHabitCompletion';
 import { useHabitOperations } from './habit-tracker/useHabitOperations';
+import { useNotifications } from '@/hooks/useNotifications';
 import HabitCard from './habit-tracker/HabitCard';
 
 const HabitTracker = () => {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [completions, setCompletions] = useState<HabitCompletion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { scheduleHabitNotification, permission } = useNotifications();
 
   const loadHabits = async () => {
     try {
@@ -24,6 +27,22 @@ const HabitTracker = () => {
       }
 
       setHabits(data || []);
+      
+      // Schedule notifications for all habits if permission is granted
+      if (permission === 'granted' && data) {
+        data.forEach(habit => {
+          if (habit.notification_time) {
+            // Convert 24-hour format back to 12-hour format for the notification service
+            const time24 = habit.notification_time.slice(0, 5); // "HH:MM"
+            const [hours, minutes] = time24.split(':').map(Number);
+            let hour12 = hours % 12 || 12;
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            const time12 = `${hour12}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+            
+            scheduleHabitNotification(habit.title, time12);
+          }
+        });
+      }
     } catch (error) {
       console.error('Error loading habits:', error);
     } finally {
@@ -52,7 +71,7 @@ const HabitTracker = () => {
   useEffect(() => {
     loadHabits();
     loadCompletions();
-  }, []);
+  }, [permission]);
 
   const {
     completingHabit,
@@ -80,7 +99,7 @@ const HabitTracker = () => {
           <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-200 rounded-2xl flex items-center justify-center mx-auto">
             <div className="text-xl">🎯</div>
           </div>
-          <p className="text-slate-600 text-lg font-medium">
+          <p className="text-slate-600 dark:text-slate-400 text-lg font-medium">
             Create some goals first to generate personalized habits
           </p>
         </div>
