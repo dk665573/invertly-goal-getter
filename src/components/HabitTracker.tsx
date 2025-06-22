@@ -108,21 +108,19 @@ const HabitTracker = () => {
       const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
       const thirtyDaysAgoISO = thirtyDaysAgo.toISOString();
 
-      // Split the query to avoid complex type inference
-      const query = supabase
+      // Use direct query execution to avoid type inference issues
+      const { data, error } = await supabase
         .from('habit_completions')
-        .select('*')
+        .select('id, habit_id, completed_at')
         .eq('user_id', session.user.id)
         .gte('completed_at', thirtyDaysAgoISO);
-
-      const { data, error } = await query;
 
       if (error) {
         console.error('Error loading completions:', error);
         return;
       }
 
-      setCompletions(data as HabitCompletion[] || []);
+      setCompletions(data || []);
     } catch (error) {
       console.error('Error loading completions:', error);
     }
