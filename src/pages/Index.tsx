@@ -270,16 +270,14 @@ const Index = () => {
 
   const handlePaywallClose = () => {
     setShowPaywall(false);
-    // In test mode, allow bypassing paywall
-    if (testMode) {
-      return true;
-    }
+    // Navigate to habit tracker when "Start Free Trial" is clicked
+    setCurrentView('habits');
     return true;
   };
 
   const handleUpgrade = () => {
     console.log('Upgrade clicked');
-    setShowPaywall(false);
+    setCurrentView('habits');
   };
 
   const resetFlow = () => {
@@ -388,14 +386,12 @@ const Index = () => {
       <div className="pb-20">
         {currentView === 'goals' && renderGoalsFlow()}
         {currentView === 'history' && (
-          <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
-            <GoalHistory 
-              history={goalHistory}
-              onBack={() => setCurrentView('goals')}
-              onAddAnother={resetFlow}
-              onSelectGoal={handleSelectGoal}
-            />
-          </div>
+          <GoalHistory 
+            history={goalHistory}
+            onBack={() => setCurrentView('goals')}
+            onAddAnother={resetFlow}
+            onSelectGoal={handleSelectGoal}
+          />
         )}
         {currentView === 'habits' && (
           <div className="max-w-4xl mx-auto px-4 py-6 pb-24">

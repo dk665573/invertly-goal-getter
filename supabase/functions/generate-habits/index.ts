@@ -39,26 +39,29 @@ serve(async (req) => {
     const prompt = `Based on this success action: "${successItem}"
 
 Generate exactly 1-2 VERY specific, actionable daily habits that would help implement this success action. Each habit should be:
-- Extremely specific and measurable (include numbers, times, amounts when possible)
+- Extremely specific and measurable (include numbers, amounts when possible)
 - Actionable (something concrete you can do)
 - Small enough to do consistently
-- VERY concise (under 50 characters for title)
+- VERY concise (under 40 characters for title)
 - Include suggested frequency (daily, weekly, monthly, quarterly)
+- MUST NOT include specific times or dates (like "at 7 AM", "every Sunday 2 PM") as these will be set separately
 
 Examples of GOOD habits:
-- "Read 10 pages at 7 AM daily"
-- "Write 300 words before bed"
-- "Do 20 push-ups after waking"
-- "Review budget every Sunday 2 PM"
+- "Read 10 pages daily"
+- "Write 300 words"
+- "Do 20 push-ups"
+- "Review budget weekly"
+- "Save $50 monthly"
 
-Examples of BAD habits (too vague):
+Examples of BAD habits (too vague or include times):
 - "Read more"
-- "Exercise regularly"
+- "Exercise at 6 AM daily"
+- "Review portfolio every Sunday 2 PM"
 
 Respond with ONLY a JSON array, no markdown or explanation:
 [
   {
-    "title": "Brief specific habit (under 50 chars)",
+    "title": "Brief specific habit (under 40 chars)",
     "description": "Detailed description with exact actions",
     "frequency": "daily|weekly|monthly|quarterly"
   }
@@ -75,7 +78,7 @@ Respond with ONLY a JSON array, no markdown or explanation:
         messages: [
           {
             role: 'system',
-            content: 'You are a habit formation expert. Always respond with valid JSON only, no markdown formatting. Focus on creating 1-2 very specific, concise habits per success item.'
+            content: 'You are a habit formation expert. Always respond with valid JSON only, no markdown formatting. Focus on creating 1-2 very specific, concise habits per success item. Never include specific times or dates in habit titles.'
           },
           {
             role: 'user',
@@ -117,8 +120,8 @@ Respond with ONLY a JSON array, no markdown or explanation:
       // Fallback habits if parsing fails
       habits = [
         {
-          title: "Daily progress review (5 min)",
-          description: `Review progress on: ${successItem.substring(0, 100)} - spend 5 minutes every evening at 8 PM`,
+          title: "Daily progress review",
+          description: `Review progress on: ${successItem.substring(0, 100)} - spend 5 minutes daily`,
           frequency: "daily"
         }
       ]
