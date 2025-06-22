@@ -13,7 +13,7 @@ import AuthModal from '@/components/AuthModal';
 import PaywallModal from '@/components/PaywallModal';
 import { Plus, Target, CheckCircle2, Beaker, AlertTriangle } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
-import { User, AuthChangeEvent } from '@supabase/supabase-js';
+import { User } from '@supabase/supabase-js';
 
 export interface GoalSession {
   id?: string;
@@ -89,7 +89,7 @@ const Index = () => {
       console.log('Auth state change:', event, session?.user?.id);
       setUser(session?.user ?? null);
       
-      if (event === AuthChangeEvent.SIGNED_UP && session?.user) {
+      if (event === 'SIGNED_UP' && session?.user) {
         console.log('New user signed up');
         setIsNewUser(true);
         setCurrentView('goals');
@@ -98,7 +98,7 @@ const Index = () => {
         }, 1000);
       }
       
-      if (event === AuthChangeEvent.SIGNED_IN && session?.user) {
+      if (event === 'SIGNED_IN' && session?.user) {
         console.log('User signed in, loading data');
         setShowAuthModal(false);
         setCurrentView('goals');
@@ -131,7 +131,7 @@ const Index = () => {
         }
       }
 
-      if (event === AuthChangeEvent.SIGNED_OUT) {
+      if (event === 'SIGNED_OUT') {
         console.log('User signed out, clearing data');
         setGoalHistory([]);
         setHabitCount(0);
