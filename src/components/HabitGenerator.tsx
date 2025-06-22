@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -124,7 +123,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     if (successes.length > 0) {
       generateHabitsFromSuccesses();
     } else {
-      // If no successes, start with empty state and show custom form
       setHabits([]);
     }
   }, [successes]);
@@ -231,7 +229,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         return;
       }
 
-      // Check authentication first
+      // Check authentication with proper session handling
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
@@ -252,9 +250,10 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           return;
         }
         
-        // Wait a moment for potential authentication
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        // Wait for potential authentication
+        await new Promise(resolve => setTimeout(resolve, 2000));
         
+        // Re-check session after auth attempt
         const { data: { session: newSession } } = await supabase.auth.getSession();
         if (!newSession?.user) {
           console.error('Still no authenticated user after onSaveAttempt');
@@ -268,12 +267,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         }
       }
 
-      // Get fresh session for database operations
-      const currentSession = await supabase.auth.getSession();
-      const user = currentSession.data.session?.user;
+      // Get the current user
+      const currentUser = session?.user || (await supabase.auth.getSession()).data.session?.user;
       
-      if (!user) {
-        console.error('No user session available for saving habits');
+      if (!currentUser) {
+        console.error('No user available for saving habits');
         toast({
           title: "Authentication error",
           description: "Unable to verify user session.",
@@ -284,7 +282,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       }
 
       const habitsToInsert = selectedHabits.map(habit => ({
-        user_id: user.id,
+        user_id: currentUser.id,
         title: habit.title,
         description: habit.title,
         frequency: habit.frequency,
@@ -305,10 +303,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         console.error('Database error saving habits:', error);
         toast({
           title: "Save failed",
-          description: error.message,
+          description: `Database error: ${error.message}`,
           variant: "destructive",
         });
-        throw error;
+        setIsSaving(false);
+        return;
       }
 
       console.log('Habits saved successfully:', data);
@@ -381,7 +380,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                   Your Personalized Habits
                 </CardTitle>
                 <p className="text-gray-600 dark:text-gray-400 mt-1">
-                  Select habits to track daily, or add your own custom habits
+                  Select habits to track daily and add custom habits
                 </p>
               </div>
             </div>
@@ -499,7 +498,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         </Card>
       )}
 
-      {/* Show add custom habit button if no habits yet */}
       {habits.length === 0 && !showCustomForm && (
         <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
           <CardContent className="p-12 text-center">
