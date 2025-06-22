@@ -256,17 +256,17 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 <Checkbox
                   checked={habit.selected}
                   onCheckedChange={(checked) => updateHabit(index, 'selected', checked)}
-                  className="mt-1"
+                  className="mt-1 flex-shrink-0"
                 />
                 
-                <div className="flex-1 space-y-3">
+                <div className="flex-1 space-y-3 min-w-0">
                   <div>
-                    <h4 className="font-medium text-gray-800 text-sm">{habit.title}</h4>
-                    <p className="text-xs text-gray-600 mt-1 line-clamp-2">{habit.description}</p>
+                    <h4 className="font-medium text-gray-800 text-sm break-words">{habit.title}</h4>
+                    <p className="text-xs text-gray-600 mt-1 break-words whitespace-pre-wrap">{habit.description}</p>
                   </div>
 
                   {habit.selected && (
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div>
                         <Label className="text-xs text-gray-600 mb-1 block">Frequency</Label>
                         <Select value={habit.frequency} onValueChange={(value) => updateHabit(index, 'frequency', value)}>
@@ -289,12 +289,14 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                             <Button
                               variant="outline"
                               className={cn(
-                                "h-8 text-xs bg-white/80 justify-start text-left font-normal",
+                                "h-8 text-xs bg-white/80 justify-start text-left font-normal w-full",
                                 !habit.startDate && "text-muted-foreground"
                               )}
                             >
-                              <CalendarIcon className="mr-1 h-3 w-3" />
-                              {habit.startDate ? format(habit.startDate, "MMM d") : "Pick date"}
+                              <CalendarIcon className="mr-1 h-3 w-3 flex-shrink-0" />
+                              <span className="truncate">
+                                {habit.startDate ? format(habit.startDate, "MMM d") : "Pick date"}
+                              </span>
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0">

@@ -38,22 +38,33 @@ serve(async (req) => {
 
     const prompt = `Based on this success action: "${successItem}"
 
-Generate 2-3 specific, actionable daily habits that would help implement this success action. Each habit should be:
-- Very specific and measurable
-- Actionable (something you can do daily)
-- Time-bound when possible
+Generate exactly 1-2 VERY specific, actionable daily habits that would help implement this success action. Each habit should be:
+- Extremely specific and measurable (include numbers, times, amounts when possible)
+- Actionable (something concrete you can do)
+- Small enough to do consistently
 - Include suggested frequency (daily, weekly, monthly, quarterly)
+
+Examples of GOOD habits:
+- "Read 10 pages of industry books every morning at 7 AM"
+- "Write 300 words in journal every evening before bed"
+- "Do 20 push-ups immediately after waking up"
+- "Review and update budget spreadsheet every Sunday at 2 PM"
+
+Examples of BAD habits (too vague):
+- "Read more"
+- "Exercise regularly"
+- "Be more organized"
 
 Format your response as a JSON array with this structure:
 [
   {
-    "title": "Brief habit title (under 50 characters)",
-    "description": "Detailed description of the habit",
+    "title": "Brief but specific habit title (under 60 characters)",
+    "description": "Detailed, specific description with exact actions, times, or amounts",
     "frequency": "daily|weekly|monthly|quarterly"
   }
 ]
 
-Make sure the habits are concrete actions that directly support achieving the success action.`
+Make the habits EXTREMELY specific and actionable.`
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -66,7 +77,7 @@ Make sure the habits are concrete actions that directly support achieving the su
         messages: [
           {
             role: 'system',
-            content: 'You are a habit formation expert. Generate specific, actionable habits that help people achieve their success actions. Always respond with valid JSON only.'
+            content: 'You are a habit formation expert who creates extremely specific, measurable habits. Always respond with valid JSON only. Focus on creating 1-2 very specific habits per success item.'
           },
           {
             role: 'user',
@@ -74,7 +85,7 @@ Make sure the habits are concrete actions that directly support achieving the su
           }
         ],
         temperature: 0.7,
-        max_tokens: 800,
+        max_tokens: 500,
       }),
     })
 
@@ -98,15 +109,15 @@ Make sure the habits are concrete actions that directly support achieving the su
       habits = [
         {
           title: "Daily progress review",
-          description: `Review progress on: ${successItem}`,
+          description: `Review progress on: ${successItem} - spend 5 minutes every evening at 8 PM writing down what you accomplished today`,
           frequency: "daily"
-        },
-        {
-          title: "Weekly planning session", 
-          description: `Plan specific actions for: ${successItem}`,
-          frequency: "weekly"
         }
       ]
+    }
+
+    // Ensure we only return 1-2 habits maximum
+    if (Array.isArray(habits) && habits.length > 2) {
+      habits = habits.slice(0, 2)
     }
 
     return new Response(

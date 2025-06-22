@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -243,7 +244,7 @@ const HabitTracker = () => {
                   
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-medium text-gray-800">{habit.title}</h4>
+                      <h4 className="font-medium text-gray-800 break-words">{habit.title}</h4>
                       <div className="flex items-center gap-2">
                         <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full">
                           🔥 {getStreakCount(habit.id)} day streak
@@ -260,7 +261,7 @@ const HabitTracker = () => {
                     </div>
                     
                     {habit.description && (
-                      <p className="text-sm text-gray-600">{habit.description}</p>
+                      <p className="text-sm text-gray-600 break-words whitespace-pre-wrap">{habit.description}</p>
                     )}
                     
                     <div className="flex items-center gap-4 text-xs text-gray-500">
