@@ -116,6 +116,14 @@ const HabitTracker = () => {
 
   const createNextHabit = async (habit: Habit) => {
     try {
+      // Get current user session
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError || !session?.user) {
+        console.error('No authenticated user found');
+        return;
+      }
+
       // Calculate next due date using the database function
       const { data: nextDueDateResult, error: dueDateError } = await supabase
         .rpc('calculate_next_due_date', {
@@ -137,7 +145,8 @@ const HabitTracker = () => {
         next_due_date: nextDueDateResult,
         generation_count: (habit.generation_count || 1) + 1,
         parent_habit_id: habit.parent_habit_id || habit.id,
-        is_active: true
+        is_active: true,
+        user_id: session.user.id
       };
 
       const { data, error } = await supabase
