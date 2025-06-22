@@ -88,7 +88,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     try {
       for (const success of successes.filter(s => s.trim() !== '')) {
         if (testMode) {
-          // Test mode: Generate simple habits
           const testHabits = [
             {
               title: `Daily: ${success.substring(0, 30)}${success.length > 30 ? '...' : ''}`,
@@ -109,8 +108,9 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           ];
           allHabits.push(...testHabits);
         } else {
-          // Call OpenAI to generate specific habits
           try {
+            console.log('Generating habits for success:', success);
+            
             const response = await fetch('https://phfbcfrkdfjkaeneebya.supabase.co/functions/v1/generate-habits', {
               method: 'POST',
               headers: {
@@ -119,8 +119,13 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               body: JSON.stringify({ successItem: success }),
             });
 
+            console.log('Habits response status:', response.status);
+            console.log('Habits response ok:', response.ok);
+
             if (response.ok) {
               const data = await response.json();
+              console.log('Generated habits data:', data);
+              
               const generatedHabits = data.habits?.map((habit: any) => ({
                 title: habit.title,
                 description: habit.description,
@@ -132,6 +137,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               
               allHabits.push(...generatedHabits);
             } else {
+              const errorText = await response.text();
+              console.error('Habits API error:', errorText);
               // Fallback habit if API fails
               allHabits.push({
                 title: success.length > 40 ? `${success.substring(0, 40)}...` : success,
@@ -181,14 +188,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     
     try {
       if (testMode) {
-        // In test mode, try to save directly without authentication checks
         console.log('Test mode: Attempting to save habits to database', selectedHabits);
         
-        // Get current session to use user ID if available
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
         
         if (session?.user) {
-          // User is authenticated, save normally
           const habitsToInsert = selectedHabits.map(habit => ({
             user_id: session.user.id,
             title: habit.title,
@@ -217,7 +221,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         return;
       }
 
-      // Check if save attempt is allowed (for auth/paywall)
       if (onSaveAttempt && !onSaveAttempt()) {
         setIsSaving(false);
         return;

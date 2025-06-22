@@ -15,7 +15,7 @@ serve(async (req) => {
   try {
     const { successItem } = await req.json()
 
-    if (!successItem) {
+    if (!successItem || !successItem.trim()) {
       return new Response(
         JSON.stringify({ error: 'Success item is required' }),
         { 
@@ -90,10 +90,19 @@ Make the habits EXTREMELY specific and actionable.`
     })
 
     if (!response.ok) {
+      console.error('OpenAI API error:', response.status, response.statusText)
+      const errorText = await response.text()
+      console.error('OpenAI error response:', errorText)
       throw new Error(`OpenAI API error: ${response.statusText}`)
     }
 
     const data = await response.json()
+    console.log('OpenAI response:', data)
+    
+    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      throw new Error('Invalid response from OpenAI')
+    }
+    
     const content = data.choices[0]?.message?.content?.trim()
 
     if (!content) {
@@ -105,6 +114,7 @@ Make the habits EXTREMELY specific and actionable.`
       habits = JSON.parse(content)
     } catch (parseError) {
       console.error('Failed to parse OpenAI response:', content)
+      console.error('Parse error:', parseError)
       // Fallback habits if parsing fails
       habits = [
         {
@@ -119,6 +129,13 @@ Make the habits EXTREMELY specific and actionable.`
     if (Array.isArray(habits) && habits.length > 2) {
       habits = habits.slice(0, 2)
     }
+
+    // Ensure habits is an array
+    if (!Array.isArray(habits)) {
+      habits = [habits]
+    }
+
+    console.log('Generated habits:', habits)
 
     return new Response(
       JSON.stringify({ habits }),

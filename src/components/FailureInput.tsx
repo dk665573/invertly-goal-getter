@@ -40,6 +40,8 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
     }
 
     try {
+      console.log('Generating failures for goal:', goal);
+      
       const response = await fetch('https://phfbcfrkdfjkaeneebya.supabase.co/functions/v1/generate-failures', {
         method: 'POST',
         headers: {
@@ -48,16 +50,34 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
         body: JSON.stringify({ goal }),
       });
 
+      console.log('Response status:', response.status);
+      console.log('Response ok:', response.ok);
+
       if (!response.ok) {
-        throw new Error('Failed to generate failures');
+        const errorText = await response.text();
+        console.error('API error response:', errorText);
+        throw new Error(`Failed to generate failures: ${response.status}`);
       }
 
       const data = await response.json();
+      console.log('Generated failures data:', data);
+      
       if (data.failures && Array.isArray(data.failures)) {
         setFailures(data.failures);
+      } else {
+        console.error('Invalid response format:', data);
+        throw new Error('Invalid response format from API');
       }
     } catch (error) {
       console.error('Error generating failures:', error);
+      // Fallback to some default failures
+      setFailures([
+        "Lack of consistent daily routine and planning",
+        "Getting distracted by competing priorities",
+        "Not having clear milestones and progress tracking",
+        "Procrastinating on difficult or uncomfortable tasks",
+        "Insufficient preparation and skill development"
+      ]);
     } finally {
       setIsGenerating(false);
     }

@@ -47,6 +47,9 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
     }
 
     try {
+      console.log('Generating successes for goal:', goal);
+      console.log('Using failures:', failures);
+      
       const response = await fetch('https://phfbcfrkdfjkaeneebya.supabase.co/functions/v1/generate-successes', {
         method: 'POST',
         headers: {
@@ -58,16 +61,34 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
         }),
       });
 
+      console.log('Response status:', response.status);
+      console.log('Response ok:', response.ok);
+
       if (!response.ok) {
-        throw new Error('Failed to generate successes');
+        const errorText = await response.text();
+        console.error('API error response:', errorText);
+        throw new Error(`Failed to generate successes: ${response.status}`);
       }
 
       const data = await response.json();
+      console.log('Generated successes data:', data);
+      
       if (data.successes && Array.isArray(data.successes)) {
         setSuccesses(data.successes);
+      } else {
+        console.error('Invalid response format:', data);
+        throw new Error('Invalid response format from API');
       }
     } catch (error) {
       console.error('Error generating successes:', error);
+      // Fallback to some default successes
+      setSuccesses([
+        "Create and maintain a structured daily routine with specific time blocks",
+        "Eliminate distractions by using focus tools and dedicated workspaces",
+        "Set up regular accountability check-ins and progress tracking systems",
+        "Break down large goals into smaller, actionable daily tasks",
+        "Invest in continuous learning and skill development in the target area"
+      ]);
     } finally {
       setIsGenerating(false);
     }

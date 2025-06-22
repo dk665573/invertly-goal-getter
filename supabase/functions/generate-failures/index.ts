@@ -14,6 +14,27 @@ serve(async (req) => {
   try {
     const { goal } = await req.json()
 
+    if (!goal || !goal.trim()) {
+      return new Response(
+        JSON.stringify({ error: 'Goal is required' }),
+        { 
+          status: 400, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      )
+    }
+
+    const openAIApiKey = Deno.env.get('OPENAI_API_KEY')
+    if (!openAIApiKey) {
+      return new Response(
+        JSON.stringify({ error: 'OpenAI API key not configured' }),
+        { 
+          status: 500, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      )
+    }
+
     const prompt = `Given the goal: "${goal}", generate exactly 5 specific, realistic ways someone could fail at achieving this goal. 
 
 Each failure should be:
@@ -38,7 +59,7 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+        'Authorization': `Bearer ${openAIApiKey}`,
       },
       body: JSON.stringify({
         model: 'gpt-4o-mini',
@@ -55,11 +76,17 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
 
     if (!response.ok) {
       console.error('OpenAI API error:', response.status, response.statusText)
-      throw new Error('OpenAI API request failed')
+      const errorText = await response.text()
+      console.error('OpenAI error response:', errorText)
+      throw new Error(`OpenAI API request failed: ${response.status}`)
     }
 
     const data = await response.json()
     console.log('OpenAI response:', data)
+    
+    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      throw new Error('Invalid response from OpenAI')
+    }
     
     const generatedFailures = data.choices[0].message.content
       .split('\n')

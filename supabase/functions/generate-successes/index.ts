@@ -14,8 +14,31 @@ serve(async (req) => {
   try {
     const { goal, failures } = await req.json()
 
+    if (!goal) {
+      return new Response(
+        JSON.stringify({ error: 'Goal is required' }),
+        { 
+          status: 400, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      )
+    }
+
+    const openAIApiKey = Deno.env.get('OPENAI_API_KEY')
+    if (!openAIApiKey) {
+      return new Response(
+        JSON.stringify({ error: 'OpenAI API key not configured' }),
+        { 
+          status: 500, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      )
+    }
+
+    const failuresList = Array.isArray(failures) ? failures.filter(f => f && f.trim()) : []
+    
     const prompt = `Given the goal: "${goal}" and these specific failure scenarios:
-${failures.map((failure: string, index: number) => `${index + 1}. ${failure}`).join('\n')}
+${failuresList.map((failure, index) => `${index + 1}. ${failure}`).join('\n')}
 
 For each failure scenario, generate a specific, actionable success strategy that directly addresses and overcomes that particular failure. Each success action should be:
 - Concrete and implementable
@@ -38,7 +61,7 @@ Return exactly 5 success actions, one per line, without numbering or bullet poin
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+        'Authorization': `Bearer ${openAIApiKey}`,
       },
       body: JSON.stringify({
         model: 'gpt-4o-mini',
@@ -55,11 +78,17 @@ Return exactly 5 success actions, one per line, without numbering or bullet poin
 
     if (!response.ok) {
       console.error('OpenAI API error:', response.status, response.statusText)
-      throw new Error('OpenAI API request failed')
+      const errorText = await response.text()
+      console.error('OpenAI error response:', errorText)
+      throw new Error(`OpenAI API request failed: ${response.status}`)
     }
 
     const data = await response.json()
     console.log('OpenAI response:', data)
+    
+    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      throw new Error('Invalid response from OpenAI')
+    }
     
     const generatedSuccesses = data.choices[0].message.content
       .split('\n')
