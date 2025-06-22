@@ -160,9 +160,9 @@ const HabitTracker = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="flex items-center justify-center min-h-[50vh]">
         <div className="relative">
-          <div className="w-8 h-8 border-2 border-violet-200 rounded-full animate-spin border-t-violet-500"></div>
+          <div className="w-6 h-6 border-2 border-violet-200 rounded-full animate-spin border-t-violet-500"></div>
         </div>
       </div>
     );
@@ -170,12 +170,12 @@ const HabitTracker = () => {
 
   if (habits.length === 0 && !showAddForm) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh] px-4">
-        <div className="text-center space-y-4 max-w-md w-full">
-          <div className="w-12 h-12 bg-gradient-to-br from-violet-100 to-purple-200 dark:from-violet-900/30 dark:to-purple-900/30 rounded-2xl flex items-center justify-center mx-auto">
-            <Target className="text-xl text-violet-600 dark:text-violet-400" />
+      <div className="flex items-center justify-center min-h-[50vh] px-4">
+        <div className="text-center space-y-3 max-w-md w-full">
+          <div className="w-10 h-10 bg-gradient-to-br from-violet-100 to-purple-200 dark:from-violet-900/30 dark:to-purple-900/30 rounded-xl flex items-center justify-center mx-auto">
+            <Target className="w-5 h-5 text-violet-600 dark:text-violet-400" />
           </div>
-          <p className="text-slate-600 dark:text-slate-300 text-lg font-medium">
+          <p className="text-slate-600 dark:text-slate-300 text-base font-medium">
             No habits yet
           </p>
           <p className="text-slate-500 dark:text-slate-400 text-sm">
@@ -183,7 +183,7 @@ const HabitTracker = () => {
           </p>
           <Button
             onClick={() => setShowAddForm(true)}
-            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl px-6 py-3"
+            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-4 py-2 text-sm"
           >
             <Plus className="w-4 h-4 mr-2" />
             Add Custom Habit
@@ -194,22 +194,22 @@ const HabitTracker = () => {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-4 max-w-4xl mx-auto">
       <div className="flex items-center justify-between px-4 sm:px-0">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">
             Your Habits
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
             Track your daily progress
           </p>
         </div>
         {!showAddForm && (
           <Button
             onClick={() => setShowAddForm(true)}
-            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl px-3 sm:px-4 py-2"
+            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-3 py-2 text-sm"
           >
-            <Plus className="w-4 h-4 mr-1 sm:mr-2" />
+            <Plus className="w-4 h-4 mr-1" />
             <span className="hidden sm:inline">Add Habit</span>
             <span className="sm:hidden">Add</span>
           </Button>
@@ -225,7 +225,7 @@ const HabitTracker = () => {
         </div>
       )}
 
-      <div className="space-y-3 px-4 sm:px-0">
+      <div className="space-y-2 px-4 sm:px-0">
         {habits.map((habit, index) => (
           <div 
             key={habit.id}

@@ -96,40 +96,40 @@ const HabitCard = ({
 
   if (isEditing) {
     return (
-      <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-2xl shadow-lg hover:shadow-xl transition-all">
-        <CardContent className="p-6 space-y-4">
+      <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl shadow-md">
+        <CardContent className="p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-800">Edit Habit</h3>
+            <h3 className="text-base font-semibold text-gray-800">Edit Habit</h3>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCancel}
-              className="text-gray-500 hover:text-gray-700"
+              className="text-gray-500 hover:text-gray-700 h-6 w-6 p-0"
             >
               <X className="w-4 h-4" />
             </Button>
           </div>
           
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Habit Title</label>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Habit Title</label>
               <input
                 type="text"
                 value={editingHabit.title}
                 onChange={(e) => setEditingHabit(prev => ({ ...prev, title: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm"
                 placeholder="Enter habit title"
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">Frequency</label>
+                <label className="text-sm font-medium text-gray-700 mb-1 block">Frequency</label>
                 <Select 
                   value={editingHabit.frequency} 
                   onValueChange={(value) => setEditingHabit(prev => ({ ...prev, frequency: value as any }))}
                 >
-                  <SelectTrigger className="h-10 bg-white border-gray-300 rounded-xl">
+                  <SelectTrigger className="h-9 bg-white border-gray-300 rounded-lg text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -142,17 +142,17 @@ const HabitCard = ({
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">Start Date</label>
+                <label className="text-sm font-medium text-gray-700 mb-1 block">Start Date</label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
                       className={cn(
-                        "h-10 bg-white border-gray-300 rounded-xl justify-start text-left font-normal w-full",
+                        "h-9 bg-white border-gray-300 rounded-lg justify-start text-left font-normal w-full text-sm",
                         !editingHabit.startDate && "text-muted-foreground"
                       )}
                     >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      <CalendarIcon className="mr-2 h-3 w-3" />
                       {editingHabit.startDate ? format(editingHabit.startDate, "MMM d, yyyy") : "Pick date"}
                     </Button>
                   </PopoverTrigger>
@@ -168,7 +168,7 @@ const HabitCard = ({
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">Time</label>
+                <label className="text-sm font-medium text-gray-700 mb-1 block">Time</label>
                 <Select 
                   value={convertTo12Hour(editingHabit.notificationTime)} 
                   onValueChange={(value) => {
@@ -180,8 +180,8 @@ const HabitCard = ({
                     setEditingHabit(prev => ({ ...prev, notificationTime: time24 }));
                   }}
                 >
-                  <SelectTrigger className="h-10 bg-white border-gray-300 rounded-xl">
-                    <Clock className="mr-2 h-4 w-4" />
+                  <SelectTrigger className="h-9 bg-white border-gray-300 rounded-lg text-sm">
+                    <Clock className="mr-2 h-3 w-3" />
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="max-h-48">
@@ -194,11 +194,11 @@ const HabitCard = ({
             </div>
           </div>
 
-          <div className="flex gap-3 pt-2">
-            <Button onClick={handleSave} className="flex-1 bg-violet-600 hover:bg-violet-700 text-white rounded-xl">
+          <div className="flex gap-2 pt-1">
+            <Button onClick={handleSave} className="flex-1 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-sm py-2">
               Save Changes
             </Button>
-            <Button variant="outline" onClick={handleCancel} className="flex-1 border-gray-300 rounded-xl">
+            <Button variant="outline" onClick={handleCancel} className="flex-1 border-gray-300 rounded-lg text-sm py-2">
               Cancel
             </Button>
           </div>
@@ -209,52 +209,52 @@ const HabitCard = ({
 
   return (
     <Card className={cn(
-      "bg-white/90 backdrop-blur-sm border rounded-2xl shadow-lg hover:shadow-xl transition-all",
+      "bg-white/90 backdrop-blur-sm border rounded-xl shadow-md hover:shadow-lg transition-all",
       isCompleted ? "border-green-200 bg-green-50/50" : "border-gray-200"
     )}>
-      <CardContent className="p-6">
-        <div className="flex items-center gap-4">
+      <CardContent className="p-4">
+        <div className="flex items-center gap-3">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onToggleCompletion(habit.id)}
             disabled={isCompleting}
             className={cn(
-              "w-8 h-8 p-0 rounded-full transition-all",
+              "w-7 h-7 p-0 rounded-full transition-all flex-shrink-0",
               isCompleted 
                 ? "text-green-600 hover:text-green-700 hover:bg-green-100" 
                 : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
             )}
           >
             {isCompleting ? (
-              <div className="w-5 h-5 border-2 border-gray-300 rounded-full animate-spin border-t-violet-500" />
+              <div className="w-4 h-4 border-2 border-gray-300 rounded-full animate-spin border-t-violet-500" />
             ) : isCompleted ? (
-              <CheckCircle2 className="w-5 h-5" />
+              <CheckCircle2 className="w-4 h-4" />
             ) : (
-              <Circle className="w-5 h-5" />
+              <Circle className="w-4 h-4" />
             )}
           </Button>
 
           <div className="flex-1 min-w-0">
             <h3 className={cn(
-              "font-semibold text-gray-800 leading-relaxed break-words",
+              "font-medium text-gray-800 leading-relaxed break-words text-sm",
               isCompleted && "line-through text-gray-500"
             )}>
               {habit.title}
             </h3>
           </div>
 
-          <div className="flex items-center gap-3 flex-shrink-0">
+          <div className="flex items-center gap-2 flex-shrink-0">
             {streakCount > 0 && (
-              <div className="flex items-center gap-1 bg-orange-100 px-3 py-1 rounded-full">
-                <Flame className="w-4 h-4 text-orange-500" />
-                <span className="text-sm font-semibold text-orange-700">{streakCount}</span>
+              <div className="flex items-center gap-1 bg-orange-100 px-2 py-1 rounded-full">
+                <Flame className="w-3 h-3 text-orange-500" />
+                <span className="text-xs font-medium text-orange-700">{streakCount}</span>
               </div>
             )}
             
             <Badge 
               variant="secondary" 
-              className="bg-violet-100 text-violet-700 border-violet-200 capitalize px-3 py-1 rounded-full text-xs font-medium"
+              className="bg-violet-100 text-violet-700 border-violet-200 capitalize px-2 py-0.5 rounded-full text-xs font-medium"
             >
               {habit.frequency}
             </Badge>
@@ -264,18 +264,18 @@ const HabitCard = ({
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsEditing(true)}
-                className="w-8 h-8 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full"
+                className="w-6 h-6 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full"
               >
-                <Settings className="w-4 h-4" />
+                <Settings className="w-3 h-3" />
               </Button>
               
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => onDeleteHabit(habit.id)}
-                className="w-8 h-8 p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full"
+                className="w-6 h-6 p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-3 h-3" />
               </Button>
             </div>
           </div>
