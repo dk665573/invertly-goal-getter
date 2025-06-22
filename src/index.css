@@ -93,13 +93,14 @@
     color: hsl(210 40% 98%);
   }
 
-  /* Force text colors for all elements */
-  h1, h2, h3, h4, h5, h6, p, span, div, li, label {
+  /* Force text colors for all elements - Light Mode */
+  h1, h2, h3, h4, h5, h6, p, span, div, li, label, button {
     color: rgb(17 24 39) !important; /* gray-900 for light mode */
   }
 
+  /* Force text colors for all elements - Dark Mode */
   .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6, 
-  .dark p, .dark span, .dark div, .dark li, .dark label {
+  .dark p, .dark span, .dark div, .dark li, .dark label, .dark button {
     color: rgb(243 244 246) !important; /* gray-100 for dark mode */
   }
 
@@ -110,29 +111,58 @@
   .text-violet-600, .text-violet-500, .text-violet-800, .text-violet-900,
   .text-indigo-600, .text-indigo-500, .text-indigo-800, .text-indigo-900,
   .text-emerald-600, .text-emerald-500, .text-emerald-800, .text-emerald-900,
-  .text-purple-600, .text-purple-500, .text-purple-800, .text-purple-900 {
+  .text-purple-600, .text-purple-500, .text-purple-800, .text-purple-900,
+  .text-amber-600, .text-amber-500, .text-amber-700, .text-amber-800, .text-amber-900 {
     color: inherit !important;
   }
 
-  /* Info box specific fixes */
-  .bg-blue-50 p, .bg-blue-50 h3, .bg-blue-50 span, .bg-blue-50 div {
+  /* Ways to fail/succeed sections - Light Mode */
+  .bg-amber-50 *, .bg-amber-50\/80 * {
+    color: rgb(146 64 14) !important; /* amber-800 */
+  }
+
+  .bg-green-50 *, .bg-green-50\/80 * {
+    color: rgb(22 101 52) !important; /* green-800 */
+  }
+
+  /* Ways to fail/succeed sections - Dark Mode */
+  .dark .bg-amber-50 *, .dark .bg-amber-50\/80 *,
+  .dark .bg-amber-900\/20 *, .dark .bg-amber-900\/30 * {
+    color: rgb(252 211 77) !important; /* amber-300 */
+  }
+
+  .dark .bg-green-50 *, .dark .bg-green-50\/80 *,
+  .dark .bg-green-900\/20 *, .dark .bg-green-900\/30 * {
+    color: rgb(134 239 172) !important; /* green-300 */
+  }
+
+  /* Selected/Active states - Light Mode */
+  .bg-blue-50 *, .bg-blue-100 * {
     color: rgb(30 58 138) !important; /* blue-900 */
   }
 
-  .dark .bg-blue-900\/20 p, .dark .bg-blue-900\/20 h3, 
-  .dark .bg-blue-900\/20 span, .dark .bg-blue-900\/20 div {
+  .bg-violet-50 *, .bg-violet-100 * {
+    color: rgb(76 29 149) !important; /* violet-900 */
+  }
+
+  /* Selected/Active states - Dark Mode */
+  .dark .bg-blue-50 *, .dark .bg-blue-100 *,
+  .dark .bg-blue-900\/20 *, .dark .bg-blue-900\/30 * {
     color: rgb(219 234 254) !important; /* blue-100 */
   }
 
+  .dark .bg-violet-50 *, .dark .bg-violet-100 *,
+  .dark .bg-violet-900\/20 *, .dark .bg-violet-900\/30 * {
+    color: rgb(237 233 254) !important; /* violet-100 */
+  }
+
   /* Habit tracker specific fixes */
-  .bg-white\/90 p, .bg-white\/90 h1, .bg-white\/90 h2, .bg-white\/90 h3,
-  .bg-white\/90 span, .bg-white\/90 div, .bg-white\/90 label {
+  .bg-white\/90 *, .bg-white\/95 * {
     color: rgb(17 24 39) !important; /* gray-900 */
   }
 
-  .dark .bg-gray-800\/90 p, .dark .bg-gray-800\/90 h1, .dark .bg-gray-800\/90 h2, 
-  .dark .bg-gray-800\/90 h3, .dark .bg-gray-800\/90 span, 
-  .dark .bg-gray-800\/90 div, .dark .bg-gray-800\/90 label {
+  .dark .bg-white\/90 *, .dark .bg-white\/95 *,
+  .dark .bg-gray-800\/90 *, .dark .bg-gray-800\/95 * {
     color: rgb(243 244 246) !important; /* gray-100 */
   }
 
@@ -189,6 +219,28 @@
   .dark nav, .dark .bg-white\/95 {
     background: rgba(34, 41, 63, 0.95) !important;
     color: rgb(243 244 246) !important;
+  }
+
+  /* Checkbox and selection states */
+  .dark [data-state="checked"] {
+    background-color: rgb(79 70 229) !important; /* indigo-600 */
+    border-color: rgb(79 70 229) !important;
+  }
+
+  /* Icon visibility in dark mode */
+  .dark svg {
+    color: rgb(243 244 246) !important;
+  }
+
+  /* Ensure checkboxes are visible */
+  input[type="checkbox"] {
+    background-color: white !important;
+    border-color: rgb(209 213 219) !important;
+  }
+
+  .dark input[type="checkbox"] {
+    background-color: hsl(217.2 32.6% 17.5%) !important;
+    border-color: rgb(75 85 99) !important;
   }
 
   /* Gradient text overrides - these should remain gradients */
