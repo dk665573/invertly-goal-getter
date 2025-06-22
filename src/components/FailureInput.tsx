@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -94,19 +93,16 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
 
   return (
     <div className="space-y-8">
-      <div className="relative overflow-hidden bg-gradient-to-br from-red-50/80 via-pink-50/60 to-orange-50/40 rounded-2xl border border-red-100/50 p-6">
-        <div className="absolute inset-0 bg-gradient-to-r from-red-500/5 to-pink-500/5"></div>
-        <div className="relative">
-          <div className="flex items-start gap-4 mb-4">
-            <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
-              <div className="text-red-600 text-lg">⚠️</div>
-            </div>
-            <div>
-              <h3 className="font-semibold text-red-900 mb-2">Think backwards - what could go wrong?</h3>
-              <p className="text-sm text-red-800 leading-relaxed">
-                Let's identify potential obstacles that could prevent you from achieving: <span className="font-medium">{goal}</span>
-              </p>
-            </div>
+      <div className="relative overflow-hidden bg-red-50 rounded-2xl border border-red-100 p-6">
+        <div className="flex items-start gap-4 mb-4">
+          <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
+            <div className="text-red-600 text-lg">⚠️</div>
+          </div>
+          <div>
+            <h3 className="font-semibold text-red-900 mb-2">Think backwards - what could go wrong?</h3>
+            <p className="text-sm text-red-800 leading-relaxed">
+              Let's identify potential obstacles that could prevent you from achieving: <span className="font-medium">{goal}</span>
+            </p>
           </div>
         </div>
       </div>
@@ -155,7 +151,7 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
 
       <Button
         onClick={handleSubmit}
-        className="w-full bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white rounded-2xl py-6 h-auto shadow-lg shadow-red-500/25 transition-all group"
+        className="w-full bg-red-600 hover:bg-red-700 text-white rounded-2xl py-6 h-auto shadow-lg transition-all group"
       >
         Continue to Success Planning
         <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />

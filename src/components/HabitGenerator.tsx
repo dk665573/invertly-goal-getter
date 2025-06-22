@@ -4,11 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, Lightbulb, Calendar as CalendarIcon, Loader2 } from 'lucide-react';
+import { Clock, CalendarIcon, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
 
@@ -21,12 +20,10 @@ interface HabitGeneratorProps {
 
 interface GeneratedHabit {
   title: string;
-  description: string;
   selected: boolean;
   frequency: 'daily' | 'weekly' | 'monthly' | 'quarterly';
   notificationTime: string;
   startDate: Date;
-  successItemId?: string;
 }
 
 const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false }: HabitGeneratorProps) => {
@@ -34,7 +31,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Get current time rounded to next full hour in 12-hour format
   const getCurrentTimeRoundedUp = () => {
     const now = new Date();
     const nextHour = new Date(now);
@@ -91,7 +87,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           const testHabits = [
             {
               title: `Daily: ${success.substring(0, 30)}${success.length > 30 ? '...' : ''}`,
-              description: `Practice this daily: ${success}`,
               selected: true,
               frequency: 'daily' as const,
               notificationTime: getCurrentTimeRoundedUp(),
@@ -99,7 +94,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
             },
             {
               title: `Weekly review: ${success.substring(0, 25)}${success.length > 25 ? '...' : ''}`,
-              description: `Weekly review of progress on: ${success}`,
               selected: true,
               frequency: 'weekly' as const,
               notificationTime: getCurrentTimeRoundedUp(),
@@ -109,8 +103,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
           allHabits.push(...testHabits);
         } else {
           try {
-            console.log('Generating habits for success:', success);
-            
             const response = await fetch('https://phfbcfrkdfjkaeneebya.supabase.co/functions/v1/generate-habits', {
               method: 'POST',
               headers: {
@@ -119,16 +111,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               body: JSON.stringify({ successItem: success }),
             });
 
-            console.log('Habits response status:', response.status);
-            console.log('Habits response ok:', response.ok);
-
             if (response.ok) {
               const data = await response.json();
-              console.log('Generated habits data:', data);
               
               const generatedHabits = data.habits?.map((habit: any) => ({
                 title: habit.title,
-                description: habit.description,
                 selected: true,
                 frequency: habit.frequency || 'daily',
                 notificationTime: getCurrentTimeRoundedUp(),
@@ -137,12 +124,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               
               allHabits.push(...generatedHabits);
             } else {
-              const errorText = await response.text();
-              console.error('Habits API error:', errorText);
-              // Fallback habit if API fails
               allHabits.push({
                 title: success.length > 40 ? `${success.substring(0, 40)}...` : success,
-                description: success,
                 selected: true,
                 frequency: 'daily',
                 notificationTime: getCurrentTimeRoundedUp(),
@@ -150,11 +133,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
               });
             }
           } catch (error) {
-            console.error('Error generating habits for success item:', error);
-            // Fallback habit
             allHabits.push({
               title: success.length > 40 ? `${success.substring(0, 40)}...` : success,
-              description: success,
               selected: true,
               frequency: 'daily',
               notificationTime: getCurrentTimeRoundedUp(),
@@ -188,15 +168,13 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     
     try {
       if (testMode) {
-        console.log('Test mode: Attempting to save habits to database', selectedHabits);
-        
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
         
         if (session?.user) {
           const habitsToInsert = selectedHabits.map(habit => ({
             user_id: session.user.id,
             title: habit.title,
-            description: habit.description,
+            description: habit.title,
             frequency: habit.frequency,
             notification_time: convertTo24Hour(habit.notificationTime) + ':00',
             start_date: habit.startDate.toISOString().split('T')[0],
@@ -210,11 +188,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
           if (error) {
             console.error('Error saving habits in test mode:', error);
-          } else {
-            console.log('Test mode: Habits saved successfully:', data);
           }
-        } else {
-          console.log('Test mode: No user session, completing without saving to database');
         }
         
         onComplete();
@@ -238,7 +212,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       const habitsToInsert = selectedHabits.map(habit => ({
         user_id: session.user.id,
         title: habit.title,
-        description: habit.description,
+        description: habit.title,
         frequency: habit.frequency,
         notification_time: convertTo24Hour(habit.notificationTime) + ':00',
         start_date: habit.startDate.toISOString().split('T')[0],
@@ -257,7 +231,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
         return;
       }
 
-      console.log('Habits saved successfully:', data);
       onComplete();
     } catch (error) {
       console.error('Error saving habits:', error);
@@ -271,8 +244,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
     return (
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
-          <Loader2 size={32} className="animate-spin text-blue-500 mx-auto mb-4" />
-          <p className="text-gray-600">Generating personalized habits...</p>
+          <Loader2 size={32} className="animate-spin text-slate-600 mx-auto mb-4" />
+          <p className="text-slate-600">Generating personalized habits...</p>
         </div>
       </div>
     );
@@ -280,22 +253,9 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-2xl border border-blue-100">
-        <div className="flex items-center gap-2 mb-2">
-          <Lightbulb className="w-5 h-5 text-blue-600" />
-          <h3 className="font-semibold text-gray-800">AI-Generated Habits</h3>
-          {testMode && (
-            <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">TEST MODE</span>
-          )}
-        </div>
-        <p className="text-sm text-gray-600">
-          Specific habits generated from your success actions using AI. Each habit is designed to help you achieve your goals.
-        </p>
-      </div>
-
       <div className="space-y-3">
         {habits.map((habit, index) => (
-          <Card key={index} className="bg-white/90 backdrop-blur-sm border-0 shadow-md rounded-xl">
+          <Card key={index} className="bg-white border border-slate-200 shadow-sm">
             <CardContent className="p-4">
               <div className="flex items-start gap-3">
                 <Checkbox
@@ -306,16 +266,14 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                 
                 <div className="flex-1 space-y-3 min-w-0">
                   <div>
-                    <h4 className="font-medium text-gray-800 text-sm leading-tight break-words">{habit.title}</h4>
-                    <p className="text-xs text-gray-600 mt-1 leading-relaxed whitespace-pre-wrap break-words">{habit.description}</p>
+                    <p className="font-medium text-slate-800 leading-tight break-words">{habit.title}</p>
                   </div>
 
                   {habit.selected && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <div>
-                        <Label className="text-xs text-gray-600 mb-1 block">Frequency</Label>
                         <Select value={habit.frequency} onValueChange={(value) => updateHabit(index, 'frequency', value)}>
-                          <SelectTrigger className="h-8 text-xs bg-white/80">
+                          <SelectTrigger className="h-8 text-xs bg-white">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -328,13 +286,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                       </div>
 
                       <div>
-                        <Label className="text-xs text-gray-600 mb-1 block">Start Date</Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button
                               variant="outline"
                               className={cn(
-                                "h-8 text-xs bg-white/80 justify-start text-left font-normal w-full",
+                                "h-8 text-xs bg-white justify-start text-left font-normal w-full",
                                 !habit.startDate && "text-muted-foreground"
                               )}
                             >
@@ -356,12 +313,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
                       </div>
 
                       <div>
-                        <Label className="text-xs text-gray-600 mb-1 block flex items-center gap-1">
-                          <Clock size={12} />
-                          Time
-                        </Label>
                         <Select value={habit.notificationTime} onValueChange={(value) => updateHabit(index, 'notificationTime', value)}>
-                          <SelectTrigger className="h-8 text-xs bg-white/80">
+                          <SelectTrigger className="h-8 text-xs bg-white">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent className="max-h-48">
@@ -383,7 +336,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode = false
       <Button 
         onClick={saveHabits}
         disabled={isSaving || !habits.some(h => h.selected)}
-        className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-xl py-3 shadow-lg"
+        className="w-full bg-slate-900 hover:bg-slate-800 text-white py-3 shadow-sm"
       >
         {isSaving ? 'Saving Habits...' : `Save ${habits.filter(h => h.selected).length} Habits`}
       </Button>

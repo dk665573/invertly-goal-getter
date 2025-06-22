@@ -26,12 +26,18 @@ serve(async (req) => {
 
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY')
     if (!openAIApiKey) {
+      // Return fallback failures instead of error
+      const fallbackFailures = [
+        "Lack of consistent daily routine and planning",
+        "Getting distracted by competing priorities", 
+        "Not having clear milestones and progress tracking",
+        "Procrastinating on difficult or uncomfortable tasks",
+        "Insufficient preparation and skill development"
+      ];
+      
       return new Response(
-        JSON.stringify({ error: 'OpenAI API key not configured' }),
-        { 
-          status: 500, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
+        JSON.stringify({ failures: fallbackFailures }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
 
@@ -44,14 +50,6 @@ Each failure should be:
 - Different from the others
 
 Focus on behavioral, strategic, and practical failures rather than external circumstances.
-
-Examples for context:
-Goal: "Get in better shape"
-- Delaying action due to fear, perfectionism, or overthinking
-- Inconsistent workout schedule without accountability
-- Focusing only on exercise while ignoring nutrition
-- Setting unrealistic expectations and giving up after setbacks
-- Lack of progress tracking and measurable milestones
 
 Return exactly 5 failures, one per line, without numbering or bullet points.`
 
@@ -76,30 +74,48 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
 
     if (!response.ok) {
       console.error('OpenAI API error:', response.status, response.statusText)
-      const errorText = await response.text()
-      console.error('OpenAI error response:', errorText)
-      throw new Error(`OpenAI API request failed: ${response.status}`)
+      // Return fallback instead of throwing error
+      const fallbackFailures = [
+        "Lack of consistent daily routine and planning",
+        "Getting distracted by competing priorities",
+        "Not having clear milestones and progress tracking", 
+        "Procrastinating on difficult or uncomfortable tasks",
+        "Insufficient preparation and skill development"
+      ];
+      
+      return new Response(
+        JSON.stringify({ failures: fallbackFailures }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
 
     const data = await response.json()
-    console.log('OpenAI response:', data)
     
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      throw new Error('Invalid response from OpenAI')
+      // Return fallback instead of throwing error
+      const fallbackFailures = [
+        "Lack of consistent daily routine and planning",
+        "Getting distracted by competing priorities",
+        "Not having clear milestones and progress tracking",
+        "Procrastinating on difficult or uncomfortable tasks", 
+        "Insufficient preparation and skill development"
+      ];
+      
+      return new Response(
+        JSON.stringify({ failures: fallbackFailures }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
     
     const generatedFailures = data.choices[0].message.content
       .split('\n')
       .filter((line: string) => line.trim())
-      .map((line: string) => line.replace(/^\d+\.\s*/, '').trim()) // Remove any numbering
+      .map((line: string) => line.replace(/^\d+\.\s*/, '').trim())
       .slice(0, 5)
 
-    // Pad with empty strings if we got less than 5
     while (generatedFailures.length < 5) {
       generatedFailures.push('')
     }
-
-    console.log('Generated failures:', generatedFailures)
 
     return new Response(
       JSON.stringify({ failures: generatedFailures }),
@@ -107,9 +123,18 @@ Return exactly 5 failures, one per line, without numbering or bullet points.`
     )
   } catch (error) {
     console.error('Error in generate-failures:', error)
+    // Return fallback instead of error
+    const fallbackFailures = [
+      "Lack of consistent daily routine and planning",
+      "Getting distracted by competing priorities", 
+      "Not having clear milestones and progress tracking",
+      "Procrastinating on difficult or uncomfortable tasks",
+      "Insufficient preparation and skill development"
+    ];
+    
     return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ failures: fallbackFailures }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   }
 })

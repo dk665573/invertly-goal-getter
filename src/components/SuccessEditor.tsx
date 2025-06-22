@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -105,19 +104,16 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
 
   return (
     <div className="space-y-8">
-      <div className="relative overflow-hidden bg-gradient-to-br from-green-50/80 via-emerald-50/60 to-teal-50/40 rounded-2xl border border-green-100/50 p-6">
-        <div className="absolute inset-0 bg-gradient-to-r from-green-500/5 to-emerald-500/5"></div>
-        <div className="relative">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
-              <CheckCircle size={20} className="text-green-600" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-green-900 mb-2">Your personalized action plan</h3>
-              <p className="text-sm text-green-800 leading-relaxed">
-                Based on your potential obstacles, here are specific strategies to help you achieve: <span className="font-medium">{goal}</span>
-              </p>
-            </div>
+      <div className="relative overflow-hidden bg-green-50 rounded-2xl border border-green-100 p-6">
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+            <CheckCircle size={20} className="text-green-600" />
+          </div>
+          <div>
+            <h3 className="font-semibold text-green-900 mb-2">Your personalized action plan</h3>
+            <p className="text-sm text-green-800 leading-relaxed">
+              Based on your potential obstacles, here are specific strategies to help you achieve: <span className="font-medium">{goal}</span>
+            </p>
           </div>
         </div>
       </div>
@@ -172,7 +168,7 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
       <Button
         onClick={handleSubmit}
         disabled={isGenerating}
-        className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-2xl py-6 h-auto shadow-lg shadow-green-500/25 transition-all group"
+        className="w-full bg-green-600 hover:bg-green-700 text-white rounded-2xl py-6 h-auto shadow-lg transition-all group"
       >
         Generate Daily Habits
         <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />

@@ -25,18 +25,26 @@ serve(async (req) => {
     }
 
     const openAIApiKey = Deno.env.get('OPENAI_API_KEY')
+    const failuresList = Array.isArray(failures) ? failures.filter(f => f && f.trim()) : []
+    
     if (!openAIApiKey) {
+      // Generate dynamic fallback based on goal and failures
+      const fallbackSuccesses = failuresList.length > 0 ? 
+        failuresList.map(failure => `Create specific action plan to overcome: ${failure}`) :
+        [
+          `Set up structured daily routine for achieving: ${goal}`,
+          `Establish accountability system for: ${goal}`,
+          `Break down ${goal} into manageable daily tasks`,
+          `Create progress tracking system for: ${goal}`,
+          `Develop consistent habits that support: ${goal}`
+        ];
+      
       return new Response(
-        JSON.stringify({ error: 'OpenAI API key not configured' }),
-        { 
-          status: 500, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
+        JSON.stringify({ successes: fallbackSuccesses.slice(0, 5) }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       )
     }
 
-    const failuresList = Array.isArray(failures) ? failures.filter(f => f && f.trim()) : []
-    
     const prompt = `Given the goal: "${goal}" and these specific failure scenarios:
 ${failuresList.map((failure, index) => `${index + 1}. ${failure}`).join('\n')}
 
@@ -45,15 +53,6 @@ For each failure scenario, generate a specific, actionable success strategy that
 - Directly targeted at the root cause of the failure
 - Actionable (starts with a verb)
 - Specific to the context of the goal
-
-Do NOT just say "do the opposite" - instead provide strategic, practical actions.
-
-Examples:
-Failure: "Delaying action due to fear, perfectionism, or overthinking"
-Success: "Take imperfect action within 24 hours and iterate based on feedback"
-
-Failure: "Lack of consistent daily practice"
-Success: "Schedule 15-minute daily practice sessions at the same time each day"
 
 Return exactly 5 success actions, one per line, without numbering or bullet points.`
 
@@ -77,31 +76,52 @@ Return exactly 5 success actions, one per line, without numbering or bullet poin
     })
 
     if (!response.ok) {
-      console.error('OpenAI API error:', response.status, response.statusText)
-      const errorText = await response.text()
-      console.error('OpenAI error response:', errorText)
-      throw new Error(`OpenAI API request failed: ${response.status}`)
+      // Generate dynamic fallback based on goal and failures
+      const fallbackSuccesses = failuresList.length > 0 ? 
+        failuresList.map(failure => `Create specific action plan to overcome: ${failure}`) :
+        [
+          `Set up structured daily routine for achieving: ${goal}`,
+          `Establish accountability system for: ${goal}`,
+          `Break down ${goal} into manageable daily tasks`,
+          `Create progress tracking system for: ${goal}`,
+          `Develop consistent habits that support: ${goal}`
+        ];
+      
+      return new Response(
+        JSON.stringify({ successes: fallbackSuccesses.slice(0, 5) }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
 
     const data = await response.json()
-    console.log('OpenAI response:', data)
     
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
-      throw new Error('Invalid response from OpenAI')
+      // Generate dynamic fallback based on goal and failures
+      const fallbackSuccesses = failuresList.length > 0 ? 
+        failuresList.map(failure => `Create specific action plan to overcome: ${failure}`) :
+        [
+          `Set up structured daily routine for achieving: ${goal}`,
+          `Establish accountability system for: ${goal}`, 
+          `Break down ${goal} into manageable daily tasks`,
+          `Create progress tracking system for: ${goal}`,
+          `Develop consistent habits that support: ${goal}`
+        ];
+      
+      return new Response(
+        JSON.stringify({ successes: fallbackSuccesses.slice(0, 5) }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
     
     const generatedSuccesses = data.choices[0].message.content
       .split('\n')
       .filter((line: string) => line.trim())
-      .map((line: string) => line.replace(/^\d+\.\s*/, '').trim()) // Remove any numbering
+      .map((line: string) => line.replace(/^\d+\.\s*/, '').trim())
       .slice(0, 5)
 
-    // Pad with empty strings if we got less than 5
     while (generatedSuccesses.length < 5) {
       generatedSuccesses.push('')
     }
-
-    console.log('Generated successes:', generatedSuccesses)
 
     return new Response(
       JSON.stringify({ successes: generatedSuccesses }),
@@ -109,9 +129,19 @@ Return exactly 5 success actions, one per line, without numbering or bullet poin
     )
   } catch (error) {
     console.error('Error in generate-successes:', error)
+    // Generate dynamic fallback based on goal
+    const goal = 'your goal';
+    const fallbackSuccesses = [
+      `Set up structured daily routine for achieving: ${goal}`,
+      `Establish accountability system for: ${goal}`,
+      `Break down ${goal} into manageable daily tasks`, 
+      `Create progress tracking system for: ${goal}`,
+      `Develop consistent habits that support: ${goal}`
+    ];
+    
     return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ successes: fallbackSuccesses }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   }
 })
