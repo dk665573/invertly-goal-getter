@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,6 +41,7 @@ const Index = () => {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
+      console.log('Initial session check:', session?.user?.id);
       setUser(session?.user ?? null);
       if (session?.user) {
         loadGoalHistory();
@@ -56,27 +56,35 @@ const Index = () => {
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('Auth state change:', event, session?.user?.id);
       setUser(session?.user ?? null);
       
       if (event === 'SIGNED_UP' as AuthChangeEvent && session?.user) {
+        console.log('New user signed up');
         setIsNewUser(true);
         setTimeout(() => {
           setCurrentView('habits');
         }, 1000);
       }
       
-      if (session?.user && showAuthModal) {
+      if (event === 'SIGNED_IN' as AuthChangeEvent && session?.user) {
+        console.log('User signed in, checking for pending habit save');
         setShowAuthModal(false);
         loadGoalHistory();
+        loadHabitCount();
+        
+        // If there was a pending habit save, allow it to proceed
         if (pendingHabitSave) {
-          setShowPaywall(true);
+          console.log('Processing pending habit save');
           setPendingHabitSave(false);
+          // Instead of showing paywall, allow the save to complete
+          // The HabitGenerator will handle the actual saving
         }
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [showAuthModal, pendingHabitSave]);
+  }, [pendingHabitSave]);
 
   useEffect(() => {
     if (currentView === 'habits') {
@@ -277,18 +285,23 @@ const Index = () => {
   };
 
   const handleHabitSaveAttempt = () => {
+    console.log('Habit save attempt:', { testMode, user: !!user });
+    
     if (testMode) {
+      console.log('Test mode: allowing save');
       return true;
     }
     
     if (!user) {
+      console.log('No user: showing auth modal');
       setPendingHabitSave(true);
       setShowAuthModal(true);
       return false;
     }
     
-    setShowPaywall(true);
-    return false;
+    console.log('User authenticated: allowing save');
+    // User is authenticated, allow the save to proceed
+    return true;
   };
 
   const handlePaywallClose = () => {
@@ -449,8 +462,14 @@ const Index = () => {
 
       <AuthModal
         isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onSuccess={() => setShowAuthModal(false)}
+        onClose={() => {
+          setShowAuthModal(false);
+          setPendingHabitSave(false);
+        }}
+        onSuccess={() => {
+          console.log('Auth modal success');
+          setShowAuthModal(false);
+        }}
       />
       
       <PaywallModal

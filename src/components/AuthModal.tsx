@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Mail, Lock, User } from 'lucide-react';
+import { Loader2, Mail, Lock, User, AlertCircle } from 'lucide-react';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -20,6 +20,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [oauthError, setOauthError] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -31,12 +32,11 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           description: "You have been signed in successfully.",
         });
         onSuccess();
-        onClose();
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [onSuccess, onClose, toast, isOpen]);
+  }, [onSuccess, toast, isOpen]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,6 +136,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const handleSocialAuth = async (provider: 'google' | 'github') => {
     try {
       setIsLoading(true);
+      setOauthError(null);
       const redirectUrl = `${window.location.origin}/`;
       
       console.log('Initiating OAuth with:', { provider, redirectUrl });
@@ -149,6 +150,14 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
       if (error) {
         console.error(`${provider} auth error:`, error);
+        
+        // Check if it's a provider not enabled error
+        if (error.message?.includes('provider is not enabled') || error.message?.includes('Unsupported provider')) {
+          setOauthError(`${provider.charAt(0).toUpperCase() + provider.slice(1)} authentication is not configured yet. Please use email/password or ask the admin to enable ${provider} login.`);
+        } else {
+          setOauthError(error.message);
+        }
+        
         toast({
           title: "Authentication failed",
           description: error.message,
@@ -161,6 +170,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       }
     } catch (error) {
       console.error(`Unexpected ${provider} auth error:`, error);
+      setOauthError('An unexpected error occurred during authentication.');
       toast({
         title: "Authentication failed",
         description: "An unexpected error occurred.",
@@ -175,6 +185,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
     setPassword('');
     setFullName('');
     setIsLoading(false);
+    setOauthError(null);
   };
 
   return (
@@ -193,6 +204,13 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           </TabsList>
           
           <TabsContent value="signin" className="space-y-4">
+            {oauthError && (
+              <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                <p className="text-sm text-amber-800 dark:text-amber-200">{oauthError}</p>
+              </div>
+            )}
+            
             <div className="space-y-3">
               <Button
                 onClick={() => handleSocialAuth('google')}
@@ -296,6 +314,13 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           </TabsContent>
           
           <TabsContent value="signup" className="space-y-4">
+            {oauthError && (
+              <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                <p className="text-sm text-amber-800 dark:text-amber-200">{oauthError}</p>
+              </div>
+            )}
+            
             <div className="space-y-3">
               <Button
                 onClick={() => handleSocialAuth('google')}
