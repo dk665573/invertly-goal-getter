@@ -1,7 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Loader2, CheckCircle2, RotateCcw } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 
@@ -15,12 +14,6 @@ interface SuccessEditorProps {
 const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEditorProps) => {
   const [successes, setSuccesses] = useState<string[]>(['', '', '', '', '']);
   const [isGenerating, setIsGenerating] = useState(false);
-
-  const handleSuccessChange = (index: number, value: string) => {
-    const newSuccesses = [...successes];
-    newSuccesses[index] = value;
-    setSuccesses(newSuccesses);
-  };
 
   const generateSuccesses = async () => {
     if (failures.length === 0) return;
@@ -81,7 +74,7 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
         <div>
           <h3 className="text-lg font-semibold text-gray-800 mb-2">Your Ways to Succeed</h3>
           <p className="text-gray-600 text-sm">
-            We've inverted your obstacles into actionable strategies. Review and edit these to make them perfectly fit your situation.
+            We've inverted your obstacles into actionable strategies. These are your personalized ways to succeed.
           </p>
         </div>
       </div>
@@ -110,19 +103,22 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
             </Button>
           </div>
           
-          {successes.map((success, index) => (
-            <div key={index} className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">
-                Way to succeed #{index + 1}
-              </label>
-              <Textarea
-                value={success}
-                onChange={(e) => handleSuccessChange(index, e.target.value)}
-                placeholder="Edit this success strategy to fit your specific situation..."
-                className="min-h-[80px] bg-white border-green-200 focus:border-green-400 focus:ring-2 focus:ring-green-200 rounded-xl resize-none"
-              />
-            </div>
-          ))}
+          <div className="space-y-3">
+            {successes.filter(s => s.trim() !== '').map((success, index) => (
+              <div key={index} className="bg-green-50/80 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 bg-green-100 dark:bg-green-800 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-xs font-semibold text-green-700 dark:text-green-300">
+                      {index + 1}
+                    </span>
+                  </div>
+                  <p className="text-sm text-green-800 dark:text-green-200 leading-relaxed flex-1">
+                    {success}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
