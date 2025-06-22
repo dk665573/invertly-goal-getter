@@ -104,25 +104,25 @@ const HabitTracker = () => {
         return;
       }
 
-      // Calculate 30 days ago with explicit typing
-      const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setTime(Date.now() - thirtyDaysInMs);
+      // Calculate 30 days ago
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
       const thirtyDaysAgoISO = thirtyDaysAgo.toISOString();
 
-      // Avoid complex type inference by using a simpler approach
-      const result = await supabase
+      // Split the query to avoid complex type inference
+      const query = supabase
         .from('habit_completions')
         .select('*')
         .eq('user_id', session.user.id)
         .gte('completed_at', thirtyDaysAgoISO);
 
-      if (result.error) {
-        console.error('Error loading completions:', result.error);
+      const { data, error } = await query;
+
+      if (error) {
+        console.error('Error loading completions:', error);
         return;
       }
 
-      setCompletions((result.data as HabitCompletion[]) || []);
+      setCompletions(data as HabitCompletion[] || []);
     } catch (error) {
       console.error('Error loading completions:', error);
     }
