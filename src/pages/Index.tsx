@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +13,7 @@ import AuthModal from '@/components/AuthModal';
 import PaywallModal from '@/components/PaywallModal';
 import { Plus, Target, CheckCircle2, Beaker, AlertTriangle } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
-import { User, AuthChangeEvent } from '@supabase/supabase-js';
+import { User } from '@supabase/supabase-js';
 
 export interface GoalSession {
   id?: string;
@@ -84,7 +83,7 @@ const Index = () => {
     initializeAuth();
 
     // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!mounted) return;
 
       console.log('Auth state change:', event, session?.user?.id);
