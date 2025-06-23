@@ -346,6 +346,7 @@ const Index = () => {
   };
 
   const handleHabitsComplete = () => {
+    console.log('Habits completed, refreshing habit count');
     setCurrentStep(5);
     if (user) {
       loadHabitCount(user.id);
@@ -367,7 +368,7 @@ const Index = () => {
       return false;
     }
     
-    // Allow saving habits directly without paywall for now
+    console.log('User authenticated, allowing habit save');
     return true;
   };
 
