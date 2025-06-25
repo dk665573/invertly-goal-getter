@@ -363,7 +363,7 @@ const Index = () => {
   };
 
   const handleHabitSaveAttempt = (habitsToSave?: string[]) => {
-    console.log('Habit save attempt:', { testMode, user: !!user, isPremium, habitCount });
+    console.log('Habit save attempt:', { testMode, user: !!user, isPremium, habitCount, habitsToSave });
     
     if (testMode) {
       console.log('Test mode: allowing save');
