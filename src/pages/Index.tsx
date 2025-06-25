@@ -13,7 +13,7 @@ import AuthModal from '@/components/AuthModal';
 import PaywallModal from '@/components/PaywallModal';
 import { Plus, Target, CheckCircle2, Beaker, AlertTriangle } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
-import type { User } from '@supabase/supabase-js';
+import type { User, AuthChangeEvent } from '@supabase/supabase-js';
 
 export interface GoalSession {
   id?: string;
@@ -50,6 +50,11 @@ const Index = () => {
         const { data: { session }, error } = await supabase.auth.getSession();
         if (error) {
           console.error('Error getting session:', error);
+          if (mounted) {
+            loadLocalHistory();
+            setCurrentView('auth');
+            setIsLoading(false);
+          }
           return;
         }
 
@@ -65,7 +70,6 @@ const Index = () => {
               checkIfNewUser(session.user.id)
             ]);
           } else {
-            // Load from localStorage if no user
             loadLocalHistory();
             setCurrentView('auth');
           }
@@ -84,7 +88,7 @@ const Index = () => {
     initializeAuth();
 
     // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session) => {
       if (!mounted) return;
 
       console.log('Auth state change:', event, session?.user?.id);
@@ -141,7 +145,7 @@ const Index = () => {
         setFailures(['', '', '', '', '']);
         setSuccesses(['', '', '', '', '']);
         setCurrentView('auth');
-        loadLocalHistory(); // Load any local history after sign out
+        loadLocalHistory();
       }
     });
 
@@ -244,6 +248,7 @@ const Index = () => {
         return;
       }
       
+      console.log('Current habit count:', count);
       setHabitCount(count || 0);
     } catch (error) {
       console.error('Error loading habit count:', error);
@@ -369,9 +374,9 @@ const Index = () => {
       return false;
     }
     
-    // Check if user is premium or under habit limit
+    // Check if user is premium or under habit limit (free users get 3 habits)
     if (!isPremium && habitCount >= 3) {
-      console.log('Free user with habit limit reached: showing paywall');
+      console.log('Free user with habit limit reached: showing paywall', { habitCount, isPremium });
       setShowPaywall(true);
       return false;
     }
@@ -389,7 +394,6 @@ const Index = () => {
     console.log('User upgraded to premium');
     setIsPremium(true);
     setShowPaywall(false);
-    // The HabitGenerator will handle the completion after upgrade
   };
 
   const resetFlow = () => {
