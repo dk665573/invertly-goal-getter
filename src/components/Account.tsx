@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -128,12 +127,13 @@ const Account = () => {
     setShowPaywall(false);
   };
 
-  const handlePaywallUpgrade = (plan: 'monthly' | 'annual') => {
-    setSubscriptionStatus(plan);
-    localStorage.setItem('subscriptionStatus', plan);
+  const handlePaywallUpgrade = () => {
+    // Default to monthly plan when upgrading from paywall
+    setSubscriptionStatus('monthly');
+    localStorage.setItem('subscriptionStatus', 'monthly');
     toast({
       title: "Upgraded to Premium!",
-      description: `You now have access to all premium features with the ${plan} plan.`,
+      description: "You now have access to all premium features with the monthly plan.",
     });
     setShowPaywall(false);
   };
