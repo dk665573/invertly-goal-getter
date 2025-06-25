@@ -89,7 +89,7 @@ const Index = () => {
 
     initializeAuth();
 
-    // Set up auth state listener - removed type annotation to fix TS error
+    // Set up auth state listener - remove type annotation to fix TS error
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!mounted) return;
 
