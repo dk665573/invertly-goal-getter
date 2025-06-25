@@ -369,28 +369,27 @@ const Index = () => {
       return false;
     }
     
-    // Check if user is premium (for now, we'll simulate this - in real app this would check subscription)
+    // Check if user is premium or under habit limit
     if (!isPremium && habitCount >= 3) {
       console.log('Free user with habit limit reached: showing paywall');
       setShowPaywall(true);
       return false;
     }
     
-    console.log('User authenticated and premium, allowing habit save');
+    console.log('User authenticated and can save habits');
     return true;
   };
 
   const handlePaywallClose = () => {
+    console.log('Paywall closed without upgrade');
     setShowPaywall(false);
-    return false; // Don't proceed with saving habits
   };
 
   const handleUpgrade = () => {
-    console.log('Upgrade clicked - setting premium status');
+    console.log('User upgraded to premium');
     setIsPremium(true);
     setShowPaywall(false);
-    // Return true to allow the habit save to proceed
-    return true;
+    // The HabitGenerator will handle the completion after upgrade
   };
 
   const resetFlow = () => {
