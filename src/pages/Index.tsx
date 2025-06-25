@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -356,7 +355,7 @@ const Index = () => {
   };
 
   const handleHabitSaveAttempt = () => {
-    console.log('Habit save attempt:', { testMode, user: !!user, isPremium });
+    console.log('Habit save attempt:', { testMode, user: !!user, isPremium, habitCount });
     
     if (testMode) {
       console.log('Test mode: allowing save');
@@ -390,7 +389,7 @@ const Index = () => {
     console.log('Upgrade clicked - setting premium status');
     setIsPremium(true);
     setShowPaywall(false);
-    setCurrentView('habits');
+    // Don't automatically set to step 5 - let the habit generator handle completion
   };
 
   const resetFlow = () => {

@@ -125,10 +125,11 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
                 <AlertTriangle size={16} className="text-white" />
               </div>
               <div className="text-left">
-                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2 text-base">Understanding Failure Points</h3>
+                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2 text-base">Why This Method Works</h3>
                 <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
-                  By identifying these specific failure modes, we can design targeted strategies to prevent them. 
-                  Each obstacle becomes a stepping stone when we plan around it instead of hoping it won't happen.
+                  Our brains are naturally wired to spot danger and avoid failure. By first identifying what could go wrong, 
+                  we activate this powerful instinct. Then we flip those ways to fail into positive habits that prevent them - 
+                  creating a bulletproof path to success.
                 </p>
               </div>
             </div>
