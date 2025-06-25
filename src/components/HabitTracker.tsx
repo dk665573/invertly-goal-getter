@@ -65,8 +65,8 @@ const HabitTracker = () => {
         .from('habits')
         .select('*')
         .eq('user_id', session.user.id)
-        .order('next_due_date', { ascending: true })
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false }) // Sort newest first
+        .order('next_due_date', { ascending: true }); // Then by due date
 
       if (error) {
         console.error('Error loading habits:', error);

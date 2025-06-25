@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,6 +40,7 @@ const Index = () => {
   const [testMode, setTestMode] = useState(false);
   const [isNewUser, setIsNewUser] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isPremium, setIsPremium] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -354,7 +356,7 @@ const Index = () => {
   };
 
   const handleHabitSaveAttempt = () => {
-    console.log('Habit save attempt:', { testMode, user: !!user });
+    console.log('Habit save attempt:', { testMode, user: !!user, isPremium });
     
     if (testMode) {
       console.log('Test mode: allowing save');
@@ -368,7 +370,14 @@ const Index = () => {
       return false;
     }
     
-    console.log('User authenticated, allowing habit save');
+    // Check if user is premium (for now, we'll simulate this - in real app this would check subscription)
+    if (!isPremium && habitCount >= 3) {
+      console.log('Free user with habit limit reached: showing paywall');
+      setShowPaywall(true);
+      return false;
+    }
+    
+    console.log('User authenticated and premium, allowing habit save');
     return true;
   };
 
@@ -378,7 +387,9 @@ const Index = () => {
   };
 
   const handleUpgrade = () => {
-    console.log('Upgrade clicked');
+    console.log('Upgrade clicked - setting premium status');
+    setIsPremium(true);
+    setShowPaywall(false);
     setCurrentView('habits');
   };
 

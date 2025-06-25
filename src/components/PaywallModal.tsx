@@ -8,15 +8,18 @@ import { Crown, Check, X, Sparkles } from 'lucide-react';
 interface PaywallModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onUpgrade: (plan: 'monthly' | 'annual') => void;
+  onUpgrade: () => void;
 }
 
 const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
-  const handleUpgrade = (plan: 'monthly' | 'annual') => {
-    onUpgrade(plan);
+  const handleUpgrade = () => {
+    console.log('Paywall: User clicked upgrade');
+    onUpgrade();
+    onClose();
   };
 
   const handleSkip = () => {
+    console.log('Paywall: User skipped upgrade');
     onClose();
   };
 
@@ -81,7 +84,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                   </li>
                 </ul>
                 <Button
-                  onClick={() => handleUpgrade('monthly')}
+                  onClick={handleUpgrade}
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                 >
                   Choose Monthly
@@ -122,7 +125,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                   </li>
                 </ul>
                 <Button
-                  onClick={() => handleUpgrade('annual')}
+                  onClick={handleUpgrade}
                   className="w-full bg-green-600 hover:bg-green-700 text-white"
                 >
                   Choose Annual

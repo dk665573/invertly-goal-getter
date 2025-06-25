@@ -118,6 +118,21 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
               </div>
             ))}
           </div>
+
+          <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-800">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                <AlertTriangle size={16} className="text-white" />
+              </div>
+              <div className="text-left">
+                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2 text-base">Understanding Failure Points</h3>
+                <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
+                  By identifying these specific failure modes, we can design targeted strategies to prevent them. 
+                  Each obstacle becomes a stepping stone when we plan around it instead of hoping it won't happen.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
