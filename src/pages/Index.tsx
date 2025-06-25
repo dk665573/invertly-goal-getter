@@ -13,7 +13,7 @@ import AuthModal from '@/components/AuthModal';
 import PaywallModal from '@/components/PaywallModal';
 import { Plus, Target, CheckCircle2, Beaker, AlertTriangle } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
-import { User } from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 
 export interface GoalSession {
   id?: string;
