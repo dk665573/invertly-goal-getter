@@ -9,7 +9,7 @@ import { Loader2, Sparkles, Edit3, Save, X, Plus } from 'lucide-react';
 interface HabitGeneratorProps {
   successes: string[];
   onComplete: () => void;
-  onSaveAttempt: () => boolean;
+  onSaveAttempt: (habitsToSave?: string[]) => boolean;
   testMode: boolean;
 }
 
@@ -135,7 +135,10 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
     console.log('=== HABIT SAVE PROCESS START ===');
     console.log('1. Checking save attempt permission...');
     
-    if (!onSaveAttempt()) {
+    const selectedHabitTexts = Array.from(selectedHabits).map(index => habits[index]);
+    console.log('2. Selected habits to save:', selectedHabitTexts);
+    
+    if (!onSaveAttempt(selectedHabitTexts)) {
       console.log('❌ Save attempt denied by onSaveAttempt()');
       return;
     }
@@ -144,9 +147,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
     setIsSaving(true);
     try {
-      const selectedHabitTexts = Array.from(selectedHabits).map(index => habits[index]);
-      console.log('2. Selected habits to save:', selectedHabitTexts);
-      
       if (testMode) {
         console.log('🧪 Test mode: Would save habits:', selectedHabitTexts);
         onComplete();
