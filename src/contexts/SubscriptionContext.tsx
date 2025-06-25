@@ -109,14 +109,18 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
 
   // Periodic refresh every 30 seconds when user is logged in
   useEffect(() => {
-    const { data: { session } } = supabase.auth.getSession();
-    if (!session) return;
+    const checkAndRefresh = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
 
-    const interval = setInterval(() => {
-      refreshSubscription();
-    }, 30000);
+      const interval = setInterval(() => {
+        refreshSubscription();
+      }, 30000);
 
-    return () => clearInterval(interval);
+      return () => clearInterval(interval);
+    };
+
+    checkAndRefresh();
   }, []);
 
   const value = {
