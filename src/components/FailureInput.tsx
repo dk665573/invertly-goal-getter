@@ -119,19 +119,12 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
             ))}
           </div>
 
-          <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-800">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                <AlertTriangle size={16} className="text-white" />
-              </div>
-              <div className="text-left">
-                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2 text-base">Why This Method Works</h3>
-                <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
-                  Our brains are naturally wired to spot danger and avoid failure. By first identifying what could go wrong, 
-                  we activate this powerful instinct. Then we flip those ways to fail into positive habits that prevent them - 
-                  creating a bulletproof path to success.
-                </p>
-              </div>
+          <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-gray-200 dark:border-gray-700">
+            <div className="text-center">
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                Don't worry - everyone faces these challenges. The difference is that now you're prepared for them. 
+                In the next step, we'll transform each potential failure into a powerful success strategy.
+              </p>
             </div>
           </div>
         </div>

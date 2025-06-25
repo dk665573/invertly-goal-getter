@@ -382,14 +382,15 @@ const Index = () => {
 
   const handlePaywallClose = () => {
     setShowPaywall(false);
-    return true;
+    return false; // Don't proceed with saving habits
   };
 
   const handleUpgrade = () => {
     console.log('Upgrade clicked - setting premium status');
     setIsPremium(true);
     setShowPaywall(false);
-    // Don't automatically set to step 5 - let the habit generator handle completion
+    // Return true to allow the habit save to proceed
+    return true;
   };
 
   const resetFlow = () => {
