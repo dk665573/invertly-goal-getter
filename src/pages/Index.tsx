@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -89,8 +90,8 @@ const Index = () => {
 
     initializeAuth();
 
-    // Set up auth state listener - remove type annotation to fix TS error
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    // Set up auth state listener - explicitly type event as string to fix TS error
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: string, session) => {
       if (!mounted) return;
 
       console.log('Auth state change:', event, session?.user?.id);
