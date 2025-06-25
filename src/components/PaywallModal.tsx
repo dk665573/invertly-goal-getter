@@ -1,9 +1,11 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Crown, Check, X, Sparkles } from 'lucide-react';
+import { Crown, Check, X, Sparkles, Loader2 } from 'lucide-react';
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface PaywallModalProps {
   isOpen: boolean;
@@ -12,10 +14,59 @@ interface PaywallModalProps {
 }
 
 const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
-  const handleUpgrade = () => {
-    console.log('Paywall: User clicked upgrade');
-    onUpgrade();
-    onClose();
+  const [isProcessing, setIsProcessing] = useState(false);
+  const { toast } = useToast();
+
+  const handleStripeCheckout = async (planType: 'monthly' | 'annual') => {
+    setIsProcessing(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast({
+          title: "Authentication required",
+          description: "Please sign in to upgrade your subscription.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: { planType },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+
+      if (error) {
+        console.error('Checkout error:', error);
+        toast({
+          title: "Checkout failed",
+          description: error.message || "Failed to create checkout session",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (data?.url) {
+        // Open Stripe checkout in a new tab
+        window.open(data.url, '_blank');
+        
+        // Close the paywall modal
+        onClose();
+        
+        // Notify parent that upgrade process started
+        onUpgrade();
+      }
+    } catch (error) {
+      console.error('Error creating checkout:', error);
+      toast({
+        title: "Error",
+        description: "Failed to start checkout process",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const handleSkip = () => {
@@ -84,10 +135,18 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                   </li>
                 </ul>
                 <Button
-                  onClick={handleUpgrade}
+                  onClick={() => handleStripeCheckout('monthly')}
+                  disabled={isProcessing}
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                 >
-                  Choose Monthly
+                  {isProcessing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    'Choose Monthly'
+                  )}
                 </Button>
               </CardContent>
             </Card>
@@ -125,10 +184,18 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                   </li>
                 </ul>
                 <Button
-                  onClick={handleUpgrade}
+                  onClick={() => handleStripeCheckout('annual')}
+                  disabled={isProcessing}
                   className="w-full bg-green-600 hover:bg-green-700 text-white"
                 >
-                  Choose Annual
+                  {isProcessing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    'Choose Annual'
+                  )}
                 </Button>
               </CardContent>
             </Card>
@@ -137,6 +204,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
           <Button
             variant="outline"
             onClick={handleSkip}
+            disabled={isProcessing}
             className="w-full border-gray-300 dark:border-gray-600 rounded-xl py-3 h-auto"
           >
             Skip for Now

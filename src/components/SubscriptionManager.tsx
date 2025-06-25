@@ -3,8 +3,9 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Crown, Check, X, CreditCard } from 'lucide-react';
+import { Crown, Check, X, CreditCard, Loader2, ExternalLink } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface SubscriptionManagerProps {
   isOpen: boolean;
@@ -14,25 +15,51 @@ interface SubscriptionManagerProps {
 }
 
 const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: SubscriptionManagerProps) => {
-  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
 
-  const handlePlanChange = async (newPlan: 'monthly' | 'annual') => {
+  const handleStripeCheckout = async (planType: 'monthly' | 'annual') => {
     setIsProcessing(true);
     try {
-      // Mock plan change - in real app, would call Stripe API
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      onPlanChange(newPlan);
-      toast({
-        title: "Plan updated",
-        description: `Successfully switched to ${newPlan} plan.`,
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast({
+          title: "Authentication required",
+          description: "Please sign in to manage your subscription.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke('create-checkout', {
+        body: { planType },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
       });
-      onClose();
+
+      if (error) {
+        console.error('Checkout error:', error);
+        toast({
+          title: "Checkout failed",
+          description: error.message || "Failed to create checkout session",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (data?.url) {
+        window.open(data.url, '_blank');
+        toast({
+          title: "Redirecting to Stripe",
+          description: "Complete your subscription change in the new tab.",
+        });
+      }
     } catch (error) {
+      console.error('Error creating checkout:', error);
       toast({
         title: "Error",
-        description: "Failed to update plan. Please try again.",
+        description: "Failed to start checkout process",
         variant: "destructive",
       });
     } finally {
@@ -40,65 +67,53 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
     }
   };
 
-  const handleCancel = async () => {
+  const handleManageSubscription = async () => {
     setIsProcessing(true);
     try {
-      // Mock cancellation - in real app, would call Stripe API
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      onPlanChange('free');
-      toast({
-        title: "Subscription cancelled",
-        description: "Your subscription has been cancelled. You'll retain access until the end of your billing period.",
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast({
+          title: "Authentication required",
+          description: "Please sign in to manage your subscription.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke('customer-portal', {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
       });
-      setShowCancelConfirm(false);
-      onClose();
+
+      if (error) {
+        console.error('Portal error:', error);
+        toast({
+          title: "Portal failed",
+          description: error.message || "Failed to access customer portal",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (data?.url) {
+        window.open(data.url, '_blank');
+        toast({
+          title: "Redirecting to Stripe",
+          description: "Manage your subscription in the new tab.",
+        });
+      }
     } catch (error) {
+      console.error('Error accessing portal:', error);
       toast({
         title: "Error",
-        description: "Failed to cancel subscription. Please try again.",
+        description: "Failed to access customer portal",
         variant: "destructive",
       });
     } finally {
       setIsProcessing(false);
     }
   };
-
-  if (showCancelConfirm) {
-    return (
-      <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="sm:max-w-md bg-white dark:bg-gray-800 border-0 rounded-2xl shadow-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-gray-900 dark:text-gray-100 text-center">
-              Cancel Subscription?
-            </DialogTitle>
-          </DialogHeader>
-          
-          <div className="space-y-4 text-center">
-            <p className="text-gray-600 dark:text-gray-400">
-              Are you sure you want to cancel your subscription? You'll lose access to premium features at the end of your billing period.
-            </p>
-            
-            <div className="flex gap-3 justify-center">
-              <Button
-                onClick={handleCancel}
-                disabled={isProcessing}
-                className="bg-red-500 hover:bg-red-600 text-white"
-              >
-                {isProcessing ? "Cancelling..." : "Yes, Cancel"}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setShowCancelConfirm(false)}
-                disabled={isProcessing}
-              >
-                Keep Subscription
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
-  }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -127,6 +142,38 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
             </p>
           </div>
 
+          {currentPlan !== 'free' && (
+            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-700">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <div>
+                    <h3 className="font-semibold text-blue-800 dark:text-blue-200">
+                      Manage via Stripe
+                    </h3>
+                    <p className="text-sm text-blue-600 dark:text-blue-300">
+                      Update payment, cancel, or change plans
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  onClick={handleManageSubscription}
+                  disabled={isProcessing}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  {isProcessing ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <>
+                      Manage
+                      <ExternalLink className="w-4 h-4 ml-1" />
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
+
           {/* Monthly Plan */}
           <Card className={`border-2 ${currentPlan === 'monthly' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700'}`}>
             <CardContent className="p-4">
@@ -149,11 +196,15 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
                 </div>
                 {currentPlan !== 'monthly' && (
                   <Button
-                    onClick={() => handlePlanChange('monthly')}
+                    onClick={() => handleStripeCheckout('monthly')}
                     disabled={isProcessing}
                     className="bg-blue-600 hover:bg-blue-700 text-white"
                   >
-                    {isProcessing ? "Switching..." : "Switch"}
+                    {isProcessing ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      'Switch'
+                    )}
                   </Button>
                 )}
                 {currentPlan === 'monthly' && (
@@ -188,11 +239,15 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
                 </div>
                 {currentPlan !== 'annual' && (
                   <Button
-                    onClick={() => handlePlanChange('annual')}
+                    onClick={() => handleStripeCheckout('annual')}
                     disabled={isProcessing}
                     className="bg-green-600 hover:bg-green-700 text-white"
                   >
-                    {isProcessing ? "Switching..." : "Switch"}
+                    {isProcessing ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      'Switch'
+                    )}
                   </Button>
                 )}
                 {currentPlan === 'annual' && (
@@ -201,21 +256,6 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
               </div>
             </CardContent>
           </Card>
-
-          {/* Cancel Button */}
-          {currentPlan !== 'free' && (
-            <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-              <Button
-                onClick={() => setShowCancelConfirm(true)}
-                variant="ghost"
-                size="sm"
-                className="text-gray-500 hover:text-red-600 text-xs"
-                disabled={isProcessing}
-              >
-                Cancel subscription
-              </Button>
-            </div>
-          )}
         </div>
       </DialogContent>
     </Dialog>

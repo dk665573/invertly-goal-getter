@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,6 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useNotifications } from "@/hooks/useNotifications";
 import AuthModal from './AuthModal';
 import PaywallModal from './PaywallModal';
@@ -20,10 +22,9 @@ const Account = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
   const [showSubscriptionManager, setShowSubscriptionManager] = useState(false);
-  const [subscriptionStatus, setSubscriptionStatus] = useState<'free' | 'monthly' | 'annual'>('free');
-  const [isManagingSubscription, setIsManagingSubscription] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { permission, requestPermission, isSupported } = useNotifications();
+  const { subscriptionStatus, isSubscribed, refreshSubscription } = useSubscription();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -48,12 +49,6 @@ const Account = () => {
     const savedPreference = localStorage.getItem('autoGenerateHabits');
     if (savedPreference !== null) {
       setAutoGenerateHabits(JSON.parse(savedPreference));
-    }
-
-    // Load subscription status
-    const savedSubscription = localStorage.getItem('subscriptionStatus');
-    if (savedSubscription) {
-      setSubscriptionStatus(savedSubscription as 'free' | 'monthly' | 'annual');
     }
 
     return () => subscription.unsubscribe();
@@ -111,10 +106,6 @@ const Account = () => {
     });
   };
 
-  const handleUpgradeToPremium = () => {
-    setShowPaywall(true);
-  };
-
   const handleManageSubscription = () => {
     if (subscriptionStatus === 'free') {
       setShowPaywall(true);
@@ -127,20 +118,17 @@ const Account = () => {
     setShowPaywall(false);
   };
 
-  const handlePaywallUpgrade = () => {
-    // Default to monthly plan when upgrading from paywall
-    setSubscriptionStatus('monthly');
-    localStorage.setItem('subscriptionStatus', 'monthly');
-    toast({
-      title: "Upgraded to Premium!",
-      description: "You now have access to all premium features with the monthly plan.",
-    });
+  const handlePaywallUpgrade = async () => {
     setShowPaywall(false);
+    // Refresh subscription after a delay to allow Stripe to process
+    setTimeout(() => {
+      refreshSubscription();
+    }, 2000);
   };
 
   const handlePlanChange = (newPlan: 'free' | 'monthly' | 'annual') => {
-    setSubscriptionStatus(newPlan);
-    localStorage.setItem('subscriptionStatus', newPlan);
+    // This will be handled by the subscription context
+    refreshSubscription();
   };
 
   if (loading) {
@@ -175,7 +163,7 @@ const Account = () => {
                   <p className="text-gray-600 dark:text-gray-400 text-sm">{user.email}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  {subscriptionStatus !== 'free' ? (
+                  {isSubscribed ? (
                     <div className="flex items-center gap-1 bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/30 dark:to-yellow-900/30 px-3 py-1 rounded-full">
                       <Crown className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                       <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 capitalize">{subscriptionStatus}</span>
@@ -207,13 +195,12 @@ const Account = () => {
                   </div>
                   <Button
                     onClick={handleManageSubscription}
-                    disabled={isManagingSubscription}
                     className={subscriptionStatus === 'free'
                       ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
                       : "bg-indigo-600 hover:bg-indigo-700 text-white"
                     }
                   >
-                    {isManagingSubscription ? "Processing..." : subscriptionStatus === 'free' ? "Upgrade" : "Manage"}
+                    {subscriptionStatus === 'free' ? "Upgrade" : "Manage"}
                   </Button>
                 </div>
               </div>

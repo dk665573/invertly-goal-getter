@@ -13,6 +13,7 @@ import AuthModal from '@/components/AuthModal';
 import PaywallModal from '@/components/PaywallModal';
 import { Plus, Target, CheckCircle2, Beaker, AlertTriangle } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
+import { useSubscription } from '@/contexts/SubscriptionContext';
 import type { User } from '@supabase/supabase-js';
 
 export interface GoalSession {
@@ -39,8 +40,8 @@ const Index = () => {
   const [testMode, setTestMode] = useState(false);
   const [isNewUser, setIsNewUser] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [isPremium, setIsPremium] = useState(false);
-  const [pendingHabits, setPendingHabits] = useState<string[]>([]);
+
+  const { subscriptionStatus, isSubscribed, refreshSubscription } = useSubscription();
 
   useEffect(() => {
     let mounted = true;
@@ -88,7 +89,7 @@ const Index = () => {
 
     initializeAuth();
 
-    // Set up auth state listener
+    // Set up auth state listener - removed type annotation to fix TS error
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!mounted) return;
 
@@ -146,8 +147,6 @@ const Index = () => {
         setFailures(['', '', '', '', '']);
         setSuccesses(['', '', '', '', '']);
         setCurrentView('auth');
-        setIsPremium(false);
-        setPendingHabits([]);
         loadLocalHistory();
       }
     });
@@ -363,7 +362,7 @@ const Index = () => {
   };
 
   const handleHabitSaveAttempt = (habitsToSave?: string[]) => {
-    console.log('Habit save attempt:', { testMode, user: !!user, isPremium, habitCount, habitsToSave });
+    console.log('Habit save attempt:', { testMode, user: !!user, isSubscribed, habitCount, habitsToSave });
     
     if (testMode) {
       console.log('Test mode: allowing save');
@@ -372,20 +371,14 @@ const Index = () => {
     
     if (!user) {
       console.log('No user: showing auth modal');
-      if (habitsToSave) {
-        setPendingHabits(habitsToSave);
-      }
       setPendingHabitSave(true);
       setShowAuthModal(true);
       return false;
     }
     
-    // Check if user is premium or under habit limit (free users get 3 habits)
-    if (!isPremium && habitCount >= 3) {
-      console.log('Free user with habit limit reached: showing paywall', { habitCount, isPremium });
-      if (habitsToSave) {
-        setPendingHabits(habitsToSave);
-      }
+    // Check if user is subscribed or under habit limit (free users get 3 habits)
+    if (!isSubscribed && habitCount >= 3) {
+      console.log('Free user with habit limit reached: showing paywall', { habitCount, isSubscribed });
       setShowPaywall(true);
       return false;
     }
@@ -397,56 +390,16 @@ const Index = () => {
   const handlePaywallClose = () => {
     console.log('Paywall closed without upgrade');
     setShowPaywall(false);
-    setPendingHabits([]);
   };
 
   const handleUpgrade = async () => {
-    console.log('User upgraded to premium');
-    setIsPremium(true);
+    console.log('User started upgrade process');
     setShowPaywall(false);
     
-    // If there are pending habits, save them now
-    if (pendingHabits.length > 0) {
-      console.log('Saving pending habits after upgrade:', pendingHabits);
-      
-      try {
-        const { data: { user: currentUser }, error: userError } = await supabase.auth.getUser();
-        
-        if (userError || !currentUser) {
-          console.error('Error getting user for habit save:', userError);
-          return;
-        }
-
-        const today = new Date().toISOString().split('T')[0];
-        const habitsToSave = pendingHabits.map(habit => ({
-          user_id: currentUser.id,
-          title: habit,
-          description: habit,
-          frequency: 'daily',
-          is_active: true,
-          next_due_date: today,
-          notification_time: '09:00:00'
-        }));
-
-        const { data, error } = await supabase
-          .from('habits')
-          .insert(habitsToSave)
-          .select();
-
-        if (error) {
-          console.error('Error saving pending habits:', error);
-        } else {
-          console.log('Pending habits saved successfully:', data);
-          // Refresh habit count and complete the flow
-          await loadHabitCount(currentUser.id);
-          handleHabitsComplete();
-        }
-      } catch (error) {
-        console.error('Error in upgrade habit save process:', error);
-      }
-      
-      setPendingHabits([]);
-    }
+    // Refresh subscription status after a short delay
+    setTimeout(() => {
+      refreshSubscription();
+    }, 2000);
   };
 
   const resetFlow = () => {
@@ -650,7 +603,6 @@ const Index = () => {
         onClose={() => {
           setShowAuthModal(false);
           setPendingHabitSave(false);
-          setPendingHabits([]);
         }}
         onSuccess={() => {
           console.log('Auth modal success');
