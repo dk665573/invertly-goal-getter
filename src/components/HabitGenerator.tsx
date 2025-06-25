@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -133,27 +132,45 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
   }, [editingIndex, editText]);
 
   const saveSelectedHabits = async () => {
+    console.log('=== HABIT SAVE PROCESS START ===');
+    console.log('1. Checking save attempt permission...');
+    
     if (!onSaveAttempt()) {
+      console.log('❌ Save attempt denied by onSaveAttempt()');
       return;
     }
+    
+    console.log('✅ Save attempt approved');
 
     setIsSaving(true);
     try {
       const selectedHabitTexts = Array.from(selectedHabits).map(index => habits[index]);
+      console.log('2. Selected habits to save:', selectedHabitTexts);
       
       if (testMode) {
-        console.log('Test mode: Would save habits:', selectedHabitTexts);
+        console.log('🧪 Test mode: Would save habits:', selectedHabitTexts);
         onComplete();
         return;
       }
 
-      const { data: { user } } = await supabase.auth.getUser();
+      console.log('3. Getting current user...');
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      
+      if (userError) {
+        console.error('❌ Error getting user:', userError);
+        throw userError;
+      }
+      
       if (!user) {
+        console.error('❌ No user found');
         throw new Error('User not authenticated');
       }
+      
+      console.log('✅ User found:', user.id);
 
       // Calculate today's date for next_due_date
       const today = new Date().toISOString().split('T')[0];
+      console.log('4. Using today as due date:', today);
 
       const habitsToSave = selectedHabitTexts.map(habit => ({
         user_id: user.id,
@@ -165,7 +182,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         notification_time: '09:00:00'
       }));
 
-      console.log('Saving habits to database:', habitsToSave);
+      console.log('5. Prepared habits for database insert:', habitsToSave);
 
       const { data, error } = await supabase
         .from('habits')
@@ -173,14 +190,22 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         .select();
 
       if (error) {
-        console.error('Error saving habits:', error);
+        console.error('❌ Database insert error:', error);
+        console.error('Error details:', {
+          message: error.message,
+          details: error.details,
+          hint: error.hint
+        });
         throw error;
       }
 
-      console.log('Successfully saved habits:', data);
+      console.log('✅ Habits saved successfully to database:', data);
+      console.log('6. Calling onComplete()...');
       onComplete();
+      console.log('=== HABIT SAVE PROCESS COMPLETE ===');
     } catch (error) {
-      console.error('Error saving habits:', error);
+      console.error('❌ HABIT SAVE FAILED:', error);
+      console.error('Error stack:', error.stack);
     } finally {
       setIsSaving(false);
     }
