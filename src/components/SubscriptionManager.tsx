@@ -61,7 +61,7 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
           title: "Redirecting to Stripe",
           description: "Complete your subscription change in the new tab that just opened.",
         });
-        onClose(); // Close the modal after successful redirect
+        onClose();
       } else {
         console.error('No checkout URL received');
         toast({
@@ -110,19 +110,32 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
       if (error) {
         console.error('Portal error:', error);
         
-        // Provide more specific error messages
-        let errorMessage = "Failed to access customer portal.";
-        if (error.message?.includes("No Stripe customer found")) {
-          errorMessage = "No subscription found. Please subscribe first before managing your account.";
+        // Handle specific error cases
+        if (error.message?.includes("No subscription found")) {
+          toast({
+            title: "No Subscription Found",
+            description: "You need to subscribe to a plan first. Please choose a plan below.",
+            variant: "destructive",
+          });
+        } else if (error.message?.includes("No Stripe customer found")) {
+          toast({
+            title: "Account Setup Required",
+            description: "Your payment account needs to be set up. Please subscribe to a plan first.",
+            variant: "destructive",
+          });
         } else if (error.message?.includes("Authentication")) {
-          errorMessage = "Authentication failed. Please sign out and sign back in.";
+          toast({
+            title: "Authentication Error",
+            description: "Please sign out and sign back in to refresh your session.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Portal Access Failed",
+            description: error.message || "Unable to access subscription management. Please try again or contact support.",
+            variant: "destructive",
+          });
         }
-        
-        toast({
-          title: "Portal Access Failed",
-          description: errorMessage,
-          variant: "destructive",
-        });
         return;
       }
 
@@ -133,7 +146,7 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
           title: "Redirecting to Stripe",
           description: "Manage your subscription in the new tab that just opened.",
         });
-        onClose(); // Close the modal after successful redirect
+        onClose();
       } else {
         console.error('No portal URL received');
         toast({
