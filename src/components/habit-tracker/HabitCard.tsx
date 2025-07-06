@@ -74,6 +74,18 @@ const HabitCard = ({
     return `${hour12}:${minutes} ${ampm}`;
   };
 
+  const convertTo24Hour = (time12h: string) => {
+    const [time, modifier] = time12h.split(' ');
+    let [hours, minutes] = time.split(':');
+    if (hours === '12') {
+      hours = '00';
+    }
+    if (modifier === 'PM') {
+      hours = (parseInt(hours, 10) + 12).toString();
+    }
+    return `${hours.padStart(2, '0')}:${minutes}`;
+  };
+
   const handleSave = () => {
     onUpdateHabit(habit.id, {
       title: editingHabit.title,
@@ -97,7 +109,7 @@ const HabitCard = ({
   if (isEditing) {
     return (
       <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl shadow-md">
-        <CardContent className="p-4 space-y-3">
+        <CardContent className="p-4 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-semibold text-gray-800">Edit Habit</h3>
             <Button
@@ -110,9 +122,10 @@ const HabitCard = ({
             </Button>
           </div>
           
-          <div className="space-y-3">
+          <div className="space-y-4">
+            {/* Habit Title */}
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-1 block">Habit Title</label>
+              <label className="text-sm font-medium text-gray-700 mb-2 block">Habit Title</label>
               <input
                 type="text"
                 value={editingHabit.title}
@@ -122,14 +135,16 @@ const HabitCard = ({
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Three main options: Frequency, Start Date, and Time */}
+            <div className="grid grid-cols-1 gap-4">
+              {/* Frequency */}
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">Frequency</label>
+                <label className="text-sm font-medium text-gray-700 mb-2 block">Frequency</label>
                 <Select 
                   value={editingHabit.frequency} 
                   onValueChange={(value) => setEditingHabit(prev => ({ ...prev, frequency: value as any }))}
                 >
-                  <SelectTrigger className="h-9 bg-white border-gray-300 rounded-lg text-sm">
+                  <SelectTrigger className="w-full h-10 bg-white border-gray-300 rounded-lg text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -141,18 +156,19 @@ const HabitCard = ({
                 </Select>
               </div>
 
+              {/* Start Date */}
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">Start Date</label>
+                <label className="text-sm font-medium text-gray-700 mb-2 block">Start Date</label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
                       className={cn(
-                        "h-9 bg-white border-gray-300 rounded-lg justify-start text-left font-normal w-full text-sm",
+                        "w-full h-10 bg-white border-gray-300 rounded-lg justify-start text-left font-normal text-sm",
                         !editingHabit.startDate && "text-muted-foreground"
                       )}
                     >
-                      <CalendarIcon className="mr-2 h-3 w-3" />
+                      <CalendarIcon className="mr-2 h-4 w-4" />
                       {editingHabit.startDate ? format(editingHabit.startDate, "MMM d, yyyy") : "Pick date"}
                     </Button>
                   </PopoverTrigger>
@@ -167,21 +183,18 @@ const HabitCard = ({
                 </Popover>
               </div>
 
+              {/* Notification Time */}
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">Time</label>
+                <label className="text-sm font-medium text-gray-700 mb-2 block">Notification Time</label>
                 <Select 
                   value={convertTo12Hour(editingHabit.notificationTime)} 
                   onValueChange={(value) => {
-                    const [time, modifier] = value.split(' ');
-                    let [hours, minutes] = time.split(':');
-                    if (hours === '12') hours = '00';
-                    if (modifier === 'PM') hours = (parseInt(hours, 10) + 12).toString();
-                    const time24 = `${hours.padStart(2, '0')}:${minutes}`;
+                    const time24 = convertTo24Hour(value);
                     setEditingHabit(prev => ({ ...prev, notificationTime: time24 }));
                   }}
                 >
-                  <SelectTrigger className="h-9 bg-white border-gray-300 rounded-lg text-sm">
-                    <Clock className="mr-2 h-3 w-3" />
+                  <SelectTrigger className="w-full h-10 bg-white border-gray-300 rounded-lg text-sm">
+                    <Clock className="mr-2 h-4 w-4" />
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="max-h-48">
@@ -194,11 +207,18 @@ const HabitCard = ({
             </div>
           </div>
 
-          <div className="flex gap-2 pt-1">
-            <Button onClick={handleSave} className="flex-1 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-sm py-2">
+          <div className="flex gap-3 pt-2">
+            <Button 
+              onClick={handleSave} 
+              className="flex-1 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-sm py-2 h-10"
+            >
               Save Changes
             </Button>
-            <Button variant="outline" onClick={handleCancel} className="flex-1 border-gray-300 rounded-lg text-sm py-2">
+            <Button 
+              variant="outline" 
+              onClick={handleCancel} 
+              className="flex-1 border-gray-300 rounded-lg text-sm py-2 h-10"
+            >
               Cancel
             </Button>
           </div>
@@ -242,6 +262,15 @@ const HabitCard = ({
             )}>
               {habit.title}
             </h3>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="text-xs text-gray-500">
+                {convertTo12Hour(habit.notification_time?.substring(0, 5) || '09:00')}
+              </span>
+              <span className="text-xs text-gray-400">•</span>
+              <span className="text-xs text-gray-500">
+                Started {format(new Date(habit.start_date), "MMM d")}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 flex-shrink-0">
