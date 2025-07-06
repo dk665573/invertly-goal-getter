@@ -40,7 +40,6 @@ const Index = () => {
   const [testMode, setTestMode] = useState(false);
   const [isNewUser, setIsNewUser] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [authInitialized, setAuthInitialized] = useState(false);
 
   const { subscriptionStatus, isSubscribed, refreshSubscription } = useSubscription();
 
@@ -78,14 +77,12 @@ const Index = () => {
           setCurrentView('auth');
         }
         
-        setAuthInitialized(true);
         setIsLoading(false);
       } catch (error) {
         console.error('Auth initialization failed:', error);
         if (mounted) {
           loadLocalHistory();
           setCurrentView('auth');
-          setAuthInitialized(true);
           setIsLoading(false);
         }
       }
@@ -108,16 +105,13 @@ const Index = () => {
         // Check if this is a new user by checking their goal sessions
         const isUserNew = await checkIfNewUser(session.user.id);
         
-        // Don't change view if already initialized to prevent loops
-        if (authInitialized) {
-          setCurrentView('goals');
-          
-          // If it's a new user, show habits after a delay
-          if (isUserNew) {
-            setTimeout(() => {
-              setCurrentView('habits');
-            }, 1000);
-          }
+        setCurrentView('goals');
+        
+        // If it's a new user, show habits after a delay
+        if (isUserNew) {
+          setTimeout(() => {
+            setCurrentView('habits');
+          }, 1000);
         }
         
         // Migrate localStorage history to database
@@ -169,7 +163,7 @@ const Index = () => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [authInitialized]);
+  }, []);
 
   useEffect(() => {
     if (currentView === 'habits' && user) {
