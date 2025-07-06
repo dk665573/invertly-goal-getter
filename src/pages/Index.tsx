@@ -105,9 +105,19 @@ const Index = () => {
         setUser(session.user);
         setShowAuthModal(false);
         
+        // Check if this is a new user by checking their goal sessions
+        const isUserNew = await checkIfNewUser(session.user.id);
+        
         // Don't change view if already initialized to prevent loops
         if (authInitialized) {
           setCurrentView('goals');
+          
+          // If it's a new user, show habits after a delay
+          if (isUserNew) {
+            setTimeout(() => {
+              setCurrentView('habits');
+            }, 1000);
+          }
         }
         
         // Migrate localStorage history to database
@@ -136,17 +146,6 @@ const Index = () => {
           console.log('Processing pending habit save');
           setPendingHabitSave(false);
         }
-      }
-      
-      if (event === 'SIGNED_UP' && session?.user) {
-        console.log('New user signed up');
-        setUser(session.user);
-        setIsNewUser(true);
-        setShowAuthModal(false);
-        setCurrentView('goals');
-        setTimeout(() => {
-          setCurrentView('habits');
-        }, 1000);
       }
 
       if (event === 'SIGNED_OUT') {
@@ -200,12 +199,15 @@ const Index = () => {
       
       if (error) {
         console.error('Error checking user goal sessions:', error);
-        return;
+        return false;
       }
       
-      setIsNewUser((count || 0) === 0);
+      const isNew = (count || 0) === 0;
+      setIsNewUser(isNew);
+      return isNew;
     } catch (error) {
       console.error('Error checking if new user:', error);
+      return false;
     }
   };
 
