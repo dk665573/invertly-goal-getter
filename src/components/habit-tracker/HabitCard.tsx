@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
@@ -20,6 +19,7 @@ import {
 import { Habit } from './types';
 import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
+import { generateTimeOptions, convertTo24Hour, formatTime12Hour } from './utils';
 
 interface HabitCardProps {
   habit: Habit;
@@ -44,53 +44,15 @@ const HabitCard = ({
   const [editingHabit, setEditingHabit] = useState({
     title: habit.title,
     frequency: habit.frequency,
-    notificationTime: habit.notification_time?.substring(0, 5) || '09:00',
+    notificationTime: formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00'),
     startDate: new Date(habit.start_date || new Date())
   });
-
-  const generateTimeOptions = () => {
-    const times = [];
-    for (let hour = 6; hour <= 23; hour++) {
-      for (let minute = 0; minute < 60; minute += 30) {
-        let displayHour = hour % 12;
-        displayHour = displayHour ? displayHour : 12;
-        const ampm = hour >= 12 ? 'PM' : 'AM';
-        const minuteStr = minute.toString().padStart(2, '0');
-        const timeString = `${displayHour.toString()}:${minuteStr} ${ampm}`;
-        times.push(timeString);
-      }
-    }
-    return times;
-  };
-
-  const convertTo12Hour = (time24: string) => {
-    if (!time24) return '9:00 AM';
-    
-    const [hours, minutes] = time24.split(':');
-    const hour24 = parseInt(hours, 10);
-    const hour12 = hour24 % 12 || 12;
-    const ampm = hour24 >= 12 ? 'PM' : 'AM';
-    
-    return `${hour12}:${minutes} ${ampm}`;
-  };
-
-  const convertTo24Hour = (time12h: string) => {
-    const [time, modifier] = time12h.split(' ');
-    let [hours, minutes] = time.split(':');
-    if (hours === '12') {
-      hours = '00';
-    }
-    if (modifier === 'PM') {
-      hours = (parseInt(hours, 10) + 12).toString();
-    }
-    return `${hours.padStart(2, '0')}:${minutes}`;
-  };
 
   const handleSave = () => {
     onUpdateHabit(habit.id, {
       title: editingHabit.title,
       frequency: editingHabit.frequency,
-      notification_time: editingHabit.notificationTime,
+      notification_time: convertTo24Hour(editingHabit.notificationTime) + ':00',
       start_date: editingHabit.startDate.toISOString().split('T')[0]
     });
     setIsEditing(false);
@@ -100,7 +62,7 @@ const HabitCard = ({
     setEditingHabit({
       title: habit.title,
       frequency: habit.frequency,
-      notificationTime: habit.notification_time?.substring(0, 5) || '09:00',
+      notificationTime: formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00'),
       startDate: new Date(habit.start_date || new Date())
     });
     setIsEditing(false);
@@ -187,11 +149,8 @@ const HabitCard = ({
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-2 block">Notification Time</label>
                 <Select 
-                  value={convertTo12Hour(editingHabit.notificationTime)} 
-                  onValueChange={(value) => {
-                    const time24 = convertTo24Hour(value);
-                    setEditingHabit(prev => ({ ...prev, notificationTime: time24 }));
-                  }}
+                  value={editingHabit.notificationTime} 
+                  onValueChange={(value) => setEditingHabit(prev => ({ ...prev, notificationTime: value }))}
                 >
                   <SelectTrigger className="w-full h-10 bg-white border-gray-300 rounded-lg text-sm">
                     <Clock className="mr-2 h-4 w-4" />
@@ -264,7 +223,7 @@ const HabitCard = ({
             </h3>
             <div className="flex items-center gap-2 mt-1">
               <span className="text-xs text-gray-500">
-                {convertTo12Hour(habit.notification_time?.substring(0, 5) || '09:00')}
+                {formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00')}
               </span>
               <span className="text-xs text-gray-400">•</span>
               <span className="text-xs text-gray-500">

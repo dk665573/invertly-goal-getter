@@ -11,10 +11,24 @@ import { Clock, CalendarIcon, Plus, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { generateTimeOptions, convertTo24Hour } from './utils';
 
 interface AddHabitFormProps {
   onClose: () => void;
   onHabitAdded: () => void;
+}
+
+function getCurrentTimeRoundedUp() {
+  const now = new Date();
+  const nextHour = new Date(now);
+  nextHour.setHours(now.getHours() + 1, 0, 0, 0);
+  
+  let hours = nextHour.getHours();
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12;
+  hours = hours ? hours : 12;
+  
+  return `${hours.toString()}:00 ${ampm}`;
 }
 
 const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
@@ -26,46 +40,6 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
-
-  function getCurrentTimeRoundedUp() {
-    const now = new Date();
-    const nextHour = new Date(now);
-    nextHour.setHours(now.getHours() + 1, 0, 0, 0);
-    
-    let hours = nextHour.getHours();
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12;
-    hours = hours ? hours : 12;
-    
-    return `${hours.toString()}:00 ${ampm}`;
-  }
-
-  const generateTimeOptions = () => {
-    const times = [];
-    for (let hour = 6; hour <= 23; hour++) {
-      for (let minute = 0; minute < 60; minute += 30) {
-        let displayHour = hour % 12;
-        displayHour = displayHour ? displayHour : 12;
-        const ampm = hour >= 12 ? 'PM' : 'AM';
-        const minuteStr = minute.toString().padStart(2, '0');
-        const timeString = `${displayHour.toString()}:${minuteStr} ${ampm}`;
-        times.push(timeString);
-      }
-    }
-    return times;
-  };
-
-  const convertTo24Hour = (time12h: string) => {
-    const [time, modifier] = time12h.split(' ');
-    let [hours, minutes] = time.split(':');
-    if (hours === '12') {
-      hours = '00';
-    }
-    if (modifier === 'PM') {
-      hours = (parseInt(hours, 10) + 12).toString();
-    }
-    return `${hours.padStart(2, '0')}:${minutes}`;
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
