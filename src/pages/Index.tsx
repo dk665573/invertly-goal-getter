@@ -40,23 +40,16 @@ const Index = () => {
   const [testMode, setTestMode] = useState(false);
   const [isNewUser, setIsNewUser] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [initialized, setInitialized] = useState(false);
 
   const { subscriptionStatus, isSubscribed, refreshSubscription } = useSubscription();
 
   useEffect(() => {
-    // Prevent duplicate initialization
-    if (initialized) return;
+    console.log('Starting auth setup...');
     
-    let mounted = true;
-    console.log('Setting up app initialization...');
-
     const setupAuth = async () => {
       try {
-        // Set up auth listener first
+        // Set up auth listener
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-          if (!mounted) return;
-          
           console.log('Auth event:', event);
           
           if (event === 'SIGNED_IN' && session?.user) {
@@ -64,40 +57,34 @@ const Index = () => {
             setCurrentView('goals');
             setShowAuthModal(false);
             
-            // Handle new user flow
-            try {
-              const isUserNew = await checkIfNewUser(session.user.id);
-              if (isUserNew) {
-                setTimeout(() => setCurrentView('habits'), 1000);
-              }
-              
-              // Load user data
-              await Promise.all([
-                loadGoalHistory(session.user.id),
-                loadHabitCount(session.user.id)
-              ]);
-              
-              // Migrate localStorage
-              const savedHistory = localStorage.getItem('invertly-history');
-              if (savedHistory) {
-                try {
-                  const parsedHistory = JSON.parse(savedHistory);
-                  if (parsedHistory.length > 0) {
-                    for (const historySession of parsedHistory) {
-                      await saveGoalSession(historySession, session.user.id);
-                    }
-                    localStorage.removeItem('invertly-history');
+            // Load user data
+            await loadGoalHistory(session.user.id);
+            await loadHabitCount(session.user.id);
+            
+            // Check if new user
+            const isNew = await checkIfNewUser(session.user.id);
+            if (isNew) {
+              setTimeout(() => setCurrentView('habits'), 1000);
+            }
+            
+            // Handle localStorage migration
+            const savedHistory = localStorage.getItem('invertly-history');
+            if (savedHistory) {
+              try {
+                const parsedHistory = JSON.parse(savedHistory);
+                if (parsedHistory.length > 0) {
+                  for (const historySession of parsedHistory) {
+                    await saveGoalSession(historySession, session.user.id);
                   }
-                } catch (error) {
-                  console.error('Error migrating history:', error);
+                  localStorage.removeItem('invertly-history');
                 }
+              } catch (error) {
+                console.error('Error migrating history:', error);
               }
-              
-              if (pendingHabitSave) {
-                setPendingHabitSave(false);
-              }
-            } catch (error) {
-              console.error('Error handling signed in user:', error);
+            }
+            
+            if (pendingHabitSave) {
+              setPendingHabitSave(false);
             }
           } else if (event === 'SIGNED_OUT') {
             setUser(null);
@@ -115,51 +102,33 @@ const Index = () => {
         // Get initial session
         const { data: { session } } = await supabase.auth.getSession();
         
-        if (!mounted) return;
-        
         if (session?.user) {
           setUser(session.user);
           setCurrentView('goals');
-          
-          await Promise.all([
-            loadGoalHistory(session.user.id),
-            loadHabitCount(session.user.id),
-            checkIfNewUser(session.user.id)
-          ]);
+          await loadGoalHistory(session.user.id);
+          await loadHabitCount(session.user.id);
+          await checkIfNewUser(session.user.id);
         } else {
           setUser(null);
           loadLocalHistory();
           setCurrentView('auth');
         }
         
-        setInitialized(true);
         setIsLoading(false);
         
         return () => {
           subscription.unsubscribe();
         };
       } catch (error) {
-        console.error('Setup failed:', error);
-        if (mounted) {
-          loadLocalHistory();
-          setCurrentView('auth');
-          setIsLoading(false);
-        }
+        console.error('Auth setup failed:', error);
+        loadLocalHistory();
+        setCurrentView('auth');
+        setIsLoading(false);
       }
     };
 
     setupAuth();
-
-    return () => {
-      mounted = false;
-    };
-  }, [initialized]);
-
-  useEffect(() => {
-    if (currentView === 'habits' && user) {
-      loadHabitCount(user.id);
-    }
-  }, [currentView, user]);
+  }, []);
 
   const loadLocalHistory = () => {
     const savedHistory = localStorage.getItem('invertly-history');
