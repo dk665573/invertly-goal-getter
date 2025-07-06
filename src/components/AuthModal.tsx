@@ -19,7 +19,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
+  const [name, setName] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
   const { toast } = useToast();
 
@@ -39,15 +39,17 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   }, [onSuccess, toast, isOpen]);
 
   const validateEmail = (email: string) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+    const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+    return emailRegex.test(email.trim());
   };
 
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newEmail = e.target.value;
     setEmail(newEmail);
     
-    if (newEmail && !validateEmail(newEmail)) {
+    if (newEmail.trim() === '') {
+      setEmailError(null);
+    } else if (!validateEmail(newEmail)) {
       setEmailError('Please enter a valid email address');
     } else {
       setEmailError(null);
@@ -56,6 +58,11 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!email.trim()) {
+      setEmailError('Email is required');
+      return;
+    }
     
     if (!validateEmail(email)) {
       setEmailError('Please enter a valid email address');
@@ -66,7 +73,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim(),
         password,
       });
 
@@ -103,6 +110,11 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!email.trim()) {
+      setEmailError('Email is required');
+      return;
+    }
+    
     if (!validateEmail(email)) {
       setEmailError('Please enter a valid email address');
       return;
@@ -112,12 +124,13 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
     try {
       const { data, error } = await supabase.auth.signUp({
-        email,
+        email: email.trim(),
         password,
         options: {
           data: {
-            full_name: fullName,
-          }
+            full_name: name.trim(),
+          },
+          emailRedirectTo: `${window.location.origin}/`
         }
       });
 
@@ -154,7 +167,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const resetForm = () => {
     setEmail('');
     setPassword('');
-    setFullName('');
+    setName('');
     setEmailError(null);
     setIsLoading(false);
   };
@@ -241,16 +254,16 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             <form onSubmit={handleSignUp} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="signup-name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Full Name
+                  Name
                 </Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <Input
                     id="signup-name"
                     type="text"
-                    placeholder="Enter your full name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Enter your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
                     className="pl-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                     required
                   />
