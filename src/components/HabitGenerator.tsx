@@ -40,32 +40,55 @@ function getCurrentTimeRoundedUp() {
   return `${hours.toString()}:00 ${ampm}`;
 }
 
-// Helper function to determine appropriate frequency based on habit content
+// Enhanced frequency determination with better pattern matching
 function determineFrequency(habitText: string): string {
   const text = habitText.toLowerCase();
   
+  // Daily patterns - most specific first
+  if (text.includes('daily') || text.includes('every day') || text.includes('each day') ||
+      text.includes('morning') || text.includes('evening') || text.includes('before bed') ||
+      text.includes('after waking') || text.includes('lunch') || text.includes('dinner') ||
+      text.includes('breakfast') || text.includes('bedtime') || text.includes('wake up') ||
+      text.includes('10 minutes') || text.includes('5 minutes') || text.includes('15 minutes') ||
+      text.includes('meditat') || text.includes('exercise') || text.includes('stretch') ||
+      text.includes('water') || text.includes('walk') || text.includes('read') ||
+      text.includes('journal') || text.includes('check') || text.includes('review your') ||
+      text.includes('practice') || text.includes('take a') || text.includes('do ') ||
+      text.includes('spend ') || text.includes('write') || text.includes('track') ||
+      text.includes('plan your day') || text.includes('schedule') || text.includes('organize') ||
+      text.includes('clean') || text.includes('tidy') || text.includes('prepare')) {
+    return 'daily';
+  }
+  
   // Weekly patterns
-  if (text.includes('weekly') || text.includes('week') || text.includes('weekend') || 
-      text.includes('sunday') || text.includes('monday') || text.includes('tuesday') || 
-      text.includes('wednesday') || text.includes('thursday') || text.includes('friday') || 
-      text.includes('saturday')) {
+  if (text.includes('weekly') || text.includes('every week') || text.includes('once a week') ||
+      text.includes('week') || text.includes('weekend') || text.includes('sunday') || 
+      text.includes('monday') || text.includes('tuesday') || text.includes('wednesday') || 
+      text.includes('thursday') || text.includes('friday') || text.includes('saturday') ||
+      text.includes('skills assessment') || text.includes('weekly review') ||
+      text.includes('plan for the week') || text.includes('upcoming week') ||
+      text.includes('progress review') || text.includes('weekly goals')) {
     return 'weekly';
   }
   
   // Monthly patterns
-  if (text.includes('monthly') || text.includes('month') || text.includes('budget') || 
+  if (text.includes('monthly') || text.includes('every month') || text.includes('once a month') ||
+      text.includes('month') || text.includes('budget') || text.includes('financial') ||
       text.includes('review goals') || text.includes('assess progress') || 
-      text.includes('plan ahead') || text.includes('evaluate')) {
+      text.includes('plan ahead') || text.includes('evaluate') || text.includes('monthly review') ||
+      text.includes('work-life balance') || text.includes('boundaries') ||
+      text.includes('long-term planning') || text.includes('major goals')) {
     return 'monthly';
   }
   
   // Quarterly patterns
   if (text.includes('quarterly') || text.includes('quarter') || text.includes('major review') || 
-      text.includes('long-term') || text.includes('strategic')) {
+      text.includes('strategic') || text.includes('annual') || text.includes('year') ||
+      text.includes('career') || text.includes('life goals') || text.includes('big picture')) {
     return 'quarterly';
   }
   
-  // Default to daily for most habits
+  // Default to daily for action-oriented habits
   return 'daily';
 }
 
@@ -167,7 +190,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         },
         {
           id: 'fallback-3',
-          text: "Practice regular breaks to maintain focus and energy",
+          text: "Practice regular breaks to maintain focus and energy throughout the day",
           frequency: "daily",
           startDate: new Date(),
           notificationTime: getCurrentTimeRoundedUp()
@@ -181,7 +204,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         },
         {
           id: 'fallback-5',
-          text: "Reflect on daily progress and plan for tomorrow",
+          text: "Reflect on daily progress and plan for tomorrow before bed",
           frequency: "daily",
           startDate: new Date(),
           notificationTime: getCurrentTimeRoundedUp()

@@ -21,8 +21,11 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
   const handleStripeCheckout = async (planType: 'monthly' | 'annual') => {
     setIsProcessing(true);
     try {
+      console.log('Starting checkout process for plan:', planType);
+      
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
+        console.log('No session found');
         toast({
           title: "Authentication required",
           description: "Please sign in to manage your subscription.",
@@ -31,12 +34,15 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
         return;
       }
 
+      console.log('Session found, calling create-checkout...');
       const { data, error } = await supabase.functions.invoke('create-checkout', {
         body: { planType },
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
       });
+
+      console.log('Checkout response:', { data, error });
 
       if (error) {
         console.error('Checkout error:', error);
@@ -49,10 +55,18 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
       }
 
       if (data?.url) {
+        console.log('Redirecting to checkout URL:', data.url);
         window.open(data.url, '_blank');
         toast({
           title: "Redirecting to Stripe",
           description: "Complete your subscription change in the new tab.",
+        });
+      } else {
+        console.error('No checkout URL received');
+        toast({
+          title: "Error",
+          description: "No checkout URL received from server",
+          variant: "destructive",
         });
       }
     } catch (error) {
@@ -70,8 +84,11 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
   const handleManageSubscription = async () => {
     setIsProcessing(true);
     try {
+      console.log('Starting customer portal process...');
+      
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
+        console.log('No session found');
         toast({
           title: "Authentication required",
           description: "Please sign in to manage your subscription.",
@@ -80,11 +97,14 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
         return;
       }
 
+      console.log('Session found, calling customer-portal...');
       const { data, error } = await supabase.functions.invoke('customer-portal', {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
       });
+
+      console.log('Customer portal response:', { data, error });
 
       if (error) {
         console.error('Portal error:', error);
@@ -97,10 +117,18 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
       }
 
       if (data?.url) {
+        console.log('Redirecting to portal URL:', data.url);
         window.open(data.url, '_blank');
         toast({
           title: "Redirecting to Stripe",
           description: "Manage your subscription in the new tab.",
+        });
+      } else {
+        console.error('No portal URL received');
+        toast({
+          title: "Error",
+          description: "No portal URL received from server",
+          variant: "destructive",
         });
       }
     } catch (error) {
