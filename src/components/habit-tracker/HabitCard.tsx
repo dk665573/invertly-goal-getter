@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Input } from "@/components/ui/input";
 import { 
   CheckCircle2, 
   Circle, 
@@ -71,8 +72,8 @@ const HabitCard = ({
   if (isEditing) {
     return (
       <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl shadow-md">
-        <CardContent className="p-4 space-y-4">
-          <div className="flex items-center justify-between">
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-semibold text-gray-800">Edit Habit</h3>
             <Button
               variant="ghost"
@@ -88,17 +89,16 @@ const HabitCard = ({
             {/* Habit Title */}
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Habit Title</label>
-              <input
-                type="text"
+              <Input
                 value={editingHabit.title}
                 onChange={(e) => setEditingHabit(prev => ({ ...prev, title: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent text-sm"
                 placeholder="Enter habit title"
+                className="rounded-xl bg-white border-gray-300"
               />
             </div>
 
-            {/* Three main options: Frequency, Start Date, and Time */}
-            <div className="grid grid-cols-1 gap-4">
+            {/* Three columns: Frequency, Start Date, and Time */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Frequency */}
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-2 block">Frequency</label>
@@ -106,7 +106,7 @@ const HabitCard = ({
                   value={editingHabit.frequency} 
                   onValueChange={(value) => setEditingHabit(prev => ({ ...prev, frequency: value as any }))}
                 >
-                  <SelectTrigger className="w-full h-10 bg-white border-gray-300 rounded-lg text-sm">
+                  <SelectTrigger className="h-10 bg-white border-gray-300 rounded-xl">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -126,7 +126,7 @@ const HabitCard = ({
                     <Button
                       variant="outline"
                       className={cn(
-                        "w-full h-10 bg-white border-gray-300 rounded-lg justify-start text-left font-normal text-sm",
+                        "h-10 bg-white border-gray-300 rounded-xl justify-start text-left font-normal w-full",
                         !editingHabit.startDate && "text-muted-foreground"
                       )}
                     >
@@ -152,7 +152,7 @@ const HabitCard = ({
                   value={editingHabit.notificationTime} 
                   onValueChange={(value) => setEditingHabit(prev => ({ ...prev, notificationTime: value }))}
                 >
-                  <SelectTrigger className="w-full h-10 bg-white border-gray-300 rounded-lg text-sm">
+                  <SelectTrigger className="h-10 bg-white border-gray-300 rounded-xl">
                     <Clock className="mr-2 h-4 w-4" />
                     <SelectValue />
                   </SelectTrigger>
@@ -166,17 +166,17 @@ const HabitCard = ({
             </div>
           </div>
 
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-3 pt-4">
             <Button 
               onClick={handleSave} 
-              className="flex-1 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-sm py-2 h-10"
+              className="flex-1 bg-violet-600 hover:bg-violet-700 text-white rounded-xl"
             >
               Save Changes
             </Button>
             <Button 
               variant="outline" 
               onClick={handleCancel} 
-              className="flex-1 border-gray-300 rounded-lg text-sm py-2 h-10"
+              className="flex-1 border-gray-300 rounded-xl"
             >
               Cancel
             </Button>
