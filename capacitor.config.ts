@@ -2,7 +2,7 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.lovable.420f29af785743c182302994f86646b7',
+  appId: 'com.invertly.goaltracker',
   appName: 'Invertly',
   webDir: 'dist',
   server: {
@@ -13,7 +13,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 2000,
       launchAutoHide: true,
-      backgroundColor: '#ffffff',
+      backgroundColor: '#3B82F6',
       androidSplashResourceName: 'splash',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
@@ -21,7 +21,8 @@ const config: CapacitorConfig = {
       splashImmersive: true
     },
     StatusBar: {
-      style: 'DARK'
+      style: 'DARK',
+      backgroundColor: '#3B82F6'
     },
     Keyboard: {
       resize: 'body',
@@ -33,15 +34,25 @@ const config: CapacitorConfig = {
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_icon_config_sample',
-      iconColor: '#488AFF',
+      iconColor: '#3B82F6',
       sound: 'beep.wav'
     }
   },
   ios: {
-    minVersion: '13.0'
+    minVersion: '13.0',
+    contentInset: 'automatic'
   },
   android: {
-    minSdkVersion: 22
+    minSdkVersion: 24,
+    compileSdkVersion: 34,
+    targetSdkVersion: 34,
+    buildOptions: {
+      keystorePath: undefined,
+      keystorePassword: undefined,
+      keystoreAlias: undefined,
+      keystoreAliasPassword: undefined,
+      releaseType: 'APK'
+    }
   }
 };
 

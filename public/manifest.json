@@ -32,5 +32,11 @@
   "lang": "en-US",
   "dir": "ltr",
   "scope": "/",
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "com.invertly.goaltracker"
+    }
+  ]
 }
