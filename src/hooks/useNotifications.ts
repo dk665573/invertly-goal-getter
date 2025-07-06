@@ -1,36 +1,36 @@
 
 import { useState, useEffect } from 'react';
-import { pushNotificationService } from '@/services/pushNotifications';
+import { nativeNotificationService } from '@/services/nativeNotifications';
 import { useToast } from '@/hooks/use-toast';
 
 export const useNotifications = () => {
   const [isSupported, setIsSupported] = useState(false);
-  const [permission, setPermission] = useState<NotificationPermission>('default');
+  const [permission, setPermission] = useState<string>('default');
   const { toast } = useToast();
 
   useEffect(() => {
     const checkSupport = async () => {
-      const supported = await pushNotificationService.checkNotificationSupport();
+      const supported = await nativeNotificationService.checkNotificationSupport();
       setIsSupported(supported);
-      setPermission(pushNotificationService.getPermissionStatus());
+      setPermission(nativeNotificationService.getPermissionStatus());
     };
 
     checkSupport();
   }, []);
 
   const requestPermission = async (): Promise<boolean> => {
-    const granted = await pushNotificationService.requestPermission();
-    setPermission(pushNotificationService.getPermissionStatus());
+    const granted = await nativeNotificationService.requestPermission();
+    setPermission(granted ? 'granted' : 'denied');
     
     if (granted) {
       toast({
         title: "Notifications enabled!",
-        description: "You'll receive reminders for your habits.",
+        description: "You'll receive native reminders for your habits.",
       });
     } else {
       toast({
         title: "Notifications disabled",
-        description: "You can enable them later in your browser settings.",
+        description: "You can enable them later in your device settings.",
         variant: "destructive",
       });
     }
@@ -39,9 +39,13 @@ export const useNotifications = () => {
   };
 
   const scheduleHabitNotification = async (habitTitle: string, notificationTime: string) => {
-    if (permission === 'granted') {
-      await pushNotificationService.scheduleHabitNotification(habitTitle, notificationTime);
+    if (permission === 'granted' || permission === 'default') {
+      await nativeNotificationService.scheduleHabitNotification(habitTitle, notificationTime);
     }
+  };
+
+  const cancelHabitNotification = async (habitTitle: string) => {
+    await nativeNotificationService.cancelHabitNotification(habitTitle);
   };
 
   return {
@@ -49,5 +53,6 @@ export const useNotifications = () => {
     permission,
     requestPermission,
     scheduleHabitNotification,
+    cancelHabitNotification,
   };
 };
