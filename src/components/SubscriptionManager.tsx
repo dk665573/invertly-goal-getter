@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Crown, Check, X, CreditCard, Loader2, ExternalLink, AlertCircle } from 'lucide-react';
+import { Crown, Check, X, CreditCard, Loader2, ExternalLink, AlertCircle, Settings } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -117,10 +117,10 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
             description: "You need to subscribe to a plan first. Please choose a plan below.",
             variant: "destructive",
           });
-        } else if (error.message?.includes("No Stripe customer found")) {
+        } else if (error.message?.includes("Stripe Customer Portal is not configured")) {
           toast({
-            title: "Account Setup Required",
-            description: "Your payment account needs to be set up. Please subscribe to a plan first.",
+            title: "Portal Configuration Required",
+            description: "The subscription management portal needs to be configured. Please contact support or set up your Stripe Customer Portal in your dashboard.",
             variant: "destructive",
           });
         } else if (error.message?.includes("Authentication")) {
@@ -319,6 +319,14 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
               </div>
             </CardContent>
           </Card>
+
+          {/* Help text for portal configuration */}
+          <div className="text-xs text-gray-500 dark:text-gray-400 text-center mt-4">
+            <div className="flex items-center justify-center gap-1">
+              <Settings className="w-3 h-3" />
+              <span>Subscription management powered by Stripe</span>
+            </div>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

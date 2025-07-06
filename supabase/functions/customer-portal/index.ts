@@ -90,17 +90,29 @@ serve(async (req) => {
 
     logStep("Found subscriptions, creating portal session");
     const origin = req.headers.get("origin") || "http://localhost:3000";
-    const portalSession = await stripe.billingPortal.sessions.create({
-      customer: customerId,
-      return_url: `${origin}/`,
-    });
+    
+    try {
+      const portalSession = await stripe.billingPortal.sessions.create({
+        customer: customerId,
+        return_url: `${origin}/`,
+      });
 
-    logStep("Customer portal session created", { sessionId: portalSession.id });
+      logStep("Customer portal session created", { sessionId: portalSession.id });
 
-    return new Response(JSON.stringify({ url: portalSession.url }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 200,
-    });
+      return new Response(JSON.stringify({ url: portalSession.url }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      });
+    } catch (portalError: any) {
+      logStep("ERROR: Portal creation failed", { error: portalError.message });
+      
+      // Handle specific Stripe portal configuration error
+      if (portalError.message?.includes("No configuration provided")) {
+        throw new Error("Stripe Customer Portal is not configured. Please set up your Customer Portal configuration in your Stripe Dashboard at https://dashboard.stripe.com/settings/billing/portal");
+      }
+      
+      throw portalError;
+    }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     logStep("ERROR in customer-portal", { message: errorMessage });
