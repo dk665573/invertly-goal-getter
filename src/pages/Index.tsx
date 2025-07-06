@@ -46,9 +46,9 @@ const Index = () => {
   useEffect(() => {
     let mounted = true;
 
-    const initializeAuth = async () => {
+    const initializeApp = async () => {
       try {
-        console.log('Starting auth initialization');
+        console.log('Initializing app...');
         
         // Get initial session
         const { data: { session }, error } = await supabase.auth.getSession();
@@ -59,30 +59,34 @@ const Index = () => {
 
         if (!mounted) return;
 
-        console.log('Initial session:', session?.user?.id || 'No session');
+        console.log('Session check complete:', session?.user?.id || 'No session');
         
         if (session?.user) {
-          console.log('User found, setting up authenticated state');
+          console.log('User authenticated, loading user data');
           setUser(session.user);
           setCurrentView('goals');
+          
+          // Load user data in parallel
           await Promise.all([
             loadGoalHistory(session.user.id),
             loadHabitCount(session.user.id),
             checkIfNewUser(session.user.id)
           ]);
         } else {
-          console.log('No user, loading local history');
+          console.log('No authenticated user, loading local data');
           setUser(null);
           loadLocalHistory();
           setCurrentView('auth');
         }
-        
-        setIsLoading(false);
       } catch (error) {
-        console.error('Auth initialization failed:', error);
+        console.error('App initialization failed:', error);
         if (mounted) {
           loadLocalHistory();
           setCurrentView('auth');
+        }
+      } finally {
+        if (mounted) {
+          console.log('App initialization complete');
           setIsLoading(false);
         }
       }
@@ -92,35 +96,30 @@ const Index = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!mounted) return;
 
-      console.log('Auth state change:', event, session?.user?.id);
-      
-      // Skip initial session event to avoid conflicts
-      if (event === 'INITIAL_SESSION') return;
+      console.log('Auth state change:', event, session?.user?.id || 'No user');
       
       if (event === 'SIGNED_IN' && session?.user) {
-        console.log('User signed in successfully');
+        console.log('User signed in');
         setUser(session.user);
         setShowAuthModal(false);
         
-        // Check if this is a new user by checking their goal sessions
         const isUserNew = await checkIfNewUser(session.user.id);
         
         setCurrentView('goals');
         
-        // If it's a new user, show habits after a delay
         if (isUserNew) {
           setTimeout(() => {
             setCurrentView('habits');
           }, 1000);
         }
         
-        // Migrate localStorage history to database
+        // Migrate localStorage history
         const savedHistory = localStorage.getItem('invertly-history');
         if (savedHistory) {
           try {
             const parsedHistory = JSON.parse(savedHistory);
             if (parsedHistory.length > 0) {
-              console.log('Migrating localStorage history to database');
+              console.log('Migrating localStorage history');
               for (const historySession of parsedHistory) {
                 await saveGoalSession(historySession, session.user.id);
               }
@@ -137,13 +136,12 @@ const Index = () => {
         ]);
         
         if (pendingHabitSave) {
-          console.log('Processing pending habit save');
           setPendingHabitSave(false);
         }
       }
 
       if (event === 'SIGNED_OUT') {
-        console.log('User signed out, clearing data');
+        console.log('User signed out');
         setUser(null);
         setGoalHistory([]);
         setHabitCount(0);
@@ -156,8 +154,8 @@ const Index = () => {
       }
     });
 
-    // Initialize auth first
-    initializeAuth();
+    // Initialize the app
+    initializeApp();
 
     return () => {
       mounted = false;
