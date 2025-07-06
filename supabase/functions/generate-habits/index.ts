@@ -51,14 +51,14 @@ serve(async (req) => {
       )
     }
 
-    const prompt = `You are a habit formation expert. Based on these success strategies, create EXACTLY 5 highly specific, actionable daily habits that directly support achieving these goals.
+    const prompt = `You are a habit formation expert. Based on these success strategies, create EXACTLY 5 highly specific, actionable habits that directly support achieving these goals.
 
 Success strategies:
 ${validSuccesses.map((success: string, index: number) => `${index + 1}. ${success}`).join('\n')}
 
 CRITICAL REQUIREMENTS:
 1. Each habit must be DIRECTLY relevant to the success strategies provided above
-2. Habits should be small, specific daily actions (not big goals)
+2. Habits should be small, specific actions (not big goals)
 3. Each habit should take 5-30 minutes to complete
 4. Focus on habits that prevent the failures mentioned in the strategies
 5. Make habits measurable and concrete
@@ -67,12 +67,22 @@ CRITICAL REQUIREMENTS:
 8. Return EXACTLY 5 habits, no more, no less
 9. DO NOT use dashes, bullet points, or numbering - return only plain text descriptions
 
+FREQUENCY INSTRUCTIONS - VERY IMPORTANT:
+- For habits that should be done DAILY, include words like: "daily", "every day", "each morning", "each evening", "morning", "evening", "minutes daily", "practice daily"
+- For habits that should be done WEEKLY, include words like: "weekly", "every week", "once a week", "weekly review", "plan for the week"
+- For habits that should be done MONTHLY, include words like: "monthly", "every month", "monthly review", "monthly budget", "monthly assessment"
+- For habits that should be done QUARTERLY, include words like: "quarterly", "quarterly review", "every quarter", "quarterly assessment"
+
+Ensure you vary the frequencies across the 5 habits - include at least 2-3 daily habits, 1 weekly habit, and 1 monthly/quarterly habit.
+
 Format: Return only the habit descriptions, one per line, without any formatting characters.
 
-Examples of good habits based on success strategies:
-If strategy mentions "track food intake" → "Log every meal and snack in a food diary within 10 minutes of eating"
-If strategy mentions "regular exercise schedule" → "Complete a 20-minute morning workout at 7 AM before breakfast"
-If strategy mentions "manage stress triggers" → "Practice 5 minutes of deep breathing when feeling overwhelmed before taking any action"
+Examples of good habits with proper frequency indicators:
+- "Log every meal and snack in a food diary daily within 10 minutes of eating"
+- "Complete a 20-minute morning workout routine daily before breakfast"
+- "Conduct a weekly review of progress and plan priorities for the upcoming week"
+- "Review and adjust your monthly budget and financial goals every month"
+- "Practice 5 minutes of deep breathing daily when feeling overwhelmed"
 
 Generate habits that are this specific and directly tied to the provided success strategies:`
 

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Crown, Check, X, CreditCard, Loader2, ExternalLink } from 'lucide-react';
+import { Crown, Check, X, CreditCard, Loader2, ExternalLink, AlertCircle } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -48,7 +48,7 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
         console.error('Checkout error:', error);
         toast({
           title: "Checkout failed",
-          description: error.message || "Failed to create checkout session",
+          description: error.message || "Failed to create checkout session. Please try again.",
           variant: "destructive",
         });
         return;
@@ -59,21 +59,22 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
         window.open(data.url, '_blank');
         toast({
           title: "Redirecting to Stripe",
-          description: "Complete your subscription change in the new tab.",
+          description: "Complete your subscription change in the new tab that just opened.",
         });
+        onClose(); // Close the modal after successful redirect
       } else {
         console.error('No checkout URL received');
         toast({
           title: "Error",
-          description: "No checkout URL received from server",
+          description: "Unable to start checkout process. Please try again.",
           variant: "destructive",
         });
       }
     } catch (error) {
       console.error('Error creating checkout:', error);
       toast({
-        title: "Error",
-        description: "Failed to start checkout process",
+        title: "Connection Error",
+        description: "Unable to connect to payment system. Please check your internet connection and try again.",
         variant: "destructive",
       });
     } finally {
@@ -108,9 +109,18 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
 
       if (error) {
         console.error('Portal error:', error);
+        
+        // Provide more specific error messages
+        let errorMessage = "Failed to access customer portal.";
+        if (error.message?.includes("No Stripe customer found")) {
+          errorMessage = "No subscription found. Please subscribe first before managing your account.";
+        } else if (error.message?.includes("Authentication")) {
+          errorMessage = "Authentication failed. Please sign out and sign back in.";
+        }
+        
         toast({
-          title: "Portal failed",
-          description: error.message || "Failed to access customer portal",
+          title: "Portal Access Failed",
+          description: errorMessage,
           variant: "destructive",
         });
         return;
@@ -121,21 +131,22 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
         window.open(data.url, '_blank');
         toast({
           title: "Redirecting to Stripe",
-          description: "Manage your subscription in the new tab.",
+          description: "Manage your subscription in the new tab that just opened.",
         });
+        onClose(); // Close the modal after successful redirect
       } else {
         console.error('No portal URL received');
         toast({
           title: "Error",
-          description: "No portal URL received from server",
+          description: "Unable to access subscription management. Please try again.",
           variant: "destructive",
         });
       }
     } catch (error) {
       console.error('Error accessing portal:', error);
       toast({
-        title: "Error",
-        description: "Failed to access customer portal",
+        title: "Connection Error",
+        description: "Unable to connect to subscription management. Please check your internet connection and try again.",
         variant: "destructive",
       });
     } finally {
@@ -198,6 +209,17 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
                     </>
                   )}
                 </Button>
+              </div>
+            </div>
+          )}
+
+          {currentPlan === 'free' && (
+            <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-700 mb-4">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                <p className="text-sm text-amber-700 dark:text-amber-300">
+                  You're currently on the free plan. Subscribe to unlock unlimited habits and premium features.
+                </p>
               </div>
             </div>
           )}
