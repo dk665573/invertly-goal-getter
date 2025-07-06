@@ -32,6 +32,19 @@ interface HabitCardProps {
   onDeleteHabit: (habitId: string) => void;
 }
 
+function getCurrentTimeRoundedUp() {
+  const now = new Date();
+  const nextHour = new Date(now);
+  nextHour.setHours(now.getHours() + 1, 0, 0, 0);
+  
+  let hours = nextHour.getHours();
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12;
+  hours = hours ? hours : 12;
+  
+  return `${hours.toString()}:00 ${ampm}`;
+}
+
 const HabitCard = ({
   habit,
   isCompleted,
@@ -49,6 +62,17 @@ const HabitCard = ({
     startDate: new Date(habit.start_date || new Date())
   });
 
+  const handleEdit = () => {
+    // Reset editing state with current habit data and default time
+    setEditingHabit({
+      title: habit.title,
+      frequency: habit.frequency,
+      notificationTime: formatTime12Hour(habit.notification_time?.substring(0, 5)) || getCurrentTimeRoundedUp(),
+      startDate: new Date(habit.start_date || new Date())
+    });
+    setIsEditing(true);
+  };
+
   const handleSave = () => {
     onUpdateHabit(habit.id, {
       title: editingHabit.title,
@@ -60,32 +84,26 @@ const HabitCard = ({
   };
 
   const handleCancel = () => {
-    setEditingHabit({
-      title: habit.title,
-      frequency: habit.frequency,
-      notificationTime: formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00'),
-      startDate: new Date(habit.start_date || new Date())
-    });
     setIsEditing(false);
   };
 
   if (isEditing) {
     return (
       <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl shadow-md">
-        <CardContent className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-semibold text-gray-800">Edit Habit</h3>
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-semibold text-gray-800">Edit Habit</h3>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCancel}
-              className="text-gray-500 hover:text-gray-700 h-6 w-6 p-0"
+              className="text-gray-500 hover:text-gray-700 h-8 w-8 p-0"
             >
               <X className="w-4 h-4" />
             </Button>
           </div>
           
-          <div className="space-y-4">
+          <div className="space-y-6">
             {/* Habit Title */}
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Habit Title</label>
@@ -93,90 +111,87 @@ const HabitCard = ({
                 value={editingHabit.title}
                 onChange={(e) => setEditingHabit(prev => ({ ...prev, title: e.target.value }))}
                 placeholder="Enter habit title"
-                className="rounded-xl bg-white border-gray-300"
+                className="text-base"
               />
             </div>
 
-            {/* Three columns: Frequency, Start Date, and Time */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Frequency */}
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">Frequency</label>
-                <Select 
-                  value={editingHabit.frequency} 
-                  onValueChange={(value) => setEditingHabit(prev => ({ ...prev, frequency: value as any }))}
-                >
-                  <SelectTrigger className="h-10 bg-white border-gray-300 rounded-xl">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="daily">Daily</SelectItem>
-                    <SelectItem value="weekly">Weekly</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="quarterly">Quarterly</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            {/* Frequency */}
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-2 block">Frequency</label>
+              <Select 
+                value={editingHabit.frequency} 
+                onValueChange={(value) => setEditingHabit(prev => ({ ...prev, frequency: value as any }))}
+              >
+                <SelectTrigger className="text-base">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="daily">Daily</SelectItem>
+                  <SelectItem value="weekly">Weekly</SelectItem>
+                  <SelectItem value="monthly">Monthly</SelectItem>
+                  <SelectItem value="quarterly">Quarterly</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-              {/* Start Date */}
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">Start Date</label>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "h-10 bg-white border-gray-300 rounded-xl justify-start text-left font-normal w-full",
-                        !editingHabit.startDate && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {editingHabit.startDate ? format(editingHabit.startDate, "MMM d, yyyy") : "Pick date"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0">
-                    <Calendar
-                      mode="single"
-                      selected={editingHabit.startDate}
-                      onSelect={(date) => date && setEditingHabit(prev => ({ ...prev, startDate: date }))}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-              </div>
+            {/* Start Date */}
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-2 block">Start Date</label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full justify-start text-left font-normal text-base",
+                      !editingHabit.startDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {editingHabit.startDate ? format(editingHabit.startDate, "MMM d, yyyy") : "Pick date"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    selected={editingHabit.startDate}
+                    onSelect={(date) => date && setEditingHabit(prev => ({ ...prev, startDate: date }))}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
 
-              {/* Notification Time */}
-              <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">Notification Time</label>
-                <Select 
-                  value={editingHabit.notificationTime} 
-                  onValueChange={(value) => setEditingHabit(prev => ({ ...prev, notificationTime: value }))}
-                >
-                  <SelectTrigger className="h-10 bg-white border-gray-300 rounded-xl">
-                    <Clock className="mr-2 h-4 w-4" />
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-48">
-                    {generateTimeOptions().map(time => (
-                      <SelectItem key={time} value={time}>{time}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+            {/* Notification Time */}
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-2 block">Notification Time</label>
+              <Select 
+                value={editingHabit.notificationTime} 
+                onValueChange={(value) => setEditingHabit(prev => ({ ...prev, notificationTime: value }))}
+              >
+                <SelectTrigger className="text-base">
+                  <Clock className="mr-2 h-4 w-4" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="max-h-48">
+                  {generateTimeOptions().map(time => (
+                    <SelectItem key={time} value={time}>{time}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-6">
             <Button 
               onClick={handleSave} 
-              className="flex-1 bg-violet-600 hover:bg-violet-700 text-white rounded-xl"
+              className="flex-1 bg-violet-600 hover:bg-violet-700 text-white"
             >
               Save Changes
             </Button>
             <Button 
               variant="outline" 
               onClick={handleCancel} 
-              className="flex-1 border-gray-300 rounded-xl"
+              className="flex-1"
             >
               Cancel
             </Button>
@@ -251,7 +266,7 @@ const HabitCard = ({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setIsEditing(true)}
+                onClick={handleEdit}
                 className="w-6 h-6 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full"
               >
                 <Settings className="w-3 h-3" />
