@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -21,7 +20,7 @@ interface HabitGeneratorProps {
 }
 
 interface GeneratedHabit {
-  id: string; // Add unique ID for each habit
+  id: string;
   text: string;
   frequency: string;
   startDate: Date;
@@ -41,12 +40,41 @@ function getCurrentTimeRoundedUp() {
   return `${hours.toString()}:00 ${ampm}`;
 }
 
+// Helper function to determine appropriate frequency based on habit content
+function determineFrequency(habitText: string): string {
+  const text = habitText.toLowerCase();
+  
+  // Weekly patterns
+  if (text.includes('weekly') || text.includes('week') || text.includes('weekend') || 
+      text.includes('sunday') || text.includes('monday') || text.includes('tuesday') || 
+      text.includes('wednesday') || text.includes('thursday') || text.includes('friday') || 
+      text.includes('saturday')) {
+    return 'weekly';
+  }
+  
+  // Monthly patterns
+  if (text.includes('monthly') || text.includes('month') || text.includes('budget') || 
+      text.includes('review goals') || text.includes('assess progress') || 
+      text.includes('plan ahead') || text.includes('evaluate')) {
+    return 'monthly';
+  }
+  
+  // Quarterly patterns
+  if (text.includes('quarterly') || text.includes('quarter') || text.includes('major review') || 
+      text.includes('long-term') || text.includes('strategic')) {
+    return 'quarterly';
+  }
+  
+  // Default to daily for most habits
+  return 'daily';
+}
+
 const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: HabitGeneratorProps) => {
   const [habits, setHabits] = useState<GeneratedHabit[]>([]);
-  const [selectedHabits, setSelectedHabits] = useState<Set<string>>(new Set()); // Use string IDs instead of indices
+  const [selectedHabits, setSelectedHabits] = useState<Set<string>>(new Set());
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null); // Use ID instead of index
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const [hasGenerated, setHasGenerated] = useState(false);
   const [customHabit, setCustomHabit] = useState('');
@@ -65,8 +93,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         },
         {
           id: 'habit-2',
-          text: "Set aside 30 minutes each day for focused learning in your field",
-          frequency: "daily",
+          text: "Conduct a weekly review of your progress and plan for the upcoming week",
+          frequency: "weekly",
           startDate: new Date(),
           notificationTime: getCurrentTimeRoundedUp()
         },
@@ -79,8 +107,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         },
         {
           id: 'habit-4',
-          text: "Write down three priorities for tomorrow before ending your workday",
-          frequency: "daily",
+          text: "Review and adjust your monthly budget and financial goals",
+          frequency: "monthly",
           startDate: new Date(),
           notificationTime: getCurrentTimeRoundedUp()
         },
@@ -108,9 +136,9 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
       if (data?.habits && Array.isArray(data.habits)) {
         const generatedHabits: GeneratedHabit[] = data.habits.map((habitText: string, index: number) => ({
-          id: `habit-${Date.now()}-${index}`, // Generate unique ID
+          id: `habit-${Date.now()}-${index}`,
           text: habitText,
-          frequency: "daily",
+          frequency: determineFrequency(habitText),
           startDate: new Date(),
           notificationTime: getCurrentTimeRoundedUp()
         }));
@@ -132,8 +160,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         },
         {
           id: 'fallback-2',
-          text: "Dedicate 30 minutes daily to skill development",
-          frequency: "daily",
+          text: "Conduct a weekly skills assessment and plan learning activities",
+          frequency: "weekly",
           startDate: new Date(),
           notificationTime: getCurrentTimeRoundedUp()
         },
@@ -146,8 +174,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         },
         {
           id: 'fallback-4',
-          text: "Set clear boundaries for work and personal time",
-          frequency: "daily",
+          text: "Monthly review of work-life balance and adjust boundaries",
+          frequency: "monthly",
           startDate: new Date(),
           notificationTime: getCurrentTimeRoundedUp()
         },
@@ -189,7 +217,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
       const newHabit: GeneratedHabit = {
         id: `custom-${Date.now()}`,
         text: customHabit.trim(),
-        frequency: "daily",
+        frequency: determineFrequency(customHabit.trim()),
         startDate: new Date(),
         notificationTime: getCurrentTimeRoundedUp()
       };
@@ -574,40 +602,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
       </Button>
     </div>
   );
-
-  if (!hasGenerated) {
-    return (
-      <div className="space-y-6">
-        <div className="text-center">
-          <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-200 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl flex items-center justify-center mx-auto mb-4">
-            <Sparkles className="w-6 h-6 text-green-600 dark:text-green-400" />
-          </div>
-          <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">Ready to Build Habits!</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mb-6">
-            Now let's transform your success strategies into daily habits that will make achievement automatic.
-          </p>
-        </div>
-
-        <Button 
-          onClick={generateHabits}
-          disabled={isGenerating}
-          className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-xl py-3 text-base font-semibold"
-        >
-          {isGenerating ? (
-            <>
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              Generating Your Habits...
-            </>
-          ) : (
-            <>
-              <Sparkles className="mr-2 h-5 w-5" />
-              Generate Personalized Habits
-            </>
-          )}
-        </Button>
-      </div>
-    );
-  }
 };
 
 export default HabitGenerator;
