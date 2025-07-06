@@ -338,6 +338,8 @@ const Index = () => {
             <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               Invertly
             </h1>
+            {/* TEST/LIVE MODE TOGGLE - TEMPORARILY HIDDEN */}
+            {/* 
             <Button
               variant={testMode ? "default" : "outline"}
               size="sm"
@@ -347,6 +349,7 @@ const Index = () => {
               <Beaker size={14} className="mr-1" />
               {testMode ? "Test Mode" : "Live Mode"}
             </Button>
+            */}
           </div>
           <p className="text-base text-gray-600 dark:text-gray-400">Transform ways to fail into habits using the inversion method</p>
           
