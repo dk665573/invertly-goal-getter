@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,8 +27,6 @@ export interface GoalSession {
 }
 
 const Index = () => {
-  console.log('Index component rendering...');
-  
   const [currentView, setCurrentView] = useState<'auth' | 'goals' | 'history' | 'habits' | 'account'>('auth');
   const [currentStep, setCurrentStep] = useState(1);
   const [goal, setGoal] = useState('');
@@ -44,8 +43,6 @@ const Index = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   const { subscriptionStatus, isSubscribed, refreshSubscription } = useSubscription();
-
-  console.log('Current state:', { currentView, isLoading, user: !!user });
 
   useEffect(() => {
     let mounted = true;
@@ -558,7 +555,6 @@ const Index = () => {
   };
 
   if (isLoading) {
-    console.log('Showing loading screen');
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center">
         <div className="text-center">
@@ -568,8 +564,6 @@ const Index = () => {
       </div>
     );
   }
-
-  console.log('Rendering main app with currentView:', currentView);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">

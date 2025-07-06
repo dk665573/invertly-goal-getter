@@ -63,7 +63,7 @@ Generate habits that are this specific and directly tied to the provided success
             content: prompt
           }
         ],
-        max_tokens: 1000,
+        max_tokens: 800,
         temperature: 0.7,
       }),
     })
