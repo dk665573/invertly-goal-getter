@@ -38,97 +38,110 @@ const Index = () => {
   const [showPaywall, setShowPaywall] = useState(false);
   const [pendingHabitSave, setPendingHabitSave] = useState(false);
   const [testMode, setTestMode] = useState(false);
-  const [isNewUser, setIsNewUser] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const { subscriptionStatus, isSubscribed, refreshSubscription } = useSubscription();
 
+  // Simple auth initialization - run once
   useEffect(() => {
-    console.log('Starting auth setup...');
+    console.log('Initializing app...');
     
-    const setupAuth = async () => {
+    let mounted = true;
+    
+    const initializeApp = async () => {
       try {
-        // Set up auth listener
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-          console.log('Auth event:', event);
-          
-          if (event === 'SIGNED_IN' && session?.user) {
-            setUser(session.user);
-            setCurrentView('goals');
-            setShowAuthModal(false);
-            
-            // Load user data
-            await loadGoalHistory(session.user.id);
-            await loadHabitCount(session.user.id);
-            
-            // Check if new user
-            const isNew = await checkIfNewUser(session.user.id);
-            if (isNew) {
-              setTimeout(() => setCurrentView('habits'), 1000);
-            }
-            
-            // Handle localStorage migration
-            const savedHistory = localStorage.getItem('invertly-history');
-            if (savedHistory) {
-              try {
-                const parsedHistory = JSON.parse(savedHistory);
-                if (parsedHistory.length > 0) {
-                  for (const historySession of parsedHistory) {
-                    await saveGoalSession(historySession, session.user.id);
-                  }
-                  localStorage.removeItem('invertly-history');
-                }
-              } catch (error) {
-                console.error('Error migrating history:', error);
-              }
-            }
-            
-            if (pendingHabitSave) {
-              setPendingHabitSave(false);
-            }
-          } else if (event === 'SIGNED_OUT') {
-            setUser(null);
-            setGoalHistory([]);
-            setHabitCount(0);
-            setCurrentStep(1);
-            setGoal('');
-            setFailures(['', '', '', '', '']);
-            setSuccesses(['', '', '', '', '']);
-            setCurrentView('auth');
-            loadLocalHistory();
-          }
-        });
-
-        // Get initial session
+        // Get current session
         const { data: { session } } = await supabase.auth.getSession();
         
+        if (!mounted) return;
+        
         if (session?.user) {
+          console.log('User found, setting up authenticated state');
           setUser(session.user);
           setCurrentView('goals');
-          await loadGoalHistory(session.user.id);
-          await loadHabitCount(session.user.id);
-          await checkIfNewUser(session.user.id);
+          
+          // Load data for authenticated user
+          loadUserData(session.user.id);
         } else {
+          console.log('No user found, showing auth view');
           setUser(null);
-          loadLocalHistory();
           setCurrentView('auth');
+          loadLocalHistory();
         }
         
         setIsLoading(false);
-        
-        return () => {
-          subscription.unsubscribe();
-        };
       } catch (error) {
-        console.error('Auth setup failed:', error);
-        loadLocalHistory();
-        setCurrentView('auth');
-        setIsLoading(false);
+        console.error('App initialization failed:', error);
+        if (mounted) {
+          setIsLoading(false);
+          setCurrentView('auth');
+        }
       }
     };
 
-    setupAuth();
-  }, []);
+    // Set up auth listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+      
+      console.log('Auth state changed:', event);
+      
+      if (event === 'SIGNED_IN' && session?.user) {
+        setUser(session.user);
+        setCurrentView('goals');
+        setShowAuthModal(false);
+        loadUserData(session.user.id);
+      } else if (event === 'SIGNED_OUT') {
+        setUser(null);
+        setCurrentView('auth');
+        setGoalHistory([]);
+        setHabitCount(0);
+        resetFlow();
+        loadLocalHistory();
+      }
+    });
+
+    initializeApp();
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []); // No dependencies to prevent re-runs
+
+  const loadUserData = async (userId: string) => {
+    try {
+      // Load goal history
+      const { data: goalData, error: goalError } = await supabase
+        .from('goal_sessions')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
+      
+      if (!goalError && goalData) {
+        const formattedHistory: GoalSession[] = goalData.map(session => ({
+          id: session.id,
+          goal: session.goal,
+          failures: Array.isArray(session.failures) ? session.failures.map(String) : [],
+          successes: Array.isArray(session.successes) ? session.successes.map(String) : [],
+          date: session.created_at,
+          user_id: session.user_id
+        }));
+        setGoalHistory(formattedHistory);
+      }
+      
+      // Load habit count
+      const { count, error: habitError } = await supabase
+        .from('habits')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', userId);
+      
+      if (!habitError) {
+        setHabitCount(count || 0);
+      }
+    } catch (error) {
+      console.error('Error loading user data:', error);
+    }
+  };
 
   const loadLocalHistory = () => {
     const savedHistory = localStorage.getItem('invertly-history');
@@ -143,97 +156,11 @@ const Index = () => {
     }
   };
 
-  const checkIfNewUser = async (userId: string) => {
-    try {
-      const { count, error } = await supabase
-        .from('goal_sessions')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', userId);
-      
-      if (error) {
-        console.error('Error checking user goal sessions:', error);
-        return false;
-      }
-      
-      const isNew = (count || 0) === 0;
-      setIsNewUser(isNew);
-      return isNew;
-    } catch (error) {
-      console.error('Error checking if new user:', error);
-      return false;
-    }
-  };
-
-  const loadGoalHistory = async (userId?: string) => {
-    const userIdToUse = userId || user?.id;
-    if (!userIdToUse) {
-      loadLocalHistory();
-      return;
-    }
-    
-    try {
-      console.log('Loading goal history for user:', userIdToUse);
-      const { data, error } = await supabase
-        .from('goal_sessions')
-        .select('*')
-        .eq('user_id', userIdToUse)
-        .order('created_at', { ascending: false });
-      
-      if (error) {
-        console.error('Error loading goal history:', error);
-        loadLocalHistory();
-        return;
-      }
-      
-      console.log('Loaded goal history:', data);
-      
-      const formattedHistory: GoalSession[] = data?.map(session => ({
-        id: session.id,
-        goal: session.goal,
-        failures: Array.isArray(session.failures) ? 
-          session.failures.map((f: any) => String(f)) : [],
-        successes: Array.isArray(session.successes) ? 
-          session.successes.map((s: any) => String(s)) : [],
-        date: session.created_at,
-        user_id: session.user_id
-      })) || [];
-      
-      setGoalHistory(formattedHistory);
-    } catch (error) {
-      console.error('Error loading goal history:', error);
-      loadLocalHistory();
-    }
-  };
-
-  const loadHabitCount = async (userId?: string) => {
-    const userIdToUse = userId || user?.id;
-    if (!userIdToUse) return;
-    
-    try {
-      const { count, error } = await supabase
-        .from('habits')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', userIdToUse);
-      
-      if (error) {
-        console.error('Error loading habit count:', error);
-        return;
-      }
-      
-      console.log('Current habit count:', count);
-      setHabitCount(count || 0);
-    } catch (error) {
-      console.error('Error loading habit count:', error);
-    }
-  };
-
   const saveGoalSession = async (session: GoalSession, userId?: string) => {
-    console.log('Saving goal session:', session);
-    
     const userIdToUse = userId || user?.id;
     
     if (!userIdToUse) {
-      console.log('No user, saving to localStorage');
+      // Save to localStorage
       const savedHistory = JSON.parse(localStorage.getItem('invertly-history') || '[]');
       const sessionWithDate = {
         ...session,
@@ -252,8 +179,6 @@ const Index = () => {
         failures: session.failures.filter(f => f.trim() !== ''),
         successes: session.successes.filter(s => s.trim() !== '')
       };
-      
-      console.log('Inserting goal session:', sessionToSave);
 
       const { data, error } = await supabase
         .from('goal_sessions')
@@ -266,23 +191,16 @@ const Index = () => {
         return null;
       }
 
-      console.log('Goal session saved successfully:', data);
-
       const formattedSession: GoalSession = {
         id: data.id,
         goal: data.goal,
-        failures: Array.isArray(data.failures) ? data.failures.map((f: any) => String(f)) : [],
-        successes: Array.isArray(data.successes) ? data.successes.map((s: any) => String(s)) : [],
+        failures: Array.isArray(data.failures) ? data.failures.map(String) : [],
+        successes: Array.isArray(data.successes) ? data.successes.map(String) : [],
         date: data.created_at,
         user_id: data.user_id
       };
 
-      setGoalHistory(prev => {
-        const updated = [formattedSession, ...prev];
-        console.log('Updated goal history:', updated);
-        return updated;
-      });
-      
+      setGoalHistory(prev => [formattedSession, ...prev]);
       return data.id;
     } catch (error) {
       console.error('Error saving goal session:', error);
@@ -310,7 +228,6 @@ const Index = () => {
       date: new Date().toISOString()
     };
     
-    console.log('Submitting successes, saving session:', newSession);
     saveGoalSession(newSession);
     setCurrentStep(4);
   };
@@ -324,49 +241,37 @@ const Index = () => {
   };
 
   const handleHabitsComplete = () => {
-    console.log('Habits completed, refreshing habit count');
     setCurrentStep(5);
     if (user) {
-      loadHabitCount(user.id);
+      loadUserData(user.id);
     }
   };
 
   const handleHabitSaveAttempt = (habitsToSave?: string[]) => {
-    console.log('Habit save attempt:', { testMode, user: !!user, isSubscribed, habitCount, habitsToSave });
-    
     if (testMode) {
-      console.log('Test mode: allowing save');
       return true;
     }
     
     if (!user) {
-      console.log('No user: showing auth modal');
       setPendingHabitSave(true);
       setShowAuthModal(true);
       return false;
     }
     
-    // Check if user is subscribed or under habit limit (free users get 3 habits)
     if (!isSubscribed && habitCount >= 3) {
-      console.log('Free user with habit limit reached: showing paywall', { habitCount, isSubscribed });
       setShowPaywall(true);
       return false;
     }
     
-    console.log('User authenticated and can save habits');
     return true;
   };
 
   const handlePaywallClose = () => {
-    console.log('Paywall closed without upgrade');
     setShowPaywall(false);
   };
 
   const handleUpgrade = async () => {
-    console.log('User started upgrade process');
     setShowPaywall(false);
-    
-    // Refresh subscription status after a short delay
     setTimeout(() => {
       refreshSubscription();
     }, 2000);
@@ -575,7 +480,6 @@ const Index = () => {
           setPendingHabitSave(false);
         }}
         onSuccess={() => {
-          console.log('Auth modal success');
           setShowAuthModal(false);
         }}
       />
