@@ -15,7 +15,6 @@ const logStep = (step: string, details?: any) => {
 serve(async (req) => {
   console.log("=== CREATE-SUBSCRIPTION FUNCTION CALLED ===");
   console.log("Method:", req.method);
-  console.log("Headers:", Object.fromEntries(req.headers.entries()));
   
   if (req.method === "OPTIONS") {
     console.log("Returning CORS preflight response");
@@ -27,10 +26,13 @@ serve(async (req) => {
 
     // Check Stripe key first
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-    logStep("Stripe key check", { hasKey: !!stripeKey, keyLength: stripeKey?.length });
+    logStep("Stripe key check", { hasKey: !!stripeKey });
     if (!stripeKey) {
       logStep("ERROR: STRIPE_SECRET_KEY is not set");
-      throw new Error("STRIPE_SECRET_KEY is not set");
+      return new Response(JSON.stringify({ error: "STRIPE_SECRET_KEY is not configured" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      });
     }
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2023-10-16" });
@@ -48,7 +50,10 @@ serve(async (req) => {
     logStep("Auth header check", { hasAuthHeader: !!authHeader });
     if (!authHeader) {
       logStep("ERROR: No authorization header provided");
-      throw new Error("No authorization header provided");
+      return new Response(JSON.stringify({ error: "No authorization header provided" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 401,
+      });
     }
 
     // Get user
@@ -58,13 +63,19 @@ serve(async (req) => {
     logStep("User lookup result", { hasUser: !!userData?.user, error: userError?.message });
     if (userError) {
       logStep("ERROR: Authentication error", { error: userError.message });
-      throw new Error(`Authentication error: ${userError.message}`);
+      return new Response(JSON.stringify({ error: `Authentication error: ${userError.message}` }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 401,
+      });
     }
     
     const user = userData.user;
     if (!user?.email) {
       logStep("ERROR: User not authenticated or email not available");
-      throw new Error("User not authenticated or email not available");
+      return new Response(JSON.stringify({ error: "User not authenticated or email not available" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 401,
+      });
     }
     logStep("User authenticated", { userId: user.id, email: user.email });
 
@@ -75,13 +86,19 @@ serve(async (req) => {
       logStep("Request body parsed", requestBody);
     } catch (bodyError) {
       logStep("ERROR: Failed to parse request body", { error: bodyError.message });
-      throw new Error(`Failed to parse request body: ${bodyError.message}`);
+      return new Response(JSON.stringify({ error: `Failed to parse request body: ${bodyError.message}` }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
     }
 
     const { priceId } = requestBody;
     if (!priceId) {
       logStep("ERROR: Price ID is required");
-      throw new Error("Price ID is required");
+      return new Response(JSON.stringify({ error: "Price ID is required" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 400,
+      });
     }
     logStep("Request data", { priceId, userEmail: user.email });
 
@@ -112,15 +129,20 @@ serve(async (req) => {
         });
         if (dbError) {
           logStep("ERROR: Failed to store customer in database", { error: dbError.message });
-          throw new Error(`Failed to store customer: ${dbError.message}`);
+          return new Response(JSON.stringify({ error: `Failed to store customer: ${dbError.message}` }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+            status: 500,
+          });
         }
         logStep("Customer stored in database");
       }
     } catch (stripeError) {
       logStep("ERROR: Stripe customer operation failed", { error: stripeError.message });
-      throw new Error(`Stripe customer operation failed: ${stripeError.message}`);
+      return new Response(JSON.stringify({ error: `Stripe customer operation failed: ${stripeError.message}` }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      });
     }
-
 
     // Create checkout session
     logStep("Creating checkout session", { customerId: customer.id, priceId });
@@ -140,7 +162,10 @@ serve(async (req) => {
       logStep("Checkout session created successfully", { sessionId: session.id, url: session.url });
     } catch (checkoutError) {
       logStep("ERROR: Failed to create checkout session", { error: checkoutError.message });
-      throw new Error(`Failed to create checkout session: ${checkoutError.message}`);
+      return new Response(JSON.stringify({ error: `Failed to create checkout session: ${checkoutError.message}` }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      });
     }
 
     return new Response(JSON.stringify({ url: session.url }), {

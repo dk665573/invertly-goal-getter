@@ -82,23 +82,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
         return;
       }
 
-      console.log('About to call test function first...');
-      
-      // Test if any edge function works
-      const { data: testData, error: testError } = await supabase.functions.invoke('test-create-subscription', {
-        body: { test: true },
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-      });
-      
-      console.log('Test function result:', { testData, testError });
-      
-      if (testError) {
-        throw new Error(`Test function failed: ${testError.message}`);
-      }
-      
-      console.log('Test function succeeded, now calling create-subscription...');
+      console.log('About to call create-subscription function...');
       console.log('Request payload:', { priceId });
       
       const { data, error } = await supabase.functions.invoke('create-subscription', {
