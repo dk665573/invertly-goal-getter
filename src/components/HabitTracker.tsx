@@ -22,10 +22,15 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   const [isLoading, setIsLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const { scheduleHabitNotification, permission } = useNotifications();
-  const { isSubscribed } = useSubscription();
+  const { isSubscribed, isLoading: subscriptionLoading } = useSubscription();
   const { toast } = useToast();
 
   const handleAddHabitClick = () => {
+    // Don't trigger paywall while subscription is still loading
+    if (subscriptionLoading) {
+      return;
+    }
+    
     if (!isSubscribed && habits.length >= 3) {
       onPaywallTrigger?.();
       return;
@@ -250,19 +255,20 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
             Track your daily progress
           </p>
         </div>
-        {!showAddForm && (
-          <Button
-            onClick={handleAddHabitClick}
-            className={(!isSubscribed && habits.length >= 3)
-              ? "bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white rounded-lg px-3 py-2 text-sm" 
-              : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-3 py-2 text-sm"
-            }
-          >
-            {(!isSubscribed && habits.length >= 3) ? <Lock className="w-4 h-4 mr-1" /> : <Plus className="w-4 h-4 mr-1" />}
-            <span className="hidden sm:inline">{(!isSubscribed && habits.length >= 3) ? "Upgrade for More Habits" : "Add Habit"}</span>
-            <span className="sm:hidden">{(!isSubscribed && habits.length >= 3) ? "Upgrade" : "Add"}</span>
-          </Button>
-        )}
+         {!showAddForm && (
+           <Button
+             onClick={handleAddHabitClick}
+             disabled={subscriptionLoading}
+             className={(!isSubscribed && habits.length >= 3 && !subscriptionLoading)
+               ? "bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white rounded-lg px-3 py-2 text-sm" 
+               : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-3 py-2 text-sm"
+             }
+           >
+             {(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? <Lock className="w-4 h-4 mr-1" /> : <Plus className="w-4 h-4 mr-1" />}
+             <span className="hidden sm:inline">{(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? "Upgrade for More Habits" : "Add Habit"}</span>
+             <span className="sm:hidden">{(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? "Upgrade" : "Add"}</span>
+           </Button>
+         )}
       </div>
 
       {showAddForm && (
