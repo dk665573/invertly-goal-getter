@@ -84,6 +84,8 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
 
       console.log('About to call create-subscription function...');
       console.log('Request payload:', { priceId });
+      console.log('Supabase URL:', (supabase as any).supabaseUrl);
+      console.log('Session token exists:', !!session.access_token);
       
       const { data, error } = await supabase.functions.invoke('create-subscription', {
         body: { priceId },
@@ -91,6 +93,10 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
           Authorization: `Bearer ${session.access_token}`,
         },
       });
+      
+      console.log('Raw response data:', data);
+      console.log('Raw error:', error);
+      console.log('Error details:', error ? JSON.stringify(error, null, 2) : 'No error object');
 
       console.log('=== PAYWALL MODAL: SUBSCRIPTION RESPONSE ===');
       console.log('Data:', data);
