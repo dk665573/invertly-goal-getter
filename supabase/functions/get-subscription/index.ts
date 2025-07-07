@@ -37,7 +37,7 @@ serve(async (req) => {
     logStep("User authenticated", { userId: user.id, email: user.email });
 
     // Always check Stripe directly for the most up-to-date subscription
-    logStep("Checking Stripe for most recent subscription", { email: user.email });
+    logStep("FORCE CHECKING STRIPE for most recent subscription", { email: user.email, userId: user.id });
     
     let isSubscribed = false;
     let subscriptionData = null;
@@ -70,7 +70,9 @@ serve(async (req) => {
               subscriptionId: stripeSubscription.id,
               totalFound: subscriptions.data.length,
               created: new Date(stripeSubscription.created * 1000).toISOString(),
-              priceId: stripeSubscription.items.data[0].price.id
+              priceId: stripeSubscription.items.data[0].price.id,
+              interval: stripeSubscription.items.data[0].price.recurring?.interval,
+              amount: stripeSubscription.items.data[0].price.unit_amount
             });
             
             // Cancel/deactivate old subscriptions if there are multiple
@@ -92,6 +94,14 @@ serve(async (req) => {
             
             // Sync to database (this will overwrite the old one)
             const price = stripeSubscription.items.data[0].price;
+            const planType = price.recurring?.interval || 'month';
+            
+            logStep("About to sync subscription to database", {
+              priceId: price.id,
+              interval: planType,
+              amount: price.unit_amount
+            });
+            
             await supabaseClient.from("subscriptions").upsert({
               user_id: user.id,
               stripe_subscription_id: stripeSubscription.id,
@@ -108,7 +118,7 @@ serve(async (req) => {
               metadata: {
                 stripe_price_id: price.id,
                 synced_via: 'get_subscription_direct',
-                plan_type: price.recurring?.interval || 'month'
+                plan_type: planType
               }
             }, { onConflict: 'user_id' });
             
@@ -121,7 +131,11 @@ serve(async (req) => {
             
             isSubscribed = true;
             subscriptionData = syncedSubscription;
-            logStep("Successfully synced and retrieved most recent subscription");
+            logStep("Successfully synced and retrieved most recent subscription", {
+              interval: syncedSubscription?.interval,
+              planType: planType,
+              priceId: syncedSubscription?.price_id
+            });
           } else {
             logStep("No active subscriptions found in Stripe");
           }
@@ -153,7 +167,8 @@ serve(async (req) => {
       isSubscribed, 
       subscriptionId: subscriptionData?.stripe_subscription_id,
       status: subscriptionData?.status,
-      interval: subscriptionData?.interval 
+      interval: subscriptionData?.interval,
+      planType: subscriptionData?.interval || 'none'
     });
 
     return new Response(JSON.stringify({
