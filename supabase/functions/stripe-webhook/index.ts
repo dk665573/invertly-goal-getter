@@ -88,14 +88,30 @@ serve(async (req) => {
             subscriptionTier = 'monthly';
           }
 
-          // Get user_id from customer email
-          const { data: userData } = await supabaseClient
+          // Get user_id from customer email - try multiple approaches
+          let userId = null;
+          
+          // First, try to find user in profiles table
+          const { data: profileData } = await supabaseClient
             .from('profiles')
             .select('id')
             .eq('email', customer.email)
             .single();
 
-          const userId = userData?.id;
+          if (profileData?.id) {
+            userId = profileData.id;
+            logStep("Found user via profiles table", { userId, email: customer.email });
+          } else {
+            // Fallback: get user from auth.users directly
+            const { data: authUsers } = await supabaseClient.auth.admin.listUsers();
+            const authUser = authUsers.users.find(u => u.email === customer.email);
+            if (authUser) {
+              userId = authUser.id;
+              logStep("Found user via auth.users", { userId, email: customer.email });
+            } else {
+              logStep("User not found for email", { email: customer.email });
+            }
+          }
 
           // Create detailed subscription record
           await supabaseClient.from("subscriptions").insert({
