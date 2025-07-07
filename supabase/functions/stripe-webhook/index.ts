@@ -128,6 +128,23 @@ serve(async (req) => {
             updated_at: new Date().toISOString(),
           }, { onConflict: 'email' });
 
+          // Send welcome email
+          try {
+            await supabaseClient.functions.invoke('send-subscription-email', {
+              body: {
+                email: customer.email,
+                type: 'subscription_created',
+                plan: subscriptionTier,
+                amount: amount,
+                currency: price.currency,
+                period_end: new Date(subscription.current_period_end * 1000).toISOString()
+              }
+            });
+            logStep("Welcome email sent", { email: customer.email });
+          } catch (emailError) {
+            logStep("Failed to send welcome email", { error: emailError });
+          }
+
           logStep("Created subscription record and updated subscriber", { 
             email: customer.email, 
             tier: subscriptionTier,
@@ -193,6 +210,25 @@ serve(async (req) => {
           updated_at: new Date().toISOString(),
         }, { onConflict: 'email' });
 
+        // Send update email for active subscriptions
+        if (isActive && subscriptionTier) {
+          try {
+            await supabaseClient.functions.invoke('send-subscription-email', {
+              body: {
+                email: customer.email,
+                type: 'subscription_updated',
+                plan: subscriptionTier,
+                amount: subscription.items.data[0].price.unit_amount || 0,
+                currency: subscription.items.data[0].price.currency,
+                period_end: subscriptionEnd
+              }
+            });
+            logStep("Update email sent", { email: customer.email });
+          } catch (emailError) {
+            logStep("Failed to send update email", { error: emailError });
+          }
+        }
+
         logStep("Updated subscription record and subscriber for subscription change", { 
           email: customer.email, 
           subscribed: isActive, 
@@ -233,6 +269,21 @@ serve(async (req) => {
           updated_at: new Date().toISOString(),
           // Note: We preserve user_id and other historical data
         }, { onConflict: 'email' });
+
+        // Send cancellation email
+        try {
+          await supabaseClient.functions.invoke('send-subscription-email', {
+            body: {
+              email: customer.email,
+              type: 'subscription_cancelled',
+              plan: 'premium',
+              period_end: subscription.ended_at ? new Date(subscription.ended_at * 1000).toISOString() : new Date().toISOString()
+            }
+          });
+          logStep("Cancellation email sent", { email: customer.email });
+        } catch (emailError) {
+          logStep("Failed to send cancellation email", { error: emailError });
+        }
 
         logStep("Updated subscription and subscriber records for cancellation - data preserved", { 
           email: customer.email,
