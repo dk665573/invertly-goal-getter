@@ -93,7 +93,8 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   };
 
   useEffect(() => {
-    // Initial subscription check
+    // Force immediate subscription check
+    console.log('FORCING IMMEDIATE SUBSCRIPTION CHECK');
     refreshSubscription();
 
     // Listen for auth state changes
@@ -114,15 +115,16 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
     return () => authSubscription.unsubscribe();
   }, []);
 
-  // Periodic refresh every 30 seconds when user is logged in
+  // More frequent refresh every 5 seconds when user is logged in to catch subscription changes
   useEffect(() => {
     const checkAndRefresh = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
       const interval = setInterval(() => {
+        console.log('PERIODIC REFRESH: Checking subscription...');
         refreshSubscription();
-      }, 30000);
+      }, 5000); // Check every 5 seconds
 
       return () => clearInterval(interval);
     };
