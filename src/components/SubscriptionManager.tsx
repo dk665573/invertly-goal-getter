@@ -257,14 +257,15 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
             )}
           </div>
 
+          {/* Current Subscription Status */}
           {isSubscribed && subscription && (
-            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-700">
+            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-700 mb-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Settings className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   <div>
                     <h3 className="font-semibold text-blue-800 dark:text-blue-200">
-                      Active Subscription
+                      Current Plan: {subscription.interval === 'month' ? 'Monthly' : 'Annual'}
                     </h3>
                     <p className="text-sm text-blue-600 dark:text-blue-300">
                       ${(subscription.unit_amount / 100).toFixed(2)}/{subscription.interval}
@@ -280,50 +281,77 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                   {isProcessing ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
-                    'Manage'
+                    'Billing Portal'
                   )}
                 </Button>
               </div>
             </div>
           )}
 
-          {!isSubscribed && (
+          {/* Available Plans */}
+          {loadingPrices ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+              <span className="ml-2 text-gray-500">Loading plans...</span>
+            </div>
+          ) : (
             <>
-              <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-700 mb-4">
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-                  <p className="text-sm text-amber-700 dark:text-amber-300">
-                    You're currently on the free plan. Subscribe to unlock unlimited habits and premium features.
+              {!isSubscribed && (
+                <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-700 mb-4">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                    <p className="text-sm text-amber-700 dark:text-amber-300">
+                      You're currently on the free plan. Subscribe to unlock unlimited habits and premium features.
+                    </p>
+                  </div>
+                </div>
+              )}
+              
+              {isSubscribed && (
+                <div className="mb-4">
+                  <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                    Switch Plans
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Change your subscription plan below. Your new billing cycle will start immediately.
                   </p>
                 </div>
-              </div>
+              )}
 
-              {loadingPrices ? (
-                <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
-                  <span className="ml-2 text-gray-500">Loading plans...</span>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {prices.map((price) => (
+              <div className="space-y-4">
+                {prices.map((price) => {
+                  const isCurrentPlan = isSubscribed && subscription && subscription.price_id === price.id;
+                  
+                  return (
                     <Card 
                       key={price.id} 
                       className={`border-2 ${
-                        price.interval === 'month' 
-                          ? 'border-blue-500' 
-                          : 'border-green-500'
+                        isCurrentPlan 
+                          ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' 
+                          : price.interval === 'month' 
+                            ? 'border-blue-500' 
+                            : 'border-green-500'
                       }`}
                     >
                       <CardContent className="p-4">
                         <div className="flex items-center justify-between">
                           <div>
-                            <h3 className="font-semibold text-gray-900 dark:text-gray-100">
-                              {price.products?.name || `${price.interval === 'month' ? 'Monthly' : 'Annual'} Plan`}
-                            </h3>
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+                                {price.products?.name || `${price.interval === 'month' ? 'Monthly' : 'Annual'} Plan`}
+                              </h3>
+                              {isCurrentPlan && (
+                                <span className="text-xs bg-indigo-600 text-white px-2 py-1 rounded-full">
+                                  Current
+                                </span>
+                              )}
+                            </div>
                             <p className={`text-2xl font-bold ${
-                              price.interval === 'month' 
-                                ? 'text-blue-600 dark:text-blue-400' 
-                                : 'text-green-600 dark:text-green-400'
+                              isCurrentPlan
+                                ? 'text-indigo-600 dark:text-indigo-400'
+                                : price.interval === 'month' 
+                                  ? 'text-blue-600 dark:text-blue-400' 
+                                  : 'text-green-600 dark:text-green-400'
                             }`}>
                               ${(price.unit_amount / 100).toFixed(2)}
                               <span className="text-sm font-normal text-gray-500">
@@ -359,15 +387,21 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                               console.log('Is Processing:', isProcessing);
                               handleCreateSubscription(price.id);
                             }}
-                            disabled={isProcessing}
+                            disabled={isProcessing || isCurrentPlan}
                             className={`${
-                              price.interval === 'month'
-                                ? 'bg-blue-600 hover:bg-blue-700' 
-                                : 'bg-green-600 hover:bg-green-700'
-                            } text-white`}
+                              isCurrentPlan
+                                ? 'bg-gray-400 text-white cursor-not-allowed'
+                                : price.interval === 'month'
+                                  ? 'bg-blue-600 hover:bg-blue-700 text-white' 
+                                  : 'bg-green-600 hover:bg-green-700 text-white'
+                            }`}
                           >
                             {isProcessing ? (
                               <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : isCurrentPlan ? (
+                              'Active'
+                            ) : isSubscribed ? (
+                              'Switch'
                             ) : (
                               'Subscribe'
                             )}
@@ -375,9 +409,9 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                         </div>
                       </CardContent>
                     </Card>
-                  ))}
-                </div>
-              )}
+                  );
+                })}
+              </div>
             </>
           )}
 
