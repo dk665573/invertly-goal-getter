@@ -13,7 +13,12 @@ const logStep = (step: string, details?: any) => {
 };
 
 serve(async (req) => {
+  console.log("=== CREATE-SUBSCRIPTION FUNCTION CALLED ===");
+  console.log("Method:", req.method);
+  console.log("Headers:", Object.fromEntries(req.headers.entries()));
+  
   if (req.method === "OPTIONS") {
+    console.log("Returning CORS preflight response");
     return new Response(null, { headers: corsHeaders });
   }
 

@@ -41,6 +41,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
         } else {
           setPrices(data || []);
           console.log('PaywallModal loaded prices:', data);
+          console.log('Price IDs available:', data?.map(p => ({ id: p.id, interval: p.interval, amount: p.unit_amount })));
         }
       } catch (error) {
         console.error('Error fetching prices:', error);
@@ -49,7 +50,9 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
       }
     };
 
+    console.log('PaywallModal useEffect triggered, isOpen:', isOpen);
     if (isOpen) {
+      console.log('Fetching prices...');
       fetchPrices();
     }
   }, [isOpen]);
