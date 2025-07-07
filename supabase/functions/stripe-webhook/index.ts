@@ -103,30 +103,26 @@ serve(async (req) => {
             stripe_subscription_id: subscription.id,
             stripe_customer_id: customer.id,
             status: subscription.status,
-            plan_type: subscriptionTier,
-            amount: amount,
-            currency: price.currency,
+            price_id: price.id,
+            quantity: subscription.quantity || 1,
+            cancel_at_period_end: subscription.cancel_at_period_end,
+            created: new Date(subscription.created * 1000).toISOString(),
             current_period_start: new Date(subscription.current_period_start * 1000).toISOString(),
             current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
-            cancel_at_period_end: subscription.cancel_at_period_end,
             trial_start: subscription.trial_start ? new Date(subscription.trial_start * 1000).toISOString() : null,
             trial_end: subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null,
             metadata: {
               stripe_price_id: price.id,
-              created_via: 'checkout_session'
+              created_via: 'checkout_session',
+              plan_type: subscriptionTier
             }
           });
 
-          // Update subscriber record (summary table)
-          await supabaseClient.from("subscribers").upsert({
-            email: customer.email,
-            user_id: userId,
-            stripe_customer_id: customer.id,
-            subscribed: true,
-            subscription_tier: subscriptionTier,
-            subscription_end: new Date(subscription.current_period_end * 1000).toISOString(),
-            updated_at: new Date().toISOString(),
-          }, { onConflict: 'email' });
+          logStep("Subscription record created successfully", { 
+            subscriptionId: subscription.id,
+            userId: userId,
+            email: customer.email 
+          });
 
           // Send welcome email
           try {
@@ -188,27 +184,23 @@ serve(async (req) => {
           stripe_subscription_id: subscription.id,
           stripe_customer_id: customer.id,
           status: subscription.status,
-          plan_type: subscriptionTier,
-          amount: subscription.items.data[0].price.unit_amount || 0,
-          currency: subscription.items.data[0].price.currency,
+          price_id: subscription.items.data[0].price.id,
+          quantity: subscription.quantity || 1,
+          cancel_at_period_end: subscription.cancel_at_period_end,
           current_period_start: new Date(subscription.current_period_start * 1000).toISOString(),
           current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
-          cancel_at_period_end: subscription.cancel_at_period_end,
-          cancelled_at: subscription.canceled_at ? new Date(subscription.canceled_at * 1000).toISOString() : null,
+          canceled_at: subscription.canceled_at ? new Date(subscription.canceled_at * 1000).toISOString() : null,
           metadata: {
-            updated_via: 'webhook_update'
+            updated_via: 'webhook_update',
+            plan_type: subscriptionTier
           }
         }, { onConflict: 'stripe_subscription_id' });
 
-        // Update subscriber summary
-        await supabaseClient.from("subscribers").upsert({
-          email: customer.email,
-          stripe_customer_id: customer.id,
-          subscribed: isActive,
-          subscription_tier: subscriptionTier,
-          subscription_end: subscriptionEnd,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: 'email' });
+        logStep("Subscription record updated successfully", { 
+          subscriptionId: subscription.id,
+          status: subscription.status,
+          isActive 
+        });
 
         // Send update email for active subscriptions
         if (isActive && subscriptionTier) {
@@ -259,16 +251,10 @@ serve(async (req) => {
           }
         }, { onConflict: 'stripe_subscription_id' });
 
-        // Mark as cancelled but preserve all historical data in subscribers table
-        await supabaseClient.from("subscribers").upsert({
-          email: customer.email,
-          stripe_customer_id: customer.id,
-          subscribed: false, // Mark as inactive
-          subscription_tier: null, // Remove active tier but keep historical record
-          subscription_end: subscription.ended_at ? new Date(subscription.ended_at * 1000).toISOString() : new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-          // Note: We preserve user_id and other historical data
-        }, { onConflict: 'email' });
+        logStep("Subscription cancellation processed", { 
+          subscriptionId: subscription.id,
+          customerId: customer.id 
+        });
 
         // Send cancellation email
         try {

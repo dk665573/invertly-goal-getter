@@ -58,11 +58,12 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const handleCreateSubscription = async (priceId: string) => {
     setIsProcessing(true);
     try {
-      console.log('Starting subscription creation for price:', priceId);
+      console.log('=== STARTING SUBSCRIPTION CREATION ===');
+      console.log('Price ID:', priceId);
       
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        console.log('No session found');
+        console.error('No session found');
         toast({
           title: "Authentication required",
           description: "Please sign in to manage your subscription.",
@@ -71,7 +72,9 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         return;
       }
 
-      console.log('Session found, calling create-subscription...');
+      console.log('User session found:', session.user.email);
+      console.log('Calling create-subscription function...');
+      
       const { data, error } = await supabase.functions.invoke('create-subscription', {
         body: { priceId },
         headers: {
@@ -79,7 +82,9 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         },
       });
 
-      console.log('Subscription creation response:', { data, error });
+      console.log('=== SUBSCRIPTION RESPONSE ===');
+      console.log('Data:', data);
+      console.log('Error:', error);
 
       if (error) {
         console.error('Subscription creation error:', error);
@@ -92,7 +97,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
       }
 
       if (data?.url) {
-        console.log('Redirecting to checkout URL:', data.url);
+        console.log('Opening checkout URL:', data.url);
         window.open(data.url, '_blank');
         toast({
           title: "Redirecting to Stripe",
@@ -101,11 +106,12 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         
         // Start polling for subscription updates
         setTimeout(() => {
+          console.log('Refreshing subscription status...');
           refreshSubscription();
         }, 5000);
         onClose();
       } else {
-        console.error('No checkout URL received');
+        console.error('No checkout URL received in response');
         toast({
           title: "Error",
           description: "Unable to start subscription process. Please try again.",
@@ -113,7 +119,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         });
       }
     } catch (error) {
-      console.error('Error creating subscription:', error);
+      console.error('Error in handleCreateSubscription:', error);
       toast({
         title: "Connection Error",
         description: "Unable to connect to payment system. Please check your internet connection and try again.",
