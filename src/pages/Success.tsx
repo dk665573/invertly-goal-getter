@@ -15,22 +15,22 @@ const Success = () => {
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    // More aggressive subscription sync for checkout success
-    if (sessionId && !isSubscribed && retryCount < 10) {
-      const timeouts = [500, 2000, 4000, 6000, 8000, 12000, 16000, 20000, 25000, 30000];
-      
-      const timeout = setTimeout(async () => {
+    // Aggressive subscription sync for checkout success
+    if (sessionId) {
+      const syncSubscription = async () => {
         console.log(`Attempt ${retryCount + 1}: Refreshing subscription status after checkout...`);
         await refreshSubscription();
         setRetryCount(prev => prev + 1);
-        
-        if (retryCount >= 9) {
-          setIsRefreshing(false);
-        }
-      }, timeouts[retryCount] || 5000);
+      };
 
-      return () => clearTimeout(timeout);
-    } else if (isSubscribed) {
+      if (!isSubscribed && retryCount < 12) {
+        const timeouts = [500, 1500, 3000, 5000, 7000, 10000, 13000, 16000, 20000, 25000, 30000, 35000];
+        const timeout = setTimeout(syncSubscription, timeouts[retryCount] || 5000);
+        return () => clearTimeout(timeout);
+      } else if (isSubscribed || retryCount >= 12) {
+        setIsRefreshing(false);
+      }
+    } else {
       setIsRefreshing(false);
     }
   }, [sessionId, refreshSubscription, isSubscribed, retryCount]);
@@ -59,7 +59,7 @@ const Success = () => {
             </div>
           ) : isSubscribed ? (
             <div className="text-green-600 dark:text-green-400 font-semibold">
-              ✅ Subscription activated! Welcome to {planType === 'month' ? 'Monthly' : 'Annual'} Premium!
+              ✅ Subscription activated! Welcome to Premium!
             </div>
           ) : (
             <div className="text-amber-600 dark:text-amber-400">

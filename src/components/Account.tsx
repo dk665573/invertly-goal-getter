@@ -161,7 +161,7 @@ const Account = () => {
                   {isSubscribed ? (
                     <div className="flex items-center gap-1 bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/30 dark:to-yellow-900/30 px-3 py-1 rounded-full">
                       <Crown className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 capitalize">{planType}</span>
+                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">Premium</span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
