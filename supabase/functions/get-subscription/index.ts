@@ -36,89 +36,118 @@ serve(async (req) => {
     if (!user?.id) throw new Error("User not authenticated");
     logStep("User authenticated", { userId: user.id, email: user.email });
 
-    // Get active subscription with detailed sync from Stripe
-    const { data: subscription, error } = await supabaseClient
-      .from('active_subscriptions')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
-
-    let isSubscribed = !!subscription;
-    let subscriptionData = subscription;
-
-    // If no subscription found in DB, check Stripe directly and sync
-    if (!subscription) {
-      logStep("No subscription in DB, checking Stripe directly", { email: user.email });
-      
-      try {
-        const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-        if (stripeKey) {
-          const Stripe = (await import("https://esm.sh/stripe@14.21.0")).default;
-          const stripe = new Stripe(stripeKey, { apiVersion: "2023-10-16" });
+    // Always check Stripe directly for the most up-to-date subscription
+    logStep("Checking Stripe for most recent subscription", { email: user.email });
+    
+    let isSubscribed = false;
+    let subscriptionData = null;
+    
+    try {
+      const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+      if (stripeKey) {
+        const Stripe = (await import("https://esm.sh/stripe@14.21.0")).default;
+        const stripe = new Stripe(stripeKey, { apiVersion: "2023-10-16" });
+        
+        // Find customer by email
+        const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+        if (customers.data.length > 0) {
+          const customerId = customers.data[0].id;
+          logStep("Found Stripe customer", { customerId });
           
-          // Find customer by email
-          const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-          if (customers.data.length > 0) {
-            const customerId = customers.data[0].id;
-            logStep("Found Stripe customer", { customerId });
+          // Check for active subscriptions - get all active subscriptions and pick the most recent
+          const subscriptions = await stripe.subscriptions.list({
+            customer: customerId,
+            status: "active",
+            limit: 10, // Get more subscriptions to find the most recent
+          });
+          
+          if (subscriptions.data.length > 0) {
+            // Sort by created date to get the most recent subscription
+            const sortedSubscriptions = subscriptions.data.sort((a, b) => b.created - a.created);
+            const stripeSubscription = sortedSubscriptions[0];
             
-            // Check for active subscriptions
-            const subscriptions = await stripe.subscriptions.list({
-              customer: customerId,
-              status: "active",
-              limit: 1,
+            logStep("Found active Stripe subscription(s), using most recent", { 
+              subscriptionId: stripeSubscription.id,
+              totalFound: subscriptions.data.length,
+              created: new Date(stripeSubscription.created * 1000).toISOString(),
+              priceId: stripeSubscription.items.data[0].price.id
             });
             
-            if (subscriptions.data.length > 0) {
-              const stripeSubscription = subscriptions.data[0];
-              logStep("Found active Stripe subscription, syncing to DB", { 
-                subscriptionId: stripeSubscription.id 
-              });
-              
-              // Sync to database
-              const price = stripeSubscription.items.data[0].price;
-              await supabaseClient.from("subscriptions").upsert({
-                user_id: user.id,
-                stripe_subscription_id: stripeSubscription.id,
-                stripe_customer_id: customerId,
-                status: stripeSubscription.status,
-                price_id: price.id,
-                quantity: stripeSubscription.quantity || 1,
-                cancel_at_period_end: stripeSubscription.cancel_at_period_end,
-                created: new Date(stripeSubscription.created * 1000).toISOString(),
-                current_period_start: new Date(stripeSubscription.current_period_start * 1000).toISOString(),
-                current_period_end: new Date(stripeSubscription.current_period_end * 1000).toISOString(),
-                trial_start: stripeSubscription.trial_start ? new Date(stripeSubscription.trial_start * 1000).toISOString() : null,
-                trial_end: stripeSubscription.trial_end ? new Date(stripeSubscription.trial_end * 1000).toISOString() : null,
-                metadata: {
-                  stripe_price_id: price.id,
-                  synced_via: 'get_subscription_direct',
-                  plan_type: price.recurring?.interval || 'month'
+            // Cancel/deactivate old subscriptions if there are multiple
+            if (subscriptions.data.length > 1) {
+              logStep("Multiple subscriptions found, canceling old ones");
+              for (let i = 1; i < sortedSubscriptions.length; i++) {
+                const oldSub = sortedSubscriptions[i];
+                try {
+                  await stripe.subscriptions.cancel(oldSub.id);
+                  logStep("Canceled old subscription", { subscriptionId: oldSub.id });
+                } catch (cancelError) {
+                  logStep("Error canceling old subscription", { 
+                    subscriptionId: oldSub.id, 
+                    error: cancelError.message 
+                  });
                 }
-              });
-              
-              // Re-query for the synced data
-              const { data: syncedSubscription } = await supabaseClient
-                .from('active_subscriptions')
-                .select('*')
-                .eq('user_id', user.id)
-                .single();
-              
-              isSubscribed = true;
-              subscriptionData = syncedSubscription;
-              logStep("Successfully synced and retrieved subscription");
+              }
             }
+            
+            // Sync to database (this will overwrite the old one)
+            const price = stripeSubscription.items.data[0].price;
+            await supabaseClient.from("subscriptions").upsert({
+              user_id: user.id,
+              stripe_subscription_id: stripeSubscription.id,
+              stripe_customer_id: customerId,
+              status: stripeSubscription.status,
+              price_id: price.id,
+              quantity: stripeSubscription.quantity || 1,
+              cancel_at_period_end: stripeSubscription.cancel_at_period_end,
+              created: new Date(stripeSubscription.created * 1000).toISOString(),
+              current_period_start: new Date(stripeSubscription.current_period_start * 1000).toISOString(),
+              current_period_end: new Date(stripeSubscription.current_period_end * 1000).toISOString(),
+              trial_start: stripeSubscription.trial_start ? new Date(stripeSubscription.trial_start * 1000).toISOString() : null,
+              trial_end: stripeSubscription.trial_end ? new Date(stripeSubscription.trial_end * 1000).toISOString() : null,
+              metadata: {
+                stripe_price_id: price.id,
+                synced_via: 'get_subscription_direct',
+                plan_type: price.recurring?.interval || 'month'
+              }
+            }, { onConflict: 'user_id' });
+            
+            // Re-query for the synced data
+            const { data: syncedSubscription } = await supabaseClient
+              .from('active_subscriptions')
+              .select('*')
+              .eq('user_id', user.id)
+              .single();
+            
+            isSubscribed = true;
+            subscriptionData = syncedSubscription;
+            logStep("Successfully synced and retrieved most recent subscription");
+          } else {
+            logStep("No active subscriptions found in Stripe");
           }
+        } else {
+          logStep("No Stripe customer found for this email");
         }
-      } catch (stripeError) {
-        logStep("Error checking Stripe directly", { error: stripeError.message });
+      } else {
+        logStep("No Stripe key available");
+      }
+    } catch (stripeError) {
+      logStep("Error checking Stripe directly", { error: stripeError.message });
+      
+      // Fallback to database if Stripe fails
+      const { data: subscription, error } = await supabaseClient
+        .from('active_subscriptions')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+        
+      if (!error && subscription) {
+        isSubscribed = true;
+        subscriptionData = subscription;
+        logStep("Fallback: using subscription from database");
       }
     }
 
-    if (error && error.code !== 'PGRST116') {
-      logStep("Error fetching subscription", { error: error.message });
-      throw error;
-    }
 
     logStep("Final subscription status", { 
       isSubscribed, 

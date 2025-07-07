@@ -3,6 +3,12 @@ project_id = "phfbcfrkdfjkaeneebya"
 [functions.create-subscription]
 verify_jwt = true
 
+[functions.get-subscription]
+verify_jwt = true
+
+[functions.manage-subscription]
+verify_jwt = true
+
 [functions.stripe-webhook]
 verify_jwt = false
 
