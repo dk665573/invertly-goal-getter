@@ -56,7 +56,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     }
   };
 
-  const loadHabits = async () => {
+  const loadHabits = async (retryCount = 0) => {
     try {
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
@@ -84,6 +84,14 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
 
       if (error) {
         console.error('Error loading habits:', error);
+        
+        // Retry on network errors
+        if (error.message.includes('Failed to fetch') && retryCount < 3) {
+          console.log(`Retrying habit load (attempt ${retryCount + 1}/3)...`);
+          setTimeout(() => loadHabits(retryCount + 1), 1000 * (retryCount + 1));
+          return;
+        }
+        
         toast({
           title: "Error loading habits",
           description: error.message,
@@ -99,17 +107,27 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       await scheduleNotifications(habitsList);
     } catch (error) {
       console.error('Error loading habits:', error);
+      
+      // Retry on network errors
+      if (error.message?.includes('Failed to fetch') && retryCount < 3) {
+        console.log(`Retrying habit load (attempt ${retryCount + 1}/3)...`);
+        setTimeout(() => loadHabits(retryCount + 1), 1000 * (retryCount + 1));
+        return;
+      }
+      
       toast({
         title: "Error loading habits",
-        description: "Failed to load habits. Please try again.",
+        description: "Network error. Please check your connection and try again.",
         variant: "destructive",
       });
     } finally {
-      setIsLoading(false);
+      if (retryCount === 0) {
+        setIsLoading(false);
+      }
     }
   };
 
-  const loadCompletions = async () => {
+  const loadCompletions = async (retryCount = 0) => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       
@@ -128,6 +146,13 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
 
       if (completionsQuery.error) {
         console.error('Error loading completions:', completionsQuery.error);
+        
+        // Retry on network errors
+        if (completionsQuery.error.message?.includes('Failed to fetch') && retryCount < 3) {
+          console.log(`Retrying completions load (attempt ${retryCount + 1}/3)...`);
+          setTimeout(() => loadCompletions(retryCount + 1), 1000 * (retryCount + 1));
+          return;
+        }
         return;
       }
 
@@ -145,6 +170,13 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       setCompletions(mappedCompletions);
     } catch (error) {
       console.error('Error loading completions:', error);
+      
+      // Retry on network errors
+      if (error.message?.includes('Failed to fetch') && retryCount < 3) {
+        console.log(`Retrying completions load (attempt ${retryCount + 1}/3)...`);
+        setTimeout(() => loadCompletions(retryCount + 1), 1000 * (retryCount + 1));
+        return;
+      }
     }
   };
 
