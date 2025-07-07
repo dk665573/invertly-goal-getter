@@ -56,7 +56,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         return;
       }
 
-      console.log('Checking subscription status...');
+      console.log('CALLING get-subscription function...');
       const { data, error } = await supabase.functions.invoke('get-subscription', {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
@@ -71,7 +71,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         return;
       }
 
-      console.log('Subscription data received:', data);
+      console.log('RAW SUBSCRIPTION DATA from get-subscription:', data);
       
       setIsSubscribed(data.isSubscribed || false);
       setSubscription(data.subscription);

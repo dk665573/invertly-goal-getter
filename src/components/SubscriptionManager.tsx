@@ -246,9 +246,9 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         <div className="space-y-4">
           <div className="text-center mb-4">
             <p className="text-gray-600 dark:text-gray-400">
-              Current plan: <span className="font-semibold text-blue-600 dark:text-blue-400 capitalize">
-                {isSubscribed ? planType : 'Free'}
-              </span>
+               Current plan: <span className="font-semibold text-blue-600 dark:text-blue-400 capitalize">
+                 {isSubscribed ? (planType === 'month' ? 'Monthly' : planType === 'year' ? 'Annual' : planType) : 'Free'}
+               </span>
             </p>
             {subscription && (
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">

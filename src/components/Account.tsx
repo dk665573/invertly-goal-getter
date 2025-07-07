@@ -182,9 +182,9 @@ const Account = () => {
                         {!isSubscribed ? 'Upgrade to Premium' : 'Premium Subscription'}
                       </Label>
                       <p className="text-sm text-blue-600 dark:text-blue-300">
-                        {!isSubscribed 
-                          ? 'Unlock unlimited habits and advanced features' 
-                          : `You have access to all premium features (${planType} plan)`}
+                         {!isSubscribed 
+                           ? 'Unlock unlimited habits and advanced features' 
+                           : `You have access to all premium features (${planType === 'month' ? 'monthly' : planType === 'year' ? 'annual' : planType} plan)`}
                       </p>
                     </div>
                   </div>
