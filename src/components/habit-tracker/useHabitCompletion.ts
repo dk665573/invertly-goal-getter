@@ -118,7 +118,8 @@ export const useHabitCompletion = (
           if (nextDueDate) {
             const { data: { session } } = await supabase.auth.getSession();
             if (session?.user) {
-              await supabase
+              console.log('Creating new habit for:', habit.title, 'with next due date:', nextDueDate);
+              const { data: newHabitData, error: newHabitError } = await supabase
                 .from('habits')
                 .insert({
                   user_id: session.user.id,
@@ -133,7 +134,14 @@ export const useHabitCompletion = (
                   is_active: true,
                   streak_count: newStreakCount,
                   original_habit_id: habit.original_habit_id || habit.id
-                });
+                })
+                .select();
+              
+              if (newHabitError) {
+                console.error('Error creating new habit:', newHabitError);
+              } else if (newHabitData) {
+                console.log('Successfully created new habit:', newHabitData[0]);
+              }
             }
           }
 
