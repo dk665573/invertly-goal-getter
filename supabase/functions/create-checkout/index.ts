@@ -67,8 +67,12 @@ serve(async (req) => {
         },
       ],
       mode: "subscription",
-      success_url: `${req.headers.get("origin")}/`,
-      cancel_url: `${req.headers.get("origin")}/`,
+      success_url: `${req.headers.get("origin")}/?payment=success&plan=${planType}`,
+      cancel_url: `${req.headers.get("origin")}/?payment=cancelled`,
+      metadata: {
+        user_id: user.id,
+        plan_type: planType
+      }
     });
 
     logStep("Checkout session created", { sessionId: session.id });

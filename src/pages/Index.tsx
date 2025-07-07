@@ -42,6 +42,24 @@ const Index = () => {
 
   const { subscriptionStatus, isSubscribed, refreshSubscription } = useSubscription();
 
+  // Handle payment success from URL parameters
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const payment = urlParams.get('payment');
+    const plan = urlParams.get('plan');
+    
+    if (payment === 'success' && plan) {
+      console.log('Payment success detected, refreshing subscription...');
+      // Clear URL parameters
+      window.history.replaceState({}, '', window.location.pathname);
+      
+      // Refresh subscription status
+      setTimeout(() => {
+        refreshSubscription();
+      }, 2000); // Wait 2 seconds for webhook to process
+    }
+  }, [refreshSubscription]);
+
   // Simple auth initialization - run once
   useEffect(() => {
     console.log('Initializing app...');

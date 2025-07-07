@@ -18,6 +18,47 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
 
+  // Function to poll for subscription updates after payment
+  const startSubscriptionPolling = () => {
+    let pollCount = 0;
+    const maxPolls = 30; // Poll for up to 30 seconds
+    
+    const pollInterval = setInterval(async () => {
+      pollCount++;
+      
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return;
+
+        const { data, error } = await supabase.functions.invoke('check-subscription', {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        });
+
+        if (!error && data?.subscribed && data.subscription_tier) {
+          console.log('Subscription updated:', data);
+          onPlanChange(data.subscription_tier as 'monthly' | 'annual');
+          clearInterval(pollInterval);
+          toast({
+            title: "Subscription Updated!",
+            description: `Successfully switched to ${data.subscription_tier} plan.`,
+          });
+        }
+      } catch (error) {
+        console.error('Error polling subscription:', error);
+      }
+
+      if (pollCount >= maxPolls) {
+        clearInterval(pollInterval);
+        toast({
+          title: "Please refresh",
+          description: "Your subscription may have updated. Please refresh the page to see changes.",
+        });
+      }
+    }, 1000); // Poll every second
+  };
+
   const handleStripeCheckout = async (planType: 'monthly' | 'annual') => {
     setIsProcessing(true);
     try {
@@ -59,8 +100,11 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
         window.open(data.url, '_blank');
         toast({
           title: "Redirecting to Stripe",
-          description: "Complete your subscription change in the new tab that just opened.",
+          description: "Complete your subscription change in the new tab that just opened. Your subscription will update automatically.",
         });
+        
+        // Start polling for subscription updates
+        startSubscriptionPolling();
         onClose();
       } else {
         console.error('No checkout URL received');
