@@ -20,70 +20,123 @@ serve(async (req) => {
   try {
     logStep("Function started");
 
+    // Check Stripe key first
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
-    if (!stripeKey) throw new Error("STRIPE_SECRET_KEY is not set");
+    logStep("Stripe key check", { hasKey: !!stripeKey, keyLength: stripeKey?.length });
+    if (!stripeKey) {
+      logStep("ERROR: STRIPE_SECRET_KEY is not set");
+      throw new Error("STRIPE_SECRET_KEY is not set");
+    }
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2023-10-16" });
+    logStep("Stripe client initialized");
     
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
       { auth: { persistSession: false } }
     );
+    logStep("Supabase client initialized");
 
+    // Check authorization header
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("No authorization header provided");
+    logStep("Auth header check", { hasAuthHeader: !!authHeader });
+    if (!authHeader) {
+      logStep("ERROR: No authorization header provided");
+      throw new Error("No authorization header provided");
+    }
 
+    // Get user
     const token = authHeader.replace("Bearer ", "");
+    logStep("Getting user with token");
     const { data: userData, error: userError } = await supabaseClient.auth.getUser(token);
-    if (userError) throw new Error(`Authentication error: ${userError.message}`);
+    logStep("User lookup result", { hasUser: !!userData?.user, error: userError?.message });
+    if (userError) {
+      logStep("ERROR: Authentication error", { error: userError.message });
+      throw new Error(`Authentication error: ${userError.message}`);
+    }
     
     const user = userData.user;
-    if (!user?.email) throw new Error("User not authenticated or email not available");
+    if (!user?.email) {
+      logStep("ERROR: User not authenticated or email not available");
+      throw new Error("User not authenticated or email not available");
+    }
     logStep("User authenticated", { userId: user.id, email: user.email });
 
-    const { priceId } = await req.json();
-    if (!priceId) throw new Error("Price ID is required");
+    // Get request body
+    let requestBody;
+    try {
+      requestBody = await req.json();
+      logStep("Request body parsed", requestBody);
+    } catch (bodyError) {
+      logStep("ERROR: Failed to parse request body", { error: bodyError.message });
+      throw new Error(`Failed to parse request body: ${bodyError.message}`);
+    }
+
+    const { priceId } = requestBody;
+    if (!priceId) {
+      logStep("ERROR: Price ID is required");
+      throw new Error("Price ID is required");
+    }
     logStep("Request data", { priceId, userEmail: user.email });
 
     // Get or create customer
+    logStep("Looking up Stripe customer", { email: user.email });
     let customer;
-    const existingCustomers = await stripe.customers.list({ email: user.email, limit: 1 });
-    
-    if (existingCustomers.data.length > 0) {
-      customer = existingCustomers.data[0];
-      logStep("Existing customer found", { customerId: customer.id });
-    } else {
-      customer = await stripe.customers.create({
-        email: user.email,
-        metadata: { supabase_user_id: user.id }
-      });
-      logStep("New customer created", { customerId: customer.id });
+    try {
+      const existingCustomers = await stripe.customers.list({ email: user.email, limit: 1 });
+      logStep("Customer lookup result", { foundCustomers: existingCustomers.data.length });
+      
+      if (existingCustomers.data.length > 0) {
+        customer = existingCustomers.data[0];
+        logStep("Existing customer found", { customerId: customer.id });
+      } else {
+        logStep("Creating new customer");
+        customer = await stripe.customers.create({
+          email: user.email,
+          metadata: { supabase_user_id: user.id }
+        });
+        logStep("New customer created", { customerId: customer.id });
 
-      // Store customer in database
-      await supabaseClient.from("customers").upsert({
-        user_id: user.id,
-        stripe_customer_id: customer.id,
-        email: user.email
-      });
-      logStep("Customer stored in database");
+        // Store customer in database
+        logStep("Storing customer in database");
+        const { error: dbError } = await supabaseClient.from("customers").upsert({
+          user_id: user.id,
+          stripe_customer_id: customer.id,
+          email: user.email
+        });
+        if (dbError) {
+          logStep("ERROR: Failed to store customer in database", { error: dbError.message });
+          throw new Error(`Failed to store customer: ${dbError.message}`);
+        }
+        logStep("Customer stored in database");
+      }
+    } catch (stripeError) {
+      logStep("ERROR: Stripe customer operation failed", { error: stripeError.message });
+      throw new Error(`Stripe customer operation failed: ${stripeError.message}`);
     }
 
 
     // Create checkout session
-    const session = await stripe.checkout.sessions.create({
-      customer: customer.id,
-      line_items: [{ price: priceId, quantity: 1 }],
-      mode: "subscription",
-      success_url: `${req.headers.get("origin")}/?success=true`,
-      cancel_url: `${req.headers.get("origin")}/?canceled=true`,
-      metadata: {
-        user_id: user.id,
-        price_id: priceId
-      }
-    });
-
-    logStep("Checkout session created", { sessionId: session.id, url: session.url });
+    logStep("Creating checkout session", { customerId: customer.id, priceId });
+    let session;
+    try {
+      session = await stripe.checkout.sessions.create({
+        customer: customer.id,
+        line_items: [{ price: priceId, quantity: 1 }],
+        mode: "subscription",
+        success_url: `${req.headers.get("origin")}/?success=true`,
+        cancel_url: `${req.headers.get("origin")}/?canceled=true`,
+        metadata: {
+          user_id: user.id,
+          price_id: priceId
+        }
+      });
+      logStep("Checkout session created successfully", { sessionId: session.id, url: session.url });
+    } catch (checkoutError) {
+      logStep("ERROR: Failed to create checkout session", { error: checkoutError.message });
+      throw new Error(`Failed to create checkout session: ${checkoutError.message}`);
+    }
 
     return new Response(JSON.stringify({ url: session.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
