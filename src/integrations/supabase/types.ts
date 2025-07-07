@@ -112,6 +112,7 @@ export type Database = {
           notification_time: string
           parent_habit_id: string | null
           start_date: string
+          streak_count: number
           success_item_id: string | null
           title: string
           updated_at: string
@@ -128,6 +129,7 @@ export type Database = {
           notification_time?: string
           parent_habit_id?: string | null
           start_date?: string
+          streak_count?: number
           success_item_id?: string | null
           title: string
           updated_at?: string
@@ -144,6 +146,7 @@ export type Database = {
           notification_time?: string
           parent_habit_id?: string | null
           start_date?: string
+          streak_count?: number
           success_item_id?: string | null
           title?: string
           updated_at?: string

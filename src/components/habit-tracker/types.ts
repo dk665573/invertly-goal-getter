@@ -11,6 +11,7 @@ export interface Habit {
   generation_count: number;
   parent_habit_id: string | null;
   start_date: string;
+  streak_count: number;
 }
 
 export interface HabitCompletion {

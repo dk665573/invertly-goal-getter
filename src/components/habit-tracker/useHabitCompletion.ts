@@ -57,47 +57,7 @@ export const useHabitCompletion = (
 
   const getStreakCount = (habitId: string) => {
     const habit = habits.find(h => h.id === habitId);
-    if (!habit) return 0;
-
-    // Get all completions for this habit and its parent/children
-    const parentId = habit.parent_habit_id || habitId;
-    const habitFamily = habits.filter(h => 
-      h.id === parentId || 
-      h.parent_habit_id === parentId || 
-      h.id === habitId
-    ).map(h => h.id);
-
-    const habitCompletions = completions
-      .filter(c => habitFamily.includes(c.habit_id))
-      .map(c => ({
-        ...c,
-        date: new Date(c.completed_at).toDateString()
-      }))
-      .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime());
-
-    // Remove duplicates (same day completions)
-    const uniqueCompletions = habitCompletions.filter((completion, index, arr) => 
-      index === 0 || completion.date !== arr[index - 1].date
-    );
-
-    let streak = 0;
-    const today = new Date().toDateString();
-    const currentTime = new Date();
-    
-    for (let i = 0; i < uniqueCompletions.length; i++) {
-      const completionDate = new Date(uniqueCompletions[i].completed_at);
-      const expectedDate = new Date(currentTime);
-      expectedDate.setDate(currentTime.getDate() - streak);
-      
-      // Check if this completion is for the expected day in the streak
-      if (completionDate.toDateString() === expectedDate.toDateString()) {
-        streak++;
-      } else {
-        break;
-      }
-    }
-    
-    return streak;
+    return habit?.streak_count || 0;
   };
 
   const toggleHabitCompletion = async (habitId: string) => {
@@ -129,27 +89,17 @@ export const useHabitCompletion = (
         
         const habit = habits.find(h => h.id === habitId);
         if (habit) {
-          // Create new habit for the next occurrence
+          // Update streak count and next due date for the habit
           const nextDueDate = await calculateNextDueDate(habit);
-          if (nextDueDate) {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session?.user) {
-              await supabase
-                .from('habits')
-                .insert({
-                  user_id: session.user.id,
-                  title: habit.title,
-                  description: habit.description,
-                  frequency: habit.frequency,
-                  notification_time: habit.notification_time,
-                  start_date: nextDueDate,
-                  next_due_date: nextDueDate,
-                  parent_habit_id: habit.parent_habit_id || habit.id,
-                  generation_count: (habit.generation_count || 1) + 1,
-                  is_active: true
-                });
-            }
-          }
+          const newStreakCount = (habit.streak_count || 0) + 1;
+          
+          await supabase
+            .from('habits')
+            .update({ 
+              streak_count: newStreakCount,
+              next_due_date: nextDueDate 
+            })
+            .eq('id', habitId);
 
           // Show completion toast with animation
           toast({
@@ -159,7 +109,6 @@ export const useHabitCompletion = (
           });
 
           // Check for milestone and show congratulations
-          const newStreakCount = getStreakCount(habitId) + 1;
           setTimeout(() => showMilestoneToast(newStreakCount), 1000);
 
           // Refresh habits to update the display
