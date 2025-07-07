@@ -20,45 +20,66 @@ const ResetPassword = () => {
   useEffect(() => {
     let hasValidated = false;
     
-    // Listen for auth state changes first
+    // Check URL for auth tokens first
+    const urlParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+    
+    // Look for access_token or recovery tokens in URL
+    const accessToken = urlParams.get('access_token') || hashParams.get('access_token');
+    const refreshToken = urlParams.get('refresh_token') || hashParams.get('refresh_token');
+    
+    console.log('Reset password URL check:', { accessToken: !!accessToken, refreshToken: !!refreshToken });
+    
+    // If we have tokens in URL, try to set the session
+    if (accessToken && refreshToken) {
+      supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken
+      }).then(({ data, error }) => {
+        console.log('Set session result:', { data: !!data.session, error });
+        if (data.session && !error) {
+          setIsValidSession(true);
+          hasValidated = true;
+        } else {
+          console.error('Session set error:', error);
+        }
+      });
+    }
+    
+    // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log('Reset password auth event:', event, session?.user?.id);
-      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session)) {
+      if ((event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') && session) {
         setIsValidSession(true);
         hasValidated = true;
-      } else if (event === 'SIGNED_OUT' && hasValidated) {
-        toast({
-          title: "Invalid reset link",
-          description: "The password reset link is invalid or has expired.",
-          variant: "destructive",
-        });
-        navigate('/');
       }
     });
 
-    // Also check current session
+    // Also check current session after a delay
     const checkSession = async () => {
+      await new Promise(resolve => setTimeout(resolve, 500));
       const { data: { session } } = await supabase.auth.getSession();
+      console.log('Current session check:', !!session);
       if (session && !hasValidated) {
         setIsValidSession(true);
         hasValidated = true;
       }
     };
 
-    // Give Supabase time to process URL parameters
-    setTimeout(checkSession, 1000);
+    checkSession();
 
     // Cleanup timeout for invalid links
     const timeout = setTimeout(() => {
       if (!hasValidated) {
+        console.log('Reset link timeout - no valid session found');
         toast({
           title: "Invalid reset link",
-          description: "The password reset link is invalid or has expired.",
+          description: "The password reset link is invalid or has expired. Please request a new one.",
           variant: "destructive",
         });
         navigate('/');
       }
-    }, 5000);
+    }, 8000);
 
     return () => {
       subscription.unsubscribe();
