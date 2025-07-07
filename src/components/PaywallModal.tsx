@@ -55,14 +55,22 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
   }, [isOpen]);
 
   const handleStripeCheckout = async (priceId: string) => {
+    console.log('=== PAYWALL MODAL: handleStripeCheckout CALLED ===');
+    console.log('Price ID received:', priceId);
+    console.log('isProcessing before:', isProcessing);
+    
     setIsProcessing(true);
+    console.log('isProcessing after setIsProcessing(true):', true);
+    
     try {
       console.log('=== PAYWALL MODAL: STARTING SUBSCRIPTION CREATION ===');
       console.log('Price ID:', priceId);
       
       const { data: { session } } = await supabase.auth.getSession();
+      console.log('Session check:', { hasSession: !!session, userEmail: session?.user?.email });
+      
       if (!session) {
-        console.error('No session found');
+        console.error('No session found in PaywallModal');
         toast({
           title: "Authentication required",
           description: "Please sign in to upgrade your subscription.",
@@ -71,9 +79,9 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
         return;
       }
 
-      console.log('User session found:', session.user.email);
-      console.log('Calling create-subscription function...');
-
+      console.log('About to call create-subscription function...');
+      console.log('Request payload:', { priceId });
+      
       const { data, error } = await supabase.functions.invoke('create-subscription', {
         body: { priceId },
         headers: {
