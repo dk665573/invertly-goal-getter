@@ -162,7 +162,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                     $9.99<span className="text-base font-normal text-gray-500">/year</span>
                   </div>
                   <div className="text-sm text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-3 py-1 rounded-full mt-2">
-                    Save $26 • Just $0.83/month
+                    Save 72% • Just $0.83/month
                   </div>
                 </div>
                 <ul className="space-y-3 mb-4">

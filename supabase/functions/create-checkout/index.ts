@@ -45,24 +45,49 @@ serve(async (req) => {
       logStep("Creating new customer");
     }
 
-    const priceData = planType === 'annual' ? {
-      currency: "usd",
-      product_data: { name: "Annual Premium Subscription" },
-      unit_amount: 999, // $9.99
-      recurring: { interval: "year" },
-    } : {
-      currency: "usd",
-      product_data: { name: "Monthly Premium Subscription" },
-      unit_amount: 299, // $2.99
-      recurring: { interval: "month" },
-    };
+    // Create or retrieve Stripe products and prices
+    let priceId: string;
+    
+    if (planType === 'annual') {
+      // Create annual product and price
+      const product = await stripe.products.create({
+        name: "Invo Annual Premium",
+        description: "Annual subscription to Invo premium features"
+      });
+      
+      const price = await stripe.prices.create({
+        unit_amount: 999, // $9.99
+        currency: 'usd',
+        recurring: { interval: 'year' },
+        product: product.id,
+      });
+      
+      priceId = price.id;
+      logStep("Created annual product and price", { productId: product.id, priceId: price.id });
+    } else {
+      // Create monthly product and price
+      const product = await stripe.products.create({
+        name: "Invo Monthly Premium",
+        description: "Monthly subscription to Invo premium features"
+      });
+      
+      const price = await stripe.prices.create({
+        unit_amount: 299, // $2.99
+        currency: 'usd',
+        recurring: { interval: 'month' },
+        product: product.id,
+      });
+      
+      priceId = price.id;
+      logStep("Created monthly product and price", { productId: product.id, priceId: price.id });
+    }
 
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
       line_items: [
         {
-          price_data: priceData,
+          price: priceId,
           quantity: 1,
         },
       ],
@@ -72,6 +97,12 @@ serve(async (req) => {
       metadata: {
         user_id: user.id,
         plan_type: planType
+      },
+      subscription_data: {
+        metadata: {
+          user_id: user.id,
+          plan_type: planType
+        }
       }
     });
 

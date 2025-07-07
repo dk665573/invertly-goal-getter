@@ -396,7 +396,7 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
                     $9.99<span className="text-sm font-normal text-gray-500">/year</span>
                   </p>
                   <div className="text-xs text-green-600 dark:text-green-400 font-semibold bg-green-100 dark:bg-green-900/30 px-2 py-1 rounded-full mt-1 inline-block">
-                    Save $26 annually
+                    Save 72% annually
                   </div>
                   <div className="mt-2 space-y-1">
                     <div className="flex items-center gap-2 text-sm">
