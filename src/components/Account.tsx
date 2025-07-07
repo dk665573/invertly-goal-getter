@@ -10,7 +10,8 @@ import { useNotifications } from "@/hooks/useNotifications";
 import AuthModal from './AuthModal';
 import PaywallModal from './PaywallModal';
 import SubscriptionManager from './SubscriptionManager';
-import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff, Crown, CreditCard } from 'lucide-react';
+import ContactSupportModal from './ContactSupportModal';
+import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff, Crown, CreditCard, HelpCircle, MessageSquare } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 const Account = () => {
@@ -21,6 +22,7 @@ const Account = () => {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
   const [showSubscriptionManager, setShowSubscriptionManager] = useState(false);
+  const [showContactSupport, setShowContactSupport] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { permission, requestPermission, isSupported } = useNotifications();
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
@@ -256,6 +258,30 @@ const Account = () => {
                 />
               </div>
 
+              {/* Support Section */}
+              <div className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl border border-purple-200 dark:border-purple-700">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <HelpCircle className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                    <div>
+                      <Label className="text-base font-medium text-purple-800 dark:text-purple-200">
+                        Need Help?
+                      </Label>
+                      <p className="text-sm text-purple-600 dark:text-purple-300">
+                        Get support or share feedback with our team
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    onClick={() => setShowContactSupport(true)}
+                    className="bg-purple-600 hover:bg-purple-700 text-white"
+                  >
+                    <MessageSquare className="w-4 h-4 mr-2" />
+                    Contact Us
+                  </Button>
+                </div>
+              </div>
+
               <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
                 <Button
                   onClick={handleSignOut}
@@ -316,6 +342,11 @@ const Account = () => {
       <SubscriptionManager
         isOpen={showSubscriptionManager}
         onClose={() => setShowSubscriptionManager(false)}
+      />
+
+      <ContactSupportModal
+        isOpen={showContactSupport}
+        onClose={() => setShowContactSupport(false)}
       />
     </div>
   );

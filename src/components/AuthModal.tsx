@@ -21,6 +21,9 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [isResetting, setIsResetting] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -198,12 +201,71 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!resetEmail.trim()) {
+      toast({
+        title: "Email required",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (!validateEmail(resetEmail)) {
+      toast({
+        title: "Invalid email",
+        description: "Please enter a valid email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setIsResetting(true);
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.trim(), {
+        redirectTo: `${window.location.origin}/`,
+      });
+
+      if (error) {
+        console.error('Password reset error:', error);
+        toast({
+          title: "Password reset failed",
+          description: error.message,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      toast({
+        title: "Password reset sent",
+        description: "Check your email for a password reset link.",
+      });
+      
+      setShowForgotPassword(false);
+      setResetEmail('');
+    } catch (error) {
+      console.error('Unexpected password reset error:', error);
+      toast({
+        title: "Password reset failed",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
   const resetForm = () => {
     setEmail('');
     setPassword('');
     setName('');
     setEmailError(null);
     setIsLoading(false);
+    setShowForgotPassword(false);
+    setResetEmail('');
   };
 
   return (
@@ -215,11 +277,69 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           </DialogTitle>
         </DialogHeader>
         
-        <Tabs defaultValue="signin" className="w-full" onValueChange={resetForm}>
-          <TabsList className="grid w-full grid-cols-2 bg-gray-100 dark:bg-gray-700 rounded-xl">
-            <TabsTrigger value="signin" className="rounded-lg">Sign In</TabsTrigger>
-            <TabsTrigger value="signup" className="rounded-lg">Sign Up</TabsTrigger>
-          </TabsList>
+        {showForgotPassword ? (
+          <div className="space-y-4">
+            <div className="text-center">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                Reset Password
+              </h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Enter your email address and we'll send you a password reset link.
+              </p>
+            </div>
+            
+            <form onSubmit={handleForgotPassword} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="reset-email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Email
+                </Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Input
+                    id="reset-email"
+                    type="email"
+                    placeholder="Enter your email"
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                    className="pl-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                    required
+                  />
+                </div>
+              </div>
+              
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowForgotPassword(false)}
+                  className="flex-1 rounded-xl"
+                  disabled={isResetting}
+                >
+                  Back
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isResetting}
+                  className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl"
+                >
+                  {isResetting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    'Send Reset Link'
+                  )}
+                </Button>
+              </div>
+            </form>
+          </div>
+        ) : (
+          <Tabs defaultValue="signin" className="w-full" onValueChange={resetForm}>
+            <TabsList className="grid w-full grid-cols-2 bg-gray-100 dark:bg-gray-700 rounded-xl">
+              <TabsTrigger value="signin" className="rounded-lg">Sign In</TabsTrigger>
+              <TabsTrigger value="signup" className="rounded-lg">Sign Up</TabsTrigger>
+            </TabsList>
           
           <TabsContent value="signin" className="space-y-4">
             <form onSubmit={handleSignIn} className="space-y-4">
@@ -281,6 +401,18 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                   'Sign In'
                 )}
               </Button>
+              
+              <div className="text-center">
+                <Button
+                  type="button"
+                  variant="link"
+                  onClick={() => setShowForgotPassword(true)}
+                  className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 p-0 h-auto"
+                  disabled={isLoading}
+                >
+                  Forgot your password?
+                </Button>
+              </div>
             </form>
           </TabsContent>
           
@@ -366,6 +498,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             </form>
           </TabsContent>
         </Tabs>
+        )}
       </DialogContent>
     </Dialog>
   );
