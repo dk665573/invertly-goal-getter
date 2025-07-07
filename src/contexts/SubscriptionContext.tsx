@@ -93,9 +93,13 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   };
 
   useEffect(() => {
-    // Force immediate subscription check
-    console.log('FORCING IMMEDIATE SUBSCRIPTION CHECK');
-    refreshSubscription();
+    const initializeSubscription = async () => {
+      // Force immediate subscription check
+      console.log('FORCING IMMEDIATE SUBSCRIPTION CHECK');
+      await refreshSubscription();
+    };
+    
+    initializeSubscription();
 
     // Listen for auth state changes
     const { data: { subscription: authSubscription } } = supabase.auth.onAuthStateChange((event, session) => {

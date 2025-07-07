@@ -130,22 +130,37 @@ serve(async (req) => {
               }
             }, { onConflict: 'stripe_subscription_id' }); // Use stripe_subscription_id to ensure we update the right record
             
-            // Re-query for the synced data - get the most recent one
-            const { data: syncedSubscriptions } = await supabaseClient
+            logStep("Subscription upserted to database", { subscriptionId: stripeSubscription.id });
+            
+            // Re-query for the synced data - get the most recent one for this user
+            const { data: syncedSubscriptions, error: syncError } = await supabaseClient
               .from('active_subscriptions')
               .select('*')
               .eq('user_id', user.id)
+              .eq('status', 'active')
               .order('created', { ascending: false })
               .limit(1);
             
+            logStep("Queried synced subscriptions", { 
+              count: syncedSubscriptions?.length || 0, 
+              error: syncError?.message,
+              subscriptions: syncedSubscriptions 
+            });
+            
             const syncedSubscription = syncedSubscriptions?.[0];
+            
+            if (!syncedSubscription) {
+              logStep("ERROR: No synced subscription found after upsert");
+              throw new Error("Failed to sync subscription to database");
+            }
             
             isSubscribed = true;
             subscriptionData = syncedSubscription;
             logStep("Successfully synced and retrieved most recent subscription", {
               interval: syncedSubscription?.interval,
               planType: planType,
-              priceId: syncedSubscription?.price_id
+              priceId: syncedSubscription?.price_id,
+              subscriptionId: syncedSubscription?.stripe_subscription_id
             });
           } else {
             logStep("No active subscriptions found in Stripe");
