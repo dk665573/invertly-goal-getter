@@ -79,6 +79,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         .from('habits')
         .select('*')
         .eq('user_id', session.user.id)
+        .eq('is_active', true)
         .order('created_at', { ascending: false }) // Sort newest first
         .order('next_due_date', { ascending: true }); // Then by due date
 
