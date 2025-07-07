@@ -321,6 +321,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
               <div className="space-y-4">
                 {prices.map((price) => {
                   const isCurrentPlan = isSubscribed && subscription && subscription.price_id === price.id;
+                  console.log('Plan comparison:', { priceId: price.id, subscriptionPriceId: subscription?.price_id, isCurrentPlan });
                   
                   return (
                     <Card 
