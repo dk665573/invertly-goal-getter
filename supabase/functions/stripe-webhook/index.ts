@@ -18,7 +18,11 @@ serve(async (req) => {
   }
 
   try {
-    logStep("Webhook received");
+    logStep("Webhook received", { 
+      method: req.method,
+      headers: Object.fromEntries(req.headers.entries()),
+      url: req.url 
+    });
 
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
