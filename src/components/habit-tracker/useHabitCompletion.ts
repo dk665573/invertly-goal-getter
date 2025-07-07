@@ -89,17 +89,35 @@ export const useHabitCompletion = (
         
         const habit = habits.find(h => h.id === habitId);
         if (habit) {
-          // Update streak count and next due date for the habit
-          const nextDueDate = await calculateNextDueDate(habit);
+          // Update streak count for the current habit
           const newStreakCount = (habit.streak_count || 0) + 1;
-          
           await supabase
             .from('habits')
-            .update({ 
-              streak_count: newStreakCount,
-              next_due_date: nextDueDate 
-            })
+            .update({ streak_count: newStreakCount })
             .eq('id', habitId);
+
+          // Create new habit for the next occurrence
+          const nextDueDate = await calculateNextDueDate(habit);
+          if (nextDueDate) {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session?.user) {
+              await supabase
+                .from('habits')
+                .insert({
+                  user_id: session.user.id,
+                  title: habit.title,
+                  description: habit.description,
+                  frequency: habit.frequency,
+                  notification_time: habit.notification_time,
+                  start_date: nextDueDate,
+                  next_due_date: nextDueDate,
+                  parent_habit_id: habit.parent_habit_id || habit.id,
+                  generation_count: (habit.generation_count || 1) + 1,
+                  is_active: true,
+                  streak_count: newStreakCount
+                });
+            }
+          }
 
           // Show completion toast with animation
           toast({
