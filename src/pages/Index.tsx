@@ -227,6 +227,12 @@ const Index = () => {
   };
 
   const handleGoalSubmit = (goalText: string) => {
+    // HARD PAYWALL: Block second goal creation for non-subscribers
+    if (!testMode && goalHistory.length > 0 && !isSubscribed) {
+      setShowPaywall(true);
+      return;
+    }
+    
     setGoal(goalText);
     setCurrentStep(2);
   };
@@ -276,7 +282,8 @@ const Index = () => {
       return false;
     }
     
-    if (!isSubscribed && habitCount >= 3) {
+    // HARD PAYWALL: Block all habit creation for non-subscribers
+    if (!isSubscribed) {
       setShowPaywall(true);
       return false;
     }
@@ -475,7 +482,7 @@ const Index = () => {
         )}
         {currentView === 'habits' && (
           <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
-            <HabitTracker />
+            <HabitTracker onPaywallTrigger={() => setShowPaywall(true)} />
           </div>
         )}
         {currentView === 'account' && (

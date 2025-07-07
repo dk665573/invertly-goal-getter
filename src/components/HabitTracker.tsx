@@ -6,18 +6,32 @@ import { Habit, HabitCompletion } from './habit-tracker/types';
 import { useHabitCompletion } from './habit-tracker/useHabitCompletion';
 import { useHabitOperations } from './habit-tracker/useHabitOperations';
 import { useNotifications } from '@/hooks/useNotifications';
+import { useSubscription } from '@/contexts/SubscriptionContext';
 import HabitCard from './habit-tracker/HabitCard';
 import AddHabitForm from './habit-tracker/AddHabitForm';
-import { Plus, Target } from 'lucide-react';
+import { Plus, Target, Lock } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
-const HabitTracker = () => {
+interface HabitTrackerProps {
+  onPaywallTrigger?: () => void;
+}
+
+const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [completions, setCompletions] = useState<HabitCompletion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const { scheduleHabitNotification, permission } = useNotifications();
+  const { isSubscribed } = useSubscription();
   const { toast } = useToast();
+
+  const handleAddHabitClick = () => {
+    if (!isSubscribed) {
+      onPaywallTrigger?.();
+      return;
+    }
+    setShowAddForm(true);
+  };
 
   const convertTimeFormat = (time24: string): string => {
     const time24Str = time24.slice(0, 5); // "HH:MM"
@@ -182,11 +196,14 @@ const HabitTracker = () => {
             Create some goals first to generate personalized habits, or add custom habits below
           </p>
           <Button
-            onClick={() => setShowAddForm(true)}
-            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-4 py-2 text-sm"
+            onClick={handleAddHabitClick}
+            className={!isSubscribed 
+              ? "bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white rounded-lg px-4 py-2 text-sm" 
+              : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-4 py-2 text-sm"
+            }
           >
-            <Plus className="w-4 h-4 mr-2" />
-            Add Custom Habit
+            {!isSubscribed ? <Lock className="w-4 h-4 mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+            {!isSubscribed ? "Upgrade for Habits" : "Add Custom Habit"}
           </Button>
         </div>
       </div>
@@ -206,12 +223,15 @@ const HabitTracker = () => {
         </div>
         {!showAddForm && (
           <Button
-            onClick={() => setShowAddForm(true)}
-            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-3 py-2 text-sm"
+            onClick={handleAddHabitClick}
+            className={!isSubscribed 
+              ? "bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white rounded-lg px-3 py-2 text-sm" 
+              : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-3 py-2 text-sm"
+            }
           >
-            <Plus className="w-4 h-4 mr-1" />
-            <span className="hidden sm:inline">Add Habit</span>
-            <span className="sm:hidden">Add</span>
+            {!isSubscribed ? <Lock className="w-4 h-4 mr-1" /> : <Plus className="w-4 h-4 mr-1" />}
+            <span className="hidden sm:inline">{!isSubscribed ? "Upgrade for Habits" : "Add Habit"}</span>
+            <span className="sm:hidden">{!isSubscribed ? "Upgrade" : "Add"}</span>
           </Button>
         )}
       </div>
