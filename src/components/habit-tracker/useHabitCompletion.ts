@@ -129,13 +129,32 @@ export const useHabitCompletion = (
         
         const habit = habits.find(h => h.id === habitId);
         if (habit) {
-          // Update habit's next_due_date to the next scheduled date
+          // Mark current habit as completed by setting is_active to false
+          await supabase
+            .from('habits')
+            .update({ is_active: false })
+            .eq('id', habitId);
+
+          // Create new habit for the next occurrence
           const nextDueDate = await calculateNextDueDate(habit);
           if (nextDueDate) {
-            await supabase
-              .from('habits')
-              .update({ next_due_date: nextDueDate })
-              .eq('id', habitId);
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session?.user) {
+              await supabase
+                .from('habits')
+                .insert({
+                  user_id: session.user.id,
+                  title: habit.title,
+                  description: habit.description,
+                  frequency: habit.frequency,
+                  notification_time: habit.notification_time,
+                  start_date: nextDueDate,
+                  next_due_date: nextDueDate,
+                  parent_habit_id: habit.parent_habit_id || habit.id,
+                  generation_count: (habit.generation_count || 1) + 1,
+                  is_active: true
+                });
+            }
           }
 
           // Show completion toast with animation
