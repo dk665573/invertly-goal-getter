@@ -15,22 +15,12 @@ const Success = () => {
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    // Trigger manual sync if we have a session ID and aren't subscribed yet
+    // More aggressive subscription sync for checkout success
     if (sessionId && !isSubscribed && retryCount < 10) {
-      const timeouts = [1000, 3000, 5000, 7000, 10000, 15000, 20000, 25000, 30000, 35000];
+      const timeouts = [500, 2000, 4000, 6000, 8000, 12000, 16000, 20000, 25000, 30000];
       
       const timeout = setTimeout(async () => {
-        console.log(`Attempt ${retryCount + 1}: Triggering subscription sync...`);
-        
-        // First try to sync the subscription manually
-        try {
-          await supabase.functions.invoke('sync-subscription');
-          console.log('Manual sync triggered');
-        } catch (error) {
-          console.error('Manual sync failed:', error);
-        }
-        
-        // Then refresh subscription status
+        console.log(`Attempt ${retryCount + 1}: Refreshing subscription status after checkout...`);
         await refreshSubscription();
         setRetryCount(prev => prev + 1);
         
@@ -80,24 +70,6 @@ const Success = () => {
           <p className="text-gray-600 dark:text-gray-400">
             Thank you for subscribing to Invo Premium! {isSubscribed ? 'Your account has been upgraded and you now have access to all premium features.' : 'Your subscription will be activated shortly.'}
           </p>
-          
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 rounded-lg p-4">
-            <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">
-              What's included:
-            </h3>
-            <ul className="text-sm text-green-700 dark:text-green-300 space-y-1">
-              <li>✓ Unlimited habits</li>
-              <li>✓ Smart notifications</li>
-              <li>✓ Progress analytics</li>
-              <li>✓ Priority support</li>
-            </ul>
-          </div>
-
-          {sessionId && (
-            <div className="text-xs text-gray-500 bg-gray-100 dark:bg-gray-700 p-2 rounded">
-              Session ID: {sessionId}
-            </div>
-          )}
           
           <Button 
             onClick={handleContinue}
