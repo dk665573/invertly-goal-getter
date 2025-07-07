@@ -12,52 +12,23 @@ export const useHabitCompletion = (
 ) => {
   const [completingHabit, setCompletingHabit] = useState<string | null>(null);
 
-  const createNextHabit = async (habit: Habit) => {
+  const calculateNextDueDate = async (habit: Habit): Promise<string | null> => {
     try {
-      // Get current user session
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      
-      if (sessionError || !session?.user) {
-        console.error('No authenticated user found');
-        return;
-      }
-
-      // Calculate next due date using the database function
       const { data: nextDueDateResult, error: dueDateError } = await supabase
         .rpc('calculate_next_due_date', {
-          input_date: habit.next_due_date,
+          input_date: habit.next_due_date || habit.start_date,
           frequency: habit.frequency
         });
 
       if (dueDateError) {
         console.error('Error calculating next due date:', dueDateError);
-        return;
+        return null;
       }
 
-      // Create the next habit
-      const nextHabit = {
-        title: habit.title,
-        description: habit.description,
-        frequency: habit.frequency,
-        notification_time: habit.notification_time,
-        next_due_date: nextDueDateResult,
-        generation_count: (habit.generation_count || 1) + 1,
-        parent_habit_id: habit.parent_habit_id || habit.id,
-        is_active: true,
-        user_id: session.user.id
-      };
-
-      const { data, error } = await supabase
-        .from('habits')
-        .insert(nextHabit)
-        .select();
-
-      if (!error && data) {
-        // Refresh habits to include the new one
-        loadHabits();
-      }
+      return nextDueDateResult;
     } catch (error) {
-      console.error('Error creating next habit:', error);
+      console.error('Error calculating next due date:', error);
+      return null;
     }
   };
 
@@ -98,16 +69,28 @@ export const useHabitCompletion = (
 
     const habitCompletions = completions
       .filter(c => habitFamily.includes(c.habit_id))
+      .map(c => ({
+        ...c,
+        date: new Date(c.completed_at).toDateString()
+      }))
       .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime());
 
+    // Remove duplicates (same day completions)
+    const uniqueCompletions = habitCompletions.filter((completion, index, arr) => 
+      index === 0 || completion.date !== arr[index - 1].date
+    );
+
     let streak = 0;
-    const today = new Date();
+    const today = new Date().toDateString();
+    const currentTime = new Date();
     
-    for (let i = 0; i < habitCompletions.length; i++) {
-      const completionDate = new Date(habitCompletions[i].completed_at);
-      const daysDiff = Math.floor((today.getTime() - completionDate.getTime()) / (1000 * 60 * 60 * 24));
+    for (let i = 0; i < uniqueCompletions.length; i++) {
+      const completionDate = new Date(uniqueCompletions[i].completed_at);
+      const expectedDate = new Date(currentTime);
+      expectedDate.setDate(currentTime.getDate() - streak);
       
-      if (daysDiff === streak) {
+      // Check if this completion is for the expected day in the streak
+      if (completionDate.toDateString() === expectedDate.toDateString()) {
         streak++;
       } else {
         break;
@@ -146,6 +129,15 @@ export const useHabitCompletion = (
         
         const habit = habits.find(h => h.id === habitId);
         if (habit) {
+          // Update habit's next_due_date to the next scheduled date
+          const nextDueDate = await calculateNextDueDate(habit);
+          if (nextDueDate) {
+            await supabase
+              .from('habits')
+              .update({ next_due_date: nextDueDate })
+              .eq('id', habitId);
+          }
+
           // Show completion toast with animation
           toast({
             title: "Well done! ✨",
@@ -157,8 +149,8 @@ export const useHabitCompletion = (
           const newStreakCount = getStreakCount(habitId) + 1;
           setTimeout(() => showMilestoneToast(newStreakCount), 1000);
 
-          // Create next habit according to frequency
-          await createNextHabit(habit);
+          // Refresh habits to update the display
+          loadHabits();
         }
       }
     }

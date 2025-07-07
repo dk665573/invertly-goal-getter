@@ -133,7 +133,7 @@ const HabitCard = ({
               </div>
 
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-1 block">Start Date</label>
+                <label className="text-sm font-medium text-gray-700 mb-1 block">Date</label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -239,7 +239,7 @@ const HabitCard = ({
               </span>
               <span className="text-xs text-gray-400">•</span>
               <span className="text-xs text-gray-500">
-                Started {format(new Date(habit.start_date), "MMM d")}
+                {format(new Date(habit.start_date), "MMM d")}
               </span>
             </div>
           </div>
