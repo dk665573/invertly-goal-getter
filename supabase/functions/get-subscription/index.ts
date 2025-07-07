@@ -58,7 +58,7 @@ serve(async (req) => {
           const subscriptions = await stripe.subscriptions.list({
             customer: customerId,
             status: "active",
-            limit: 10, // Get more subscriptions to find the most recent
+            limit: 20, // Get more subscriptions to find the most recent
           });
           
           if (subscriptions.data.length > 0) {
@@ -130,12 +130,15 @@ serve(async (req) => {
               }
             }, { onConflict: 'stripe_subscription_id' }); // Use stripe_subscription_id to ensure we update the right record
             
-            // Re-query for the synced data
-            const { data: syncedSubscription } = await supabaseClient
+            // Re-query for the synced data - get the most recent one
+            const { data: syncedSubscriptions } = await supabaseClient
               .from('active_subscriptions')
               .select('*')
               .eq('user_id', user.id)
-              .single();
+              .order('created', { ascending: false })
+              .limit(1);
+            
+            const syncedSubscription = syncedSubscriptions?.[0];
             
             isSubscribed = true;
             subscriptionData = syncedSubscription;
