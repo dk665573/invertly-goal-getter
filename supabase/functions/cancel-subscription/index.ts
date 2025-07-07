@@ -76,9 +76,40 @@ serve(async (req) => {
       limit: 10,
     });
 
+    logStep("Subscription search results", { 
+      customerId, 
+      activeCount: subscriptions.data.length,
+      subscriptions: subscriptions.data.map(s => ({ 
+        id: s.id, 
+        status: s.status,
+        created: s.created,
+        current_period_end: s.current_period_end
+      }))
+    });
+
     if (subscriptions.data.length === 0) {
-      logStep("ERROR: No active subscriptions found");
-      throw new Error("No active subscription found to cancel");
+      // Check for all subscriptions (including inactive ones)
+      const allSubscriptions = await stripe.subscriptions.list({
+        customer: customerId,
+        limit: 10,
+      });
+      
+      logStep("All subscriptions for customer", { 
+        totalCount: allSubscriptions.data.length,
+        subscriptions: allSubscriptions.data.map(s => ({ 
+          id: s.id, 
+          status: s.status,
+          created: s.created
+        }))
+      });
+
+      if (allSubscriptions.data.length === 0) {
+        logStep("ERROR: No subscriptions found at all");
+        throw new Error("No subscription found for this customer. The subscription may not exist in Stripe or may have been already cancelled.");
+      } else {
+        logStep("ERROR: No active subscriptions found");
+        throw new Error(`No active subscription found. Found ${allSubscriptions.data.length} inactive subscription(s). Current statuses: ${allSubscriptions.data.map(s => s.status).join(', ')}`);
+      }
     }
 
     logStep("Found active subscriptions", { count: subscriptions.data.length });
