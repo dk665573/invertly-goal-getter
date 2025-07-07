@@ -129,12 +129,6 @@ export const useHabitCompletion = (
         
         const habit = habits.find(h => h.id === habitId);
         if (habit) {
-          // Mark current habit as completed by setting is_active to false
-          await supabase
-            .from('habits')
-            .update({ is_active: false })
-            .eq('id', habitId);
-
           // Create new habit for the next occurrence
           const nextDueDate = await calculateNextDueDate(habit);
           if (nextDueDate) {
