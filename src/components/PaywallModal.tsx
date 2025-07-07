@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,13 +15,54 @@ interface PaywallModalProps {
 
 const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [prices, setPrices] = useState<any[]>([]);
+  const [loadingPrices, setLoadingPrices] = useState(true);
   const { toast } = useToast();
 
-  const handleStripeCheckout = async (planType: 'monthly' | 'annual') => {
+  // Fetch available prices
+  useEffect(() => {
+    const fetchPrices = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('prices')
+          .select(`
+            *,
+            products (
+              id,
+              name,
+              description
+            )
+          `)
+          .eq('active', true)
+          .order('unit_amount', { ascending: true });
+
+        if (error) {
+          console.error('Error fetching prices:', error);
+        } else {
+          setPrices(data || []);
+          console.log('PaywallModal loaded prices:', data);
+        }
+      } catch (error) {
+        console.error('Error fetching prices:', error);
+      } finally {
+        setLoadingPrices(false);
+      }
+    };
+
+    if (isOpen) {
+      fetchPrices();
+    }
+  }, [isOpen]);
+
+  const handleStripeCheckout = async (priceId: string) => {
     setIsProcessing(true);
     try {
+      console.log('=== PAYWALL MODAL: STARTING SUBSCRIPTION CREATION ===');
+      console.log('Price ID:', priceId);
+      
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
+        console.error('No session found');
         toast({
           title: "Authentication required",
           description: "Please sign in to upgrade your subscription.",
@@ -30,38 +71,53 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
         return;
       }
 
-      const { data, error } = await supabase.functions.invoke('create-checkout', {
-        body: { planType },
+      console.log('User session found:', session.user.email);
+      console.log('Calling create-subscription function...');
+
+      const { data, error } = await supabase.functions.invoke('create-subscription', {
+        body: { priceId },
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
       });
 
+      console.log('=== PAYWALL MODAL: SUBSCRIPTION RESPONSE ===');
+      console.log('Data:', data);
+      console.log('Error:', error);
+
       if (error) {
-        console.error('Checkout error:', error);
+        console.error('Subscription creation error:', error);
         toast({
-          title: "Checkout failed",
-          description: error.message || "Failed to create checkout session",
+          title: "Subscription failed",
+          description: error.message || "Failed to create subscription. Please try again.",
           variant: "destructive",
         });
         return;
       }
 
       if (data?.url) {
-        // Open Stripe checkout in a new tab
+        console.log('Opening checkout URL:', data.url);
         window.open(data.url, '_blank');
+        toast({
+          title: "Redirecting to Stripe",
+          description: "Complete your subscription in the new tab that just opened.",
+        });
         
-        // Close the paywall modal
         onClose();
-        
-        // Notify parent that upgrade process started
         onUpgrade();
+      } else {
+        console.error('No checkout URL received in response');
+        toast({
+          title: "Error",
+          description: "Unable to start subscription process. Please try again.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
-      console.error('Error creating checkout:', error);
+      console.error('Error in PaywallModal handleStripeCheckout:', error);
       toast({
-        title: "Error",
-        description: "Failed to start checkout process",
+        title: "Connection Error",
+        description: "Unable to connect to payment system. Please check your internet connection and try again.",
         variant: "destructive",
       });
     } finally {
@@ -104,102 +160,96 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
             </p>
           </div>
 
-          <div className="grid gap-4">
-            <Card className="border-2 border-blue-500 relative overflow-hidden">
-              <div className="absolute top-0 right-0 bg-blue-500 text-white px-3 py-1 text-xs font-semibold rounded-bl-lg">
-                POPULAR
-              </div>
-              <CardContent className="p-6">
-                <div className="text-center mb-4">
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">Monthly Pro</h3>
-                  <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-2">
-                    $2.99<span className="text-base font-normal text-gray-500">/month</span>
-                  </div>
-                </div>
-                <ul className="space-y-3 mb-4">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500" />
-                    <span className="text-gray-700 dark:text-gray-300">Unlimited habits</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500" />
-                    <span className="text-gray-700 dark:text-gray-300">Smart notifications</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500" />
-                    <span className="text-gray-700 dark:text-gray-300">Progress analytics</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500" />
-                    <span className="text-gray-700 dark:text-gray-300">Priority support</span>
-                  </li>
-                </ul>
-                <Button
-                  onClick={() => handleStripeCheckout('monthly')}
-                  disabled={isProcessing}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+          {loadingPrices ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+              <span className="ml-2 text-gray-500">Loading plans...</span>
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {prices.map((price) => (
+                <Card 
+                  key={price.id} 
+                  className={`border-2 relative overflow-hidden ${
+                    price.interval === 'month' 
+                      ? 'border-blue-500' 
+                      : 'border-green-500'
+                  }`}
                 >
-                  {isProcessing ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Processing...
-                    </>
-                  ) : (
-                    'Choose Monthly'
-                  )}
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="border-2 border-green-500 relative overflow-hidden">
-              <div className="absolute top-0 right-0 bg-green-500 text-white px-3 py-1 text-xs font-semibold rounded-bl-lg">
-                BEST VALUE
-              </div>
-              <CardContent className="p-6">
-                <div className="text-center mb-4">
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">Annual Pro</h3>
-                  <div className="text-3xl font-bold text-green-600 dark:text-green-400 mt-2">
-                    $9.99<span className="text-base font-normal text-gray-500">/year</span>
+                  <div className={`absolute top-0 right-0 text-white px-3 py-1 text-xs font-semibold rounded-bl-lg ${
+                    price.interval === 'month' ? 'bg-blue-500' : 'bg-green-500'
+                  }`}>
+                    {price.interval === 'month' ? 'POPULAR' : 'BEST VALUE'}
                   </div>
-                  <div className="text-sm text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-3 py-1 rounded-full mt-2">
-                    Save 72% • Just $0.83/month
-                  </div>
-                </div>
-                <ul className="space-y-3 mb-4">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500" />
-                    <span className="text-gray-700 dark:text-gray-300">Everything in Monthly</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500" />
-                    <span className="text-gray-700 dark:text-gray-300">Habit streaks & rewards</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500" />
-                    <span className="text-gray-700 dark:text-gray-300">Data export</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-green-500" />
-                    <span className="text-gray-700 dark:text-gray-300">Custom themes</span>
-                  </li>
-                </ul>
-                <Button
-                  onClick={() => handleStripeCheckout('annual')}
-                  disabled={isProcessing}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white"
-                >
-                  {isProcessing ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Processing...
-                    </>
-                  ) : (
-                    'Choose Annual'
-                  )}
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
+                  <CardContent className="p-6">
+                    <div className="text-center mb-4">
+                      <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+                        {price.products?.name || `${price.interval === 'month' ? 'Monthly' : 'Annual'} Pro`}
+                      </h3>
+                      <div className={`text-3xl font-bold mt-2 ${
+                        price.interval === 'month' 
+                          ? 'text-blue-600 dark:text-blue-400' 
+                          : 'text-green-600 dark:text-green-400'
+                      }`}>
+                        ${(price.unit_amount / 100).toFixed(2)}
+                        <span className="text-base font-normal text-gray-500">
+                          /{price.interval}
+                        </span>
+                      </div>
+                      {price.interval === 'year' && (
+                        <div className="text-sm text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-3 py-1 rounded-full mt-2">
+                          Save 72% • Just $0.83/month
+                        </div>
+                      )}
+                    </div>
+                    <ul className="space-y-3 mb-4">
+                      <li className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-green-500" />
+                        <span className="text-gray-700 dark:text-gray-300">Unlimited habits</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-green-500" />
+                        <span className="text-gray-700 dark:text-gray-300">Smart notifications</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-green-500" />
+                        <span className="text-gray-700 dark:text-gray-300">Progress analytics</span>
+                      </li>
+                      {price.interval === 'year' && (
+                        <li className="flex items-center gap-2">
+                          <Check className="w-4 h-4 text-green-500" />
+                          <span className="text-gray-700 dark:text-gray-300">Priority support</span>
+                        </li>
+                      )}
+                    </ul>
+                    <Button
+                      onClick={() => {
+                        console.log('=== PAYWALL MODAL: BUTTON CLICKED ===');
+                        console.log('Price ID:', price.id);
+                        console.log('Is Processing:', isProcessing);
+                        handleStripeCheckout(price.id);
+                      }}
+                      disabled={isProcessing}
+                      className={`w-full ${
+                        price.interval === 'month'
+                          ? 'bg-blue-600 hover:bg-blue-700' 
+                          : 'bg-green-600 hover:bg-green-700'
+                      } text-white`}
+                    >
+                      {isProcessing ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Processing...
+                        </>
+                      ) : (
+                        `Choose ${price.interval === 'month' ? 'Monthly' : 'Annual'}`
+                      )}
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
 
           <Button
             variant="outline"
