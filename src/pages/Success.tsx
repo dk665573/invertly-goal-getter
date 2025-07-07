@@ -4,6 +4,7 @@ import { CheckCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useSubscription } from '@/contexts/SubscriptionContext';
+import { supabase } from '@/integrations/supabase/client';
 
 const Success = () => {
   const [searchParams] = useSearchParams();
@@ -14,12 +15,22 @@ const Success = () => {
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    // Aggressive refresh pattern to catch subscription updates
+    // Trigger manual sync if we have a session ID and aren't subscribed yet
     if (sessionId && !isSubscribed && retryCount < 10) {
       const timeouts = [1000, 3000, 5000, 7000, 10000, 15000, 20000, 25000, 30000, 35000];
       
       const timeout = setTimeout(async () => {
-        console.log(`Attempt ${retryCount + 1}: Refreshing subscription status...`);
+        console.log(`Attempt ${retryCount + 1}: Triggering subscription sync...`);
+        
+        // First try to sync the subscription manually
+        try {
+          await supabase.functions.invoke('sync-subscription');
+          console.log('Manual sync triggered');
+        } catch (error) {
+          console.error('Manual sync failed:', error);
+        }
+        
+        // Then refresh subscription status
         await refreshSubscription();
         setRetryCount(prev => prev + 1);
         
