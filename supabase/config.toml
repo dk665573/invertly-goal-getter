@@ -1,5 +1,8 @@
 project_id = "phfbcfrkdfjkaeneebya"
 
+[functions.create-subscription]
+verify_jwt = true
+
 [functions.stripe-webhook]
 verify_jwt = false
 
