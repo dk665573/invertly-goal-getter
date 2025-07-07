@@ -94,11 +94,19 @@ serve(async (req) => {
             
             // Sync to database (this will overwrite the old one)
             const price = stripeSubscription.items.data[0].price;
-            const planType = price.recurring?.interval || 'month';
+            
+            // Determine plan type based on price ID
+            let planType = 'month'; // default
+            if (price.id === 'price_1RiJT6JUUXKbQTEMwhrQXj5A') {
+              planType = 'year';
+            } else if (price.id === 'price_1RiJSmJUUXKbQTEMXYAKk8N2') {
+              planType = 'month';
+            }
             
             logStep("About to sync subscription to database", {
               priceId: price.id,
-              interval: planType,
+              interval: price.recurring?.interval,
+              planType: planType,
               amount: price.unit_amount
             });
             
@@ -120,7 +128,7 @@ serve(async (req) => {
                 synced_via: 'get_subscription_direct',
                 plan_type: planType
               }
-            }, { onConflict: 'user_id' });
+            }, { onConflict: 'stripe_subscription_id' }); // Use stripe_subscription_id to ensure we update the right record
             
             // Re-query for the synced data
             const { data: syncedSubscription } = await supabaseClient
