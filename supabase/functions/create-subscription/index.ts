@@ -66,7 +66,9 @@ serve(async (req) => {
         stripe_customer_id: customer.id,
         email: user.email
       });
+      logStep("Customer stored in database");
     }
+
 
     // Create checkout session
     const session = await stripe.checkout.sessions.create({

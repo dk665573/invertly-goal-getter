@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,6 +6,7 @@ import { Crown, Check, X, CreditCard, Loader2, ExternalLink, AlertCircle, Settin
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useSubscription } from "@/contexts/SubscriptionContext";
+import SetupSubscription from './SetupSubscription';
 
 interface SubscriptionManagerProps {
   isOpen: boolean;
@@ -14,8 +15,45 @@ interface SubscriptionManagerProps {
 
 const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [prices, setPrices] = useState<any[]>([]);
+  const [loadingPrices, setLoadingPrices] = useState(true);
   const { toast } = useToast();
   const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
+
+  // Fetch available prices
+  useEffect(() => {
+    const fetchPrices = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('prices')
+          .select(`
+            *,
+            products (
+              id,
+              name,
+              description
+            )
+          `)
+          .eq('active', true)
+          .order('unit_amount', { ascending: true });
+
+        if (error) {
+          console.error('Error fetching prices:', error);
+        } else {
+          setPrices(data || []);
+          console.log('Loaded prices:', data);
+        }
+      } catch (error) {
+        console.error('Error fetching prices:', error);
+      } finally {
+        setLoadingPrices(false);
+      }
+    };
+
+    if (isOpen) {
+      fetchPrices();
+    }
+  }, [isOpen]);
 
   const handleCreateSubscription = async (priceId: string) => {
     setIsProcessing(true);
@@ -149,8 +187,35 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
     }
   };
 
-  const monthlyPriceId = "price_1234567890"; // Replace with your actual monthly price ID
-  const annualPriceId = "price_0987654321"; // Replace with your actual annual price ID
+  // If no prices are available and not loading, show setup component
+  if (!loadingPrices && prices.length === 0 && !isSubscribed) {
+    return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="sm:max-w-lg bg-white dark:bg-gray-800 border-0 rounded-2xl shadow-2xl">
+          <DialogHeader>
+            <div className="flex items-center justify-between">
+              <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+                <Crown className="w-6 h-6 text-yellow-500" />
+                Setup Required
+              </DialogTitle>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onClose}
+                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <SetupSubscription />
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -227,78 +292,81 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                 </div>
               </div>
 
-              {/* Monthly Plan */}
-              <Card className="border-2 border-blue-500">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-semibold text-gray-900 dark:text-gray-100">Monthly Plan</h3>
-                      <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                        $2.99<span className="text-sm font-normal text-gray-500">/month</span>
-                      </p>
-                      <div className="mt-2 space-y-1">
-                        <div className="flex items-center gap-2 text-sm">
-                          <Check className="w-3 h-3 text-green-500" />
-                          <span className="text-gray-600 dark:text-gray-400">Unlimited habits</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm">
-                          <Check className="w-3 h-3 text-green-500" />
-                          <span className="text-gray-600 dark:text-gray-400">Smart notifications</span>
-                        </div>
-                      </div>
-                    </div>
-                    <Button
-                      onClick={() => handleCreateSubscription(monthlyPriceId)}
-                      disabled={isProcessing}
-                      className="bg-blue-600 hover:bg-blue-700 text-white"
+              {loadingPrices ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+                  <span className="ml-2 text-gray-500">Loading plans...</span>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {prices.map((price) => (
+                    <Card 
+                      key={price.id} 
+                      className={`border-2 ${
+                        price.interval === 'month' 
+                          ? 'border-blue-500' 
+                          : 'border-green-500'
+                      }`}
                     >
-                      {isProcessing ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        'Subscribe'
-                      )}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Annual Plan */}
-              <Card className="border-2 border-green-500">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-semibold text-gray-900 dark:text-gray-100">Annual Plan</h3>
-                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                        $9.99<span className="text-sm font-normal text-gray-500">/year</span>
-                      </p>
-                      <div className="text-xs text-green-600 dark:text-green-400 font-semibold bg-green-100 dark:bg-green-900/30 px-2 py-1 rounded-full mt-1 inline-block">
-                        Save 72% annually
-                      </div>
-                      <div className="mt-2 space-y-1">
-                        <div className="flex items-center gap-2 text-sm">
-                          <Check className="w-3 h-3 text-green-500" />
-                          <span className="text-gray-600 dark:text-gray-400">Everything in Monthly</span>
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+                              {price.products?.name || `${price.interval === 'month' ? 'Monthly' : 'Annual'} Plan`}
+                            </h3>
+                            <p className={`text-2xl font-bold ${
+                              price.interval === 'month' 
+                                ? 'text-blue-600 dark:text-blue-400' 
+                                : 'text-green-600 dark:text-green-400'
+                            }`}>
+                              ${(price.unit_amount / 100).toFixed(2)}
+                              <span className="text-sm font-normal text-gray-500">
+                                /{price.interval}
+                              </span>
+                            </p>
+                            {price.interval === 'year' && (
+                              <div className="text-xs text-green-600 dark:text-green-400 font-semibold bg-green-100 dark:bg-green-900/30 px-2 py-1 rounded-full mt-1 inline-block">
+                                Save 72% annually
+                              </div>
+                            )}
+                            <div className="mt-2 space-y-1">
+                              <div className="flex items-center gap-2 text-sm">
+                                <Check className="w-3 h-3 text-green-500" />
+                                <span className="text-gray-600 dark:text-gray-400">Unlimited habits</span>
+                              </div>
+                              <div className="flex items-center gap-2 text-sm">
+                                <Check className="w-3 h-3 text-green-500" />
+                                <span className="text-gray-600 dark:text-gray-400">Smart notifications</span>
+                              </div>
+                              {price.interval === 'year' && (
+                                <div className="flex items-center gap-2 text-sm">
+                                  <Check className="w-3 h-3 text-green-500" />
+                                  <span className="text-gray-600 dark:text-gray-400">Priority support</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <Button
+                            onClick={() => handleCreateSubscription(price.id)}
+                            disabled={isProcessing}
+                            className={`${
+                              price.interval === 'month'
+                                ? 'bg-blue-600 hover:bg-blue-700' 
+                                : 'bg-green-600 hover:bg-green-700'
+                            } text-white`}
+                          >
+                            {isProcessing ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              'Subscribe'
+                            )}
+                          </Button>
                         </div>
-                        <div className="flex items-center gap-2 text-sm">
-                          <Check className="w-3 h-3 text-green-500" />
-                          <span className="text-gray-600 dark:text-gray-400">Priority support</span>
-                        </div>
-                      </div>
-                    </div>
-                    <Button
-                      onClick={() => handleCreateSubscription(annualPriceId)}
-                      disabled={isProcessing}
-                      className="bg-green-600 hover:bg-green-700 text-white"
-                    >
-                      {isProcessing ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        'Subscribe'
-                      )}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
             </>
           )}
 
