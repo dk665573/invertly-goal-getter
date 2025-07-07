@@ -20,30 +20,45 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
 
   // Function to poll for subscription updates after payment
   const startSubscriptionPolling = () => {
+    console.log('Starting subscription polling...');
     let pollCount = 0;
     const maxPolls = 30; // Poll for up to 30 seconds
     
     const pollInterval = setInterval(async () => {
       pollCount++;
+      console.log(`Polling attempt ${pollCount}/${maxPolls}`);
       
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session) return;
+        if (!session) {
+          console.log('No session found during polling');
+          return;
+        }
 
+        console.log('Calling check-subscription during polling...');
         const { data, error } = await supabase.functions.invoke('check-subscription', {
           headers: {
             Authorization: `Bearer ${session.access_token}`,
           },
         });
 
+        console.log('Polling response:', { data, error, pollCount });
+
         if (!error && data?.subscribed && data.subscription_tier) {
-          console.log('Subscription updated:', data);
+          console.log('Subscription updated during polling:', data);
           onPlanChange(data.subscription_tier as 'monthly' | 'annual');
           clearInterval(pollInterval);
           toast({
             title: "Subscription Updated!",
             description: `Successfully switched to ${data.subscription_tier} plan.`,
           });
+          return;
+        }
+
+        // Force refresh even if no change detected
+        if (pollCount === 5) {
+          console.log('Force refreshing subscription context...');
+          window.location.reload(); // Force refresh after 5 seconds as fallback
         }
       } catch (error) {
         console.error('Error polling subscription:', error);
@@ -51,12 +66,68 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
 
       if (pollCount >= maxPolls) {
         clearInterval(pollInterval);
+        console.log('Polling timeout reached');
         toast({
           title: "Please refresh",
           description: "Your subscription may have updated. Please refresh the page to see changes.",
         });
       }
     }, 1000); // Poll every second
+  };
+
+  const handleRefreshSubscription = async () => {
+    setIsProcessing(true);
+    try {
+      console.log('Manual subscription refresh triggered...');
+      
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast({
+          title: "Authentication required",
+          description: "Please sign in to refresh your subscription.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke('check-subscription', {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+
+      console.log('Manual refresh response:', { data, error });
+
+      if (!error && data) {
+        if (data.subscribed && data.subscription_tier) {
+          onPlanChange(data.subscription_tier as 'monthly' | 'annual');
+          toast({
+            title: "Subscription Refreshed",
+            description: `Current plan: ${data.subscription_tier}`,
+          });
+        } else {
+          toast({
+            title: "No Active Subscription",
+            description: "No active subscription found.",
+          });
+        }
+      } else {
+        toast({
+          title: "Refresh Failed",
+          description: error?.message || "Unable to refresh subscription status.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Error refreshing subscription:', error);
+      toast({
+        title: "Connection Error",
+        description: "Unable to connect to subscription service.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const handleStripeCheckout = async (planType: 'monthly' | 'annual') => {
@@ -234,6 +305,19 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
                   </div>
                 </div>
                 <div className="flex gap-2">
+                  <Button
+                    onClick={handleRefreshSubscription}
+                    disabled={isProcessing}
+                    variant="outline"
+                    size="sm"
+                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                  >
+                    {isProcessing ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      'Refresh'
+                    )}
+                  </Button>
                   <Button
                     onClick={handleCancelSubscription}
                     disabled={isProcessing}

@@ -82,18 +82,34 @@ serve(async (req) => {
       const subscription = subscriptions.data[0];
       subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
       logStep("Active subscription found", { subscriptionId: subscription.id, endDate: subscriptionEnd });
-      // Determine subscription tier from price
+      // Determine subscription tier from price and period length
       const priceId = subscription.items.data[0].price.id;
       const price = await stripe.prices.retrieve(priceId);
       const amount = price.unit_amount || 0;
-      if (amount <= 999) {
-        subscriptionTier = "monthly";
-      } else if (amount <= 1999) {
+      const interval = price.recurring?.interval;
+      
+      // Check both interval and amount to determine tier
+      if (interval === 'year' || amount >= 999) {
         subscriptionTier = "annual";
       } else {
-        subscriptionTier = "premium";
+        subscriptionTier = "monthly";
       }
-      logStep("Determined subscription tier", { priceId, amount, subscriptionTier });
+      
+      // Double-check by looking at period length (annual should be ~365 days)
+      const periodLength = subscription.current_period_end - subscription.current_period_start;
+      const daysInPeriod = periodLength / (24 * 60 * 60); // Convert seconds to days
+      
+      if (daysInPeriod > 300) { // More than 300 days = annual
+        subscriptionTier = "annual";
+      }
+      
+      logStep("Determined subscription tier", { 
+        priceId, 
+        amount, 
+        interval, 
+        periodLength: daysInPeriod, 
+        subscriptionTier 
+      });
     } else {
       logStep("No active subscription found");
     }
