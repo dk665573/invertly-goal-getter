@@ -23,7 +23,7 @@ const Account = () => {
   const [showSubscriptionManager, setShowSubscriptionManager] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { permission, requestPermission, isSupported } = useNotifications();
-  const { subscriptionStatus, isSubscribed, refreshSubscription } = useSubscription();
+  const { planType, isSubscribed, refreshSubscription } = useSubscription();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -106,7 +106,7 @@ const Account = () => {
   };
 
   const handleManageSubscription = () => {
-    if (subscriptionStatus === 'free') {
+    if (!isSubscribed) {
       setShowPaywall(true);
     } else {
       setShowSubscriptionManager(true);
@@ -125,10 +125,6 @@ const Account = () => {
     }, 2000);
   };
 
-  const handlePlanChange = (newPlan: 'free' | 'monthly' | 'annual') => {
-    // This will be handled by the subscription context
-    refreshSubscription();
-  };
 
   if (loading) {
     return (
@@ -165,7 +161,7 @@ const Account = () => {
                   {isSubscribed ? (
                     <div className="flex items-center gap-1 bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/30 dark:to-yellow-900/30 px-3 py-1 rounded-full">
                       <Crown className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 capitalize">{subscriptionStatus}</span>
+                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 capitalize">{planType}</span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
@@ -183,23 +179,23 @@ const Account = () => {
                     <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                     <div>
                       <Label className="text-base font-medium text-blue-800 dark:text-blue-200">
-                        {subscriptionStatus === 'free' ? 'Upgrade to Premium' : 'Premium Subscription'}
+                        {!isSubscribed ? 'Upgrade to Premium' : 'Premium Subscription'}
                       </Label>
                       <p className="text-sm text-blue-600 dark:text-blue-300">
-                        {subscriptionStatus === 'free' 
+                        {!isSubscribed 
                           ? 'Unlock unlimited habits and advanced features' 
-                          : `You have access to all premium features (${subscriptionStatus} plan)`}
+                          : `You have access to all premium features (${planType} plan)`}
                       </p>
                     </div>
                   </div>
                   <Button
                     onClick={handleManageSubscription}
-                    className={subscriptionStatus === 'free'
+                    className={!isSubscribed
                       ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
                       : "bg-indigo-600 hover:bg-indigo-700 text-white"
                     }
                   >
-                    {subscriptionStatus === 'free' ? "Upgrade" : "Manage"}
+                    {!isSubscribed ? "Upgrade" : "Manage"}
                   </Button>
                 </div>
               </div>
@@ -320,8 +316,6 @@ const Account = () => {
       <SubscriptionManager
         isOpen={showSubscriptionManager}
         onClose={() => setShowSubscriptionManager(false)}
-        currentPlan={subscriptionStatus}
-        onPlanChange={handlePlanChange}
       />
     </div>
   );

@@ -1,12 +1,23 @@
-
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
+interface Subscription {
+  id: string;
+  status: string;
+  price_id: string;
+  current_period_end: string;
+  interval: string;
+  unit_amount: number;
+  currency: string;
+  product_name: string;
+  cancel_at_period_end: boolean;
+}
+
 interface SubscriptionContextType {
-  subscriptionStatus: 'free' | 'monthly' | 'annual';
   isSubscribed: boolean;
-  subscriptionEnd: string | null;
+  subscription: Subscription | null;
+  planType: string;
   isLoading: boolean;
   refreshSubscription: () => Promise<void>;
 }
@@ -26,9 +37,9 @@ interface SubscriptionProviderProps {
 }
 
 export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ children }) => {
-  const [subscriptionStatus, setSubscriptionStatus] = useState<'free' | 'monthly' | 'annual'>('free');
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [subscriptionEnd, setSubscriptionEnd] = useState<string | null>(null);
+  const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [planType, setPlanType] = useState('none');
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -38,15 +49,15 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         console.log('No session found, setting to free plan');
-        setSubscriptionStatus('free');
         setIsSubscribed(false);
-        setSubscriptionEnd(null);
+        setSubscription(null);
+        setPlanType('none');
         setIsLoading(false);
         return;
       }
 
       console.log('Checking subscription status...');
-      const { data, error } = await supabase.functions.invoke('check-subscription', {
+      const { data, error } = await supabase.functions.invoke('get-subscription', {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
@@ -54,32 +65,28 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
 
       if (error) {
         console.error('Error checking subscription:', error);
-        // Don't show toast for subscription check errors as it's called frequently
-        setSubscriptionStatus('free');
         setIsSubscribed(false);
-        setSubscriptionEnd(null);
+        setSubscription(null);
+        setPlanType('none');
         return;
       }
 
       console.log('Subscription data received:', data);
       
-      if (data?.subscribed) {
-        const tier = data.subscription_tier as 'monthly' | 'annual';
-        setSubscriptionStatus(tier || 'monthly');
-        setIsSubscribed(true);
-        setSubscriptionEnd(data.subscription_end);
-        console.log('User is subscribed:', { tier, end: data.subscription_end });
-      } else {
-        setSubscriptionStatus('free');
-        setIsSubscribed(false);
-        setSubscriptionEnd(null);
-        console.log('User is on free plan');
-      }
+      setIsSubscribed(data.isSubscribed || false);
+      setSubscription(data.subscription);
+      setPlanType(data.planType || 'none');
+      
+      console.log('Subscription state updated:', { 
+        isSubscribed: data.isSubscribed, 
+        planType: data.planType 
+      });
+      
     } catch (error) {
       console.error('Error in refreshSubscription:', error);
-      setSubscriptionStatus('free');
       setIsSubscribed(false);
-      setSubscriptionEnd(null);
+      setSubscription(null);
+      setPlanType('none');
     } finally {
       setIsLoading(false);
     }
@@ -90,7 +97,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
     refreshSubscription();
 
     // Listen for auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription: authSubscription } } = supabase.auth.onAuthStateChange((event, session) => {
       console.log('Auth state changed in subscription context:', event);
       if (event === 'SIGNED_IN') {
         // Delay to ensure session is fully established
@@ -98,13 +105,13 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
           refreshSubscription();
         }, 1000);
       } else if (event === 'SIGNED_OUT') {
-        setSubscriptionStatus('free');
         setIsSubscribed(false);
-        setSubscriptionEnd(null);
+        setSubscription(null);
+        setPlanType('none');
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => authSubscription.unsubscribe();
   }, []);
 
   // Periodic refresh every 30 seconds when user is logged in
@@ -124,9 +131,9 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   }, []);
 
   const value = {
-    subscriptionStatus,
     isSubscribed,
-    subscriptionEnd,
+    subscription,
+    planType,
     isLoading,
     refreshSubscription,
   };

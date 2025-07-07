@@ -40,7 +40,7 @@ const Index = () => {
   const [testMode, setTestMode] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const { subscriptionStatus, isSubscribed, refreshSubscription } = useSubscription();
+  const { planType, isSubscribed, refreshSubscription } = useSubscription();
 
   // Handle payment success from URL parameters
   useEffect(() => {
