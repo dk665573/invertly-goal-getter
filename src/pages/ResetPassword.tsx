@@ -18,12 +18,15 @@ const ResetPassword = () => {
   const [isValidSession, setIsValidSession] = useState(false);
 
   useEffect(() => {
-    // Check if we have a valid session for password reset
-    const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
+    let hasValidated = false;
+    
+    // Listen for auth state changes first
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.log('Reset password auth event:', event, session?.user?.id);
+      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session)) {
         setIsValidSession(true);
-      } else {
+        hasValidated = true;
+      } else if (event === 'SIGNED_OUT' && hasValidated) {
         toast({
           title: "Invalid reset link",
           description: "The password reset link is invalid or has expired.",
@@ -31,9 +34,36 @@ const ResetPassword = () => {
         });
         navigate('/');
       }
+    });
+
+    // Also check current session
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session && !hasValidated) {
+        setIsValidSession(true);
+        hasValidated = true;
+      }
     };
 
-    checkSession();
+    // Give Supabase time to process URL parameters
+    setTimeout(checkSession, 1000);
+
+    // Cleanup timeout for invalid links
+    const timeout = setTimeout(() => {
+      if (!hasValidated) {
+        toast({
+          title: "Invalid reset link",
+          description: "The password reset link is invalid or has expired.",
+          variant: "destructive",
+        });
+        navigate('/');
+      }
+    }, 5000);
+
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(timeout);
+    };
   }, [navigate, toast]);
 
   const handlePasswordReset = async (e: React.FormEvent) => {
