@@ -3,7 +3,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.invertly.goaltracker',
-  appName: 'Invertly',
+  appName: 'Invo',
   webDir: 'dist',
   server: {
     url: 'https://420f29af-7857-43c1-8230-2994f86646b7.lovableproject.com?forceHideBadge=true',

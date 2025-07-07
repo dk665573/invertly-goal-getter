@@ -144,7 +144,7 @@ const Index = () => {
   };
 
   const loadLocalHistory = () => {
-    const savedHistory = localStorage.getItem('invertly-history');
+    const savedHistory = localStorage.getItem('invo-history');
     if (savedHistory) {
       try {
         const parsedHistory = JSON.parse(savedHistory);
@@ -161,13 +161,13 @@ const Index = () => {
     
     if (!userIdToUse) {
       // Save to localStorage
-      const savedHistory = JSON.parse(localStorage.getItem('invertly-history') || '[]');
+      const savedHistory = JSON.parse(localStorage.getItem('invo-history') || '[]');
       const sessionWithDate = {
         ...session,
         date: session.date || new Date().toISOString()
       };
       const newHistory = [sessionWithDate, ...savedHistory];
-      localStorage.setItem('invertly-history', JSON.stringify(newHistory));
+      localStorage.setItem('invo-history', JSON.stringify(newHistory));
       setGoalHistory(newHistory);
       return null;
     }
@@ -299,7 +299,7 @@ const Index = () => {
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
-              Welcome to Invertly
+              Welcome to Invo
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mb-8">
               Transform ways to fail into habits using the inversion method
@@ -336,7 +336,7 @@ const Index = () => {
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-3 mb-3">
             <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              Invertly
+              Invo
             </h1>
             {/* TEST/LIVE MODE TOGGLE - TEMPORARILY HIDDEN */}
             {/* 

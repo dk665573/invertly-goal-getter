@@ -211,7 +211,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       <DialogContent className="sm:max-w-md bg-white dark:bg-gray-800 border-0 rounded-2xl shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-center text-gray-900 dark:text-gray-100">
-            Welcome to Invertly
+            Welcome to Invo
           </DialogTitle>
         </DialogHeader>
         
