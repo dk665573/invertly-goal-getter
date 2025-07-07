@@ -353,7 +353,12 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                             </div>
                           </div>
                           <Button
-                            onClick={() => handleCreateSubscription(price.id)}
+                            onClick={() => {
+                              console.log('=== BUTTON CLICKED ===');
+                              console.log('Price ID:', price.id);
+                              console.log('Is Processing:', isProcessing);
+                              handleCreateSubscription(price.id);
+                            }}
                             disabled={isProcessing}
                             className={`${
                               price.interval === 'month'
