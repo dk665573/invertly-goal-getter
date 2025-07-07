@@ -57,7 +57,24 @@ export const useHabitCompletion = (
 
   const getStreakCount = (habitId: string) => {
     const habit = habits.find(h => h.id === habitId);
-    return habit?.streak_count || 0;
+    if (!habit) return 0;
+
+    // Get the original habit ID to count all repetitions
+    const originalHabitId = habit.original_habit_id || habit.id;
+    
+    // Find all habits with the same original_habit_id (including the original)
+    const habitFamily = habits.filter(h => 
+      h.id === originalHabitId || h.original_habit_id === originalHabitId
+    );
+
+    // Get all completions for this habit family
+    const familyHabitIds = habitFamily.map(h => h.id);
+    const habitCompletions = completions
+      .filter(c => familyHabitIds.includes(c.habit_id))
+      .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime());
+
+    // Return the highest streak count from the family
+    return Math.max(...habitFamily.map(h => h.streak_count || 0), 0);
   };
 
   const toggleHabitCompletion = async (habitId: string) => {
@@ -114,7 +131,8 @@ export const useHabitCompletion = (
                   parent_habit_id: habit.parent_habit_id || habit.id,
                   generation_count: (habit.generation_count || 1) + 1,
                   is_active: true,
-                  streak_count: newStreakCount
+                  streak_count: newStreakCount,
+                  original_habit_id: habit.original_habit_id || habit.id
                 });
             }
           }

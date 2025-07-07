@@ -12,6 +12,7 @@ export interface Habit {
   parent_habit_id: string | null;
   start_date: string;
   streak_count: number;
+  original_habit_id: string | null;
 }
 
 export interface HabitCompletion {

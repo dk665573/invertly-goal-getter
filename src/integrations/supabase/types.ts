@@ -110,6 +110,7 @@ export type Database = {
           is_active: boolean
           next_due_date: string | null
           notification_time: string
+          original_habit_id: string | null
           parent_habit_id: string | null
           start_date: string
           streak_count: number
@@ -127,6 +128,7 @@ export type Database = {
           is_active?: boolean
           next_due_date?: string | null
           notification_time?: string
+          original_habit_id?: string | null
           parent_habit_id?: string | null
           start_date?: string
           streak_count?: number
@@ -144,6 +146,7 @@ export type Database = {
           is_active?: boolean
           next_due_date?: string | null
           notification_time?: string
+          original_habit_id?: string | null
           parent_habit_id?: string | null
           start_date?: string
           streak_count?: number
