@@ -25,6 +25,9 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   const { isSubscribed, isLoading: subscriptionLoading } = useSubscription();
   const { toast } = useToast();
 
+  // Debug logging
+  console.log('HabitTracker render - isSubscribed:', isSubscribed, 'subscriptionLoading:', subscriptionLoading, 'habits.length:', habits.length);
+
   const handleAddHabitClick = () => {
     // Don't trigger paywall while subscription is still loading
     if (subscriptionLoading) {
