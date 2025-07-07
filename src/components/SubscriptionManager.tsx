@@ -122,9 +122,10 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
       }
 
       if (data?.success) {
+        const accessUntil = data.accessUntil ? new Date(data.accessUntil).toLocaleDateString() : '';
         toast({
           title: "Subscription Cancelled",
-          description: "Your subscription has been successfully cancelled. You'll retain access until your current billing period ends.",
+          description: `Your subscription has been cancelled but you'll retain access until ${accessUntil}. All your data and history have been preserved.`,
         });
         onPlanChange('free');
         onClose();

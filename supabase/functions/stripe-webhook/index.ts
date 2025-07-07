@@ -149,21 +149,28 @@ serve(async (req) => {
         const subscription = event.data.object as Stripe.Subscription;
         const customer = await stripe.customers.retrieve(subscription.customer as string) as Stripe.Customer;
         
-        logStep("Subscription cancelled", { 
+        logStep("Subscription ended/cancelled", { 
           subscriptionId: subscription.id,
-          customerId: customer.id 
+          customerId: customer.id,
+          cancelledAt: subscription.canceled_at ? new Date(subscription.canceled_at * 1000).toISOString() : null,
+          endedAt: subscription.ended_at ? new Date(subscription.ended_at * 1000).toISOString() : null
         });
 
+        // Mark as cancelled but preserve all historical data
         await supabaseClient.from("subscribers").upsert({
           email: customer.email,
           stripe_customer_id: customer.id,
-          subscribed: false,
-          subscription_tier: null,
-          subscription_end: null,
+          subscribed: false, // Mark as inactive
+          subscription_tier: null, // Remove active tier but keep historical record
+          subscription_end: subscription.ended_at ? new Date(subscription.ended_at * 1000).toISOString() : new Date().toISOString(),
           updated_at: new Date().toISOString(),
+          // Note: We preserve user_id and other historical data
         }, { onConflict: 'email' });
 
-        logStep("Updated subscriber for cancellation", { email: customer.email });
+        logStep("Updated subscriber record for cancellation - data preserved", { 
+          email: customer.email,
+          endDate: subscription.ended_at ? new Date(subscription.ended_at * 1000).toISOString() : new Date().toISOString()
+        });
         break;
       }
 

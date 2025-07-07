@@ -114,33 +114,48 @@ serve(async (req) => {
 
     logStep("Found active subscriptions", { count: subscriptions.data.length });
 
-    // Cancel all active subscriptions
+    // Cancel all active subscriptions at period end (preserves data and access until period ends)
     const cancelPromises = subscriptions.data.map(subscription => {
-      logStep("Cancelling subscription", { subscriptionId: subscription.id });
+      logStep("Cancelling subscription at period end", { 
+        subscriptionId: subscription.id,
+        currentPeriodEnd: new Date(subscription.current_period_end * 1000).toISOString()
+      });
       return stripe.subscriptions.update(subscription.id, {
         cancel_at_period_end: true,
+        metadata: {
+          cancelled_by: 'user',
+          cancelled_at: new Date().toISOString()
+        }
       });
     });
 
-    await Promise.all(cancelPromises);
-    logStep("All subscriptions marked for cancellation");
+    const cancelledSubscriptions = await Promise.all(cancelPromises);
+    logStep("All subscriptions marked for cancellation at period end", { 
+      cancelledCount: cancelledSubscriptions.length,
+      periodEnds: cancelledSubscriptions.map(s => new Date(s.current_period_end * 1000).toISOString())
+    });
 
-    // Update Supabase subscriber record
+    // Update Supabase subscriber record - preserve data but mark as cancelled
+    const latestSubscription = cancelledSubscriptions[0];
     await supabaseClient.from("subscribers").upsert({
       email: user.email,
       user_id: user.id,
       stripe_customer_id: customerId,
-      subscribed: false,
-      subscription_tier: null,
-      subscription_end: null,
+      subscribed: false, // Mark as not subscribed
+      subscription_tier: null, // Remove active tier
+      subscription_end: new Date(latestSubscription.current_period_end * 1000).toISOString(), // Keep end date for reference
       updated_at: new Date().toISOString(),
     }, { onConflict: 'email' });
 
-    logStep("Updated database with cancellation status");
+    logStep("Updated database with cancellation status - data preserved", {
+      accessUntil: new Date(latestSubscription.current_period_end * 1000).toISOString()
+    });
 
     return new Response(JSON.stringify({ 
       success: true,
-      message: "Subscription cancelled successfully" 
+      message: "Subscription cancelled successfully. Access continues until period end.",
+      accessUntil: new Date(latestSubscription.current_period_end * 1000).toISOString(),
+      details: "Your subscription data and history have been preserved."
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
