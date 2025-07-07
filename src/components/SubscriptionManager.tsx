@@ -82,84 +82,64 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
     }
   };
 
-  const handleManageSubscription = async () => {
+  const handleCancelSubscription = async () => {
+    if (!confirm('Are you sure you want to cancel your subscription? This action cannot be undone.')) {
+      return;
+    }
+
     setIsProcessing(true);
     try {
-      console.log('Starting customer portal process...');
+      console.log('Starting subscription cancellation...');
       
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         console.log('No session found');
         toast({
           title: "Authentication required",
-          description: "Please sign in to manage your subscription.",
+          description: "Please sign in to cancel your subscription.",
           variant: "destructive",
         });
         return;
       }
 
-      console.log('Session found, calling customer-portal...');
-      const { data, error } = await supabase.functions.invoke('customer-portal', {
+      console.log('Session found, calling cancel-subscription...');
+      const { data, error } = await supabase.functions.invoke('cancel-subscription', {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
       });
 
-      console.log('Customer portal response:', { data, error });
+      console.log('Cancel subscription response:', { data, error });
 
       if (error) {
-        console.error('Portal error:', error);
-        
-        // Handle specific error cases
-        if (error.message?.includes("No subscription found")) {
-          toast({
-            title: "No Subscription Found",
-            description: "You need to subscribe to a plan first. Please choose a plan below.",
-            variant: "destructive",
-          });
-        } else if (error.message?.includes("Stripe Customer Portal is not configured")) {
-          toast({
-            title: "Portal Configuration Required",
-            description: "The subscription management portal needs to be configured. Please contact support or set up your Stripe Customer Portal in your dashboard.",
-            variant: "destructive",
-          });
-        } else if (error.message?.includes("Authentication")) {
-          toast({
-            title: "Authentication Error",
-            description: "Please sign out and sign back in to refresh your session.",
-            variant: "destructive",
-          });
-        } else {
-          toast({
-            title: "Portal Access Failed",
-            description: error.message || "Unable to access subscription management. Please try again or contact support.",
-            variant: "destructive",
-          });
-        }
+        console.error('Cancel error:', error);
+        toast({
+          title: "Cancellation Failed",
+          description: error.message || "Unable to cancel subscription. Please try again or contact support.",
+          variant: "destructive",
+        });
         return;
       }
 
-      if (data?.url) {
-        console.log('Redirecting to portal URL:', data.url);
-        window.open(data.url, '_blank');
+      if (data?.success) {
         toast({
-          title: "Redirecting to Stripe",
-          description: "Manage your subscription in the new tab that just opened.",
+          title: "Subscription Cancelled",
+          description: "Your subscription has been successfully cancelled. You'll retain access until your current billing period ends.",
         });
+        onPlanChange('free');
         onClose();
       } else {
-        console.error('No portal URL received');
         toast({
           title: "Error",
-          description: "Unable to access subscription management. Please try again.",
+          description: "Unable to cancel subscription. Please try again.",
           variant: "destructive",
         });
       }
     } catch (error) {
-      console.error('Error accessing portal:', error);
+      console.error('Error cancelling subscription:', error);
       toast({
         title: "Connection Error",
-        description: "Unable to connect to subscription management. Please check your internet connection and try again.",
+        description: "Unable to connect to cancellation service. Please check your internet connection and try again.",
         variant: "destructive",
       });
     } finally {
@@ -198,30 +178,30 @@ const SubscriptionManager = ({ isOpen, onClose, currentPlan, onPlanChange }: Sub
             <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-700">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <Settings className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   <div>
                     <h3 className="font-semibold text-blue-800 dark:text-blue-200">
-                      Manage via Stripe
+                      Manage Subscription
                     </h3>
                     <p className="text-sm text-blue-600 dark:text-blue-300">
-                      Update payment, cancel, or change plans
+                      Switch plans or cancel subscription
                     </p>
                   </div>
                 </div>
-                <Button
-                  onClick={handleManageSubscription}
-                  disabled={isProcessing}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
-                >
-                  {isProcessing ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <>
-                      Manage
-                      <ExternalLink className="w-4 h-4 ml-1" />
-                    </>
-                  )}
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={handleCancelSubscription}
+                    disabled={isProcessing}
+                    variant="outline"
+                    className="text-red-600 border-red-200 hover:bg-red-50"
+                  >
+                    {isProcessing ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      'Cancel'
+                    )}
+                  </Button>
+                </div>
               </div>
             </div>
           )}
