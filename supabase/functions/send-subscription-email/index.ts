@@ -51,11 +51,11 @@ serve(async (req) => {
 
     switch (type) {
       case 'subscription_created':
-        subject = 'Welcome to Invo Premium! Your subscription is active';
+        subject = 'Welcome to Inverso Premium! Your subscription is active';
         html = `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="text-align: center; margin-bottom: 30px;">
-              <h1 style="color: #3B82F6; margin: 0; font-size: 28px;">🎉 Welcome to Invo Premium!</h1>
+              <h1 style="color: #3B82F6; margin: 0; font-size: 28px;">🎉 Welcome to Inverso Premium!</h1>
             </div>
             
             <div style="background: #F8FAFC; padding: 24px; border-radius: 12px; margin: 20px 0;">
@@ -84,22 +84,22 @@ serve(async (req) => {
             </div>
             
             <div style="border-top: 1px solid #E2E8F0; padding-top: 20px; margin-top: 30px; text-align: center; color: #64748B; font-size: 14px;">
-              <p>Questions? Reply to this email or contact us at support@invo.app</p>
-              <p>© 2025 Invo. All rights reserved.</p>
+              <p>Questions? Reply to this email or contact us at support@inverso.app</p>
+              <p>© 2025 Inverso. All rights reserved.</p>
             </div>
           </div>
         `;
         break;
 
       case 'subscription_updated':
-        subject = 'Your Invo subscription has been updated';
+        subject = 'Your Inverso subscription has been updated';
         html = `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="text-align: center; margin-bottom: 30px;">
               <h1 style="color: #3B82F6; margin: 0; font-size: 28px;">📋 Subscription Updated</h1>
             </div>
             
-            <p style="color: #475569; font-size: 16px;">Your Invo subscription has been successfully updated.</p>
+            <p style="color: #475569; font-size: 16px;">Your Inverso subscription has been successfully updated.</p>
             
             <div style="background: #F8FAFC; padding: 24px; border-radius: 12px; margin: 20px 0;">
               <h2 style="color: #1E293B; margin: 0 0 16px 0;">New Subscription Details</h2>
@@ -116,26 +116,26 @@ serve(async (req) => {
             </div>
             
             <div style="border-top: 1px solid #E2E8F0; padding-top: 20px; margin-top: 30px; text-align: center; color: #64748B; font-size: 14px;">
-              <p>Questions? Reply to this email or contact us at support@invo.app</p>
-              <p>© 2025 Invo. All rights reserved.</p>
+              <p>Questions? Reply to this email or contact us at support@inverso.app</p>
+              <p>© 2025 Inverso. All rights reserved.</p>
             </div>
           </div>
         `;
         break;
 
       case 'subscription_cancelled':
-        subject = 'Your Invo subscription has been cancelled';
+        subject = 'Your Inverso subscription has been cancelled';
         html = `
           <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <div style="text-align: center; margin-bottom: 30px;">
               <h1 style="color: #DC2626; margin: 0; font-size: 28px;">📄 Subscription Cancelled</h1>
             </div>
             
-            <p style="color: #475569; font-size: 16px;">Your Invo subscription has been cancelled as requested.</p>
+            <p style="color: #475569; font-size: 16px;">Your Inverso subscription has been cancelled as requested.</p>
             
             <div style="background: #FEF2F2; border: 1px solid #FECACA; padding: 24px; border-radius: 12px; margin: 20px 0;">
               <h2 style="color: #991B1B; margin: 0 0 16px 0;">Important Information</h2>
-              <p style="margin: 8px 0; color: #7F1D1D;">You'll continue to have access to Invo Premium features until your current billing period ends.</p>
+              <p style="margin: 8px 0; color: #7F1D1D;">You'll continue to have access to Inverso Premium features until your current billing period ends.</p>
               ${period_end ? `<p style="margin: 8px 0; color: #7F1D1D;"><strong>Access until:</strong> ${formatDate(period_end)}</p>` : ''}
               <p style="margin: 8px 0; color: #7F1D1D;">After this date, your account will return to the free plan with limited features.</p>
             </div>
@@ -153,8 +153,8 @@ serve(async (req) => {
             </div>
             
             <div style="border-top: 1px solid #E2E8F0; padding-top: 20px; margin-top: 30px; text-align: center; color: #64748B; font-size: 14px;">
-              <p>Questions? Reply to this email or contact us at support@invo.app</p>
-              <p>© 2025 Invo. All rights reserved.</p>
+              <p>Questions? Reply to this email or contact us at support@inverso.app</p>
+              <p>© 2025 Inverso. All rights reserved.</p>
             </div>
           </div>
         `;

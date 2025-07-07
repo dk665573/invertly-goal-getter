@@ -41,7 +41,7 @@ const Success = () => {
           </div>
           
           <p className="text-gray-600 dark:text-gray-400">
-            Thank you for subscribing to Invo Premium! Your account has been upgraded and you now have access to all premium features.
+            Thank you for subscribing to Inverso Premium! Your account has been upgraded and you now have access to all premium features.
           </p>
           
           <Button 

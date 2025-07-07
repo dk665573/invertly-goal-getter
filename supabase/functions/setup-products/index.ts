@@ -33,15 +33,15 @@ serve(async (req) => {
 
     // Create monthly product
     const monthlyProduct = await stripe.products.create({
-      name: "Invo Monthly Premium",
-      description: "Monthly subscription to Invo premium features",
+      name: "Inverso Monthly Premium",
+      description: "Monthly subscription to Inverso premium features",
       metadata: { plan_type: "monthly" }
     });
 
     // Create annual product
     const annualProduct = await stripe.products.create({
-      name: "Invo Annual Premium", 
-      description: "Annual subscription to Invo premium features",
+      name: "Inverso Annual Premium", 
+      description: "Annual subscription to Inverso premium features",
       metadata: { plan_type: "annual" }
     });
 
