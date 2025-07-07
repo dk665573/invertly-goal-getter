@@ -10,30 +10,14 @@ const Success = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const sessionId = searchParams.get('session_id');
-  const { refreshSubscription, isSubscribed, planType } = useSubscription();
-  const [isRefreshing, setIsRefreshing] = useState(true);
-  const [retryCount, setRetryCount] = useState(0);
+  const { refreshSubscription } = useSubscription();
 
   useEffect(() => {
-    // Aggressive subscription sync for checkout success
+    // Trigger subscription refresh on success page
     if (sessionId) {
-      const syncSubscription = async () => {
-        console.log(`Attempt ${retryCount + 1}: Refreshing subscription status after checkout...`);
-        await refreshSubscription();
-        setRetryCount(prev => prev + 1);
-      };
-
-      if (!isSubscribed && retryCount < 12) {
-        const timeouts = [500, 1500, 3000, 5000, 7000, 10000, 13000, 16000, 20000, 25000, 30000, 35000];
-        const timeout = setTimeout(syncSubscription, timeouts[retryCount] || 5000);
-        return () => clearTimeout(timeout);
-      } else if (isSubscribed || retryCount >= 12) {
-        setIsRefreshing(false);
-      }
-    } else {
-      setIsRefreshing(false);
+      refreshSubscription();
     }
-  }, [sessionId, refreshSubscription, isSubscribed, retryCount]);
+  }, [sessionId, refreshSubscription]);
 
   const handleContinue = () => {
     navigate('/');
@@ -52,23 +36,12 @@ const Success = () => {
         </CardHeader>
         
         <CardContent className="text-center space-y-4">
-          {isRefreshing && !isSubscribed ? (
-            <div className="flex items-center justify-center space-x-2 text-blue-600 dark:text-blue-400">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Activating your subscription...</span>
-            </div>
-          ) : isSubscribed ? (
-            <div className="text-green-600 dark:text-green-400 font-semibold">
-              ✅ Subscription activated! Welcome to Premium!
-            </div>
-          ) : (
-            <div className="text-amber-600 dark:text-amber-400">
-              Payment successful! Subscription activation may take a few minutes.
-            </div>
-          )}
+          <div className="text-green-600 dark:text-green-400 font-semibold">
+            ✅ Subscription activated! Welcome to Premium!
+          </div>
           
           <p className="text-gray-600 dark:text-gray-400">
-            Thank you for subscribing to Invo Premium! {isSubscribed ? 'Your account has been upgraded and you now have access to all premium features.' : 'Your subscription will be activated shortly.'}
+            Thank you for subscribing to Invo Premium! Your account has been upgraded and you now have access to all premium features.
           </p>
           
           <Button 
