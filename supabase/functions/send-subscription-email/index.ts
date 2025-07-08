@@ -77,7 +77,7 @@ serve(async (req) => {
             </div>
             
             <div style="text-align: center; margin: 30px 0;">
-              <a href="https://inverso.app"
+              <a href="/"
                  style="background: #3B82F6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block;">
                 Start Building Better Habits
               </a>
@@ -109,7 +109,7 @@ serve(async (req) => {
             </div>
             
             <div style="text-align: center; margin: 30px 0;">
-              <a href="https://inverso.app"
+              <a href="/"
                  style="background: #3B82F6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block;">
                 Continue Building Habits
               </a>
@@ -146,7 +146,7 @@ serve(async (req) => {
             </div>
             
             <div style="text-align: center; margin: 30px 0;">
-              <a href="https://inverso.app" 
+              <a href="/"
                  style="background: #3B82F6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block;">
                 Continue with Free Plan
               </a>
@@ -166,7 +166,7 @@ serve(async (req) => {
       type: 'invite',
       email: email,
       options: {
-        redirectTo: 'https://inverso.app'
+        redirectTo: `${req.headers.get("origin") || "https://localhost:3000"}/email-confirmed`
       }
     });
 
