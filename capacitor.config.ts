@@ -5,10 +5,7 @@ const config: CapacitorConfig = {
   appId: 'com.invertly.goaltracker',
   appName: 'Inverso',
   webDir: 'dist',
-  server: {
-    url: 'https://420f29af-7857-43c1-8230-2994f86646b7.lovableproject.com?forceHideBadge=true',
-    cleartext: true
-  },
+  // Remove server.url to use bundled build instead of remote server
   plugins: {
     SplashScreen: {
       launchShowDuration: 2000,
