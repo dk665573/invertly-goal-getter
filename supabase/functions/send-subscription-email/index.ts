@@ -84,7 +84,6 @@ serve(async (req) => {
             </div>
             
             <div style="border-top: 1px solid #E2E8F0; padding-top: 20px; margin-top: 30px; text-align: center; color: #64748B; font-size: 14px;">
-              <p>Questions? Reply to this email or contact us at support@example.com</p>
               <p>© 2025 Inverso. All rights reserved.</p>
             </div>
           </div>
@@ -116,7 +115,6 @@ serve(async (req) => {
             </div>
             
             <div style="border-top: 1px solid #E2E8F0; padding-top: 20px; margin-top: 30px; text-align: center; color: #64748B; font-size: 14px;">
-              <p>Questions? Reply to this email or contact us at support@example.com</p>
               <p>© 2025 Inverso. All rights reserved.</p>
             </div>
           </div>
@@ -153,7 +151,6 @@ serve(async (req) => {
             </div>
             
             <div style="border-top: 1px solid #E2E8F0; padding-top: 20px; margin-top: 30px; text-align: center; color: #64748B; font-size: 14px;">
-              <p>Questions? Reply to this email or contact us at support@example.com</p>
               <p>© 2025 Inverso. All rights reserved.</p>
             </div>
           </div>
