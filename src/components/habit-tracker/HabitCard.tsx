@@ -228,17 +228,17 @@ const HabitCard = ({
 
           <div className="flex-1 min-w-0">
             <h3 className={cn(
-              "font-medium text-gray-800 leading-relaxed break-words text-sm",
+              "font-medium text-gray-800 leading-relaxed break-words text-base sm:text-sm",
               isCompleted && "line-through text-gray-500"
             )}>
               {habit.title}
             </h3>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-xs text-gray-500">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-1">
+              <span className="text-sm sm:text-xs text-gray-500">
                 {formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00')}
               </span>
-              <span className="text-xs text-gray-400">•</span>
-              <span className="text-xs text-gray-500">
+              <span className="hidden sm:inline text-xs text-gray-400">•</span>
+              <span className="text-sm sm:text-xs text-gray-500">
                 {format(new Date(habit.start_date), "MMM d")}
               </span>
             </div>
@@ -254,7 +254,7 @@ const HabitCard = ({
             
             <Badge 
               variant="secondary" 
-              className="bg-violet-100 text-violet-700 border-violet-200 capitalize px-2 py-0.5 rounded-full text-xs font-medium"
+              className="bg-violet-100 text-violet-700 border-violet-200 capitalize px-2 py-0.5 rounded-full text-xs font-medium hidden sm:inline-flex"
             >
               {habit.frequency}
             </Badge>
@@ -264,18 +264,18 @@ const HabitCard = ({
                 variant="ghost"
                 size="sm"
                 onClick={handleEdit}
-                className="w-6 h-6 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full"
+                className="w-8 h-8 sm:w-6 sm:h-6 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full"
               >
-                <Settings className="w-3 h-3" />
+                <Settings className="w-4 h-4 sm:w-3 sm:h-3" />
               </Button>
               
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => onDeleteHabit(habit.id)}
-                className="w-6 h-6 p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full"
+                className="w-8 h-8 sm:w-6 sm:h-6 p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full"
               >
-                <Trash2 className="w-3 h-3" />
+                <Trash2 className="w-4 h-4 sm:w-3 sm:h-3" />
               </Button>
             </div>
           </div>

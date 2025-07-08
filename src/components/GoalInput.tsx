@@ -44,10 +44,7 @@ const GoalInput = ({ onSubmit }: GoalInputProps) => {
         
         <div className="relative overflow-hidden bg-gradient-to-br from-blue-50/80 via-indigo-50/60 to-purple-50/40 rounded-2xl border border-blue-100/50 p-6">
           <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-indigo-500/5"></div>
-          <div className="relative flex items-start gap-3">
-            <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
-              <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-            </div>
+          <div className="relative text-center">
             <div>
               <p className="text-sm font-medium text-blue-900 mb-1">Pro tip</p>
               <p className="text-sm text-blue-800 leading-relaxed">

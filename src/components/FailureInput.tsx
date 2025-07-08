@@ -104,14 +104,14 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
           
           <div className="space-y-3">
             {failures.filter(f => f.trim() !== '').map((failure, index) => (
-              <div key={index} className="bg-amber-50/80 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+              <div key={index} className="bg-yellow-50/80 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 bg-amber-100 dark:bg-amber-800 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+                  <div className="w-6 h-6 bg-yellow-100 dark:bg-yellow-800 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-xs font-semibold text-yellow-700 dark:text-yellow-300">
                       {index + 1}
                     </span>
                   </div>
-                  <p className="text-sm text-amber-800 dark:text-amber-200 leading-relaxed flex-1">
+                  <p className="text-sm text-yellow-800 dark:text-yellow-200 leading-relaxed flex-1">
                     {failure}
                   </p>
                 </div>
@@ -133,7 +133,7 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
       <Button 
         onClick={handleSubmit}
         disabled={filledFailuresCount === 0}
-        className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl py-6 h-auto shadow-lg transition-all"
+        className="w-full bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white rounded-xl py-6 h-auto shadow-lg transition-all"
       >
         Continue with {filledFailuresCount} ways to fail →
       </Button>
