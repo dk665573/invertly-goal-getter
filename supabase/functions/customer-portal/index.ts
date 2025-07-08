@@ -89,7 +89,7 @@ serve(async (req) => {
     }
 
     logStep("Found subscriptions, creating portal session");
-    const origin = req.headers.get("origin") || "http://localhost:3000";
+    const origin = req.headers.get("origin");
     
     try {
       const portalSession = await stripe.billingPortal.sessions.create({

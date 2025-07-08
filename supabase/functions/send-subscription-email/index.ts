@@ -166,7 +166,7 @@ serve(async (req) => {
       type: 'invite',
       email: email,
       options: {
-        redirectTo: `${req.headers.get("origin") || "https://localhost:3000"}/email-confirmed`
+        redirectTo: `${req.headers.get("origin")}/email-confirmed`
       }
     });
 
