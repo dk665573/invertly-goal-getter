@@ -42,26 +42,38 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
           description: "Please sign in to submit a support request.",
           variant: "destructive",
         });
+        setIsLoading(false);
         return;
       }
 
-      const { error } = await supabase
+      // Insert request data
+      const requestData = {
+        user_id: session.user.id,
+        subject: subject.trim(),
+        message: message.trim(),
+        status: 'open'
+      };
+
+      console.log('Submitting request:', requestData);
+
+      const { data, error } = await supabase
         .from('user_requests')
-        .insert({
-          user_id: session.user.id,
-          subject: subject.trim(),
-          message: message.trim(),
-        });
+        .insert(requestData)
+        .select()
+        .single();
 
       if (error) {
         console.error('Error submitting support request:', error);
         toast({
           title: "Failed to submit request",
-          description: "Please try again later.",
+          description: `Error: ${error.message}`,
           variant: "destructive",
         });
+        setIsLoading(false);
         return;
       }
+
+      console.log('Request submitted successfully:', data);
 
       toast({
         title: "Request submitted successfully",
