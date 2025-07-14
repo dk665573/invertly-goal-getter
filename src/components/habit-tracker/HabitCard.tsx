@@ -226,14 +226,14 @@ const HabitCard = ({
             )}
           </Button>
 
-          <div className="flex-1 min-w-0 min-h-[80px] py-1">
+          <div className="flex-1 min-w-0 min-h-[100px] py-2">
             <h3 className={cn(
-              "font-medium text-gray-800 leading-relaxed break-words text-xs mb-3",
+              "font-medium text-gray-800 leading-relaxed break-words text-xs mb-4",
               isCompleted && "line-through text-gray-500"
             )}>
               {habit.title}
             </h3>
-            <div className="flex flex-wrap items-center gap-1 text-xs text-gray-500">
+            <div className="flex flex-wrap items-start gap-1 text-xs text-gray-500 mt-auto">
               <span className="text-xs">{formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00')}</span>
               <span className="text-gray-400">•</span>
               <span className="text-xs">{format(new Date(habit.start_date), "MMM d")}</span>
