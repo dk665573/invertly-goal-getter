@@ -90,8 +90,8 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
             <Card key={index} className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-xl shadow-md hover:shadow-lg transition-all cursor-pointer group"
                   onClick={() => onSelectGoal(session)}>
               <CardHeader className="pb-3">
-                <div className="flex justify-between items-start gap-3">
-                  <div className="flex items-start gap-3 flex-1 min-w-0">
+                <div className="flex justify-between items-center gap-3">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div className="w-8 h-8 bg-gradient-to-br from-blue-100 to-indigo-200 dark:from-blue-900/30 dark:to-indigo-900/30 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                       <Target className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                     </div>
@@ -99,9 +99,9 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                       <CardTitle className="text-base font-semibold text-gray-800 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight break-words">
                         {session.goal}
                       </CardTitle>
-                      <div className="flex items-center gap-2 mt-1 w-full">
+                      <div className="flex items-center gap-2">
                         <Calendar className="w-3 h-3 text-gray-400 dark:text-gray-500 flex-shrink-0" />
-                        <span className="text-xs text-gray-500 dark:text-gray-400 flex-1">
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
                           {formatDate(session.date)}
                         </span>
                       </div>
