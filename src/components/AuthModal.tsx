@@ -167,7 +167,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           data: {
             full_name: name.trim(),
           },
-          emailRedirectTo: `${window.location.origin}/`
+          emailRedirectTo: `${window.location.origin}/email-confirmed`
         }
       });
 
