@@ -16,6 +16,14 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric'
+    });
+  };
+
+  const formatDateDesktop = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
       year: 'numeric', 
       month: 'short', 
       day: 'numeric',
@@ -101,8 +109,11 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                       </CardTitle>
                       <div className="flex items-center gap-2">
                         <Calendar className="w-3 h-3 text-gray-400 dark:text-gray-500 flex-shrink-0" />
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                        <span className="text-xs text-gray-500 dark:text-gray-400 sm:hidden">
                           {formatDate(session.date)}
+                        </span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">
+                          {formatDateDesktop(session.date)}
                         </span>
                       </div>
                     </div>
