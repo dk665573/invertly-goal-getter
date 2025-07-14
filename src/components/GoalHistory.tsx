@@ -120,7 +120,7 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                   </div>
                   <Button
                     size="sm"
-                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-lg px-3 py-1.5 text-xs opacity-0 group-hover:opacity-100 transition-all flex-shrink-0"
+                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-lg px-3 py-1.5 text-xs flex-shrink-0"
                     onClick={(e) => {
                       e.stopPropagation();
                       onSelectGoal(session);
