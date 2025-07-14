@@ -137,37 +137,37 @@ const Account = () => {
   }
 
   return (
-    <div className="w-full max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
-      <div className="text-center mb-6 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+    <div className="w-full max-w-2xl mx-auto px-3 sm:px-6 space-y-4 sm:space-y-6">
+      <div className="text-center mb-4 sm:mb-8">
+        <h1 className="text-xl sm:text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
           Account Settings
         </h1>
-        <p className="text-gray-600 dark:text-gray-400">Manage your preferences and account</p>
+        <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">Manage your preferences and account</p>
       </div>
 
       {user ? (
         <>
-          <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
-            <CardHeader className="bg-gradient-to-r from-green-50/90 to-emerald-50/90 dark:from-emerald-900/20 dark:to-green-900/20 border-b border-gray-100 dark:border-gray-700">
-              <div className="flex items-center gap-3 sm:gap-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center flex-shrink-0">
-                  <User className="w-6 h-6 text-white" />
+          <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-lg rounded-xl sm:rounded-2xl">
+            <CardHeader className="bg-gradient-to-r from-green-50/90 to-emerald-50/90 dark:from-emerald-900/20 dark:to-green-900/20 border-b border-gray-100 dark:border-gray-700 p-4 sm:p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                  <User className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <CardTitle className="text-lg sm:text-xl font-bold text-gray-800 dark:text-gray-200 truncate">
+                  <CardTitle className="text-base sm:text-xl font-bold text-gray-800 dark:text-gray-200 truncate">
                     Hi, {user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'}!
                   </CardTitle>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm truncate">{user.email}</p>
+                  <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm truncate">{user.email}</p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {isSubscribed ? (
-                    <div className="flex items-center gap-1 bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/30 dark:to-yellow-900/30 px-2 sm:px-3 py-1 rounded-full">
-                      <Crown className="w-3 h-3 sm:w-4 sm:h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">Premium</span>
+                    <div className="flex items-center gap-1 bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/30 dark:to-yellow-900/30 px-2 py-1 rounded-full">
+                      <Crown className="w-3 h-3 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                      <span className="text-[10px] sm:text-xs font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">Premium</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 px-2 sm:px-3 py-1 rounded-full">
-                      <span className="text-xs font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Free</span>
+                    <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
+                      <span className="text-[10px] sm:text-xs font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Free</span>
                     </div>
                   )}
                 </div>
@@ -175,16 +175,16 @@ const Account = () => {
             </CardHeader>
             <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-6">
               {/* Subscription Management */}
-              <div className="p-3 sm:p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-200 dark:border-blue-700">
+              <div className="p-3 sm:p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg sm:rounded-xl border border-blue-200 dark:border-blue-700">
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+                    <div className="flex items-start sm:items-center gap-3">
+                      <CreditCard className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5 sm:mt-0" />
                       <div className="min-w-0 flex-1">
-                        <Label className="text-sm sm:text-base font-medium text-blue-800 dark:text-blue-200 block">
+                        <Label className="text-sm font-medium text-blue-800 dark:text-blue-200 block">
                           {!isSubscribed ? 'Upgrade to Premium' : 'Premium Subscription'}
                         </Label>
-                        <p className="text-xs sm:text-sm text-blue-600 dark:text-blue-300 mt-1">
+                        <p className="text-xs text-blue-600 dark:text-blue-300 mt-1">
                            {!isSubscribed 
                              ? 'Unlock unlimited habits and advanced features' 
                              : 'You have access to all premium features'}
@@ -194,24 +194,24 @@ const Account = () => {
                     <Button
                       onClick={handleManageSubscription}
                       size="sm"
-                      className={!isSubscribed
-                        ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex-shrink-0"
-                        : "bg-indigo-600 hover:bg-indigo-700 text-white flex-shrink-0"
-                      }
+                      className={`flex-shrink-0 text-xs py-2 px-3 ${!isSubscribed
+                        ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
+                        : "bg-indigo-600 hover:bg-indigo-700 text-white"
+                      }`}
                     >
                       {!isSubscribed ? "Upgrade" : "Manage"}
                     </Button>
                   </div>
                   
                   {/* Debug subscription info */}
-                  <div className="text-xs text-gray-500 bg-gray-50 dark:bg-gray-700/50 rounded-lg p-2">
+                  <div className="text-[10px] sm:text-xs text-gray-500 bg-gray-50 dark:bg-gray-700/50 rounded-lg p-2">
                     <div className="flex justify-between items-center">
                       <span>Status: {isSubscribed ? 'Premium' : 'Free'} | Plan: {planType}</span>
                       <Button
                         onClick={refreshSubscription}
                         size="sm"
                         variant="outline"
-                        className="h-6 px-2 text-xs"
+                        className="h-5 px-2 text-[10px] sm:h-6 sm:text-xs"
                       >
                         Refresh
                       </Button>

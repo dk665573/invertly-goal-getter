@@ -250,13 +250,13 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   }
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
+    <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 space-y-3 sm:space-y-4">
+      <div className="flex items-start sm:items-center justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100 leading-tight">
             Your Habits
           </h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-0.5">
             Track your daily progress
           </p>
         </div>
@@ -264,14 +264,14 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
            <Button
              onClick={handleAddHabitClick}
              disabled={subscriptionLoading}
-             className={(!isSubscribed && habits.length >= 3 && !subscriptionLoading)
-               ? "bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white rounded-lg px-3 py-2 text-sm" 
-               : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-3 py-2 text-sm"
-             }
+             className={`flex-shrink-0 ${(!isSubscribed && habits.length >= 3 && !subscriptionLoading)
+               ? "bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm" 
+               : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+             }`}
             >
-              {(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? <Lock className="w-4 h-4 mr-1" /> : <Plus className="w-4 h-4 mr-1" />}
-              <span className="hidden sm:inline whitespace-nowrap">{(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? "Upgrade for More" : "Add Habit"}</span>
-              <span className="sm:hidden">{(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? "Upgrade" : "Add"}</span>
+              {(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" /> : <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" />}
+              <span className="hidden sm:inline whitespace-nowrap ml-1">{(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? "Upgrade for More" : "Add Habit"}</span>
+              <span className="sm:hidden ml-1">{(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? "Upgrade" : "Add"}</span>
             </Button>
          )}
       </div>
@@ -285,12 +285,12 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         </div>
       )}
 
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
         {habits.map((habit, index) => (
           <div 
             key={habit.id}
             className="animate-fade-in"
-            style={{ animationDelay: `${index * 50}ms` }}
+            style={{ animationDelay: `${index * 30}ms` }}
           >
             <HabitCard
               habit={habit}
