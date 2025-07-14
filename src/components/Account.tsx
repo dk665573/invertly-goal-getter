@@ -176,30 +176,47 @@ const Account = () => {
             <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-6">
               {/* Subscription Management */}
               <div className="p-3 sm:p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-200 dark:border-blue-700">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <Label className="text-sm sm:text-base font-medium text-blue-800 dark:text-blue-200 block">
-                        {!isSubscribed ? 'Upgrade to Premium' : 'Premium Subscription'}
-                      </Label>
-                      <p className="text-xs sm:text-sm text-blue-600 dark:text-blue-300 mt-1">
-                         {!isSubscribed 
-                           ? 'Unlock unlimited habits and advanced features' 
-                           : 'You have access to all premium features'}
-                      </p>
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <Label className="text-sm sm:text-base font-medium text-blue-800 dark:text-blue-200 block">
+                          {!isSubscribed ? 'Upgrade to Premium' : 'Premium Subscription'}
+                        </Label>
+                        <p className="text-xs sm:text-sm text-blue-600 dark:text-blue-300 mt-1">
+                           {!isSubscribed 
+                             ? 'Unlock unlimited habits and advanced features' 
+                             : 'You have access to all premium features'}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      onClick={handleManageSubscription}
+                      size="sm"
+                      className={!isSubscribed
+                        ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex-shrink-0"
+                        : "bg-indigo-600 hover:bg-indigo-700 text-white flex-shrink-0"
+                      }
+                    >
+                      {!isSubscribed ? "Upgrade" : "Manage"}
+                    </Button>
+                  </div>
+                  
+                  {/* Debug subscription info */}
+                  <div className="text-xs text-gray-500 bg-gray-50 dark:bg-gray-700/50 rounded-lg p-2">
+                    <div className="flex justify-between items-center">
+                      <span>Status: {isSubscribed ? 'Premium' : 'Free'} | Plan: {planType}</span>
+                      <Button
+                        onClick={refreshSubscription}
+                        size="sm"
+                        variant="outline"
+                        className="h-6 px-2 text-xs"
+                      >
+                        Refresh
+                      </Button>
                     </div>
                   </div>
-                  <Button
-                    onClick={handleManageSubscription}
-                    size="sm"
-                    className={!isSubscribed
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex-shrink-0"
-                      : "bg-indigo-600 hover:bg-indigo-700 text-white flex-shrink-0"
-                    }
-                  >
-                    {!isSubscribed ? "Upgrade" : "Manage"}
-                  </Button>
                 </div>
               </div>
 
