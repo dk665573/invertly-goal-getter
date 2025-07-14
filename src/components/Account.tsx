@@ -137,7 +137,7 @@ const Account = () => {
   }
 
   return (
-    <div className="w-full max-w-2xl mx-auto px-3 sm:px-6 space-y-4 sm:space-y-6">
+    <div className="w-full max-w-2xl mx-auto space-y-4 sm:space-y-6">
       <div className="text-center mb-4 sm:mb-8">
         <h1 className="text-xl sm:text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
           Account Settings
@@ -203,20 +203,6 @@ const Account = () => {
                     </Button>
                   </div>
                   
-                  {/* Debug subscription info */}
-                  <div className="text-[10px] sm:text-xs text-gray-500 bg-gray-50 dark:bg-gray-700/50 rounded-lg p-2">
-                    <div className="flex justify-between items-center">
-                      <span>Status: {isSubscribed ? 'Premium' : 'Free'} | Plan: {planType}</span>
-                      <Button
-                        onClick={refreshSubscription}
-                        size="sm"
-                        variant="outline"
-                        className="h-5 px-2 text-[10px] sm:h-6 sm:text-xs"
-                      >
-                        Refresh
-                      </Button>
-                    </div>
-                  </div>
                 </div>
               </div>
 
