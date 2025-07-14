@@ -11,6 +11,7 @@ import Account from '@/components/Account';
 import Navigation from '@/components/Navigation';
 import AuthModal from '@/components/AuthModal';
 import PaywallModal from '@/components/PaywallModal';
+import StripeDebugger from '@/components/StripeDebugger';
 import { Plus, Target, CheckCircle2, Beaker, AlertTriangle } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
 import { useSubscription } from '@/contexts/SubscriptionContext';
@@ -485,6 +486,10 @@ const Index = () => {
         {currentView === 'account' && (
           <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
             <Account />
+            <div className="mt-8">
+              <h2 className="text-xl font-semibold mb-4">Debug Information</h2>
+              <StripeDebugger />
+            </div>
           </div>
         )}
       </div>
