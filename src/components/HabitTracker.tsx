@@ -285,7 +285,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
         {habits.map((habit, index) => (
           <div 
             key={habit.id}
