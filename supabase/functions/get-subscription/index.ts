@@ -95,11 +95,11 @@ serve(async (req) => {
             // Sync to database (this will overwrite the old one)
             const price = stripeSubscription.items.data[0].price;
             
-            // Determine plan type based on price ID
+            // Determine plan type based on price ID or interval
             let planType = 'month'; // default
-            if (price.id === 'price_1RiJT6JUUXKbQTEMwhrQXj5A') {
+            if (price.recurring?.interval === 'year') {
               planType = 'year';
-            } else if (price.id === 'price_1RiJSmJUUXKbQTEMXYAKk8N2') {
+            } else if (price.recurring?.interval === 'month') {
               planType = 'month';
             }
             
