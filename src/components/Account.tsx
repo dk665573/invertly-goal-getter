@@ -149,25 +149,25 @@ const Account = () => {
         <>
           <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
             <CardHeader className="bg-gradient-to-r from-green-50/90 to-emerald-50/90 dark:from-emerald-900/20 dark:to-green-900/20 border-b border-gray-100 dark:border-gray-700">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center flex-shrink-0">
                   <User className="w-6 h-6 text-white" />
                 </div>
-                <div className="flex-1">
-                  <CardTitle className="text-xl font-bold text-gray-800 dark:text-gray-200">
+                <div className="flex-1 min-w-0">
+                  <CardTitle className="text-lg sm:text-xl font-bold text-gray-800 dark:text-gray-200 truncate">
                     Hi, {user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'}!
                   </CardTitle>
-                  <p className="text-gray-600 dark:text-gray-400 text-sm">{user.email}</p>
+                  <p className="text-gray-600 dark:text-gray-400 text-sm truncate">{user.email}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-shrink-0">
                   {isSubscribed ? (
-                    <div className="flex items-center gap-1 bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/30 dark:to-yellow-900/30 px-3 py-1 rounded-full">
-                      <Crown className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">Premium</span>
+                    <div className="flex items-center gap-1 bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-900/30 dark:to-yellow-900/30 px-2 sm:px-3 py-1 rounded-full">
+                      <Crown className="w-3 h-3 sm:w-4 sm:h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">Premium</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full">
-                      <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">Free</span>
+                    <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 px-2 sm:px-3 py-1 rounded-full">
+                      <span className="text-xs font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Free</span>
                     </div>
                   )}
                 </div>
@@ -243,23 +243,25 @@ const Account = () => {
                 </div>
               )}
 
-              {/* Auto-generate Habits Toggle */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  {autoGenerateHabits ? <Bot className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" /> : <BotOff className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" />}
-                  <div className="min-w-0 flex-1">
-                    <Label className="text-sm sm:text-base font-medium text-gray-800 dark:text-gray-200 block">Auto-generate Habits</Label>
-                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
-                      Automatically create habits from your success actions
-                    </p>
+              {/* Auto-generate Habits Toggle - TEMPORARILY HIDDEN */}
+              {false && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    {autoGenerateHabits ? <Bot className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" /> : <BotOff className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" />}
+                    <div className="min-w-0 flex-1">
+                      <Label className="text-sm sm:text-base font-medium text-gray-800 dark:text-gray-200 block">Auto-generate Habits</Label>
+                      <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
+                        Automatically create habits from your success actions
+                      </p>
+                    </div>
                   </div>
+                  <Switch
+                    checked={autoGenerateHabits}
+                    onCheckedChange={handleAutoGenerateToggle}
+                    className="flex-shrink-0"
+                  />
                 </div>
-                <Switch
-                  checked={autoGenerateHabits}
-                  onCheckedChange={handleAutoGenerateToggle}
-                  className="flex-shrink-0"
-                />
-              </div>
+              )}
 
               {/* Support Section */}
               <div className="p-3 sm:p-4 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl border border-purple-200 dark:border-purple-700">

@@ -203,87 +203,75 @@ const HabitCard = ({
       "bg-white/90 backdrop-blur-sm border rounded-xl shadow-md hover:shadow-lg transition-all",
       isCompleted ? "border-green-200 bg-green-50/50" : "border-gray-200"
     )}>
-      <CardContent className="p-4">
-        <div className="flex items-start sm:items-center gap-3">
+      <CardContent className="p-3 sm:p-4">
+        <div className="flex items-start gap-3">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onToggleCompletion(habit.id)}
             disabled={isCompleting}
             className={cn(
-              "w-8 h-8 sm:w-7 sm:h-7 p-0 rounded-full transition-all flex-shrink-0 mt-1 sm:mt-0",
+              "w-7 h-7 p-0 rounded-full transition-all flex-shrink-0 mt-0.5",
               isCompleted 
                 ? "text-green-600 hover:text-green-700 hover:bg-green-100" 
                 : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
             )}
           >
             {isCompleting ? (
-              <div className="w-5 h-5 sm:w-4 sm:h-4 border-2 border-gray-300 rounded-full animate-spin border-t-violet-500" />
+              <div className="w-4 h-4 border-2 border-gray-300 rounded-full animate-spin border-t-violet-500" />
             ) : isCompleted ? (
-              <CheckCircle2 className="w-5 h-5 sm:w-4 sm:h-4" />
+              <CheckCircle2 className="w-4 h-4" />
             ) : (
-              <Circle className="w-5 h-5 sm:w-4 sm:h-4" />
+              <Circle className="w-4 h-4" />
             )}
           </Button>
 
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 min-h-[60px] flex flex-col justify-center">
             <h3 className={cn(
-              "font-medium text-gray-800 leading-relaxed break-words text-lg sm:text-base",
+              "font-medium text-gray-800 leading-snug break-words text-sm mb-2",
               isCompleted && "line-through text-gray-500"
             )}>
               {habit.title}
             </h3>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-2 sm:mt-1">
-              <span className="text-base sm:text-xs text-gray-500">
-                {formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00')}
-              </span>
-              <span className="hidden sm:inline text-xs text-gray-400">•</span>
-              <span className="text-base sm:text-xs text-gray-500">
-                {format(new Date(habit.start_date), "MMM d")}
-              </span>
-              <div className="sm:hidden mt-1">
-                <Badge 
-                  variant="secondary" 
-                  className="bg-violet-100 text-violet-700 border-violet-200 capitalize px-2 py-1 rounded-full text-sm font-medium"
-                >
-                  {habit.frequency}
-                </Badge>
-              </div>
+            <div className="flex flex-wrap items-center gap-1 text-xs text-gray-500">
+              <span>{formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00')}</span>
+              <span className="text-gray-400">•</span>
+              <span>{format(new Date(habit.start_date), "MMM d")}</span>
+              <span className="text-gray-400">•</span>
+              <Badge 
+                variant="secondary" 
+                className="bg-violet-100 text-violet-700 border-violet-200 capitalize px-1.5 py-0.5 rounded-full text-xs font-medium"
+              >
+                {habit.frequency}
+              </Badge>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 flex-shrink-0">
+          <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
             {streakCount > 0 && (
-              <div className="flex items-center gap-1 bg-orange-100 px-2 py-1 rounded-full">
-                <Flame className="w-4 h-4 sm:w-3 sm:h-3 text-orange-500" />
-                <span className="text-sm sm:text-xs font-medium text-orange-700">{streakCount}</span>
+              <div className="flex items-center gap-1 bg-orange-100 px-1.5 py-0.5 rounded-full">
+                <Flame className="w-3 h-3 text-orange-500" />
+                <span className="text-xs font-medium text-orange-700">{streakCount}</span>
               </div>
             )}
-            
-            <Badge 
-              variant="secondary" 
-              className="bg-violet-100 text-violet-700 border-violet-200 capitalize px-2 py-0.5 rounded-full text-xs font-medium hidden sm:inline-flex"
-            >
-              {habit.frequency}
-            </Badge>
 
             <div className="flex gap-1">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleEdit}
-                className="w-9 h-9 sm:w-6 sm:h-6 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full"
+                className="w-6 h-6 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full"
               >
-                <Settings className="w-5 h-5 sm:w-3 sm:h-3" />
+                <Settings className="w-3.5 h-3.5" />
               </Button>
               
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => onDeleteHabit(habit.id)}
-                className="w-9 h-9 sm:w-6 sm:h-6 p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full"
+                className="w-6 h-6 p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full"
               >
-                <Trash2 className="w-5 h-5 sm:w-3 sm:h-3" />
+                <Trash2 className="w-3.5 h-3.5" />
               </Button>
             </div>
           </div>
