@@ -333,8 +333,8 @@ const Index = () => {
           
           <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
             <CardContent className="p-8 text-center">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-200 dark:from-blue-900/50 dark:to-indigo-900/50 rounded-2xl grid place-items-center mx-auto mb-6">
-                <Target className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <div className="relative w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-200 dark:from-blue-900/50 dark:to-indigo-900/50 rounded-2xl mx-auto mb-6">
+                <Target className="absolute inset-0 w-8 h-8 text-blue-600 dark:text-blue-400 m-auto" />
               </div>
               <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
                 Get Started
