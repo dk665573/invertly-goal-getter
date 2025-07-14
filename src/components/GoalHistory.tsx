@@ -99,9 +99,9 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                       <CardTitle className="text-base font-semibold text-gray-800 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-tight break-words">
                         {session.goal}
                       </CardTitle>
-                      <div className="flex items-center gap-2 mt-1">
+                      <div className="flex items-center gap-2 mt-1 w-full">
                         <Calendar className="w-3 h-3 text-gray-400 dark:text-gray-500 flex-shrink-0" />
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                        <span className="text-xs text-gray-500 dark:text-gray-400 flex-1">
                           {formatDate(session.date)}
                         </span>
                       </div>
