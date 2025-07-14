@@ -137,9 +137,9 @@ const Account = () => {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+    <div className="w-full max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
+      <div className="text-center mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
           Account Settings
         </h1>
         <p className="text-gray-600 dark:text-gray-400">Manage your preferences and account</p>
@@ -173,17 +173,17 @@ const Account = () => {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="p-6 space-y-6">
+            <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-6">
               {/* Subscription Management */}
-              <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-200 dark:border-blue-700">
-                <div className="flex items-center justify-between">
+              <div className="p-3 sm:p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-200 dark:border-blue-700">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                    <div>
-                      <Label className="text-base font-medium text-blue-800 dark:text-blue-200">
+                    <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <Label className="text-sm sm:text-base font-medium text-blue-800 dark:text-blue-200 block">
                         {!isSubscribed ? 'Upgrade to Premium' : 'Premium Subscription'}
                       </Label>
-                      <p className="text-sm text-blue-600 dark:text-blue-300">
+                      <p className="text-xs sm:text-sm text-blue-600 dark:text-blue-300 mt-1">
                          {!isSubscribed 
                            ? 'Unlock unlimited habits and advanced features' 
                            : 'You have access to all premium features'}
@@ -192,9 +192,10 @@ const Account = () => {
                   </div>
                   <Button
                     onClick={handleManageSubscription}
+                    size="sm"
                     className={!isSubscribed
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
-                      : "bg-indigo-600 hover:bg-indigo-700 text-white"
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex-shrink-0"
+                      : "bg-indigo-600 hover:bg-indigo-700 text-white flex-shrink-0"
                     }
                   >
                     {!isSubscribed ? "Upgrade" : "Manage"}
@@ -221,12 +222,12 @@ const Account = () => {
 
               {/* Notifications Toggle */}
               {isSupported && (
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {permission === 'granted' ? <Bell className="w-5 h-5 text-gray-700 dark:text-gray-300" /> : <BellOff className="w-5 h-5 text-gray-700 dark:text-gray-300" />}
-                    <div>
-                      <Label className="text-base font-medium text-gray-800 dark:text-gray-200">Push Notifications</Label>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    {permission === 'granted' ? <Bell className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" /> : <BellOff className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" />}
+                    <div className="min-w-0 flex-1">
+                      <Label className="text-sm sm:text-base font-medium text-gray-800 dark:text-gray-200 block">Push Notifications</Label>
+                      <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
                         {permission === 'granted' ? 'Enabled' : 'Get reminders for your habits'}
                       </p>
                     </div>
@@ -235,6 +236,7 @@ const Account = () => {
                     variant={permission === 'granted' ? 'default' : 'outline'}
                     size="sm"
                     onClick={handleNotificationToggle}
+                    className="flex-shrink-0"
                   >
                     {permission === 'granted' ? 'Enabled' : 'Enable'}
                   </Button>
@@ -242,12 +244,12 @@ const Account = () => {
               )}
 
               {/* Auto-generate Habits Toggle */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  {autoGenerateHabits ? <Bot className="w-5 h-5 text-gray-700 dark:text-gray-300" /> : <BotOff className="w-5 h-5 text-gray-700 dark:text-gray-300" />}
-                  <div>
-                    <Label className="text-base font-medium text-gray-800 dark:text-gray-200">Auto-generate Habits</Label>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  {autoGenerateHabits ? <Bot className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" /> : <BotOff className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" />}
+                  <div className="min-w-0 flex-1">
+                    <Label className="text-sm sm:text-base font-medium text-gray-800 dark:text-gray-200 block">Auto-generate Habits</Label>
+                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
                       Automatically create habits from your success actions
                     </p>
                   </div>
@@ -255,29 +257,32 @@ const Account = () => {
                 <Switch
                   checked={autoGenerateHabits}
                   onCheckedChange={handleAutoGenerateToggle}
+                  className="flex-shrink-0"
                 />
               </div>
 
               {/* Support Section */}
-              <div className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl border border-purple-200 dark:border-purple-700">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <HelpCircle className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                    <div>
-                      <Label className="text-base font-medium text-purple-800 dark:text-purple-200">
+              <div className="p-3 sm:p-4 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl border border-purple-200 dark:border-purple-700">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <HelpCircle className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <Label className="text-sm sm:text-base font-medium text-purple-800 dark:text-purple-200 block">
                         Need Help?
                       </Label>
-                      <p className="text-sm text-purple-600 dark:text-purple-300">
+                      <p className="text-xs sm:text-sm text-purple-600 dark:text-purple-300 mt-1">
                         Get support or share feedback with our team
                       </p>
                     </div>
                   </div>
                   <Button
                     onClick={() => setShowContactSupport(true)}
-                    className="bg-purple-600 hover:bg-purple-700 text-white"
+                    size="sm"
+                    className="bg-purple-600 hover:bg-purple-700 text-white flex-shrink-0"
                   >
                     <MessageSquare className="w-4 h-4 mr-2" />
-                    Contact Us
+                    <span className="hidden sm:inline">Contact Us</span>
+                    <span className="sm:hidden">Contact</span>
                   </Button>
                 </div>
               </div>

@@ -224,34 +224,36 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
 
   if (habits.length === 0 && !showAddForm) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh] px-4">
-        <div className="text-center space-y-3 max-w-md w-full">
-          <div className="w-10 h-10 bg-gradient-to-br from-violet-100 to-purple-200 dark:from-violet-900/30 dark:to-purple-900/30 rounded-xl flex items-center justify-center mx-auto">
-            <Target className="w-5 h-5 text-violet-600 dark:text-violet-400" />
+      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-center min-h-[50vh]">
+          <div className="text-center space-y-3 max-w-md w-full">
+            <div className="w-10 h-10 bg-gradient-to-br from-violet-100 to-purple-200 dark:from-violet-900/30 dark:to-purple-900/30 rounded-xl flex items-center justify-center mx-auto">
+              <Target className="w-5 h-5 text-violet-600 dark:text-violet-400" />
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 text-base font-medium">
+              No habits yet
+            </p>
+            <p className="text-slate-500 dark:text-slate-400 text-sm">
+              Create some goals first to generate personalized habits, or add custom habits below
+            </p>
+            <Button
+              onClick={handleAddHabitClick}
+              className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-4 py-2 text-sm"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Custom Habit
+            </Button>
           </div>
-          <p className="text-slate-600 dark:text-slate-300 text-base font-medium">
-            No habits yet
-          </p>
-          <p className="text-slate-500 dark:text-slate-400 text-sm">
-            Create some goals first to generate personalized habits, or add custom habits below
-          </p>
-          <Button
-            onClick={handleAddHabitClick}
-            className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-4 py-2 text-sm"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Add Custom Habit
-          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 max-w-4xl mx-auto">
-      <div className="flex items-center justify-between px-4 sm:px-0">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 space-y-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
             Your Habits
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -275,7 +277,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       </div>
 
       {showAddForm && (
-        <div className="px-4 sm:px-0">
+        <div>
           <AddHabitForm 
             onClose={() => setShowAddForm(false)}
             onHabitAdded={handleHabitAdded}
@@ -283,7 +285,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         </div>
       )}
 
-      <div className="space-y-2 px-4 sm:px-0">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
         {habits.map((habit, index) => (
           <div 
             key={habit.id}
