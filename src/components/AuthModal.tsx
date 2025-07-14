@@ -387,11 +387,12 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 </div>
               </div>
               
-              <Button
-                type="submit"
-                disabled={isLoading || !!emailError}
-                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl py-3 h-auto"
-              >
+              <div className="mt-4">
+                <Button
+                  type="submit"
+                  disabled={isLoading || !!emailError}
+                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl py-3 h-auto"
+                >
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -400,7 +401,8 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 ) : (
                   'Sign In'
                 )}
-              </Button>
+                </Button>
+              </div>
               
               <div className="text-center">
                 <Button
@@ -481,10 +483,11 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 </div>
               </div>
               
-              <Button
-                type="submit"
-                disabled={isLoading || !!emailError}
-                className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl py-3 h-auto"
+              <div className="mt-4">
+                <Button
+                  type="submit"
+                  disabled={isLoading || !!emailError}
+                  className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl py-3 h-auto"
               >
                 {isLoading ? (
                   <>
@@ -494,7 +497,8 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 ) : (
                   'Create Account'
                 )}
-              </Button>
+                </Button>
+              </div>
             </form>
           </TabsContent>
         </Tabs>
