@@ -47,21 +47,39 @@ serve(async (req) => {
 
     const { type, rating, message, page_url, device_info }: FeedbackData = await req.json();
     
+    // Enhanced input validation and sanitization
     if (!type || !message?.trim()) {
       throw new Error("type and message are required");
     }
 
-    // Store feedback
+    // Validate feedback type
+    const validTypes = ['bug', 'feature', 'general', 'rating'];
+    if (!validTypes.includes(type)) {
+      throw new Error("Invalid feedback type");
+    }
+
+    // Sanitize and validate message length
+    const sanitizedMessage = message.trim().slice(0, 2000); // Limit to 2000 chars
+    if (sanitizedMessage.length < 5) {
+      throw new Error("Message must be at least 5 characters long");
+    }
+
+    // Validate rating if provided
+    if (rating !== undefined && (rating < 1 || rating > 5)) {
+      throw new Error("Rating must be between 1 and 5");
+    }
+
+    // Store feedback with sanitized data
     const { error } = await supabaseClient
       .from('user_feedback')
       .insert({
         user_id: userData.user.id,
         feedback_type: type,
         rating: rating || null,
-        message: message.trim(),
-        page_url: page_url || req.headers.get("referer"),
+        message: sanitizedMessage,
+        page_url: (page_url || req.headers.get("referer"))?.slice(0, 500), // Limit URL length
         device_info: device_info || {
-          user_agent: req.headers.get("user-agent")
+          user_agent: req.headers.get("user-agent")?.slice(0, 500) // Limit user agent length
         },
         created_at: new Date().toISOString(),
       });

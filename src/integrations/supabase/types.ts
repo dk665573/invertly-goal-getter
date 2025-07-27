@@ -520,39 +520,40 @@ export type Database = {
       }
     }
     Views: {
-      active_subscriptions: {
-        Row: {
-          cancel_at: string | null
-          cancel_at_period_end: boolean | null
-          canceled_at: string | null
-          created: string | null
-          created_at: string | null
-          currency: string | null
-          current_period_end: string | null
-          current_period_start: string | null
-          ended_at: string | null
-          id: string | null
-          interval: string | null
-          metadata: Json | null
-          price_id: string | null
-          product_name: string | null
-          quantity: number | null
-          status: string | null
-          stripe_customer_id: string | null
-          stripe_subscription_id: string | null
-          trial_end: string | null
-          trial_start: string | null
-          unit_amount: number | null
-          updated_at: string | null
-          user_id: string | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       calculate_next_due_date: {
         Args: { input_date: string; frequency: string }
         Returns: string
+      }
+      get_active_subscriptions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          user_id: string
+          quantity: number
+          cancel_at_period_end: boolean
+          created: string
+          current_period_start: string
+          current_period_end: string
+          ended_at: string
+          cancel_at: string
+          canceled_at: string
+          trial_start: string
+          trial_end: string
+          metadata: Json
+          created_at: string
+          updated_at: string
+          unit_amount: number
+          currency: string
+          price_interval: string
+          product_name: string
+          stripe_subscription_id: string
+          stripe_customer_id: string
+          status: string
+          price_id: string
+        }[]
       }
     }
     Enums: {

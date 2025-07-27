@@ -132,14 +132,9 @@ serve(async (req) => {
             
             logStep("Subscription upserted to database", { subscriptionId: stripeSubscription.id });
             
-            // Re-query for the synced data - get the most recent one for this user
+            // Re-query for the synced data using the secure function
             const { data: syncedSubscriptions, error: syncError } = await supabaseClient
-              .from('active_subscriptions')
-              .select('*')
-              .eq('user_id', user.id)
-              .eq('status', 'active')
-              .order('created', { ascending: false })
-              .limit(1);
+              .rpc('get_active_subscriptions');
             
             logStep("Queried synced subscriptions", { 
               count: syncedSubscriptions?.length || 0, 
@@ -147,7 +142,9 @@ serve(async (req) => {
               subscriptions: syncedSubscriptions 
             });
             
-            const syncedSubscription = syncedSubscriptions?.[0];
+            // Filter for the current user's subscription
+            const userSubscriptions = syncedSubscriptions?.filter(sub => sub.user_id === user.id) || [];
+            const syncedSubscription = userSubscriptions[0];
             
             if (!syncedSubscription) {
               logStep("ERROR: No synced subscription found after upsert");
@@ -175,11 +172,10 @@ serve(async (req) => {
       logStep("Error checking Stripe directly", { error: stripeError.message });
       
       // Fallback to database if Stripe fails
-      const { data: subscription, error } = await supabaseClient
-        .from('active_subscriptions')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
+      const { data: subscriptions, error } = await supabaseClient
+        .rpc('get_active_subscriptions');
+      
+      const subscription = subscriptions?.[0] || null;
         
       if (!error && subscription) {
         isSubscribed = true;

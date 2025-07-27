@@ -22,10 +22,32 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!subject.trim() || !message.trim()) {
+    // Enhanced client-side validation
+    const trimmedSubject = subject.trim();
+    const trimmedMessage = message.trim();
+    
+    if (!trimmedSubject || !trimmedMessage) {
       toast({
         title: "Please fill in all fields",
         description: "Subject and message are required.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (trimmedSubject.length < 5 || trimmedSubject.length > 200) {
+      toast({
+        title: "Invalid subject length",
+        description: "Subject must be between 5 and 200 characters.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (trimmedMessage.length < 10 || trimmedMessage.length > 2000) {
+      toast({
+        title: "Invalid message length",
+        description: "Message must be between 10 and 2000 characters.",
         variant: "destructive",
       });
       return;
@@ -46,11 +68,11 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
         return;
       }
 
-      // Insert request data
+      // Insert request data with validated inputs
       const requestData = {
         user_id: session.user.id,
-        subject: subject.trim(),
-        message: message.trim(),
+        subject: trimmedSubject,
+        message: trimmedMessage,
         status: 'open'
       };
 
@@ -120,9 +142,10 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
               type="text"
               placeholder="What can we help you with?"
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={(e) => setSubject(e.target.value.slice(0, 200))}
               className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
               required
+              maxLength={200}
             />
           </div>
           
@@ -134,9 +157,10 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
               id="message"
               placeholder="Please describe your issue or question in detail..."
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => setMessage(e.target.value.slice(0, 2000))}
               className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 min-h-[120px]"
               required
+              maxLength={2000}
             />
           </div>
           
