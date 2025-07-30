@@ -47,7 +47,7 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                   Goal History
                 </CardTitle>
                 <p className="text-sm text-gray-600 dark:text-gray-300">
-                  {history.length} goal{history.length !== 1 ? 's' : ''} inverted using investment method
+                  {history.length} goal{history.length !== 1 ? "s" : ""} tracked
                 </p>
               </div>
             </div>
