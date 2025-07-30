@@ -491,12 +491,39 @@
     color: rgb(243 244 246) !important;
   }
 
-  /* MOBILE RESPONSIVE IMPROVEMENTS - COMPLETE MARGIN REMOVAL */
+  /* MOBILE RESPONSIVE IMPROVEMENTS - TARGETED MARGIN CONTROL */
   @media (max-width: 640px) {
-    * {
+    /* Remove body/html margins only */
+    html, body, #root {
       margin: 0 !important;
+      padding: 0 !important;
       box-sizing: border-box !important;
     }
+    
+    /* Ensure proper spacing between major components */
+    .space-y-6 > * + * {
+      margin-top: 1.5rem !important;
+    }
+    
+    .space-y-4 > * + * {
+      margin-top: 1rem !important;
+    }
+    
+    .space-y-3 > * + * {
+      margin-top: 0.75rem !important;
+    }
+    
+    .space-y-8 > * + * {
+      margin-top: 2rem !important;
+    }
+    
+    /* Preserve form element spacing */
+    form .space-y-6 > * + *,
+    form .space-y-4 > * + *,
+    form .space-y-3 > * + * {
+      margin-top: inherit !important;
+    }
+    
     
     html, body, #root {
       margin: 0 !important;
