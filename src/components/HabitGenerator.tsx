@@ -403,7 +403,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                   <Checkbox
                     checked={selectedHabits.has(habit.id)}
                     onCheckedChange={() => handleHabitToggle(habit.id)}
-                    className="w-5 h-5 sm:w-6 sm:h-6"
                   />
                 </div>
                 <div className="flex-1 min-w-0 space-y-4">
