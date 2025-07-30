@@ -227,12 +227,6 @@ const Index = () => {
   };
 
   const handleGoalSubmit = (goalText: string) => {
-    // HARD PAYWALL: Block second goal creation for non-subscribers
-    if (!testMode && goalHistory.length > 0 && !isSubscribed) {
-      setShowPaywall(true);
-      return;
-    }
-    
     setGoal(goalText);
     setCurrentStep(2);
   };
