@@ -348,9 +348,9 @@ const Index = () => {
 
   const renderGoalsFlow = () => {
     return (
-      <div className="max-w-2xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20 sm:pb-24">
-        <div className="text-center mb-6 sm:mb-8">
-          <div className="flex items-center justify-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-6 pb-20 sm:pb-24">
+          <div className="text-center mb-8 sm:mb-8">
+            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-3">
             <h1 className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               Inverso
             </h1>
@@ -367,9 +367,9 @@ const Index = () => {
             </Button>
             */}
           </div>
-          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">Transform ways to fail into habits using the inversion method</p>
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-6">Transform ways to fail into habits using the inversion method</p>
           
-          <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl sm:rounded-2xl border border-blue-100 dark:border-blue-800">
+          <div className="mt-0 sm:mt-6 p-4 sm:p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl sm:rounded-2xl border border-blue-100 dark:border-blue-800">
             <div className="flex items-start gap-2 sm:gap-3">
               <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
                 <AlertTriangle size={12} className="text-white sm:w-4 sm:h-4" />
@@ -386,7 +386,7 @@ const Index = () => {
           </div>
         </div>
 
-        <div className="flex justify-center mb-6 sm:mb-8">
+        <div className="flex justify-center mb-8 sm:mb-8">
           {[1, 2, 3, 4, 5].map((step) => (
             <div key={step} className="flex items-center">
               <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold transition-all ${

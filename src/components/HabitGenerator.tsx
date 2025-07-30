@@ -382,12 +382,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
   return (
     <div className="space-y-6">
-      <div className="text-center">
+      <div className="text-center mb-6">
         <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-200 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl flex items-center justify-center mx-auto mb-4">
           <Sparkles className="w-6 h-6 text-green-600 dark:text-green-400" />
         </div>
-        <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">Your Personalized Habits</h3>
-        <p className="text-sm text-gray-600 dark:text-gray-300">
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">Your Personalized Habits</h3>
+        <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
           Select and customize the habits you want to track. All fields are editable.
         </p>
       </div>
