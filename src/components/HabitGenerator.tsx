@@ -348,34 +348,36 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
   if (!hasGenerated) {
     return (
-      <div className="space-y-6">
-        <div className="text-center">
-          <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-200 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl flex items-center justify-center mx-auto mb-4">
+      <div className="space-y-8">
+        <div className="text-center space-y-4">
+          <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-200 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl flex items-center justify-center mx-auto">
             <Sparkles className="w-6 h-6 text-green-600 dark:text-green-400" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">Ready to Build Habits!</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mb-6">
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Ready to Build Habits!</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-300 px-4">
             Now let's transform your success strategies into daily habits that will make achievement automatic.
           </p>
         </div>
 
-        <Button 
-          onClick={generateHabits}
-          disabled={isGenerating}
-          className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-xl py-3 text-base font-semibold"
-        >
-          {isGenerating ? (
-            <>
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              Generating Your Habits...
-            </>
-          ) : (
-            <>
-              <Sparkles className="mr-2 h-5 w-5" />
-              Generate Personalized Habits
-            </>
-          )}
-        </Button>
+        <div className="px-4">
+          <Button 
+            onClick={generateHabits}
+            disabled={isGenerating}
+            className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-xl py-3 text-base font-semibold"
+          >
+            {isGenerating ? (
+              <>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                Generating Your Habits...
+              </>
+            ) : (
+              <>
+                <Sparkles className="mr-2 h-5 w-5" />
+                Generate Personalized Habits
+              </>
+            )}
+          </Button>
+        </div>
       </div>
     );
   }
