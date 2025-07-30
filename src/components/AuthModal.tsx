@@ -291,7 +291,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         {showEmailSent ? (
           <div className="space-y-6 text-center p-2">
             <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto">
-              <Mail className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <Mail className="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto" />
             </div>
             
             <div className="space-y-3">
