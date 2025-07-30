@@ -85,13 +85,6 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
   const [showCustomInput, setShowCustomInput] = useState(false);
   const textareaRefs = useRef<{ [key: string]: HTMLTextAreaElement | null }>({});
 
-  // Auto-generate habits on component mount
-  useEffect(() => {
-    if (!hasGenerated) {
-      generateHabits();
-    }
-  }, []);
-
   const generateHabits = async () => {
     if (testMode) {
       const mockHabits: GeneratedHabit[] = [
