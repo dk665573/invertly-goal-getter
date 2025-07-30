@@ -148,7 +148,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleSkip}>
+    <Dialog open={isOpen}>
       <DialogContent className="sm:max-w-lg max-w-[95vw] max-h-[95vh] overflow-y-auto bg-white dark:bg-gray-800 border-0 rounded-2xl shadow-2xl m-4">{" "}
         <DialogHeader>
           <div className="flex items-center justify-between">
@@ -187,17 +187,12 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
               {prices.map((price) => (
                 <Card 
                   key={price.id} 
-                  className={`border-2 relative overflow-hidden ${
+                  className={`border-2 ${
                     price.interval === 'month' 
                       ? 'border-blue-500' 
                       : 'border-green-500'
                   }`}
                 >
-                  <div className={`absolute top-0 right-0 text-white px-2 sm:px-3 py-1 text-xs font-semibold rounded-bl-lg ${
-                    price.interval === 'month' ? 'bg-blue-500' : 'bg-green-500'
-                  }`}>
-                    {price.interval === 'month' ? 'POPULAR' : 'BEST VALUE'}
-                  </div>
                   <CardContent className="p-4 sm:p-6">
                     <div className="text-center mb-3 sm:mb-4">
                       <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
