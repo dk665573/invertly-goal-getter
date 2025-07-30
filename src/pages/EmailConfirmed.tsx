@@ -1,12 +1,9 @@
 import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { CheckCircle, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { CheckCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 
 const EmailConfirmed = () => {
-  const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -15,10 +12,6 @@ const EmailConfirmed = () => {
       description: "Your email has been successfully verified.",
     });
   }, [toast]);
-
-  const handleContinue = () => {
-    navigate('/');
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
@@ -40,14 +33,6 @@ const EmailConfirmed = () => {
           <p className="text-gray-600 dark:text-gray-400">
             Thank you for confirming your email address. Your account is now fully activated and you can access all features.
           </p>
-          
-          <Button 
-            onClick={handleContinue}
-            className="w-full bg-green-600 hover:bg-green-700 text-white rounded-xl py-3 h-auto"
-          >
-            Continue to App
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
         </CardContent>
       </Card>
     </div>
