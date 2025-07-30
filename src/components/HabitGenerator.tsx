@@ -398,14 +398,14 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         {habits.map((habit) => (
           <Card key={habit.id} className="border border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-600 transition-all">
             <CardContent className="p-4">
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-4 sm:gap-3">
                 <div className="flex-shrink-0 mt-1">
                   <Checkbox
                     checked={selectedHabits.has(habit.id)}
                     onCheckedChange={() => handleHabitToggle(habit.id)}
                   />
                 </div>
-                <div className="flex-1 min-w-0 space-y-4">
+                <div className="flex-1 min-w-0 space-y-3 sm:space-y-4">
                   {/* Habit Text */}
                   {editingId === habit.id ? (
                     <div className="space-y-3">
@@ -452,10 +452,10 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                   )}
 
                   {/* Habit Settings */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
                     {/* Frequency */}
-                    <div>
-                      <label className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1 block">Frequency</label>
+                    <div className="space-y-2">
+                      <label className="text-xs font-medium text-gray-600 dark:text-gray-400 block">Frequency</label>
                       <Select 
                         value={habit.frequency} 
                         onValueChange={(value) => updateHabitField(habit.id, 'frequency', value)}

@@ -289,42 +289,42 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         </DialogHeader>
         
         {showEmailSent ? (
-          <div className="space-y-6 text-center">
+          <div className="space-y-6 text-center p-2">
             <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto">
               <Mail className="w-8 h-8 text-blue-600 dark:text-blue-400" />
             </div>
             
-            <div>
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+            <div className="space-y-3">
+              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
                 Check Your Email
               </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
                 We sent a confirmation link to:
               </p>
-              <p className="text-sm font-medium text-blue-600 dark:text-blue-400 break-all">
+              <p className="text-sm font-medium text-blue-600 dark:text-blue-400 break-all px-2">
                 {sentToEmail}
               </p>
             </div>
             
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800">
-              <p className="text-sm text-blue-800 dark:text-blue-200">
+            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 mx-2 border border-blue-100 dark:border-blue-800">
+              <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
                 Click the link in your email to confirm your account and start using Inverso!
               </p>
             </div>
             
-            <div className="space-y-3">
+            <div className="space-y-4 px-2">
               <Button
                 onClick={() => {
                   setShowEmailSent(false);
                   resetForm();
                 }}
                 variant="outline"
-                className="w-full rounded-xl"
+                className="w-full rounded-xl py-3"
               >
-                Back to Sign Up
+                Sign In
               </Button>
               
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed px-2">
                 Didn't receive the email? Check your spam folder or try signing up again.
               </p>
             </div>
