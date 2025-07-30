@@ -21,7 +21,7 @@ const GoalInput = ({ onSubmit }: GoalInputProps) => {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
         <div className="space-y-3 sm:space-y-4">
           <Label htmlFor="goal" className="text-base sm:text-lg font-medium text-gray-900 block">
             What would you like to achieve?
@@ -46,7 +46,7 @@ const GoalInput = ({ onSubmit }: GoalInputProps) => {
           <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-indigo-500/5"></div>
           <div className="relative text-center">
             <div>
-              <p className="text-xs sm:text-sm font-medium text-blue-900 mb-1">Pro tip</p>
+              <p className="text-xs sm:text-sm font-medium text-blue-900 mb-2">Pro tip</p>
               <p className="text-xs sm:text-sm text-blue-800 leading-relaxed">
                 Be specific but concise. Think about what success would actually look like for you.
               </p>
