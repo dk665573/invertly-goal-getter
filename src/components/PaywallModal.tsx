@@ -151,20 +151,10 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
     <Dialog open={isOpen}>
       <DialogContent className="sm:max-w-lg max-w-[95vw] max-h-[95vh] overflow-y-auto bg-white dark:bg-gray-800 border-0 rounded-2xl shadow-2xl m-4">{" "}
         <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-              <Crown className="w-6 h-6 text-yellow-500" />
-              Upgrade to Pro
-            </DialogTitle>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleSkip}
-              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-            >
-              <X className="w-4 h-4" />
-            </Button>
-          </div>
+          <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+            <Crown className="w-6 h-6 text-yellow-500" />
+            Upgrade to Pro
+          </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4 sm:space-y-6 px-2 sm:px-0">
