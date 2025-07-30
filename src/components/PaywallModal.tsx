@@ -268,15 +268,6 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
             </div>
           )}
 
-          <Button
-            variant="outline"
-            onClick={handleSkip}
-            disabled={isProcessing}
-            className="w-full border-gray-300 dark:border-gray-600 rounded-xl py-2 sm:py-3 h-auto text-sm sm:text-base"
-          >
-            Skip for Now
-          </Button>
-
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center px-4">
             Cancel anytime • No hidden fees
           </p>
