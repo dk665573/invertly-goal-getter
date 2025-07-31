@@ -264,21 +264,16 @@
     color: rgb(243 244 246) !important;
   }
 
-  /* Ways to fail/succeed sections - High Contrast (like FailureInput) */
-  .bg-amber-50, .bg-amber-50\/80, .bg-amber-900\/20, .bg-amber-900\/30,
-  .text-amber-800, .text-amber-700, .border-amber-100, .border-amber-200 {
+  /* Ways to fail/succeed sections - Universal Fix */
+  .bg-amber-50, .bg-amber-50\/80, .bg-amber-900\/20, .bg-amber-900\/30 {
     background-color: rgb(255 251 235) !important;
     color: rgb(146 64 14) !important;
-    border-color: rgb(254 215 170) !important;
   }
 
   .dark .bg-amber-50, .dark .bg-amber-50\/80,
-  .dark .bg-amber-900\/20, .dark .bg-amber-900\/30,
-  .dark .text-amber-200, .dark .text-amber-300, 
-  .dark .border-amber-800, .dark .border-amber-700 {
-    background-color: rgba(245 158 11, 0.2) !important;
-    color: rgb(254 215 170) !important;
-    border-color: rgba(245 158 11, 0.3) !important;
+  .dark .bg-amber-900\/20, .dark .bg-amber-900\/30 {
+    background-color: rgba(245 158 11, 0.1) !important;
+    color: rgb(252 211 77) !important;
   }
 
   .bg-amber-50 *, .bg-amber-50\/80 *,
@@ -288,23 +283,18 @@
 
   .dark .bg-amber-50 *, .dark .bg-amber-50\/80 *,
   .dark .bg-amber-900\/20 *, .dark .bg-amber-900\/30 * {
-    color: rgb(254 215 170) !important;
+    color: rgb(252 211 77) !important;
   }
 
-  .bg-green-50, .bg-green-50\/80, .bg-green-900\/20, .bg-green-900\/30,
-  .text-green-800, .text-green-700, .border-green-100, .border-green-200 {
+  .bg-green-50, .bg-green-50\/80, .bg-green-900\/20, .bg-green-900\/30 {
     background-color: rgb(240 253 244) !important;
     color: rgb(22 101 52) !important;
-    border-color: rgb(187 247 208) !important;
   }
 
   .dark .bg-green-50, .dark .bg-green-50\/80,
-  .dark .bg-green-900\/20, .dark .bg-green-900\/30,
-  .dark .text-green-200, .dark .text-green-300,
-  .dark .border-green-800, .dark .border-green-700 {
-    background-color: rgba(34 197 94, 0.2) !important;
-    color: rgb(187 247 208) !important;
-    border-color: rgba(34 197 94, 0.3) !important;
+  .dark .bg-green-900\/20, .dark .bg-green-900\/30 {
+    background-color: rgba(34 197 94, 0.1) !important;
+    color: rgb(134 239 172) !important;
   }
 
   .bg-green-50 *, .bg-green-50\/80 *,
@@ -314,7 +304,7 @@
 
   .dark .bg-green-50 *, .dark .bg-green-50\/80 *,
   .dark .bg-green-900\/20 *, .dark .bg-green-900\/30 * {
-    color: rgb(187 247 208) !important;
+    color: rgb(134 239 172) !important;
   }
 
   /* Selected/Active states - Universal Fix */

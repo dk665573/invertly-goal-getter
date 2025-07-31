@@ -376,7 +376,7 @@ const Index = () => {
               </div>
               <div className="text-left">
                 <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-1 sm:mb-2 text-sm sm:text-base">Why This Method Works</h3>
-                <p className="text-xs sm:text-sm text-blue-800 dark:text-blue-200 leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
                   Our brains are naturally wired to spot danger and avoid failure. By first identifying what could go wrong, 
                   we activate this powerful instinct. Then we flip those ways to fail into positive habits that prevent them - 
                   creating a bulletproof path to success.
