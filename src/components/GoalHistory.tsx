@@ -155,7 +155,7 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                   </h4>
                   <div className="space-y-1.5">
                     {session.successes.map((success, successIndex) => (
-                      <div key={successIndex} className="text-xs font-semibold text-green-950 dark:text-green-50 bg-green-50/80 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-200 dark:border-green-800 break-words leading-relaxed">
+                      <div key={successIndex} className="text-xs text-green-800 dark:text-green-200 bg-green-50/80 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-200 dark:border-green-800 break-words leading-relaxed">
                         {success}
                       </div>
                     ))}
