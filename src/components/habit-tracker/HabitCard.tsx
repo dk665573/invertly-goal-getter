@@ -206,13 +206,13 @@ const HabitCard = ({
       <div className="px-4 space-y-2">
         {/* Top row with icons */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            {streakCount > 0 && (
-              <div className="flex items-center gap-1 bg-orange-100 px-2 py-1 rounded-full">
-                <Flame className="w-3 h-3 text-orange-500" />
-                <span className="text-xs font-medium text-orange-700">{streakCount}</span>
-              </div>
-            )}
+           <div className="flex items-center gap-2">
+             {streakCount > 0 && (
+               <div className="flex items-center gap-1 bg-orange-100 dark:bg-orange-900/30 px-2 py-1 rounded-full">
+                 <Flame className="w-3 h-3 text-orange-500" />
+                 <span className="text-xs font-medium text-orange-700 dark:text-orange-200">{streakCount}</span>
+               </div>
+             )}
           </div>
           
           <div className="flex gap-1">
