@@ -112,7 +112,7 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
                       {index + 1}
                     </span>
                   </div>
-                   <p className="text-xs sm:text-sm text-green-900 dark:text-green-100 leading-relaxed flex-1">
+                   <p className="text-xs sm:text-sm font-semibold text-green-950 dark:text-green-50 leading-relaxed flex-1">
                     {success}
                   </p>
                 </div>
