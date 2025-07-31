@@ -140,7 +140,7 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                   </h4>
                   <div className="space-y-1.5">
                     {session.failures.map((failure, failIndex) => (
-                      <div key={failIndex} className="text-xs text-amber-800 dark:text-amber-200 bg-amber-50/80 dark:bg-amber-900/20 px-3 py-2 rounded-lg border border-amber-100 dark:border-amber-800 break-words leading-relaxed">
+                      <div key={failIndex} className="text-xs text-yellow-800 dark:text-yellow-200 bg-yellow-50/80 dark:bg-yellow-900/20 px-3 py-2 rounded-lg border border-yellow-200 dark:border-yellow-800 break-words leading-relaxed">
                         {failure}
                       </div>
                     ))}
@@ -155,7 +155,7 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                   </h4>
                   <div className="space-y-1.5">
                     {session.successes.map((success, successIndex) => (
-                      <div key={successIndex} className="text-xs text-green-800 dark:text-green-200 bg-green-50/80 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-100 dark:border-green-800 break-words leading-relaxed">
+                      <div key={successIndex} className="text-xs text-green-800 dark:text-green-200 bg-green-50/80 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-200 dark:border-green-800 break-words leading-relaxed">
                         {success}
                       </div>
                     ))}
