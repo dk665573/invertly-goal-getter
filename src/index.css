@@ -297,15 +297,7 @@
     color: rgb(134 239 172) !important;
   }
 
-  .bg-green-50 *, .bg-green-50\/80 *,
-  .bg-green-900\/20 *, .bg-green-900\/30 * {
-    color: rgb(22 101 52) !important;
-  }
-
-  .dark .bg-green-50 *, .dark .bg-green-50\/80 *,
-  .dark .bg-green-900\/20 *, .dark .bg-green-900\/30 * {
-    color: rgb(134 239 172) !important;
-  }
+  /* Removed global green background text overrides - let components control their own text colors */
 
   /* Selected/Active states - Universal Fix */
   .bg-violet-50, .bg-violet-100, .bg-violet-900\/20, .bg-violet-900\/30 {
