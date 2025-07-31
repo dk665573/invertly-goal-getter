@@ -454,9 +454,8 @@
     color: rgb(209 213 219) !important; /* gray-300 for dark */
   }
 
-  /* Ensure colored text remains colored when appropriate */
+  /* Ensure colored text remains colored when appropriate - but NOT for success/failure text */
   .text-blue-600, .text-blue-500, .text-blue-800, .text-blue-900,
-  .text-green-600, .text-green-500, .text-green-800, .text-green-900,
   .text-red-600, .text-red-500, .text-red-800, .text-red-900,
   .text-violet-600, .text-violet-500, .text-violet-800, .text-violet-900,
   .text-indigo-600, .text-indigo-500, .text-indigo-800, .text-indigo-900,
