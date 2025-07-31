@@ -107,7 +107,7 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
               <div key={index} className="bg-yellow-50/80 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg sm:rounded-xl p-3 sm:p-4">
                 <div className="flex items-start gap-2 sm:gap-3">
                   <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-100 dark:bg-yellow-800 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-[10px] sm:text-xs font-semibold text-yellow-700 dark:text-yellow-300">
+                    <span className="text-[10px] sm:text-xs font-semibold text-yellow-900 dark:text-yellow-100">
                       {index + 1}
                     </span>
                   </div>

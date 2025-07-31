@@ -108,7 +108,7 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
               <div key={index} className="bg-green-50/80 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg sm:rounded-xl p-3 sm:p-4">
                 <div className="flex items-start gap-2 sm:gap-3">
                   <div className="w-5 h-5 sm:w-6 sm:h-6 bg-green-100 dark:bg-green-800 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-[10px] sm:text-xs font-semibold text-green-800 dark:text-green-200">
+                    <span className="text-[10px] sm:text-xs font-semibold text-green-900 dark:text-green-100">
                       {index + 1}
                     </span>
                   </div>
