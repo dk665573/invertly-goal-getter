@@ -68,7 +68,7 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
     <div className="space-y-4 sm:space-y-6">
       <div className="text-center space-y-2 sm:space-y-3">
         <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-100 to-orange-200 rounded-xl sm:rounded-2xl flex items-center justify-center mx-auto">
-          <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-600" />
+          <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-700 dark:text-amber-300" />
         </div>
         <div>
           <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">Ways You Could Fail</h3>
@@ -111,7 +111,7 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
                       {index + 1}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm leading-relaxed flex-1" style={{ color: '#000000' }}>
+                  <p className="text-xs sm:text-sm leading-relaxed flex-1 text-gray-900 dark:text-gray-100">
                     {failure}
                   </p>
                 </div>
