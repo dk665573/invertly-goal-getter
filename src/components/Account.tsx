@@ -203,8 +203,7 @@ const Account = () => {
                 </div>
               </div>
 
-              {/* Theme Toggle - TEMPORARILY HIDDEN */}
-              {/* 
+              {/* Theme Toggle */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {theme === 'dark' ? <Moon className="w-5 h-5 text-gray-700 dark:text-gray-300" /> : <Sun className="w-5 h-5 text-gray-700 dark:text-gray-300" />}
@@ -218,7 +217,6 @@ const Account = () => {
                   onCheckedChange={toggleTheme}
                 />
               </div>
-              */}
 
               {/* Notifications Toggle */}
               {isSupported && (
