@@ -49,7 +49,7 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
               className={`flex flex-col items-center gap-0.5 p-2 h-auto min-h-[44px] transition-all relative touch-manipulation ${
                 isActive 
                   ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' 
-                  : 'text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400'
+                  : 'text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400'
               }`}
             >
               <Icon size={18} className="flex-shrink-0" />
