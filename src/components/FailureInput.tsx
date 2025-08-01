@@ -111,7 +111,7 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
                       {index + 1}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm leading-relaxed flex-1 text-gray-900 dark:text-gray-100 font-semibold">
+                  <p className="text-xs sm:text-sm leading-relaxed flex-1 text-black dark:text-white font-semibold">
                     {failure}
                   </p>
                 </div>
