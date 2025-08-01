@@ -67,12 +67,12 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="text-center space-y-2 sm:space-y-3">
-        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-100 to-orange-200 rounded-xl sm:rounded-2xl flex items-center justify-center mx-auto">
-          <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-700 dark:text-amber-300" />
+        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-200 to-orange-300 dark:from-amber-800 dark:to-orange-900 rounded-xl sm:rounded-2xl flex items-center justify-center mx-auto">
+          <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-800 dark:text-amber-200" />
         </div>
         <div>
-          <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-1 sm:mb-2">Ways You Could Fail</h3>
-          <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
+          <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1 sm:mb-2">Ways You Could Fail</h3>
+          <p className="text-gray-700 dark:text-gray-300 text-xs sm:text-sm leading-relaxed">
             Here are the most common ways people fail at this goal. Understanding these helps us create a bulletproof plan.
           </p>
         </div>
@@ -81,21 +81,21 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
       {isGenerating ? (
         <div className="flex items-center justify-center py-6 sm:py-8">
           <div className="text-center space-y-3 sm:space-y-4">
-            <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin text-amber-500 mx-auto" />
-            <p className="text-gray-600 text-sm">Analyzing potential obstacles...</p>
+            <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin text-amber-600 dark:text-amber-400 mx-auto" />
+            <p className="text-gray-700 dark:text-gray-300 text-sm">Analyzing potential obstacles...</p>
           </div>
         </div>
       ) : (
         <div className="space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs sm:text-sm font-medium text-gray-700 flex-1">
+            <h4 className="text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 flex-1">
               Common ways people fail at this goal:
             </h4>
             <Button
               variant="outline"
               size="sm"
               onClick={handleRegenerate}
-              className="text-gray-600 hover:text-gray-800 border-gray-300 rounded-lg px-2 py-1.5 text-xs flex-shrink-0"
+              className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1.5 text-xs flex-shrink-0"
             >
               <RotateCcw className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
               <span className="hidden sm:inline">Regenerate</span>
@@ -104,14 +104,14 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
           
           <div className="space-y-2 sm:space-y-3">
             {failures.filter(f => f.trim() !== '').map((failure, index) => (
-              <div key={index} className="bg-yellow-50/80 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg sm:rounded-xl p-3 sm:p-4">
+              <div key={index} className="bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-300 dark:border-yellow-700 rounded-lg sm:rounded-xl p-3 sm:p-4">
                 <div className="flex items-start gap-2 sm:gap-3">
-                  <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-100 dark:bg-yellow-800 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-[10px] sm:text-xs font-semibold text-black dark:text-white">
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-200 dark:bg-yellow-800 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-[10px] sm:text-xs font-semibold text-yellow-800 dark:text-yellow-200">
                       {index + 1}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm leading-relaxed flex-1 text-gray-900 dark:text-gray-100">
+                  <p className="text-xs sm:text-sm leading-relaxed flex-1 text-gray-900 dark:text-gray-100 font-medium">
                     {failure}
                   </p>
                 </div>
@@ -119,9 +119,9 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
             ))}
           </div>
 
-          <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl sm:rounded-2xl border border-gray-200 dark:border-gray-700">
+          <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-gray-100 dark:bg-gray-800 rounded-xl sm:rounded-2xl border border-gray-300 dark:border-gray-600">
             <div className="text-center">
-              <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
                 Don't worry - everyone faces these challenges. The difference is that now you're prepared for them. 
                 In the next step, we'll transform each potential failure into a powerful success strategy.
               </p>
