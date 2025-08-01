@@ -371,12 +371,12 @@ const Index = () => {
           
           <div className="mt-0 sm:mt-6 p-4 sm:p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl sm:rounded-2xl border border-blue-100 dark:border-blue-800">
             <div className="flex items-start gap-2 sm:gap-3">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-600 dark:bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
                 <AlertTriangle size={12} className="text-white sm:w-4 sm:h-4" />
               </div>
               <div className="text-left">
                 <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-1 sm:mb-2 text-sm sm:text-base">Why This Method Works</h3>
-                <p className="text-xs sm:text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
+                <p className="text-xs sm:text-sm text-blue-900 dark:text-blue-100 leading-relaxed font-medium">
                   Our brains are naturally wired to spot danger and avoid failure. By first identifying what could go wrong, 
                   we activate this powerful instinct. Then we flip those ways to fail into positive habits that prevent them - 
                   creating a bulletproof path to success.
