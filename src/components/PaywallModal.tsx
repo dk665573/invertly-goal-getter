@@ -149,7 +149,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleSkip}>
-      <DialogContent className="sm:max-w-lg max-w-[95vw] max-h-[95vh] overflow-y-auto bg-white dark:bg-gray-800 border-0 rounded-2xl shadow-2xl m-4">{" "}
+      <DialogContent className="sm:max-w-lg max-w-[90vw] max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 gap-2 m-2">{" "}
         <DialogHeader className="text-center space-y-2">
           <div className="flex justify-center">
             <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500" />

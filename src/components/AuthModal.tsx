@@ -281,7 +281,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md bg-white dark:bg-gray-800 border-0 rounded-2xl shadow-2xl">
+      <DialogContent className="sm:max-w-md max-w-[90vw] bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 gap-2">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-center text-gray-900 dark:text-gray-100">
             Welcome to Inverso

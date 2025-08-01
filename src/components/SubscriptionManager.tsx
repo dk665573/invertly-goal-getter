@@ -197,7 +197,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   if (!loadingPrices && prices.length === 0 && !isSubscribed) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="sm:max-w-lg bg-white dark:bg-gray-800 border-0 rounded-2xl shadow-2xl">
+        <DialogContent className="sm:max-w-lg max-w-[90vw] bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 gap-2">
           <DialogHeader>
             <div className="flex items-center justify-between">
               <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
