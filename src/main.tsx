@@ -6,11 +6,15 @@ import './index.css'
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 
 // Initialize Google Auth for web
-GoogleAuth.initialize({
-  clientId: 'YOUR_GOOGLE_CLIENT_ID_HERE',
-  scopes: ['profile', 'email'],
-  grantOfflineAccess: true,
-});
+try {
+  GoogleAuth.initialize({
+    clientId: 'YOUR_GOOGLE_CLIENT_ID_HERE',
+    scopes: ['profile', 'email'],
+    grantOfflineAccess: true,
+  });
+} catch (error) {
+  console.log('Google Auth initialization failed or not needed:', error);
+}
 
 // Register service worker for PWA functionality
 if ('serviceWorker' in navigator) {

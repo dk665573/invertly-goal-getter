@@ -33,9 +33,17 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
   // Initialize Google Auth for native platforms
   useEffect(() => {
-    if (Capacitor.isNativePlatform()) {
-      GoogleAuth.initialize();
-    }
+    const initializeGoogleAuth = async () => {
+      try {
+        if (Capacitor.isNativePlatform()) {
+          await GoogleAuth.initialize();
+        }
+      } catch (error) {
+        console.log('Google Auth initialization skipped for web platform');
+      }
+    };
+    
+    initializeGoogleAuth();
   }, []);
 
   const handleGoogleAuth = async () => {
@@ -64,6 +72,8 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             });
             onSuccess();
           }
+        } else {
+          throw new Error("No ID token received from Google");
         }
       } else {
         // Web platform - use Supabase's Google auth
@@ -76,17 +86,15 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         });
 
         if (error) {
-          toast({
-            title: "Authentication Error", 
-            description: error.message,
-            variant: "destructive",
-          });
+          throw error;
         }
+        // For web OAuth, the user will be redirected, so we don't call onSuccess here
       }
     } catch (error: any) {
+      console.error('Google Auth Error:', error);
       toast({
         title: "Google Sign-In Error",
-        description: error.message || "Failed to sign in with Google",
+        description: error.message || "Failed to sign in with Google. Please try email/password instead.",
         variant: "destructive",
       });
     } finally {

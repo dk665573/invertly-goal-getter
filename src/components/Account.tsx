@@ -58,7 +58,12 @@ const Account = () => {
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
-      const { error } = await supabase.auth.signOut();
+      // Clear local storage first to prevent session issues
+      localStorage.clear();
+      
+      const { error } = await supabase.auth.signOut({ 
+        scope: 'global' // This ensures all sessions are cleared
+      });
       if (error) {
         console.error('Sign out error:', error);
         toast({
@@ -67,10 +72,16 @@ const Account = () => {
           variant: "destructive",
         });
       } else {
+        // Reset local state
+        setUser(null);
+        setAutoGenerateHabits(true);
+        
         toast({
           title: "Signed out successfully",
-          description: "You have been signed out of your account.",
+          description: "You have been signed out of your account",
         });
+        
+        // Force a page reload to clear any cached state
         window.location.reload();
       }
     } catch (error) {
