@@ -286,6 +286,11 @@
     background: white !important;
     color: rgb(17 24 39) !important;
     border: 1px solid rgb(229 231 235) !important;
+    padding: 1rem !important;
+    gap: 0.5rem !important;
+    max-width: min(400px, 90vw) !important;
+    width: auto !important;
+    min-height: auto !important;
   }
 
   .dark [data-radix-dialog-content], .dark [data-radix-alert-dialog-content],
@@ -295,11 +300,52 @@
     border: 1px solid hsl(217.2 32.6% 17.5%) !important;
   }
 
+  /* Compact dialog spacing - remove excessive space-y */
+  [data-radix-dialog-content] .space-y-6 > * + *,
+  [data-radix-dialog-content] .space-y-4 > * + *,
+  [data-radix-dialog-content] .space-y-3 > * + *,
+  [data-radix-alert-dialog-content] .space-y-6 > * + *,
+  [data-radix-alert-dialog-content] .space-y-4 > * + *,
+  [data-radix-alert-dialog-content] .space-y-3 > * + * {
+    margin-top: 0.5rem !important;
+  }
+
+  /* Dialog header spacing */
+  [data-radix-dialog-content] [data-radix-dialog-title] {
+    margin-bottom: 0.5rem !important;
+    font-size: 1.25rem !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Close button - ensure it's visible and clickable */
+  [data-radix-dialog-close] {
+    position: absolute !important;
+    right: 0.5rem !important;
+    top: 0.5rem !important;
+    opacity: 1 !important;
+    background: rgba(0,0,0,0.1) !important;
+    border-radius: 50% !important;
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 10 !important;
+  }
+
+  .dark [data-radix-dialog-close] {
+    background: rgba(255,255,255,0.1) !important;
+  }
+
   /* Toast backgrounds */
   [data-radix-toast-root] {
     background: white !important;
     color: rgb(17 24 39) !important;
     border: 1px solid rgb(229 231 235) !important;
+    padding: 0.5rem 2rem 0.5rem 0.75rem !important;
+    border-radius: 0.5rem !important;
+    min-height: auto !important;
   }
 
   .dark [data-radix-toast-root] {
