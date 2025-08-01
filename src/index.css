@@ -168,82 +168,9 @@
     font-weight: 500;
   }
 
-  /* NAVIGATION ICONS & TEXT - Universal Fix */
-  nav {
-    background: rgba(255, 255, 255, 0.95) !important;
-    color: rgb(17 24 39) !important;
-  }
+  /* NAVIGATION - Removed interfering overlays */
 
-  .dark nav {
-    background: rgba(31, 41, 55, 0.95) !important;
-    color: rgb(243 244 246) !important;
-  }
-
-  nav *, nav svg, nav button, nav span, nav .lucide {
-    color: rgb(107 114 128) !important; /* gray-500 for light */
-  }
-
-  .dark nav *, .dark nav svg, .dark nav button, .dark nav span, .dark nav .lucide {
-    color: rgb(156 163 175) !important; /* gray-400 for dark */
-  }
-
-  /* Navigation active states */
-  nav .text-blue-600, nav [class*="text-blue-"] {
-    color: rgb(37 99 235) !important; /* blue-600 for light */
-  }
-
-  .dark nav .text-blue-600, .dark nav [class*="text-blue-"] {
-    color: rgb(96 165 250) !important; /* blue-400 for dark */
-  }
-
-  /* Badge styles in navigation */
-  nav .bg-gray-200 {
-    background-color: rgb(229 231 235) !important;
-    color: rgb(55 65 81) !important;
-  }
-
-  .dark nav .bg-gray-200 {
-    background-color: rgb(75 85 99) !important;
-    color: rgb(243 244 246) !important;
-  }
-
-  /* HABIT TRACKER FIXES - Universal */
-  .bg-white\/90, .bg-white\/95 {
-    background: rgba(255, 255, 255, 0.9) !important;
-    color: rgb(17 24 39) !important;
-  }
-
-  .dark .bg-white\/90, .dark .bg-white\/95 {
-    background: rgba(31, 41, 55, 0.9) !important;
-    color: rgb(243 244 246) !important;
-  }
-
-  .bg-white\/90 *, .bg-white\/95 * {
-    color: rgb(17 24 39) !important;
-  }
-
-  .dark .bg-white\/90 *, .dark .bg-white\/95 * {
-    color: rgb(243 244 246) !important;
-  }
-
-  /* INFO BOX FIXES - Universal */
-  .bg-blue-50, .bg-blue-100 {
-    background-color: rgb(239 246 255) !important;
-    color: rgb(30 58 138) !important;
-  }
-
-  .dark .bg-blue-50, .dark .bg-blue-100 {
-    background-color: rgba(59 130 246, 0.1) !important;
-    color: rgb(147 197 253) !important;
-  }
-
-  .bg-blue-50 *, .bg-blue-100 * {
-    color: rgb(30 58 138) !important;
-  }
-
-  .dark .bg-blue-50 *, .dark .bg-blue-100 * {
-    color: rgb(147 197 253) !important;
-  }
+  /* INFO BOX - Removed interfering overlays for better component-level control */
 
   /* Card backgrounds in dark mode */
   .bg-gray-50, .bg-gray-100 {
