@@ -105,14 +105,14 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
           
           <div className="space-y-2 sm:space-y-3">
             {successes.filter(s => s.trim() !== '').map((success, index) => (
-              <div key={index} className="bg-green-100 dark:bg-green-900/30 border border-green-300 dark:border-green-700 rounded-lg sm:rounded-xl p-3 sm:p-4">
+              <div key={index} className="bg-green-50 dark:bg-green-900/50 border-2 border-green-400 dark:border-green-600 rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-sm">
                 <div className="flex items-start gap-2 sm:gap-3">
-                  <div className="w-5 h-5 sm:w-6 sm:h-6 bg-green-200 dark:bg-green-800 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-[10px] sm:text-xs font-semibold text-green-800 dark:text-green-200">
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 bg-green-500 dark:bg-green-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-[10px] sm:text-xs font-bold text-white">
                       {index + 1}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-sm leading-relaxed flex-1 text-gray-900 dark:text-gray-100 font-medium">
+                  <p className="text-xs sm:text-sm leading-relaxed flex-1 text-gray-900 dark:text-gray-100 font-semibold">
                     {success}
                   </p>
                 </div>
