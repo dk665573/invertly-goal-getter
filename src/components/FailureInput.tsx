@@ -104,17 +104,8 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
           
           <div className="space-y-2 sm:space-y-3">
             {failures.filter(f => f.trim() !== '').map((failure, index) => (
-              <div key={index} className="bg-yellow-50 dark:bg-yellow-900/50 border-2 border-yellow-400 dark:border-yellow-600 rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-sm">
-                <div className="flex items-start gap-2 sm:gap-3">
-                  <div className="w-5 h-5 sm:w-6 sm:h-6 bg-yellow-500 dark:bg-yellow-600 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-[10px] sm:text-xs font-bold text-white">
-                      {index + 1}
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm leading-relaxed flex-1 text-black dark:text-white font-semibold">
-                    {failure}
-                  </p>
-                </div>
+              <div key={index} className="text-xs text-yellow-800 dark:text-yellow-200 bg-yellow-50/80 dark:bg-yellow-900/20 px-3 py-2 rounded-lg border border-yellow-200 dark:border-yellow-800 break-words leading-relaxed">
+                {failure}
               </div>
             ))}
           </div>
