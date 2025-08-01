@@ -269,89 +269,108 @@
     color: rgb(156 163 175) !important; /* gray-400 */
   }
 
-  /* Glass morphism containers */
-  .glass-morphism {
-    background: rgba(255, 255, 255, 0.9) !important;
-    color: rgb(17 24 39) !important;
-  }
-
-  .dark .glass-morphism {
-    background: rgba(31, 41, 55, 0.9) !important;
-    color: rgb(243 244 246) !important;
-  }
-
-  /* Dialog and popup backgrounds - Override interfering styles */
-  [data-radix-dialog-content], [data-radix-alert-dialog-content], 
-  .dialog-content, [role="dialog"], [role="alertdialog"] {
-    background: white !important;
-    color: rgb(17 24 39) !important;
-    border: 1px solid rgb(229 231 235) !important;
-    padding: 1rem !important;
-    gap: 0.5rem !important;
-    max-width: min(400px, 90vw) !important;
+  /* AGGRESSIVE DIALOG OVERRIDES - Target all possible selectors */
+  
+  /* Base dialog content */
+  [data-state="open"][role="dialog"],
+  [data-radix-dialog-content],
+  [data-radix-popper-content],
+  .radix-dialog-content,
+  div[data-radix-dialog-content] {
     width: auto !important;
-    min-height: auto !important;
+    max-width: 400px !important;
+    min-width: 300px !important;
+    padding: 12px !important;
+    gap: 8px !important;
+    background: white !important;
+    color: black !important;
+    border-radius: 12px !important;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
   }
 
-  .dark [data-radix-dialog-content], .dark [data-radix-alert-dialog-content],
-  .dark .dialog-content, .dark [role="dialog"], .dark [role="alertdialog"] {
+  .dark [data-state="open"][role="dialog"],
+  .dark [data-radix-dialog-content],
+  .dark [data-radix-popper-content],
+  .dark .radix-dialog-content,
+  .dark div[data-radix-dialog-content] {
     background: hsl(222.2 84% 4.9%) !important;
-    color: rgb(243 244 246) !important;
-    border: 1px solid hsl(217.2 32.6% 17.5%) !important;
+    color: white !important;
+    border-color: hsl(217.2 32.6% 17.5%) !important;
   }
 
-  /* Compact dialog spacing - remove excessive space-y */
-  [data-radix-dialog-content] .space-y-6 > * + *,
-  [data-radix-dialog-content] .space-y-4 > * + *,
-  [data-radix-dialog-content] .space-y-3 > * + *,
-  [data-radix-alert-dialog-content] .space-y-6 > * + *,
-  [data-radix-alert-dialog-content] .space-y-4 > * + *,
-  [data-radix-alert-dialog-content] .space-y-3 > * + * {
-    margin-top: 0.5rem !important;
-  }
-
-  /* Dialog header spacing */
-  [data-radix-dialog-content] [data-radix-dialog-title] {
-    margin-bottom: 0.5rem !important;
-    font-size: 1.25rem !important;
-    line-height: 1.5 !important;
-  }
-
-  /* Close button - ensure it's visible and clickable */
-  [data-radix-dialog-close] {
+  /* Force close button to be visible and positioned */
+  [data-radix-dialog-close],
+  button[data-radix-dialog-close],
+  .radix-dialog-close {
     position: absolute !important;
-    right: 0.5rem !important;
-    top: 0.5rem !important;
+    right: 8px !important;
+    top: 8px !important;
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
     opacity: 1 !important;
     background: rgba(0,0,0,0.1) !important;
     border-radius: 50% !important;
-    width: 1.5rem !important;
-    height: 1.5rem !important;
-    padding: 0 !important;
+    border: none !important;
+    cursor: pointer !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    z-index: 10 !important;
+    z-index: 999 !important;
   }
 
-  .dark [data-radix-dialog-close] {
+  .dark [data-radix-dialog-close],
+  .dark button[data-radix-dialog-close],
+  .dark .radix-dialog-close {
     background: rgba(255,255,255,0.1) !important;
   }
 
-  /* Toast backgrounds */
+  /* Override all spacing classes inside dialogs */
+  [role="dialog"] .space-y-6 > * + *,
+  [role="dialog"] .space-y-4 > * + *,
+  [role="dialog"] .space-y-3 > * + *,
+  [role="dialog"] .space-y-2 > * + * {
+    margin-top: 8px !important;
+  }
+
+  /* Dialog headers */
+  [role="dialog"] h1,
+  [role="dialog"] h2,
+  [role="dialog"] h3,
+  [data-radix-dialog-title] {
+    font-size: 18px !important;
+    margin: 0 0 8px 0 !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Remove excessive padding from forms inside dialogs */
+  [role="dialog"] form {
+    margin: 0 !important;
+  }
+
+  [role="dialog"] .p-2,
+  [role="dialog"] .p-4,
+  [role="dialog"] .p-6 {
+    padding: 4px !important;
+  }
+
+  /* Toast fixes */
   [data-radix-toast-root] {
+    padding: 8px 32px 8px 12px !important;
     background: white !important;
-    color: rgb(17 24 39) !important;
-    border: 1px solid rgb(229 231 235) !important;
-    padding: 0.5rem 2rem 0.5rem 0.75rem !important;
-    border-radius: 0.5rem !important;
+    color: black !important;
+    border-radius: 8px !important;
+    border: 1px solid #e5e7eb !important;
     min-height: auto !important;
+    width: auto !important;
+    max-width: 400px !important;
   }
 
   .dark [data-radix-toast-root] {
     background: hsl(222.2 84% 4.9%) !important;
-    color: rgb(243 244 246) !important;
-    border: 1px solid hsl(217.2 32.6% 17.5%) !important;
+    color: white !important;
+    border-color: hsl(217.2 32.6% 17.5%) !important;
   }
 
   /* CHECKBOX VISIBILITY - FIXED FOR LIGHT MODE */
