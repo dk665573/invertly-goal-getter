@@ -3,6 +3,14 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
+import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
+
+// Initialize Google Auth for web
+GoogleAuth.initialize({
+  clientId: 'YOUR_GOOGLE_CLIENT_ID_HERE',
+  scopes: ['profile', 'email'],
+  grantOfflineAccess: true,
+});
 
 // Register service worker for PWA functionality
 if ('serviceWorker' in navigator) {
