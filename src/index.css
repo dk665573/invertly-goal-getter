@@ -280,6 +280,34 @@
     color: rgb(243 244 246) !important;
   }
 
+  /* Dialog and popup backgrounds - Override interfering styles */
+  [data-radix-dialog-content], [data-radix-alert-dialog-content], 
+  .dialog-content, [role="dialog"], [role="alertdialog"] {
+    background: white !important;
+    color: rgb(17 24 39) !important;
+    border: 1px solid rgb(229 231 235) !important;
+  }
+
+  .dark [data-radix-dialog-content], .dark [data-radix-alert-dialog-content],
+  .dark .dialog-content, .dark [role="dialog"], .dark [role="alertdialog"] {
+    background: hsl(222.2 84% 4.9%) !important;
+    color: rgb(243 244 246) !important;
+    border: 1px solid hsl(217.2 32.6% 17.5%) !important;
+  }
+
+  /* Toast backgrounds */
+  [data-radix-toast-root] {
+    background: white !important;
+    color: rgb(17 24 39) !important;
+    border: 1px solid rgb(229 231 235) !important;
+  }
+
+  .dark [data-radix-toast-root] {
+    background: hsl(222.2 84% 4.9%) !important;
+    color: rgb(243 244 246) !important;
+    border: 1px solid hsl(217.2 32.6% 17.5%) !important;
+  }
+
   /* CHECKBOX VISIBILITY - FIXED FOR LIGHT MODE */
   input[type="checkbox"], [data-radix-collection-item] input[type="checkbox"] {
     background-color: white !important;
