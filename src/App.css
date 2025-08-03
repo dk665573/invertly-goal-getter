@@ -41,10 +41,11 @@
   color: #888;
 }
 
-/* Mobile toast fixes for iOS - AGGRESSIVE OVERRIDE */
+/* AGGRESSIVE TOAST STYLING - OVERRIDE EVERYTHING */
 [data-radix-toast-root] {
-  -webkit-border-radius: 16px !important;
   border-radius: 16px !important;
+  -webkit-border-radius: 16px !important;
+  -moz-border-radius: 16px !important;
   min-width: fit-content !important;
   width: auto !important;
   max-width: 90vw !important;
@@ -52,6 +53,12 @@
   height: auto !important;
   transform: none !important;
   scale: 1 !important;
+  box-sizing: border-box !important;
+}
+
+[data-radix-toast-root] * {
+  border-radius: inherit !important;
+  box-sizing: border-box !important;
 }
 
 @media (min-width: 640px) {
@@ -60,12 +67,11 @@
   }
 }
 
-/* Prevent any parent from overriding toast dimensions */
-[data-radix-toast-viewport] * {
-  box-sizing: border-box !important;
-}
-
+/* Target the toast directly with highest specificity */
 [data-radix-toast-viewport] [data-radix-toast-root] {
+  border-radius: 16px !important;
+  -webkit-border-radius: 16px !important;
+  -moz-border-radius: 16px !important;
   width: auto !important;
   max-width: 90vw !important;
 }
