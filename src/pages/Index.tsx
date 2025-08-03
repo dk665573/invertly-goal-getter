@@ -276,8 +276,8 @@ const Index = () => {
       return false;
     }
     
-    // HARD PAYWALL: Block all habit creation for non-subscribers
-    if (!isSubscribed) {
+    // CONDITIONAL PAYWALL: Block habit creation only when user has 5+ habits and is not subscribed
+    if (!isSubscribed && habitCount >= 5) {
       setShowPaywall(true);
       return false;
     }
