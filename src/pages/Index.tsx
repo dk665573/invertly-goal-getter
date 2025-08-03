@@ -227,6 +227,12 @@ const Index = () => {
   };
 
   const handleGoalSubmit = (goalText: string) => {
+    // Check if user has more than 2 goals in history and is not subscribed
+    if (!isSubscribed && goalHistory.length > 2) {
+      setShowPaywall(true);
+      return;
+    }
+    
     setGoal(goalText);
     setCurrentStep(2);
   };
