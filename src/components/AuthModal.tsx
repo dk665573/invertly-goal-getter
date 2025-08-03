@@ -22,7 +22,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
+  
   const [emailError, setEmailError] = useState<string | null>(null);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
@@ -244,9 +244,6 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         email: email.trim(),
         password,
         options: {
-          data: {
-            full_name: name.trim(),
-          },
           emailRedirectTo: `${window.location.origin}/email-confirmed`
         }
       });
@@ -348,7 +345,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const resetForm = () => {
     setEmail('');
     setPassword('');
-    setName('');
+    
     setEmailError(null);
     setIsLoading(false);
     setShowForgotPassword(false);
@@ -582,23 +579,6 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           
           <TabsContent value="signup" className="space-y-4">
             <form onSubmit={handleSignUp} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="signup-name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Name
-                </Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                  <Input
-                    id="signup-name"
-                    type="text"
-                    placeholder="Enter your name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="pl-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
-                    required
-                  />
-                </div>
-              </div>
               
               <div className="space-y-2">
                 <Label htmlFor="signup-email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
