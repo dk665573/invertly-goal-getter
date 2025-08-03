@@ -5,16 +5,8 @@ import App from './App.tsx'
 import './index.css'
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 
-// Initialize Google Auth for web
-try {
-  GoogleAuth.initialize({
-    clientId: 'YOUR_GOOGLE_CLIENT_ID_HERE',
-    scopes: ['profile', 'email'],
-    grantOfflineAccess: true,
-  });
-} catch (error) {
-  console.log('Google Auth initialization failed or not needed:', error);
-}
+// Google Auth initialization only needed for native platforms
+// Web authentication uses Supabase's built-in OAuth flow
 
 // Register service worker for PWA functionality
 if ('serviceWorker' in navigator) {

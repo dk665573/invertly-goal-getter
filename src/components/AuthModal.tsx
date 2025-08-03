@@ -76,12 +76,11 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           throw new Error("No ID token received from Google");
         }
       } else {
-        // Web platform - use Supabase's Google auth
-        const redirectUrl = `${window.location.origin}/`;
+        // Web platform - use Supabase's Google auth (no client ID needed)
         const { error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: redirectUrl
+            redirectTo: `${window.location.origin}/`,
           }
         });
 
