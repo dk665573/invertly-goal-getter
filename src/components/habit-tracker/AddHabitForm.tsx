@@ -116,7 +116,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
     <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-semibold text-gray-800 dark:text-gray-200">
+          <CardTitle className="text-base font-semibold text-gray-800 dark:text-gray-200">
             Add New Habit
           </CardTitle>
           <Button

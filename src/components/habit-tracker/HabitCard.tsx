@@ -91,7 +91,7 @@ const HabitCard = ({
       <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl shadow-md">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-800">Edit Habit</h3>
+            <h3 className="text-base font-semibold text-gray-800">Edit Habit</h3>
             <Button
               variant="ghost"
               size="sm"
@@ -109,7 +109,7 @@ const HabitCard = ({
                 value={editingHabit.title}
                 onChange={(e) => setEditingHabit(prev => ({ ...prev, title: e.target.value }))}
                 placeholder="Enter habit title"
-                className="text-base"
+                className="text-sm"
               />
             </div>
 
@@ -120,7 +120,7 @@ const HabitCard = ({
                   value={editingHabit.frequency} 
                   onValueChange={(value) => setEditingHabit(prev => ({ ...prev, frequency: value as any }))}
                 >
-                  <SelectTrigger className="text-base">
+                  <SelectTrigger className="text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -139,7 +139,7 @@ const HabitCard = ({
                     <Button
                       variant="outline"
                       className={cn(
-                        "w-full justify-start text-left font-normal text-base",
+                        "w-full justify-start text-left font-normal text-sm",
                         !editingHabit.startDate && "text-muted-foreground"
                       )}
                     >
@@ -164,7 +164,7 @@ const HabitCard = ({
                   value={editingHabit.notificationTime} 
                   onValueChange={(value) => setEditingHabit(prev => ({ ...prev, notificationTime: value }))}
                 >
-                  <SelectTrigger className="text-base">
+                  <SelectTrigger className="text-sm">
                     <Clock className="mr-2 h-4 w-4" />
                     <SelectValue />
                   </SelectTrigger>
@@ -261,7 +261,7 @@ const HabitCard = ({
 
           <div className="flex-1 min-w-0">
             <h3 className={cn(
-              "font-medium text-gray-800 text-sm leading-relaxed",
+              "font-medium text-gray-800 text-xs leading-relaxed",
               isCompleted && "line-through text-gray-500"
             )}>
               {habit.title}
