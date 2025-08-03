@@ -615,8 +615,9 @@
       margin-bottom: 1rem !important;
     }
     
-    /* Card and content containers */
-    .rounded-2xl, .rounded-xl {
+    /* Card and content containers - EXCLUDE TOASTS */
+    .rounded-2xl:not([data-radix-toast-root]):not([data-radix-toast-root] *), 
+    .rounded-xl:not([data-radix-toast-root]):not([data-radix-toast-root] *) {
       border-radius: 0.5rem !important;
     }
     
