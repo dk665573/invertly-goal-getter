@@ -77,14 +77,18 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         }
       } else {
         // Web platform - use Supabase's Google auth (no client ID needed)
-        const { error } = await supabase.auth.signInWithOAuth({
+        console.log('Starting Google OAuth with redirect to:', `${window.location.origin}/`);
+        const { data, error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
           options: {
             redirectTo: `${window.location.origin}/`,
           }
         });
 
+        console.log('Google OAuth response:', { data, error });
+        
         if (error) {
+          console.error('Supabase OAuth error:', error);
           throw error;
         }
         // For web OAuth, the user will be redirected, so we don't call onSuccess here
