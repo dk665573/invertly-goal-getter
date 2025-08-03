@@ -248,6 +248,9 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         }
       });
 
+      // Log the response to see what's happening
+      console.log('Sign up response:', { data, error });
+
       if (error) {
         console.error('Sign up error:', error);
         toast({
