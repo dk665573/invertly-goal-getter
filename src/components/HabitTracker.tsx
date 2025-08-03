@@ -230,10 +230,10 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
             <div className="w-10 h-10 bg-gradient-to-br from-violet-100 to-purple-200 dark:from-violet-900/30 dark:to-purple-900/30 rounded-xl flex items-center justify-center mx-auto">
               <Target className="w-5 h-5 text-violet-600 dark:text-violet-400" />
             </div>
-            <p className="text-slate-600 dark:text-slate-300 text-sm font-medium">
+            <p className="text-slate-600 dark:text-slate-300 !text-xs !font-medium">
               No habits yet
             </p>
-            <p className="text-slate-500 dark:text-slate-400 text-xs">
+            <p className="text-slate-500 dark:text-slate-400 !text-xs">
               Create some goals first to generate personalized habits, or add custom habits below
             </p>
             <Button
@@ -253,10 +253,10 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 space-y-3 sm:space-y-4">
       <div className="flex items-start sm:items-center justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h1 className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100 leading-tight">
+          <h1 className="!text-sm sm:!text-base !font-bold text-gray-900 dark:text-gray-100 leading-tight">
             Your Habits
           </h1>
-          <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+          <p className="!text-xs text-gray-600 dark:text-gray-400 mt-0.5">
             Track your daily progress
           </p>
         </div>
