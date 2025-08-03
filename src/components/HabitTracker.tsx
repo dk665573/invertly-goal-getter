@@ -253,7 +253,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 space-y-3 sm:space-y-4">
       <div className="flex items-start sm:items-center justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h1 className="!text-sm sm:!text-base !font-bold text-gray-900 dark:text-gray-100 leading-tight">
+          <h1 className="!text-base sm:!text-base !font-bold text-gray-900 dark:text-gray-100 leading-tight">
             Your Habits
           </h1>
           <p className="!text-xs text-gray-600 dark:text-gray-400 mt-0.5">
