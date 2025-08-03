@@ -41,68 +41,69 @@
   color: #888;
 }
 
-/* ULTRA AGGRESSIVE TOAST STYLING - HIGHEST SPECIFICITY */
+/* TOAST STRUCTURE FIX - PROPER PROPORTIONS */
 [data-radix-toast-viewport] [data-radix-toast-root],
 [data-radix-toast-root],
 div[data-radix-toast-root],
 *[data-radix-toast-root] {
-  border-radius: 16px !important;
-  -webkit-border-radius: 16px !important;
-  -moz-border-radius: 16px !important;
-  min-width: auto !important;
+  border-radius: 12px !important;
+  -webkit-border-radius: 12px !important;
+  -moz-border-radius: 12px !important;
+  min-width: 240px !important;
   width: auto !important;
-  max-width: 280px !important;
-  min-height: auto !important;
+  max-width: 400px !important;
+  min-height: 48px !important;
   height: auto !important;
-  padding: 6px 28px 6px 10px !important;
+  padding: 12px 40px 12px 16px !important;
   margin: 0 !important;
   transform: none !important;
   scale: 1 !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
-  gap: 8px !important;
+  gap: 12px !important;
 }
 
-/* Override any potential competing styles */
-[data-radix-toast-root] * {
-  max-width: none !important;
-  width: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Ensure title and description are compact */
+/* Ensure proper text hierarchy and readability */
 [data-radix-toast-root] [data-radix-toast-title] {
-  font-size: 14px !important;
-  line-height: 1.3 !important;
-  font-weight: 500 !important;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
   margin: 0 !important;
   padding: 0 !important;
+  color: inherit !important;
 }
 
 [data-radix-toast-root] [data-radix-toast-description] {
-  font-size: 12px !important;
-  line-height: 1.2 !important;
-  margin: 0 !important;
+  font-size: 14px !important;
+  line-height: 1.3 !important;
+  margin: 2px 0 0 0 !important;
   padding: 0 !important;
-  opacity: 0.8 !important;
+  opacity: 0.9 !important;
+  word-break: break-word !important;
+  color: inherit !important;
 }
 
-/* Force close button positioning */
+/* Fix close button positioning and size */
 [data-radix-toast-root] [data-radix-toast-close] {
   position: absolute !important;
-  right: 4px !important;
-  top: 4px !important;
-  padding: 2px !important;
+  right: 8px !important;
+  top: 8px !important;
+  width: 20px !important;
+  height: 20px !important;
+  padding: 0 !important;
   margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
-/* Toast component classes for maximum control */
+/* Fix content container */
 .toast-compact {
   width: auto !important;
-  max-width: 280px !important;
-  padding: 6px 28px 6px 10px !important;
+  min-width: 240px !important;
+  max-width: 400px !important;
+  padding: 12px 40px 12px 16px !important;
 }
 
 .toast-content {
@@ -110,21 +111,24 @@ div[data-radix-toast-root],
   min-width: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
+  display: block !important;
 }
 
 .toast-title {
-  font-size: 14px !important;
-  line-height: 1.3 !important;
-  font-weight: 500 !important;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
   margin: 0 !important;
   padding: 0 !important;
+  display: block !important;
 }
 
 .toast-description {
-  font-size: 12px !important;
-  line-height: 1.2 !important;
-  margin: 0 !important;
+  font-size: 14px !important;
+  line-height: 1.3 !important;
+  margin: 2px 0 0 0 !important;
   padding: 0 !important;
-  opacity: 0.8 !important;
+  opacity: 0.9 !important;
   word-break: break-word !important;
+  display: block !important;
 }
