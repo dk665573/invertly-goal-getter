@@ -31,79 +31,80 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   const [sentToEmail, setSentToEmail] = useState('');
   const { toast } = useToast();
 
-  // Initialize Google Auth for native platforms
-  useEffect(() => {
-    const initializeGoogleAuth = async () => {
-      try {
-        if (Capacitor.isNativePlatform()) {
-          await GoogleAuth.initialize();
-        }
-      } catch (error) {
-        console.log('Google Auth initialization skipped for web platform');
-      }
-    };
-    
-    initializeGoogleAuth();
-  }, []);
+  // Initialize Google Auth for native platforms - COMMENTED OUT
+  // useEffect(() => {
+  //   const initializeGoogleAuth = async () => {
+  //     try {
+  //       if (Capacitor.isNativePlatform()) {
+  //         await GoogleAuth.initialize();
+  //       }
+  //     } catch (error) {
+  //       console.log('Google Auth initialization skipped for web platform');
+  //     }
+  //   };
+  //   
+  //   initializeGoogleAuth();
+  // }, []);
 
-  const handleGoogleAuth = async () => {
-    setIsGoogleLoading(true);
-    try {
-      if (Capacitor.isNativePlatform()) {
-        // Native mobile platforms
-        const result = await GoogleAuth.signIn();
-        
-        if (result.authentication?.idToken) {
-          const { data, error } = await supabase.auth.signInWithIdToken({
-            provider: 'google',
-            token: result.authentication.idToken,
-          });
+  // Google Auth handler - COMMENTED OUT
+  // const handleGoogleAuth = async () => {
+  //   setIsGoogleLoading(true);
+  //   try {
+  //     if (Capacitor.isNativePlatform()) {
+  //       // Native mobile platforms
+  //       const result = await GoogleAuth.signIn();
+  //       
+  //       if (result.authentication?.idToken) {
+  //         const { data, error } = await supabase.auth.signInWithIdToken({
+  //           provider: 'google',
+  //           token: result.authentication.idToken,
+  //         });
 
-          if (error) {
-            toast({
-              title: "Authentication Error",
-              description: error.message,
-              variant: "destructive",
-            });
-          } else {
-            toast({
-              title: "Success!",
-              description: "Signed in with Google successfully",
-            });
-            onSuccess();
-          }
-        } else {
-          throw new Error("No ID token received from Google");
-        }
-      } else {
-        // Web platform - use Supabase's Google auth (no client ID needed)
-        console.log('Starting Google OAuth with redirect to:', `${window.location.origin}/`);
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: `${window.location.origin}/`,
-          }
-        });
+  //         if (error) {
+  //           toast({
+  //             title: "Authentication Error",
+  //             description: error.message,
+  //             variant: "destructive",
+  //           });
+  //         } else {
+  //           toast({
+  //             title: "Success!",
+  //             description: "Signed in with Google successfully",
+  //           });
+  //           onSuccess();
+  //         }
+  //       } else {
+  //         throw new Error("No ID token received from Google");
+  //       }
+  //     } else {
+  //       // Web platform - use Supabase's Google auth (no client ID needed)
+  //       console.log('Starting Google OAuth with redirect to:', `${window.location.origin}/`);
+  //       const { data, error } = await supabase.auth.signInWithOAuth({
+  //         provider: 'google',
+  //         options: {
+  //           redirectTo: `${window.location.origin}/`,
+  //         }
+  //       });
 
-        console.log('Google OAuth response:', { data, error });
-        
-        if (error) {
-          console.error('Supabase OAuth error:', error);
-          throw error;
-        }
-        // For web OAuth, the user will be redirected, so we don't call onSuccess here
-      }
-    } catch (error: any) {
-      console.error('Google Auth Error:', error);
-      toast({
-        title: "Google Sign-In Error",
-        description: error.message || "Failed to sign in with Google. Please try email/password instead.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsGoogleLoading(false);
-    }
-  };
+  //       console.log('Google OAuth response:', { data, error });
+  //       
+  //       if (error) {
+  //         console.error('Supabase OAuth error:', error);
+  //         throw error;
+  //       }
+  //       // For web OAuth, the user will be redirected, so we don't call onSuccess here
+  //     }
+  //   } catch (error: any) {
+  //     console.error('Google Auth Error:', error);
+  //     toast({
+  //       title: "Google Sign-In Error",
+  //       description: error.message || "Failed to sign in with Google. Please try email/password instead.",
+  //       variant: "destructive",
+  //     });
+  //   } finally {
+  //     setIsGoogleLoading(false);
+  //   }
+  // };
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -365,8 +366,8 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           </DialogTitle>
         </DialogHeader>
         
-        {/* Google Sign-In Button */}
-        <div className="space-y-2">
+        {/* Google Sign-In Button - COMMENTED OUT */}
+        {/* <div className="space-y-2">
           <Button
             type="button"
             variant="outline"
@@ -395,7 +396,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           <div className="relative flex justify-center text-xs uppercase">
             <span className="bg-white dark:bg-gray-800 px-2 text-gray-500 dark:text-gray-400">Or continue with email</span>
           </div>
-        </div>
+        </div> */}
         
         {showEmailSent ? (
           <div className="space-y-6 text-center p-2">
