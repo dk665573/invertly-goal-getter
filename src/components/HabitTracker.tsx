@@ -34,7 +34,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       return;
     }
     
-    if (!isSubscribed && habits.length >= 3) {
+    if (!isSubscribed && habits.length >= 5) {
       onPaywallTrigger?.();
       return;
     }
@@ -264,14 +264,14 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
            <Button
              onClick={handleAddHabitClick}
              disabled={subscriptionLoading}
-             className={`flex-shrink-0 ${(!isSubscribed && habits.length >= 3 && !subscriptionLoading)
-               ? "bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm" 
-               : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm"
-             }`}
+              className={`flex-shrink-0 ${(!isSubscribed && habits.length >= 5 && !subscriptionLoading)
+                ? "bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm" 
+                : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+              }`}
             >
-              {(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" /> : <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" />}
-              <span className="hidden sm:inline whitespace-nowrap ml-1">{(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? "Upgrade for More" : "Add Habit"}</span>
-              <span className="sm:hidden ml-1">{(!isSubscribed && habits.length >= 3 && !subscriptionLoading) ? "Upgrade" : "Add"}</span>
+              {(!isSubscribed && habits.length >= 5 && !subscriptionLoading) ? <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" /> : <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" />}
+              <span className="hidden sm:inline whitespace-nowrap ml-1">{(!isSubscribed && habits.length >= 5 && !subscriptionLoading) ? "Upgrade for More" : "Add Habit"}</span>
+              <span className="sm:hidden ml-1">{(!isSubscribed && habits.length >= 5 && !subscriptionLoading) ? "Upgrade" : "Add"}</span>
             </Button>
          )}
       </div>
