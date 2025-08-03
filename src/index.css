@@ -355,23 +355,7 @@
     padding: 4px !important;
   }
 
-  /* Toast fixes */
-  [data-radix-toast-root] {
-    padding: 8px 32px 8px 12px !important;
-    background: white !important;
-    color: black !important;
-    border-radius: 8px !important;
-    border: 1px solid #e5e7eb !important;
-    min-height: auto !important;
-    width: auto !important;
-    max-width: 400px !important;
-  }
-
-  .dark [data-radix-toast-root] {
-    background: hsl(222.2 84% 4.9%) !important;
-    color: white !important;
-    border-color: hsl(217.2 32.6% 17.5%) !important;
-  }
+  /* Toast fixes - REMOVED AGGRESSIVE OVERRIDES to let component styles work */
 
   /* CHECKBOX VISIBILITY - FIXED FOR LIGHT MODE */
   input[type="checkbox"], [data-radix-collection-item] input[type="checkbox"] {

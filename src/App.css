@@ -40,3 +40,25 @@
 .read-the-docs {
   color: #888;
 }
+
+/* Additional mobile toast fixes for iOS */
+[data-radix-toast-root] {
+  -webkit-border-radius: 16px !important;
+  border-radius: 16px !important;
+  min-width: fit-content !important;
+  width: auto !important;
+  max-width: 90vw !important;
+}
+
+@media (min-width: 640px) {
+  [data-radix-toast-root] {
+    max-width: 384px !important;
+  }
+}
+
+/* Ensure webkit compatibility for rounded corners */
+.webkit-border-radius-fix {
+  -webkit-border-radius: 16px;
+  -moz-border-radius: 16px;
+  border-radius: 16px;
+}
