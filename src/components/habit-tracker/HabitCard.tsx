@@ -261,7 +261,7 @@ const HabitCard = ({
 
           <div className="flex-1 min-w-0">
             <h3 className={cn(
-              "font-medium text-gray-800 !text-xs leading-relaxed",
+              "font-medium text-gray-800 !text-xs leading-relaxed text-justify",
               isCompleted && "line-through text-gray-500"
             )}>
               {habit.title}
