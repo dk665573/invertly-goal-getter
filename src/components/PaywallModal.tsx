@@ -149,8 +149,8 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleSkip}>
-      <DialogContent className="sm:max-w-lg max-w-[90vw] max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 gap-2 m-2">{" "}
-        <DialogHeader className="text-center space-y-2">
+      <DialogContent className="sm:max-w-md max-w-[85vw] max-h-[85vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 gap-1 m-1">
+        <DialogHeader className="text-center space-y-1">
           <div className="flex justify-center">
             <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500" />
           </div>
@@ -159,23 +159,23 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
           </DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-4 sm:space-y-6 px-2 sm:px-0">
+        <div className="space-y-2">
           <div className="text-center">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-3 sm:mb-4">
-              <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+            <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center mx-auto mb-2">
+              <Sparkles className="w-5 h-5 text-white" />
             </div>
-            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 px-2">
-              Unlock unlimited habits and premium features to supercharge your success!
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Unlock unlimited habits and premium features!
             </p>
           </div>
 
           {loadingPrices ? (
-            <div className="flex items-center justify-center py-6 sm:py-8">
-              <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 animate-spin text-gray-400" />
-              <span className="ml-2 text-sm sm:text-base text-gray-500">Loading plans...</span>
+            <div className="flex items-center justify-center py-3">
+              <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
+              <span className="ml-2 text-sm text-gray-500">Loading plans...</span>
             </div>
           ) : (
-            <div className="grid gap-3 sm:gap-4">
+            <div className="grid gap-2">
               {prices.map((price) => (
                 <Card 
                   key={price.id} 
@@ -185,28 +185,28 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                       : 'border-green-500'
                   }`}
                 >
-                  <CardContent className="p-4 sm:p-6">
-                    <div className="text-center mb-3 sm:mb-4">
-                      <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100">
+                  <CardContent className="p-3">
+                    <div className="text-center mb-2">
+                      <h3 className="text-base font-bold text-gray-900 dark:text-gray-100">
                         {price.products?.name || `${price.interval === 'month' ? 'Monthly' : 'Annual'} Pro`}
                       </h3>
-                      <div className={`text-2xl sm:text-3xl font-bold mt-1 sm:mt-2 ${
+                      <div className={`text-xl font-bold mt-1 ${
                         price.interval === 'month' 
                           ? 'text-blue-600 dark:text-blue-400' 
                           : 'text-green-600 dark:text-green-400'
                       }`}>
                         ${(price.unit_amount / 100).toFixed(2)}
-                        <span className="text-sm sm:text-base font-normal text-gray-500">
+                        <span className="text-sm font-normal text-gray-500">
                           /{price.interval}
                         </span>
                       </div>
                       {price.interval === 'year' && (
-                        <div className="text-xs sm:text-sm text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-2 sm:px-3 py-1 rounded-full mt-1 sm:mt-2 inline-block">
+                        <div className="text-xs text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-2 py-1 rounded-full mt-1 inline-block">
                           Save 72% • Just $0.83/month
                         </div>
                       )}
                     </div>
-                    <ul className="space-y-2 sm:space-y-3 mb-3 sm:mb-4">
+                    <ul className="space-y-1 mb-3">
                       <li className="flex items-center gap-2">
                         <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 flex-shrink-0" />
                         <span className="text-sm sm:text-base text-gray-700 dark:text-gray-300">Unlimited habits</span>
@@ -234,11 +234,11 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                         handleStripeCheckout(price.id);
                       }}
                       disabled={isProcessing}
-                      className={`w-full py-2 sm:py-3 text-sm sm:text-base ${
+                      className={`w-full py-2 text-sm ${
                         price.interval === 'month'
                           ? 'bg-blue-600 hover:bg-blue-700' 
                           : 'bg-green-600 hover:bg-green-700'
-                      } text-white rounded-xl`}
+                      } text-white rounded-lg`}
                     >
                       {isProcessing ? (
                         <>
