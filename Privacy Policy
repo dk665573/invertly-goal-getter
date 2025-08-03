@@ -1,0 +1,35 @@
+Privacy Policy
+Last updated: August 3, 2025
+
+This Privacy Policy describes how your information is handled when you use the Inverso web application.
+
+1. Information We Collect
+We only collect the minimum information required to authenticate users via Google OAuth:
+
+Your email address
+
+Your Google profile name and profile picture (if available)
+
+We do not store passwords.
+
+2. How We Use Information
+The information is used solely for:
+
+Authenticating you into the application
+
+Personalizing your experience
+
+We do not share or sell your data.
+
+3. Data Storage
+Your data is stored securely using Supabase. OAuth credentials or tokens are not stored beyond active session needs.
+
+4. Data Sharing
+We do not share your information with any third parties.
+
+5. Security
+We use HTTPS and Supabase security features to protect your data.
+
+6. Contact
+For questions, contact:
+dianalyse­nko111@gmail.com
