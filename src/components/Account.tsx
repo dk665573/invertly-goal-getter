@@ -291,7 +291,6 @@ const Account = () => {
                     size="sm"
                     className="bg-purple-600 hover:bg-purple-700 text-white flex-shrink-0"
                   >
-                    <MessageSquare className="w-4 h-4 mr-2" />
                     <span className="hidden sm:inline">Contact Us</span>
                     <span className="sm:hidden">Contact</span>
                   </Button>
