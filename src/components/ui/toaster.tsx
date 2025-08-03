@@ -15,11 +15,11 @@ export function Toaster() {
     <ToastProvider>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
-          <Toast key={id} {...props}>
-            <div className="flex-1">
-              {title && <ToastTitle>{title}</ToastTitle>}
+          <Toast key={id} {...props} className="!max-w-xs !w-auto">
+            <div className="flex-1 !p-0">
+              {title && <ToastTitle className="!text-sm !font-medium">{title}</ToastTitle>}
               {description && (
-                <ToastDescription className="break-words">{description}</ToastDescription>
+                <ToastDescription className="!text-xs !leading-tight break-words">{description}</ToastDescription>
               )}
             </div>
             {action}
