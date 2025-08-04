@@ -123,11 +123,11 @@ const HabitCard = ({
                   <SelectTrigger className="text-sm">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="daily" className="py-0.5 min-h-[28px] text-sm">Daily</SelectItem>
-                    <SelectItem value="weekly" className="py-0.5 min-h-[28px] text-sm">Weekly</SelectItem>
-                    <SelectItem value="monthly" className="py-0.5 min-h-[28px] text-sm">Monthly</SelectItem>
-                    <SelectItem value="quarterly" className="py-0.5 min-h-[28px] text-sm">Quarterly</SelectItem>
+                  <SelectContent className="bg-popover border-border">
+                    <SelectItem value="daily" className="!py-1 !min-h-[32px] !text-sm !leading-tight">Daily</SelectItem>
+                    <SelectItem value="weekly" className="!py-1 !min-h-[32px] !text-sm !leading-tight">Weekly</SelectItem>
+                    <SelectItem value="monthly" className="!py-1 !min-h-[32px] !text-sm !leading-tight">Monthly</SelectItem>
+                    <SelectItem value="quarterly" className="!py-1 !min-h-[32px] !text-sm !leading-tight">Quarterly</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -168,9 +168,9 @@ const HabitCard = ({
                     <Clock className="mr-2 h-4 w-4" />
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="max-h-48">
+                  <SelectContent className="max-h-48 bg-popover border-border">
                     {generateTimeOptions().map(time => (
-                      <SelectItem key={time} value={time} className="py-0.5 min-h-[28px] text-sm">{time}</SelectItem>
+                      <SelectItem key={time} value={time} className="!py-1 !min-h-[32px] !text-sm !leading-tight">{time}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -181,7 +181,7 @@ const HabitCard = ({
           <div className="flex gap-3 pt-4">
             <Button 
               onClick={handleSave} 
-              className="flex-1"
+              className="flex-1 !min-h-[40px] !bg-primary !text-primary-foreground hover:!bg-primary/90"
             >
               Save Changes
             </Button>
