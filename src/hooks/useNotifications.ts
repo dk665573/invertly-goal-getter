@@ -4,6 +4,21 @@ import { Capacitor } from '@capacitor/core';
 import { nativeNotificationService } from '@/services/nativeNotifications';
 import { useToast } from '@/hooks/use-toast';
 
+const PERMISSION_PROMPT_KEY = 'lastPermissionPrompt';
+const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+
+const shouldShowPermissionPrompt = (): boolean => {
+  const lastPrompt = localStorage.getItem(PERMISSION_PROMPT_KEY);
+  if (!lastPrompt) return true;
+  
+  const timeSinceLastPrompt = Date.now() - parseInt(lastPrompt);
+  return timeSinceLastPrompt > TWENTY_FOUR_HOURS;
+};
+
+const markPermissionPromptShown = (): void => {
+  localStorage.setItem(PERMISSION_PROMPT_KEY, Date.now().toString());
+};
+
 export const useNotifications = () => {
   const [isSupported, setIsSupported] = useState(false);
   const [permission, setPermission] = useState<string>('default');
@@ -66,11 +81,15 @@ export const useNotifications = () => {
       
       // Check if it's a permission error
       if (error.message?.includes('permission')) {
-        toast({
-          title: "Permission required",
-          description: "Please allow notifications to set reminders.",
-          variant: "destructive",
-        });
+        // Only show permission prompt once per day
+        if (shouldShowPermissionPrompt()) {
+          toast({
+            title: "🔔 Enable notifications?",
+            description: "Get daily reminders for your habits to stay on track.",
+            className: "border-yellow-400 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100",
+          });
+          markPermissionPromptShown();
+        }
       } else {
         toast({
           title: "Notification error",
