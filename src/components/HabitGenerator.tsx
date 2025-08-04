@@ -402,7 +402,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                 <Checkbox
                   checked={selectedHabits.has(habit.id)}
                   onCheckedChange={() => handleHabitToggle(habit.id)}
-                  className="flex-shrink-0"
+                  className="flex-shrink-0 !w-5 !h-5 !min-w-[20px] !min-h-[20px] !max-w-[20px] !max-h-[20px]"
                 />
                 <div className="flex-1 min-w-0 space-y-3 sm:space-y-4">
                   {/* Habit Text */}
