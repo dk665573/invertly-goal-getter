@@ -273,12 +273,12 @@
 
   /* DIALOG OVERRIDES - Exclude toast from aggressive styling */
   
-  /* Base dialog content - EXCLUDE TOAST ELEMENTS */
-  [data-state="open"][role="dialog"]:not([data-radix-toast-root]),
-  [data-radix-dialog-content]:not([data-radix-toast-root]),
-  [data-radix-popper-content]:not([data-radix-toast-root]),
-  .radix-dialog-content:not([data-radix-toast-root]),
-  div[data-radix-dialog-content]:not([data-radix-toast-root]) {
+  /* Base dialog content - EXCLUDE TOAST ELEMENTS AND SMALL POPOVERS */
+  [data-state="open"][role="dialog"]:not([data-radix-toast-root]):not(.w-auto),
+  [data-radix-dialog-content]:not([data-radix-toast-root]):not(.w-auto),
+  [data-radix-popper-content]:not([data-radix-toast-root]):not(.w-auto),
+  .radix-dialog-content:not([data-radix-toast-root]):not(.w-auto),
+  div[data-radix-dialog-content]:not([data-radix-toast-root]):not(.w-auto) {
     width: auto !important;
     max-width: 400px !important;
     min-width: 300px !important;
@@ -291,11 +291,11 @@
     box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
   }
 
-  .dark [data-state="open"][role="dialog"]:not([data-radix-toast-root]),
-  .dark [data-radix-dialog-content]:not([data-radix-toast-root]),
-  .dark [data-radix-popper-content]:not([data-radix-toast-root]),
-  .dark .radix-dialog-content:not([data-radix-toast-root]),
-  .dark div[data-radix-dialog-content]:not([data-radix-toast-root]) {
+  .dark [data-state="open"][role="dialog"]:not([data-radix-toast-root]):not(.w-auto),
+  .dark [data-radix-dialog-content]:not([data-radix-toast-root]):not(.w-auto),
+  .dark [data-radix-popper-content]:not([data-radix-toast-root]):not(.w-auto),
+  .dark .radix-dialog-content:not([data-radix-toast-root]):not(.w-auto),
+  .dark div[data-radix-dialog-content]:not([data-radix-toast-root]):not(.w-auto) {
     background: hsl(222.2 84% 4.9%) !important;
     color: white !important;
     border-color: hsl(217.2 32.6% 17.5%) !important;
@@ -589,14 +589,14 @@
       width: 100vw !important;
     }
     
-    /* Ensure layout containers respect mobile width - EXCLUDE TOAST */
-    .container:not([data-radix-toast-root]), 
-    .max-w-2xl:not([data-radix-toast-root]), 
-    .max-w-md:not([data-radix-toast-root]), 
-    .max-w-4xl:not([data-radix-toast-root]), 
-    .max-w-xl:not([data-radix-toast-root]), 
-    .max-w-lg:not([data-radix-toast-root]), 
-    .max-w-sm:not([data-radix-toast-root]) {
+    /* Ensure layout containers respect mobile width - EXCLUDE TOAST AND POPOVERS */
+    .container:not([data-radix-toast-root]):not([data-radix-popper-content]):not([data-radix-dialog-content]), 
+    .max-w-2xl:not([data-radix-toast-root]):not([data-radix-popper-content]):not([data-radix-dialog-content]), 
+    .max-w-md:not([data-radix-toast-root]):not([data-radix-popper-content]):not([data-radix-dialog-content]), 
+    .max-w-4xl:not([data-radix-toast-root]):not([data-radix-popper-content]):not([data-radix-dialog-content]), 
+    .max-w-xl:not([data-radix-toast-root]):not([data-radix-popper-content]):not([data-radix-dialog-content]), 
+    .max-w-lg:not([data-radix-toast-root]):not([data-radix-popper-content]):not([data-radix-dialog-content]), 
+    .max-w-sm:not([data-radix-toast-root]):not([data-radix-popper-content]):not([data-radix-dialog-content]) {
       margin: 0 !important;
       max-width: 100vw !important;
       width: 100vw !important;
