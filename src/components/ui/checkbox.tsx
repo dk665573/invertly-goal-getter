@@ -12,7 +12,8 @@ const Checkbox = React.forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      "peer h-5 w-5 min-h-[20px] min-w-[20px] max-h-[20px] max-w-[20px] shrink-0 flex-shrink-0 flex-grow-0 rounded-lg border-2 border-indigo-200 dark:border-indigo-700 shadow-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-gradient-to-br data-[state=checked]:from-indigo-500 data-[state=checked]:to-indigo-600 data-[state=checked]:border-indigo-500 data-[state=checked]:text-white transition-all duration-300 hover:border-indigo-400 hover:shadow-lg bg-white dark:bg-gray-800 dark:data-[state=checked]:from-indigo-600 dark:data-[state=checked]:to-indigo-700 flex items-center justify-center box-border",
+      "peer h-5 w-5 min-h-[20px] min-w-[20px] max-h-[20px] max-w-[20px] shrink-0 flex-shrink-0 flex-grow-0 rounded-lg shadow-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-gradient-to-br data-[state=checked]:from-indigo-500 data-[state=checked]:to-indigo-600 data-[state=checked]:text-white transition-all duration-300 hover:shadow-lg bg-white dark:bg-gray-800 dark:data-[state=checked]:from-indigo-600 dark:data-[state=checked]:to-indigo-700 flex items-center justify-center box-border",
+      "border-[1px] border-solid border-indigo-200 dark:border-indigo-700 data-[state=checked]:border-indigo-500 hover:border-indigo-400",
       className
     )}
     {...props}
