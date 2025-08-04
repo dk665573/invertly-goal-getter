@@ -452,7 +452,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                   )}
 
                   {/* Habit Settings */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 mt-4">
                     {/* Frequency */}
                     <div className="space-y-2">
                       <label className="text-xs font-medium text-gray-600 dark:text-gray-400 block">Frequency</label>
