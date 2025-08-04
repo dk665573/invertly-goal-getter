@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { nativeNotificationService } from '@/services/nativeNotifications';
 import { useToast } from '@/hooks/use-toast';
 
@@ -12,7 +13,8 @@ export const useNotifications = () => {
     const checkSupport = async () => {
       const supported = await nativeNotificationService.checkNotificationSupport();
       setIsSupported(supported);
-      setPermission(nativeNotificationService.getPermissionStatus());
+      const currentPermission = await nativeNotificationService.getPermissionStatus();
+      setPermission(currentPermission);
     };
 
     checkSupport();
@@ -39,13 +41,53 @@ export const useNotifications = () => {
   };
 
   const scheduleHabitNotification = async (habitTitle: string, notificationTime: string) => {
-    if (permission === 'granted' || permission === 'default') {
-      await nativeNotificationService.scheduleHabitNotification(habitTitle, notificationTime);
+    try {
+      if (permission === 'granted' || permission === 'default') {
+        await nativeNotificationService.scheduleHabitNotification(habitTitle, notificationTime);
+        toast({
+          title: "Notification scheduled",
+          description: `Reminder set for ${habitTitle} at ${notificationTime}`,
+        });
+      } else {
+        console.warn('Notification permission not granted:', permission);
+      }
+    } catch (error) {
+      console.error('Error scheduling notification:', error);
+      toast({
+        title: "Notification error",
+        description: "Failed to schedule notification. Please check permissions.",
+        variant: "destructive",
+      });
     }
   };
 
   const cancelHabitNotification = async (habitTitle: string) => {
-    await nativeNotificationService.cancelHabitNotification(habitTitle);
+    try {
+      await nativeNotificationService.cancelHabitNotification(habitTitle);
+    } catch (error) {
+      console.error('Error cancelling notification:', error);
+    }
+  };
+
+  const debugNotifications = async () => {
+    try {
+      const pending = await nativeNotificationService.getAllPendingNotifications();
+      const currentPermission = await nativeNotificationService.getPermissionStatus();
+      
+      toast({
+        title: "Notification Debug",
+        description: `Permission: ${currentPermission}, Pending: ${pending.length}`,
+      });
+      
+      console.log('Notification Debug Info:', {
+        permission: currentPermission,
+        pendingNotifications: pending,
+        isSupported,
+        platform: Capacitor.getPlatform()
+      });
+    } catch (error) {
+      console.error('Debug error:', error);
+    }
   };
 
   return {
@@ -54,5 +96,6 @@ export const useNotifications = () => {
     requestPermission,
     scheduleHabitNotification,
     cancelHabitNotification,
+    debugNotifications,
   };
 };

@@ -37,7 +37,9 @@ const config: CapacitorConfig = {
     LocalNotifications: {
       smallIcon: 'ic_stat_icon_config_sample',
       iconColor: '#3B82F6',
-      sound: 'beep.wav'
+      sound: 'default',
+      requestPermissions: true,
+      scheduleOn: 'trigger'
     }
   },
   ios: {
@@ -54,7 +56,15 @@ const config: CapacitorConfig = {
       keystoreAlias: undefined,
       keystoreAliasPassword: undefined,
       releaseType: 'APK'
-    }
+    },
+    allowMixedContent: true,
+    permissions: [
+      'android.permission.POST_NOTIFICATIONS',
+      'android.permission.SCHEDULE_EXACT_ALARM',
+      'android.permission.USE_EXACT_ALARM',
+      'android.permission.VIBRATE',
+      'android.permission.WAKE_LOCK'
+    ]
   }
 };
 

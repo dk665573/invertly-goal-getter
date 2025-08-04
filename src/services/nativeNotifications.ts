@@ -6,6 +6,7 @@ export class NativeNotificationService {
   private static instance: NativeNotificationService;
   private notificationIds: Map<string, number> = new Map();
   private nextId = 1;
+  private isInitialized = false;
 
   static getInstance(): NativeNotificationService {
     if (!NativeNotificationService.instance) {
@@ -14,7 +15,37 @@ export class NativeNotificationService {
     return NativeNotificationService.instance;
   }
 
+  private async initialize(): Promise<void> {
+    if (this.isInitialized || !Capacitor.isNativePlatform()) {
+      return;
+    }
+
+    try {
+      // Create notification channel for Android
+      if (Capacitor.getPlatform() === 'android') {
+        await LocalNotifications.createChannel({
+          id: 'habit-reminders',
+          name: 'Habit Reminders',
+          description: 'Daily reminders for your habits',
+          importance: 5,
+          visibility: 1,
+          sound: 'default',
+          vibration: true,
+          lights: true,
+          lightColor: '#3B82F6'
+        });
+      }
+      
+      this.isInitialized = true;
+      console.log('Native notifications initialized successfully');
+    } catch (error) {
+      console.error('Error initializing native notifications:', error);
+    }
+  }
+
   async requestPermission(): Promise<boolean> {
+    await this.initialize();
+    
     if (!Capacitor.isNativePlatform()) {
       // Fallback to web notifications for browser/PWA
       if (!('Notification' in window)) {
@@ -36,6 +67,7 @@ export class NativeNotificationService {
 
     try {
       const permission = await LocalNotifications.requestPermissions();
+      console.log('Native notification permissions:', permission);
       return permission.display === 'granted';
     } catch (error) {
       console.error('Error requesting notification permissions:', error);
@@ -50,15 +82,27 @@ export class NativeNotificationService {
       return;
     }
 
-    // Parse the notification time (format: "HH:MM AM/PM")
-    const [time, period] = notificationTime.split(' ');
-    const [hours, minutes] = time.split(':').map(Number);
-    let hour24 = hours;
+    // Parse the notification time (format: "HH:MM AM/PM" or "HH:MM:SS")
+    let hour24: number;
+    let minutes: number;
     
-    if (period === 'PM' && hours !== 12) {
-      hour24 += 12;
-    } else if (period === 'AM' && hours === 12) {
-      hour24 = 0;
+    if (notificationTime.includes('AM') || notificationTime.includes('PM')) {
+      // 12-hour format
+      const [time, period] = notificationTime.split(' ');
+      const [hours, mins] = time.split(':').map(Number);
+      hour24 = hours;
+      minutes = mins;
+      
+      if (period === 'PM' && hours !== 12) {
+        hour24 += 12;
+      } else if (period === 'AM' && hours === 12) {
+        hour24 = 0;
+      }
+    } else {
+      // 24-hour format (HH:MM:SS)
+      const timeParts = notificationTime.split(':');
+      hour24 = parseInt(timeParts[0]);
+      minutes = parseInt(timeParts[1]);
     }
 
     // Calculate the next notification time
@@ -78,30 +122,40 @@ export class NativeNotificationService {
         // Cancel existing notification for this habit
         await LocalNotifications.cancel({ notifications: [{ id: notificationId }] });
 
-        // Schedule new notification
+        // Schedule new notification with proper channel for Android
+        const notificationConfig: any = {
+          title: 'Habit Reminder 🔔',
+          body: `Time to complete: ${habitTitle}`,
+          id: notificationId,
+          schedule: {
+            at: notificationDate,
+            repeats: true,
+            every: 'day'
+          },
+          sound: 'default',
+          actionTypeId: '',
+          extra: {
+            habitTitle: habitTitle
+          }
+        };
+
+        // Add Android-specific properties
+        if (Capacitor.getPlatform() === 'android') {
+          notificationConfig.channelId = 'habit-reminders';
+          notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
+          notificationConfig.iconColor = '#3B82F6';
+          notificationConfig.ongoing = false;
+          notificationConfig.autoCancel = true;
+        }
+
         await LocalNotifications.schedule({
-          notifications: [
-            {
-              title: 'Habit Reminder',
-              body: `Time to complete: ${habitTitle}`,
-              id: notificationId,
-              schedule: {
-                at: notificationDate,
-                repeats: true,
-                every: 'day'
-              },
-              sound: 'default',
-              actionTypeId: '',
-              extra: {
-                habitTitle: habitTitle
-              }
-            }
-          ]
+          notifications: [notificationConfig]
         });
 
-        console.log(`Scheduled native notification for ${habitTitle} at ${notificationTime}`);
+        console.log(`Scheduled native notification for "${habitTitle}" at ${hour24}:${minutes.toString().padStart(2, '0')} (ID: ${notificationId})`);
       } catch (error) {
         console.error('Error scheduling native notification:', error);
+        throw error;
       }
     } else {
       // Fallback to web notifications for browser/PWA
@@ -156,11 +210,25 @@ export class NativeNotificationService {
     if (Capacitor.isNativePlatform()) {
       try {
         await LocalNotifications.cancel({ notifications: [{ id: notificationId }] });
-        console.log(`Cancelled native notification for ${habitTitle}`);
+        console.log(`Cancelled native notification for "${habitTitle}" (ID: ${notificationId})`);
       } catch (error) {
         console.error('Error cancelling native notification:', error);
       }
     }
+  }
+
+  async getAllPendingNotifications(): Promise<any[]> {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const result = await LocalNotifications.getPending();
+        console.log('Pending notifications:', result.notifications);
+        return result.notifications;
+      } catch (error) {
+        console.error('Error getting pending notifications:', error);
+        return [];
+      }
+    }
+    return [];
   }
 
   async checkNotificationSupport(): Promise<boolean> {
@@ -170,9 +238,15 @@ export class NativeNotificationService {
     return 'Notification' in window && 'serviceWorker' in navigator;
   }
 
-  getPermissionStatus(): string {
+  async getPermissionStatus(): Promise<string> {
     if (Capacitor.isNativePlatform()) {
-      return 'default'; // Will be checked async when needed
+      try {
+        const permissions = await LocalNotifications.checkPermissions();
+        return permissions.display;
+      } catch (error) {
+        console.error('Error checking permissions:', error);
+        return 'prompt';
+      }
     }
     return Notification.permission;
   }
