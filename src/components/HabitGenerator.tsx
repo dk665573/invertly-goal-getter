@@ -399,11 +399,25 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
           <Card key={habit.id} className="border border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-600 transition-all">
             <CardContent className="p-4">
               <div className="flex items-center gap-4 sm:gap-3">
-                <Checkbox
-                  checked={selectedHabits.has(habit.id)}
-                  onCheckedChange={() => handleHabitToggle(habit.id)}
-                  className="flex-shrink-0 !w-5 !h-5 !min-w-[20px] !min-h-[20px] !max-w-[20px] !max-h-[20px]"
-                />
+                <div className="relative w-5 h-5 flex-shrink-0">
+                  <Checkbox
+                    checked={selectedHabits.has(habit.id)}
+                    onCheckedChange={() => handleHabitToggle(habit.id)}
+                    className="absolute inset-0 opacity-0 w-full h-full"
+                  />
+                  <div className={cn(
+                    "w-5 h-5 rounded border-2 flex items-center justify-center pointer-events-none",
+                    selectedHabits.has(habit.id) 
+                      ? "bg-primary border-primary text-primary-foreground" 
+                      : "border-input bg-background"
+                  )}>
+                    {selectedHabits.has(habit.id) && (
+                      <svg className="w-3 h-3 fill-current" viewBox="0 0 20 20">
+                        <path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"/>
+                      </svg>
+                    )}
+                  </div>
+                </div>
                 <div className="flex-1 min-w-0 space-y-3 sm:space-y-4">
                   {/* Habit Text */}
                   {editingId === habit.id ? (
