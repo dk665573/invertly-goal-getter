@@ -124,10 +124,10 @@ const HabitCard = ({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="daily">Daily</SelectItem>
-                    <SelectItem value="weekly">Weekly</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="quarterly">Quarterly</SelectItem>
+                    <SelectItem value="daily" className="text-sm">Daily</SelectItem>
+                    <SelectItem value="weekly" className="text-sm">Weekly</SelectItem>
+                    <SelectItem value="monthly" className="text-sm">Monthly</SelectItem>
+                    <SelectItem value="quarterly" className="text-sm">Quarterly</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -170,7 +170,7 @@ const HabitCard = ({
                   </SelectTrigger>
                   <SelectContent className="max-h-48">
                     {generateTimeOptions().map(time => (
-                      <SelectItem key={time} value={time}>{time}</SelectItem>
+                      <SelectItem key={time} value={time} className="text-sm">{time}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
