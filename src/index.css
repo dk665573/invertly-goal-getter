@@ -501,8 +501,7 @@
       margin-right: auto !important;
     }
     
-    /* Square aspect ratio for checkboxes on mobile */
-    [data-radix-collection-item],
+    /* Square aspect ratio for checkboxes on mobile - EXCLUDE SELECT ITEMS */
     input[type="checkbox"],
     .aspect-square {
       aspect-ratio: 1 !important;
@@ -563,8 +562,8 @@
       line-height: 1.5 !important;
     }
     
-    /* Button text consistent */
-    button {
+    /* Button text consistent - EXCLUDE FORM BUTTONS IN DROPDOWNS */
+    button:not([role="option"]):not([data-radix-collection-item] button) {
       font-size: 0.875rem !important; /* 14px - same as desktop */
       font-weight: 500 !important;
       min-height: 44px !important; /* Touch target size */
