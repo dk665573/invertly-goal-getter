@@ -253,11 +253,23 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
       if (error) {
         console.error('Sign up error:', error);
-        toast({
-          title: "Sign up failed",
-          description: error.message,
-          variant: "destructive",
-        });
+        
+        // Check if it's a user already exists error
+        if (error.message?.includes('User already registered') || 
+            error.message?.includes('already registered') ||
+            error.message?.includes('already exists')) {
+          toast({
+            title: "Account already exists",
+            description: "It looks like you already have an account. Try signing in instead, or reset your password if you've forgotten it.",
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Sign up failed",
+            description: error.message,
+            variant: "destructive",
+          });
+        }
         return;
       }
 
