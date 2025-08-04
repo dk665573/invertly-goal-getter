@@ -50,21 +50,30 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   };
 
   const scheduleNotifications = async (habitsList: Habit[]) => {
-    if (!habitsList || habitsList.length === 0) return;
+    if (!habitsList || habitsList.length === 0) {
+      console.log('No habits to schedule notifications for');
+      return;
+    }
     
-    console.log('Scheduling notifications for', habitsList.length, 'habits');
+    console.log('Attempting to schedule notifications for', habitsList.length, 'habits, permission:', permission);
     
+    // Don't return early on permission check - let the service handle it
     for (const habit of habitsList) {
       if (habit.notification_time) {
         try {
           const time12 = convertTimeFormat(habit.notification_time);
-          console.log(`Scheduling notification for ${habit.title} at ${time12}`);
+          console.log(`Scheduling notification for "${habit.title}" at ${time12} (24h: ${habit.notification_time})`);
           await scheduleHabitNotification(habit.title, time12);
+          console.log(`Successfully scheduled notification for "${habit.title}"`);
         } catch (error) {
           console.error('Error scheduling notification for habit:', habit.title, error);
         }
+      } else {
+        console.log(`Habit "${habit.title}" has no notification time set`);
       }
     }
+    
+    console.log('Finished scheduling notifications');
   };
 
   const loadHabits = async (retryCount = 0) => {

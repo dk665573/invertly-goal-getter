@@ -24,7 +24,7 @@ const Account = () => {
   const [showSubscriptionManager, setShowSubscriptionManager] = useState(false);
   const [showContactSupport, setShowContactSupport] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const { permission, requestPermission, isSupported } = useNotifications();
+  const { permission, requestPermission, isSupported, debugNotifications } = useNotifications();
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
   const { toast } = useToast();
 
@@ -241,14 +241,28 @@ const Account = () => {
                       </p>
                     </div>
                   </div>
-                  <Button
-                    variant={permission === 'granted' ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={handleNotificationToggle}
-                    className="flex-shrink-0"
-                  >
-                    {permission === 'granted' ? 'Enabled' : 'Enable'}
-                  </Button>
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      variant={permission === 'granted' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={handleNotificationToggle}
+                      className="flex-shrink-0"
+                    >
+                      {permission === 'granted' ? 'Enabled' : 'Enable'}
+                    </Button>
+                    
+                    {/* Debug button for testing */}
+                    {permission === 'granted' && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={debugNotifications}
+                        className="text-xs"
+                      >
+                        Debug
+                      </Button>
+                    )}
+                  </div>
                 </div>
               )}
 

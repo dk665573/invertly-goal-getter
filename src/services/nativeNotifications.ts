@@ -85,13 +85,17 @@ export class NativeNotificationService {
   }
 
   async scheduleHabitNotification(habitTitle: string, notificationTime: string): Promise<void> {
-    console.log(`Attempting to schedule notification for "${habitTitle}" at ${notificationTime}`);
+    console.log(`[NativeNotificationService] Attempting to schedule notification for "${habitTitle}" at ${notificationTime}`);
+    console.log(`[NativeNotificationService] Platform: ${Capacitor.getPlatform()}, isNativePlatform: ${Capacitor.isNativePlatform()}`);
     
     const hasPermission = await this.requestPermission();
     if (!hasPermission) {
-      console.log('Notification permission denied for:', habitTitle);
-      throw new Error('Notification permission denied');
+      const errorMsg = `Notification permission denied for: ${habitTitle}`;
+      console.log(`[NativeNotificationService] ${errorMsg}`);
+      throw new Error(errorMsg);
     }
+    
+    console.log(`[NativeNotificationService] Permission granted, proceeding with scheduling...`);
 
     // Parse the notification time (format: "HH:MM AM/PM" or "HH:MM:SS")
     let hour24: number;
@@ -165,9 +169,10 @@ export class NativeNotificationService {
           notifications: [notificationConfig]
         });
 
-        console.log(`Scheduled native notification for "${habitTitle}" at ${hour24}:${minutes.toString().padStart(2, '0')} (ID: ${notificationId})`);
+        console.log(`[NativeNotificationService] Successfully scheduled native notification for "${habitTitle}" at ${hour24}:${minutes.toString().padStart(2, '0')} (ID: ${notificationId})`);
+        console.log(`[NativeNotificationService] Notification config:`, notificationConfig);
       } catch (error) {
-        console.error('Error scheduling native notification:', error);
+        console.error('[NativeNotificationService] Error scheduling native notification:', error);
         throw error;
       }
     } else {
