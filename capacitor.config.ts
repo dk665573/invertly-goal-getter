@@ -39,7 +39,8 @@ const config: CapacitorConfig = {
       iconColor: '#3B82F6',
       sound: 'default',
       requestPermissions: true,
-      scheduleOn: 'trigger'
+      scheduleOn: 'trigger',
+      androidChannel: 'habit-reminders'
     }
   },
   ios: {

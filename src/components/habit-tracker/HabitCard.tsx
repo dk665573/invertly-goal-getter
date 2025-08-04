@@ -72,13 +72,35 @@ const HabitCard = ({
     setIsEditing(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    // Update the habit
     onUpdateHabit(habit.id, {
       title: editingHabit.title,
       frequency: editingHabit.frequency,
       notification_time: convertTo24Hour(editingHabit.notificationTime) + ':00',
       start_date: editingHabit.startDate.toISOString().split('T')[0]
     });
+    
+    // Re-schedule notification with new settings if notification time changed
+    if (editingHabit.notificationTime !== formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00')) {
+      try {
+        // Cancel old notification first
+        const { nativeNotificationService } = await import('@/services/nativeNotifications');
+        await nativeNotificationService.cancelHabitNotification(habit.title);
+        // Schedule new one
+        setTimeout(async () => {
+          try {
+            await nativeNotificationService.scheduleHabitNotification(editingHabit.title, editingHabit.notificationTime);
+            console.log(`Rescheduled notification for ${editingHabit.title}`);
+          } catch (error) {
+            console.error('Error rescheduling notification:', error);
+          }
+        }, 1000); // Wait for habit update to complete
+      } catch (error) {
+        console.error('Error updating notification:', error);
+      }
+    }
+    
     setIsEditing(false);
   };
 

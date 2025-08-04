@@ -42,22 +42,34 @@ export const useNotifications = () => {
 
   const scheduleHabitNotification = async (habitTitle: string, notificationTime: string) => {
     try {
-      if (permission === 'granted' || permission === 'default') {
-        await nativeNotificationService.scheduleHabitNotification(habitTitle, notificationTime);
-        toast({
-          title: "Notification scheduled",
-          description: `Reminder set for ${habitTitle} at ${notificationTime}`,
-        });
-      } else {
-        console.warn('Notification permission not granted:', permission);
-      }
+      // Always try to schedule - the service will handle permission checks
+      await nativeNotificationService.scheduleHabitNotification(habitTitle, notificationTime);
+      
+      // Update permission status after successful scheduling
+      const currentPermission = await nativeNotificationService.getPermissionStatus();
+      setPermission(currentPermission);
+      
+      toast({
+        title: "Notification scheduled",
+        description: `Reminder set for ${habitTitle} at ${notificationTime}`,
+      });
     } catch (error) {
       console.error('Error scheduling notification:', error);
-      toast({
-        title: "Notification error",
-        description: "Failed to schedule notification. Please check permissions.",
-        variant: "destructive",
-      });
+      
+      // Check if it's a permission error
+      if (error.message?.includes('permission')) {
+        toast({
+          title: "Permission required",
+          description: "Please allow notifications to set reminders.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Notification error",
+          description: "Failed to schedule notification. Please try again.",
+          variant: "destructive",
+        });
+      }
     }
   };
 

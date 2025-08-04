@@ -66,8 +66,17 @@ export class NativeNotificationService {
     }
 
     try {
+      // Check current permissions first
+      const currentPermissions = await LocalNotifications.checkPermissions();
+      console.log('Current notification permissions:', currentPermissions);
+      
+      if (currentPermissions.display === 'granted') {
+        return true;
+      }
+
+      // Request permissions if not granted
       const permission = await LocalNotifications.requestPermissions();
-      console.log('Native notification permissions:', permission);
+      console.log('Requested notification permissions:', permission);
       return permission.display === 'granted';
     } catch (error) {
       console.error('Error requesting notification permissions:', error);
@@ -76,10 +85,12 @@ export class NativeNotificationService {
   }
 
   async scheduleHabitNotification(habitTitle: string, notificationTime: string): Promise<void> {
+    console.log(`Attempting to schedule notification for "${habitTitle}" at ${notificationTime}`);
+    
     const hasPermission = await this.requestPermission();
     if (!hasPermission) {
-      console.log('Notification permission denied');
-      return;
+      console.log('Notification permission denied for:', habitTitle);
+      throw new Error('Notification permission denied');
     }
 
     // Parse the notification time (format: "HH:MM AM/PM" or "HH:MM:SS")
@@ -146,6 +157,8 @@ export class NativeNotificationService {
           notificationConfig.iconColor = '#3B82F6';
           notificationConfig.ongoing = false;
           notificationConfig.autoCancel = true;
+          notificationConfig.priority = 5; // High priority
+          notificationConfig.visibility = 1; // Public visibility
         }
 
         await LocalNotifications.schedule({

@@ -50,12 +50,15 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   };
 
   const scheduleNotifications = async (habitsList: Habit[]) => {
-    if (permission !== 'granted' || !habitsList) return;
+    if (!habitsList || habitsList.length === 0) return;
+    
+    console.log('Scheduling notifications for', habitsList.length, 'habits');
     
     for (const habit of habitsList) {
       if (habit.notification_time) {
         try {
           const time12 = convertTimeFormat(habit.notification_time);
+          console.log(`Scheduling notification for ${habit.title} at ${time12}`);
           await scheduleHabitNotification(habit.title, time12);
         } catch (error) {
           console.error('Error scheduling notification for habit:', habit.title, error);

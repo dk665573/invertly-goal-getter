@@ -27,6 +27,13 @@ export const useHabitOperations = (
   };
 
   const deleteHabit = async (habitId: string) => {
+    // Get the habit title before deletion for notification cleanup
+    const habitToDelete = await supabase
+      .from('habits')
+      .select('title')
+      .eq('id', habitId)
+      .single();
+
     const { error } = await supabase
       .from('habits')
       .delete()
@@ -35,6 +42,17 @@ export const useHabitOperations = (
     if (!error) {
       setHabits(prev => prev.filter(h => h.id !== habitId));
       setCompletions(prev => prev.filter(c => c.habit_id !== habitId));
+      
+      // Cancel any scheduled notifications for this habit
+      if (habitToDelete.data?.title) {
+        try {
+          const { nativeNotificationService } = await import('@/services/nativeNotifications');
+          await nativeNotificationService.cancelHabitNotification(habitToDelete.data.title);
+          console.log(`Cancelled notifications for deleted habit: ${habitToDelete.data.title}`);
+        } catch (error) {
+          console.error('Error cancelling notifications for deleted habit:', error);
+        }
+      }
     }
   };
 
