@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Sparkles, Edit3, Save, X, Plus, Clock, CalendarIcon } from 'lucide-react';
+import { Loader2, Sparkles, Edit3, Save, X, Plus, Clock, CalendarIcon, CheckCircle2, Circle } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
 import { generateTimeOptions, convertTo24Hour, formatTime12Hour } from './habit-tracker/utils';
@@ -399,11 +399,23 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
           <Card key={habit.id} className="border border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-600 transition-all">
             <CardContent className="p-4">
               <div className="flex items-center gap-4 sm:gap-3">
-                <Checkbox
-                  checked={selectedHabits.has(habit.id)}
-                  onCheckedChange={() => handleHabitToggle(habit.id)}
-                  className="flex-shrink-0"
-                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleHabitToggle(habit.id)}
+                  className={cn(
+                    "w-6 h-6 p-0 rounded-full transition-all flex-shrink-0",
+                    selectedHabits.has(habit.id)
+                      ? "text-green-600 hover:text-green-700 hover:bg-green-100" 
+                      : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                  )}
+                >
+                  {selectedHabits.has(habit.id) ? (
+                    <CheckCircle2 className="w-4 h-4" />
+                  ) : (
+                    <Circle className="w-4 h-4" />
+                  )}
+                </Button>
                 <div className="flex-1 min-w-0 space-y-3 sm:space-y-4">
                   {/* Habit Text */}
                   {editingId === habit.id ? (
