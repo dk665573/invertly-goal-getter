@@ -112,16 +112,22 @@
 
   /* COMPREHENSIVE TEXT VISIBILITY FIXES */
   
-  /* Base text colors - Light Mode - EXCLUDE PRIMARY BUTTONS */
-  h1, h2, h3, h4, h5, h6, p, span, div, li, label, 
+  /* Base text colors - Light Mode - EXCLUDE PRIMARY BUTTONS AND BADGES */
+  h1, h2, h3, h4, h5, h6, p, 
+  span:not([class*="bg-violet"]):not([class*="text-violet"]), 
+  div:not([class*="bg-violet"]):not([class*="text-violet"]), 
+  li, label, 
   button:not([class*="bg-primary"]):not([class*="text-primary-foreground"]),
   .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600, .text-gray-500 {
     color: rgb(17 24 39) !important; /* gray-900 for light mode */
   }
 
-  /* Base text colors - Dark Mode - EXCLUDE PRIMARY BUTTONS */
+  /* Base text colors - Dark Mode - EXCLUDE PRIMARY BUTTONS AND BADGES */
   .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6, 
-  .dark p, .dark span, .dark div, .dark li, .dark label, 
+  .dark p, 
+  .dark span:not([class*="bg-violet"]):not([class*="text-violet"]), 
+  .dark div:not([class*="bg-violet"]):not([class*="text-violet"]), 
+  .dark li, .dark label, 
   .dark button:not([class*="bg-primary"]):not([class*="text-primary-foreground"]),
   .dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700, 
   .dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400, .dark .text-gray-300 {
@@ -419,14 +425,14 @@
     color: rgb(209 213 219) !important; /* gray-300 for dark */
   }
 
-  /* Ensure colored text remains colored when appropriate - but NOT for success/failure text */
-  .text-blue-600, .text-blue-500, .text-blue-800, .text-blue-900,
-  .text-red-600, .text-red-500, .text-red-800, .text-red-900,
-  .text-violet-600, .text-violet-500, .text-violet-800, .text-violet-900,
-  .text-indigo-600, .text-indigo-500, .text-indigo-800, .text-indigo-900,
-  .text-emerald-600, .text-emerald-500, .text-emerald-800, .text-emerald-900,
-  .text-purple-600, .text-purple-500, .text-purple-800, .text-purple-900,
-  .text-amber-600, .text-amber-500, .text-amber-700, .text-amber-800, .text-amber-900 {
+  /* Ensure colored text remains colored when appropriate - but NOT for success/failure text - EXCLUDE BADGES */
+  .text-blue-600:not([class*="bg-violet"]), .text-blue-500:not([class*="bg-violet"]), .text-blue-800:not([class*="bg-violet"]), .text-blue-900:not([class*="bg-violet"]),
+  .text-red-600:not([class*="bg-violet"]), .text-red-500:not([class*="bg-violet"]), .text-red-800:not([class*="bg-violet"]), .text-red-900:not([class*="bg-violet"]),
+  .text-violet-600:not([class*="bg-violet"]), .text-violet-500:not([class*="bg-violet"]), .text-violet-800:not([class*="bg-violet"]), .text-violet-900:not([class*="bg-violet"]),
+  .text-indigo-600:not([class*="bg-violet"]), .text-indigo-500:not([class*="bg-violet"]), .text-indigo-800:not([class*="bg-violet"]), .text-indigo-900:not([class*="bg-violet"]),
+  .text-emerald-600:not([class*="bg-violet"]), .text-emerald-500:not([class*="bg-violet"]), .text-emerald-800:not([class*="bg-violet"]), .text-emerald-900:not([class*="bg-violet"]),
+  .text-purple-600:not([class*="bg-violet"]), .text-purple-500:not([class*="bg-violet"]), .text-purple-800:not([class*="bg-violet"]), .text-purple-900:not([class*="bg-violet"]),
+  .text-amber-600:not([class*="bg-violet"]), .text-amber-500:not([class*="bg-violet"]), .text-amber-700:not([class*="bg-violet"]), .text-amber-800:not([class*="bg-violet"]), .text-amber-900:not([class*="bg-violet"]) {
     color: inherit !important;
   }
 
