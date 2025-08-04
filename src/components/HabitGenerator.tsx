@@ -441,12 +441,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                         </Button>
                         <Button
                           size="sm"
-                          variant="outline"
+                          variant="ghost"
                           onClick={cancelEdit}
-                          className="border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 text-xs"
+                          className="w-7 h-7 p-0 text-gray-400 hover:text-gray-600"
                         >
-                          <X className="w-3 h-3 mr-1" />
-                          Cancel
+                          <X className="w-4 h-4" />
                         </Button>
                       </div>
                     </div>
