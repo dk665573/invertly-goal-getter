@@ -224,12 +224,12 @@
     color: rgb(156 163 175) !important; /* gray-400 for dark */
   }
 
-  /* Button text visibility - Universal */
-  button {
+  /* Button text visibility - Universal - EXCLUDE PRIMARY BUTTONS */
+  button:not(.bg-primary):not([class*="bg-primary"]) {
     color: inherit !important;
   }
 
-  .dark button {
+  .dark button:not(.bg-primary):not([class*="bg-primary"]) {
     color: inherit !important;
   }
 
