@@ -274,6 +274,24 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       }
 
       if (data.user) {
+        // Check if this is a new signup or existing user
+        // If user was created_at is very recent (within last few seconds), it's a new signup
+        // If user already exists but email is not confirmed, Supabase may return user without error
+        const userCreatedAt = new Date(data.user.created_at);
+        const now = new Date();
+        const timeDiff = now.getTime() - userCreatedAt.getTime();
+        const isNewUser = timeDiff < 10000; // Less than 10 seconds = new user
+        
+        if (!isNewUser && !data.user.email_confirmed_at) {
+          // User already exists but email not confirmed - this is likely an existing user trying to sign up again
+          toast({
+            title: "Account already exists",
+            description: "It looks like you already have an account. Try signing in instead, or reset your password if you've forgotten it.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
         // If user is automatically confirmed, show success and close
         if (data.user.email_confirmed_at) {
           toast({
@@ -283,7 +301,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           onSuccess();
           onClose();
         } else {
-          // Show email confirmation screen
+          // Show email confirmation screen for new users
           setSentToEmail(email.trim());
           setShowEmailSent(true);
         }
