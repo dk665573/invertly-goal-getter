@@ -274,7 +274,7 @@ const HabitCard = ({
               <span className="text-gray-400">•</span>
               <Badge 
                 variant="secondary" 
-                className="bg-violet-100 dark:bg-violet-900/30 text-violet-900 dark:text-violet-100 border-violet-200 dark:border-violet-700 capitalize text-xs font-semibold"
+                className="bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 border-slate-900 dark:border-slate-300 capitalize text-xs font-semibold"
               >
                 {habit.frequency}
               </Badge>
