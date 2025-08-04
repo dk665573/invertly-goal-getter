@@ -489,13 +489,17 @@
     }
     
     /* Clean checkbox sizing - prevent stretching */
-    button[role="checkbox"] {
+    button[role="checkbox"],
+    [data-state] button,
+    button[data-state],
+    .peer {
       width: 20px !important;
       height: 20px !important;
       min-width: 20px !important;
       min-height: 20px !important;
       max-width: 20px !important;
       max-height: 20px !important;
+      border-width: 1px !important;
       flex-shrink: 0 !important;
       flex-grow: 0 !important;
     }
