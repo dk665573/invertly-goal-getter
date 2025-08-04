@@ -112,15 +112,17 @@
 
   /* COMPREHENSIVE TEXT VISIBILITY FIXES */
   
-  /* Base text colors - Light Mode */
-  h1, h2, h3, h4, h5, h6, p, span, div, li, label, button,
+  /* Base text colors - Light Mode - EXCLUDE PRIMARY BUTTONS */
+  h1, h2, h3, h4, h5, h6, p, span, div, li, label, 
+  button:not([class*="bg-primary"]):not([class*="text-primary-foreground"]),
   .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600, .text-gray-500 {
     color: rgb(17 24 39) !important; /* gray-900 for light mode */
   }
 
-  /* Base text colors - Dark Mode */
+  /* Base text colors - Dark Mode - EXCLUDE PRIMARY BUTTONS */
   .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6, 
-  .dark p, .dark span, .dark div, .dark li, .dark label, .dark button,
+  .dark p, .dark span, .dark div, .dark li, .dark label, 
+  .dark button:not([class*="bg-primary"]):not([class*="text-primary-foreground"]),
   .dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700, 
   .dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400, .dark .text-gray-300 {
     color: rgb(243 244 246) !important; /* gray-100 for dark mode */
