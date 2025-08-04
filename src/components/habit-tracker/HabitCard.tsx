@@ -104,18 +104,18 @@ const HabitCard = ({
           
           <div className="space-y-4">
             <div>
-              <label className="!text-xs !font-medium text-foreground mb-1 block">Habit Title</label>
+              <label className="!text-sm !font-medium text-foreground mb-1 block">Habit Title</label>
               <Input
                 value={editingHabit.title}
                 onChange={(e) => setEditingHabit(prev => ({ ...prev, title: e.target.value }))}
                 placeholder="Enter habit title"
-                className="!text-xs"
+                className="!text-sm"
               />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="!text-xs !font-medium text-foreground mb-1 block">Frequency</label>
+                <label className="!text-sm !font-medium text-foreground mb-1 block">Frequency</label>
                 <Select 
                   value={editingHabit.frequency} 
                   onValueChange={(value) => setEditingHabit(prev => ({ ...prev, frequency: value as any }))}
@@ -133,7 +133,7 @@ const HabitCard = ({
               </div>
 
               <div>
-                <label className="!text-xs !font-medium text-foreground mb-1 block">Date</label>
+                <label className="!text-sm !font-medium text-foreground mb-1 block">Date</label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -159,7 +159,7 @@ const HabitCard = ({
               </div>
 
               <div>
-                <label className="!text-xs !font-medium text-foreground mb-1 block">Notification Time</label>
+                <label className="!text-sm !font-medium text-foreground mb-1 block">Notification Time</label>
                 <Select 
                   value={editingHabit.notificationTime} 
                   onValueChange={(value) => setEditingHabit(prev => ({ ...prev, notificationTime: value }))}
