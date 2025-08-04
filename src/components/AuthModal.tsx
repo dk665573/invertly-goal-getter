@@ -240,28 +240,6 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
     setIsLoading(true);
 
     try {
-      // First check if user already exists by attempting to sign in
-      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password: 'dummy-password-check'
-      });
-
-      // If sign in doesn't throw an "Invalid login credentials" error, user might exist
-      if (signInError && signInError.message !== 'Invalid login credentials') {
-        // Check if it's a different type of error that suggests user exists
-        if (signInError.message.includes('Email not confirmed') || 
-            signInError.message.includes('not confirmed')) {
-          toast({
-            title: "Account already exists",
-            description: "You already have an account with this email. Please check your email for the confirmation link, or try signing in if you've already confirmed your account.",
-            variant: "destructive",
-          });
-          setIsLoading(false);
-          return;
-        }
-      }
-
-      // Proceed with signup
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
@@ -275,45 +253,15 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
       if (error) {
         console.error('Sign up error:', error);
-        
-        // Check if it's a user already exists error
-        if (error.message?.includes('User already registered') || 
-            error.message?.includes('already registered') ||
-            error.message?.includes('already exists') ||
-            error.message?.includes('already been registered')) {
-          toast({
-            title: "Account already exists",
-            description: "You already have an account with this email. Try signing in instead, or reset your password if you've forgotten it.",
-            variant: "destructive",
-          });
-        } else {
-          toast({
-            title: "Sign up failed",
-            description: error.message,
-            variant: "destructive",
-          });
-        }
+        toast({
+          title: "Sign up failed",
+          description: error.message,
+          variant: "destructive",
+        });
         return;
       }
 
       if (data.user) {
-        // Additional check: if confirmation_sent_at exists but created_at is old, user likely exists
-        if (data.user.confirmation_sent_at) {
-          const userCreatedAt = new Date(data.user.created_at);
-          const confirmationSentAt = new Date(data.user.confirmation_sent_at);
-          const timeDiff = confirmationSentAt.getTime() - userCreatedAt.getTime();
-          
-          // If confirmation was sent more than 30 seconds after user creation, this is likely an existing user
-          if (timeDiff > 30000) {
-            toast({
-              title: "Account already exists",
-              description: "You already have an account with this email. Please check your email for the confirmation link, or try signing in if you've already confirmed your account.",
-              variant: "destructive",
-            });
-            return;
-          }
-        }
-        
         // If user is automatically confirmed, show success and close
         if (data.user.email_confirmed_at) {
           toast({
@@ -323,7 +271,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           onSuccess();
           onClose();
         } else {
-          // Show email confirmation screen for new users
+          // Show email confirmation screen
           setSentToEmail(email.trim());
           setShowEmailSent(true);
         }
