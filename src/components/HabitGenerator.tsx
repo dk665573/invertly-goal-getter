@@ -398,13 +398,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         {habits.map((habit) => (
           <Card key={habit.id} className="border border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-600 transition-all">
             <CardContent className="p-4">
-              <div className="flex items-start gap-4 sm:gap-3">
-                <div className="flex-shrink-0 flex items-center justify-center w-5 h-5 mt-0.5">
-                  <Checkbox
-                    checked={selectedHabits.has(habit.id)}
-                    onCheckedChange={() => handleHabitToggle(habit.id)}
-                  />
-                </div>
+              <div className="flex items-center gap-4 sm:gap-3">
+                <Checkbox
+                  checked={selectedHabits.has(habit.id)}
+                  onCheckedChange={() => handleHabitToggle(habit.id)}
+                  className="flex-shrink-0"
+                />
                 <div className="flex-1 min-w-0 space-y-3 sm:space-y-4">
                   {/* Habit Text */}
                   {editingId === habit.id ? (

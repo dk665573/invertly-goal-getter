@@ -525,7 +525,8 @@
     }
     
     /* Force checkbox sizing - prevent stretching */
-    [data-radix-checkbox-root] {
+    [data-radix-checkbox-root],
+    [role="checkbox"] {
       width: 20px !important;
       height: 20px !important;
       min-width: 20px !important;
@@ -534,6 +535,7 @@
       max-height: 20px !important;
       flex-shrink: 0 !important;
       flex-grow: 0 !important;
+      align-self: flex-start !important;
     }
     
     
