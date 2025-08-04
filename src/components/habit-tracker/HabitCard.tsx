@@ -88,15 +88,15 @@ const HabitCard = ({
 
   if (isEditing) {
     return (
-      <Card className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl shadow-md">
+      <Card className="bg-card backdrop-blur-sm border-border rounded-xl shadow-md">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="!text-sm !font-semibold text-gray-800">Edit Habit</h3>
+            <h3 className="!text-sm !font-semibold text-card-foreground">Edit Habit</h3>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleCancel}
-              className="text-gray-500 hover:text-gray-700 h-8 w-8 p-0"
+              className="text-muted-foreground hover:text-foreground h-8 w-8 p-0"
             >
               <X className="w-4 h-4" />
             </Button>
@@ -104,7 +104,7 @@ const HabitCard = ({
           
           <div className="space-y-4">
             <div>
-              <label className="!text-xs !font-medium text-gray-700 mb-1 block">Habit Title</label>
+              <label className="!text-xs !font-medium text-foreground mb-1 block">Habit Title</label>
               <Input
                 value={editingHabit.title}
                 onChange={(e) => setEditingHabit(prev => ({ ...prev, title: e.target.value }))}
@@ -115,7 +115,7 @@ const HabitCard = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="!text-xs !font-medium text-gray-700 mb-1 block">Frequency</label>
+                <label className="!text-xs !font-medium text-foreground mb-1 block">Frequency</label>
                 <Select 
                   value={editingHabit.frequency} 
                   onValueChange={(value) => setEditingHabit(prev => ({ ...prev, frequency: value as any }))}
@@ -133,7 +133,7 @@ const HabitCard = ({
               </div>
 
               <div>
-                <label className="!text-xs !font-medium text-gray-700 mb-1 block">Date</label>
+                <label className="!text-xs !font-medium text-foreground mb-1 block">Date</label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -159,7 +159,7 @@ const HabitCard = ({
               </div>
 
               <div>
-                <label className="!text-xs !font-medium text-gray-700 mb-1 block">Notification Time</label>
+                <label className="!text-xs !font-medium text-foreground mb-1 block">Notification Time</label>
                 <Select 
                   value={editingHabit.notificationTime} 
                   onValueChange={(value) => setEditingHabit(prev => ({ ...prev, notificationTime: value }))}
@@ -181,7 +181,7 @@ const HabitCard = ({
           <div className="flex gap-3 pt-4">
             <Button 
               onClick={handleSave} 
-              className="flex-1 bg-violet-600 hover:bg-violet-700 text-white"
+              className="flex-1"
             >
               Save Changes
             </Button>
