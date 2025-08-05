@@ -48,3 +48,27 @@ export const formatDueDate = (dueDateStr: string) => {
   
   return dueDate.toLocaleDateString();
 };
+
+// Helper function to parse date strings as local dates (not UTC)
+export const parseLocalDate = (dateString: string): Date => {
+  if (!dateString) return new Date();
+  
+  // If it's already a YYYY-MM-DD format, parse it as local date
+  if (typeof dateString === 'string' && dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
+    const [year, month, day] = dateString.split('-').map(Number);
+    return new Date(year, month - 1, day); // month is 0-indexed in Date constructor
+  }
+  
+  return new Date(dateString);
+};
+
+// Helper function to format date as YYYY-MM-DD in local timezone
+export const formatLocalDate = (date: Date): string => {
+  if (!date || isNaN(date.getTime())) return new Date().toLocaleDateString('en-CA');
+  
+  const year = date.getFullYear();
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const day = date.getDate().toString().padStart(2, '0');
+  
+  return `${year}-${month}-${day}`;
+};

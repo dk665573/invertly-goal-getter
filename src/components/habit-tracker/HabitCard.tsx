@@ -20,7 +20,7 @@ import {
 import { Habit } from './types';
 import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
-import { generateTimeOptions, convertTo24Hour, formatTime12Hour } from './utils';
+import { generateTimeOptions, convertTo24Hour, formatTime12Hour, parseLocalDate, formatLocalDate } from './utils';
 
 interface HabitCardProps {
   habit: Habit;
@@ -59,7 +59,7 @@ const HabitCard = ({
     title: habit.title,
     frequency: habit.frequency,
     notificationTime: formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00'),
-    startDate: new Date(habit.start_date || new Date())
+    startDate: parseLocalDate(habit.start_date || new Date().toISOString().split('T')[0])
   });
 
   const handleEdit = () => {
@@ -67,7 +67,7 @@ const HabitCard = ({
       title: habit.title,
       frequency: habit.frequency,
       notificationTime: formatTime12Hour(habit.notification_time?.substring(0, 5)) || getCurrentTimeRoundedUp(),
-      startDate: new Date(habit.start_date || new Date())
+      startDate: parseLocalDate(habit.start_date || new Date().toISOString().split('T')[0])
     });
     setIsEditing(true);
   };
@@ -78,7 +78,7 @@ const HabitCard = ({
       title: editingHabit.title,
       frequency: editingHabit.frequency,
       notification_time: convertTo24Hour(editingHabit.notificationTime) + ':00',
-      start_date: editingHabit.startDate.toLocaleDateString('en-CA')
+      start_date: formatLocalDate(editingHabit.startDate)
     });
     
     // Re-schedule notification with new settings if notification time changed

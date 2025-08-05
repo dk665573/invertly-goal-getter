@@ -78,10 +78,11 @@ export const useHabitCompletion = (
   };
 
   const toggleHabitCompletion = async (habitId: string) => {
-    const today = new Date().toLocaleDateString('en-CA');
+    const today = new Date();
+    const todayString = today.getFullYear() + '-' + (today.getMonth() + 1).toString().padStart(2, '0') + '-' + today.getDate().toString().padStart(2, '0');
     const existingCompletion = completions.find(c => 
       c.habit_id === habitId && 
-      c.completed_at.startsWith(today)
+      c.completed_at.startsWith(todayString)
     );
 
     setCompletingHabit(habitId);
@@ -165,10 +166,11 @@ export const useHabitCompletion = (
   };
 
   const isHabitCompletedToday = (habitId: string) => {
-    const today = new Date().toLocaleDateString('en-CA');
+    const today = new Date();
+    const todayString = today.getFullYear() + '-' + (today.getMonth() + 1).toString().padStart(2, '0') + '-' + today.getDate().toString().padStart(2, '0');
     return completions.some(c => 
       c.habit_id === habitId && 
-      c.completed_at.startsWith(today)
+      c.completed_at.startsWith(todayString)
     );
   };
 
