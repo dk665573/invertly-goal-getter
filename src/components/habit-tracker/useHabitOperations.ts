@@ -8,16 +8,23 @@ export const useHabitOperations = (
   setCompletions: React.Dispatch<React.SetStateAction<HabitCompletion[]>>
 ) => {
   const updateHabit = async (habitId: string, updates: Partial<Habit>) => {
+    console.log('🔄 updateHabit called with updates:', updates);
+    
     // Convert 12-hour time to 24-hour if notification_time is being updated
     const processedUpdates = { ...updates };
     if (updates.notification_time && updates.notification_time.includes(' ')) {
       processedUpdates.notification_time = convertTo24Hour(updates.notification_time) + ':00';
     }
 
-    const { error } = await supabase
+    console.log('🔄 Processed updates being sent to Supabase:', processedUpdates);
+
+    const { error, data } = await supabase
       .from('habits')
       .update(processedUpdates)
-      .eq('id', habitId);
+      .eq('id', habitId)
+      .select();
+
+    console.log('🔄 Supabase update result:', { error, data });
 
     if (!error) {
       setHabits(prev => prev.map(h => 

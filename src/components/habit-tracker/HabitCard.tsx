@@ -73,12 +73,19 @@ const HabitCard = ({
   };
 
   const handleSave = async () => {
+    console.log('💾 About to save habit with date:', editingHabit.startDate);
+    console.log('💾 editingHabit.startDate toString:', editingHabit.startDate.toString());
+    console.log('💾 editingHabit.startDate getDate():', editingHabit.startDate.getDate());
+    
+    const formattedDate = formatLocalDate(editingHabit.startDate);
+    console.log('💾 Formatted date being sent to database:', formattedDate);
+    
     // Update the habit
     onUpdateHabit(habit.id, {
       title: editingHabit.title,
       frequency: editingHabit.frequency,
       notification_time: convertTo24Hour(editingHabit.notificationTime) + ':00',
-      start_date: formatLocalDate(editingHabit.startDate)
+      start_date: formattedDate
     });
     
     // Re-schedule notification with new settings if notification time changed
@@ -173,7 +180,16 @@ const HabitCard = ({
                     <Calendar
                       mode="single"
                       selected={editingHabit.startDate}
-                      onSelect={(date) => date && setEditingHabit(prev => ({ ...prev, startDate: date }))}
+                      onSelect={(date) => {
+                        if (date) {
+                          console.log('🗓️ Date selected from calendar:', date);
+                          console.log('🗓️ Calendar date toString:', date.toString());
+                          console.log('🗓️ Calendar date getDate():', date.getDate());
+                          console.log('🗓️ Calendar date getMonth():', date.getMonth());
+                          console.log('🗓️ Calendar date getFullYear():', date.getFullYear());
+                          setEditingHabit(prev => ({ ...prev, startDate: date }));
+                        }
+                      }}
                       initialFocus
                     />
                   </PopoverContent>
