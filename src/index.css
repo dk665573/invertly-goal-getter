@@ -7,25 +7,25 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 0 0% 98%;
+    --foreground: 220 15% 25%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 220 15% 25%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 220 15% 25%;
 
     --primary: 222.2 47.4% 11.2%;
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 210 40% 96.1%;
+    --secondary: 210 40% 94%;
     --secondary-foreground: 222.2 47.4% 11.2%;
 
-    --muted: 210 40% 96.1%;
+    --muted: 210 40% 94%;
     --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 210 40% 96.1%;
+    --accent: 210 40% 94%;
     --accent-foreground: 222.2 47.4% 11.2%;
 
     --destructive: 0 84.2% 60.2%;
@@ -37,7 +37,7 @@
 
     --radius: 0.5rem;
 
-    --sidebar-background: 0 0% 98%;
+    --sidebar-background: 0 0% 97%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
     --sidebar-primary-foreground: 0 0% 98%;
@@ -119,7 +119,7 @@
   li, label, 
   button:not([class*="bg-primary"]):not([class*="text-primary-foreground"]),
   .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600, .text-gray-500 {
-    color: rgb(17 24 39) !important; /* gray-900 for light mode */
+    color: hsl(var(--foreground)) !important;
   }
 
   /* Base text colors - Dark Mode - EXCLUDE PRIMARY BUTTONS AND BADGES */
@@ -131,7 +131,7 @@
   .dark button:not([class*="bg-primary"]):not([class*="text-primary-foreground"]),
   .dark .text-gray-900, .dark .text-gray-800, .dark .text-gray-700, 
   .dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400, .dark .text-gray-300 {
-    color: rgb(243 244 246) !important; /* gray-100 for dark mode */
+    color: hsl(var(--foreground)) !important;
   }
 
   /* CONSISTENT TEXT SCALING - Using Account page as reference */
