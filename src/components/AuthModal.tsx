@@ -498,16 +498,16 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           </div>
         ) : (
           <Tabs defaultValue="signin" className="w-full" onValueChange={resetForm}>
-            <TabsList className="grid w-full grid-cols-2 bg-gray-100 dark:bg-gray-700 rounded-xl p-1 mb-6">
+            <TabsList className="grid w-full grid-cols-2 rounded-xl p-1 mb-6">
               <TabsTrigger 
                 value="signin" 
-                className="rounded-lg py-2 px-3 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-blue-600 dark:hover:text-blue-400"
+                className="rounded-lg py-2 px-3 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-md data-[state=active]:border dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-gray-100 hover:text-gray-900 dark:hover:text-gray-100"
               >
                 Sign In
               </TabsTrigger>
               <TabsTrigger 
                 value="signup" 
-                className="rounded-lg py-2 px-3 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-green-600 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-green-600 dark:hover:text-green-400"
+                className="rounded-lg py-2 px-3 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-md data-[state=active]:border dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-gray-100 hover:text-gray-900 dark:hover:text-gray-100"
               >
                 Sign Up
               </TabsTrigger>
