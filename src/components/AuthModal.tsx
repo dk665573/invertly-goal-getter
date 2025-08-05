@@ -498,9 +498,19 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           </div>
         ) : (
           <Tabs defaultValue="signin" className="w-full" onValueChange={resetForm}>
-            <TabsList className="grid w-full grid-cols-2 bg-gray-100 dark:bg-gray-700 rounded-xl">
-              <TabsTrigger value="signin" className="rounded-lg">Sign In</TabsTrigger>
-              <TabsTrigger value="signup" className="rounded-lg">Sign Up</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 bg-gray-100 dark:bg-gray-700 rounded-xl p-1 mb-6">
+              <TabsTrigger 
+                value="signin" 
+                className="rounded-lg font-medium transition-all data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-blue-400"
+              >
+                Sign In
+              </TabsTrigger>
+              <TabsTrigger 
+                value="signup" 
+                className="rounded-lg font-medium transition-all data-[state=active]:bg-white data-[state=active]:text-green-600 data-[state=active]:shadow-sm dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-green-400"
+              >
+                Sign Up
+              </TabsTrigger>
             </TabsList>
           
           <TabsContent value="signin" className="space-y-4">
