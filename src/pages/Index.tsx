@@ -498,22 +498,26 @@ const Index = () => {
         />
       )}
 
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => {
-          setShowAuthModal(false);
-          setPendingHabitSave(false);
-        }}
-        onSuccess={() => {
-          setShowAuthModal(false);
-        }}
-      />
+      {showAuthModal && !showPaywall && (
+        <AuthModal
+          isOpen={showAuthModal}
+          onClose={() => {
+            setShowAuthModal(false);
+            setPendingHabitSave(false);
+          }}
+          onSuccess={() => {
+            setShowAuthModal(false);
+          }}
+        />
+      )}
       
-      <PaywallModal
-        isOpen={showPaywall}
-        onClose={handlePaywallClose}
-        onUpgrade={handleUpgrade}
-      />
+      {showPaywall && !showAuthModal && (
+        <PaywallModal
+          isOpen={showPaywall}
+          onClose={handlePaywallClose}
+          onUpgrade={handleUpgrade}
+        />
+      )}
     </div>
   );
 };

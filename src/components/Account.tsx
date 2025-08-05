@@ -342,27 +342,39 @@ const Account = () => {
         </Card>
       )}
 
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onSuccess={() => setShowAuthModal(false)}
-      />
+      {/* Only render PaywallModal if no other modals are showing */}
+      {showPaywall && !showAuthModal && !showSubscriptionManager && !showContactSupport && (
+        <PaywallModal
+          isOpen={showPaywall}
+          onClose={handlePaywallClose}
+          onUpgrade={handlePaywallUpgrade}
+        />
+      )}
 
-      <PaywallModal
-        isOpen={showPaywall}
-        onClose={handlePaywallClose}
-        onUpgrade={handlePaywallUpgrade}
-      />
+      {/* Only render AuthModal if no other modals are showing */}
+      {showAuthModal && !showPaywall && !showSubscriptionManager && !showContactSupport && (
+        <AuthModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          onSuccess={() => setShowAuthModal(false)}
+        />
+      )}
 
-      <SubscriptionManager
-        isOpen={showSubscriptionManager}
-        onClose={() => setShowSubscriptionManager(false)}
-      />
+      {/* Only render SubscriptionManager if no other modals are showing */}
+      {showSubscriptionManager && !showPaywall && !showAuthModal && !showContactSupport && (
+        <SubscriptionManager
+          isOpen={showSubscriptionManager}
+          onClose={() => setShowSubscriptionManager(false)}
+        />
+      )}
 
-      <ContactSupportModal
-        isOpen={showContactSupport}
-        onClose={() => setShowContactSupport(false)}
-      />
+      {/* Only render ContactSupportModal if no other modals are showing */}
+      {showContactSupport && !showPaywall && !showAuthModal && !showSubscriptionManager && (
+        <ContactSupportModal
+          isOpen={showContactSupport}
+          onClose={() => setShowContactSupport(false)}
+        />
+      )}
     </div>
   );
 };
