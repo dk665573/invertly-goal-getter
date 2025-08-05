@@ -498,16 +498,16 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           </div>
         ) : (
           <Tabs defaultValue="signin" className="w-full" onValueChange={resetForm}>
-            <TabsList className="grid w-full grid-cols-2 rounded-xl p-1 mb-6">
+            <TabsList className="grid w-full grid-cols-2 bg-transparent rounded-xl gap-2 p-0 mb-6 h-auto">
               <TabsTrigger 
                 value="signin" 
-                className="rounded-lg py-2 px-3 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-md data-[state=active]:border dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-gray-100 hover:text-gray-900 dark:hover:text-gray-100"
+                className="rounded-lg py-2 px-3 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-md data-[state=active]:border dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-gray-100 hover:text-gray-900 dark:hover:text-gray-100 bg-transparent"
               >
                 Sign In
               </TabsTrigger>
               <TabsTrigger 
                 value="signup" 
-                className="rounded-lg py-2 px-3 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-md data-[state=active]:border dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-gray-100 hover:text-gray-900 dark:hover:text-gray-100"
+                className="rounded-lg py-2 px-3 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-md data-[state=active]:border dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-gray-100 hover:text-gray-900 dark:hover:text-gray-100 bg-transparent"
               >
                 Sign Up
               </TabsTrigger>
