@@ -501,13 +501,13 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             <TabsList className="grid w-full grid-cols-2 bg-gray-100 dark:bg-gray-700 rounded-xl p-1 mb-6">
               <TabsTrigger 
                 value="signin" 
-                className="rounded-lg font-medium transition-all data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-blue-400"
+                className="rounded-lg py-2.5 px-4 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-blue-600 dark:hover:text-blue-400"
               >
                 Sign In
               </TabsTrigger>
               <TabsTrigger 
                 value="signup" 
-                className="rounded-lg font-medium transition-all data-[state=active]:bg-white data-[state=active]:text-green-600 data-[state=active]:shadow-sm dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-green-400"
+                className="rounded-lg py-2.5 px-4 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-green-600 data-[state=active]:text-white data-[state=active]:shadow-sm hover:text-green-600 dark:hover:text-green-400"
               >
                 Sign Up
               </TabsTrigger>
