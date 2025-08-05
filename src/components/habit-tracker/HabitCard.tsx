@@ -308,7 +308,7 @@ const HabitCard = ({
             <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 mt-1">
               <span>{formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00')}</span>
               <span className="text-gray-400">•</span>
-              <span>{format(new Date(habit.start_date), "MMM d")}</span>
+              <span>{format(parseLocalDate(habit.start_date), "MMM d")}</span>
               <span className="text-gray-400">•</span>
               <Badge 
                 variant="secondary" 

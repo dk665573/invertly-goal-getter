@@ -68,14 +68,21 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
         return;
       }
 
+      console.log('➕ Adding habit with startDate:', habit.startDate);
+      console.log('➕ startDate toString:', habit.startDate.toString());
+      console.log('➕ startDate getDate():', habit.startDate.getDate());
+      
+      const formattedDate = habit.startDate.getFullYear() + '-' + (habit.startDate.getMonth() + 1).toString().padStart(2, '0') + '-' + habit.startDate.getDate().toString().padStart(2, '0');
+      console.log('➕ Formatted date for database:', formattedDate);
+
       const habitToInsert = {
         user_id: session.user.id,
         title: habit.title,
         description: habit.title,
         frequency: habit.frequency,
         notification_time: convertTo24Hour(habit.notificationTime) + ':00',
-        start_date: habit.startDate.getFullYear() + '-' + (habit.startDate.getMonth() + 1).toString().padStart(2, '0') + '-' + habit.startDate.getDate().toString().padStart(2, '0'),
-        next_due_date: habit.startDate.getFullYear() + '-' + (habit.startDate.getMonth() + 1).toString().padStart(2, '0') + '-' + habit.startDate.getDate().toString().padStart(2, '0'),
+        start_date: formattedDate,
+        next_due_date: formattedDate,
         is_active: true
       };
 

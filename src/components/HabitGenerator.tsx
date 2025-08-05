@@ -306,16 +306,25 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
       const habitsToSave = habits
         .filter(habit => selectedHabits.has(habit.id))
-        .map(habit => ({
-          user_id: user.id,
-          title: habit.text,
-          description: habit.text,
-          frequency: habit.frequency,
-          is_active: true,
-          next_due_date: habit.startDate.getFullYear() + '-' + (habit.startDate.getMonth() + 1).toString().padStart(2, '0') + '-' + habit.startDate.getDate().toString().padStart(2, '0'),
-          start_date: habit.startDate.getFullYear() + '-' + (habit.startDate.getMonth() + 1).toString().padStart(2, '0') + '-' + habit.startDate.getDate().toString().padStart(2, '0'),
-          notification_time: convertTo24Hour(habit.notificationTime) + ':00'
-        }));
+        .map(habit => {
+          console.log('🔨 Creating habit with startDate:', habit.startDate);
+          console.log('🔨 startDate toString:', habit.startDate.toString());
+          console.log('🔨 startDate getDate():', habit.startDate.getDate());
+          
+          const formattedDate = habit.startDate.getFullYear() + '-' + (habit.startDate.getMonth() + 1).toString().padStart(2, '0') + '-' + habit.startDate.getDate().toString().padStart(2, '0');
+          console.log('🔨 Formatted date for database:', formattedDate);
+          
+          return {
+            user_id: user.id,
+            title: habit.text,
+            description: habit.text,
+            frequency: habit.frequency,
+            is_active: true,
+            next_due_date: formattedDate,
+            start_date: formattedDate,
+            notification_time: convertTo24Hour(habit.notificationTime) + ':00'
+          };
+        });
 
       console.log('5. Prepared habits for database insert:', habitsToSave);
 
