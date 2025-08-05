@@ -74,8 +74,8 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
         description: habit.title,
         frequency: habit.frequency,
         notification_time: convertTo24Hour(habit.notificationTime) + ':00',
-        start_date: habit.startDate.toISOString().split('T')[0],
-        next_due_date: habit.startDate.toISOString().split('T')[0],
+        start_date: habit.startDate.toLocaleDateString('en-CA'),
+        next_due_date: habit.startDate.toLocaleDateString('en-CA'),
         is_active: true
       };
 

@@ -78,7 +78,7 @@ const HabitCard = ({
       title: editingHabit.title,
       frequency: editingHabit.frequency,
       notification_time: convertTo24Hour(editingHabit.notificationTime) + ':00',
-      start_date: editingHabit.startDate.toISOString().split('T')[0]
+      start_date: editingHabit.startDate.toLocaleDateString('en-CA')
     });
     
     // Re-schedule notification with new settings if notification time changed

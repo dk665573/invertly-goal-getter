@@ -312,8 +312,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
           description: habit.text,
           frequency: habit.frequency,
           is_active: true,
-          next_due_date: habit.startDate.toISOString().split('T')[0],
-          start_date: habit.startDate.toISOString().split('T')[0],
+          next_due_date: habit.startDate.toLocaleDateString('en-CA'),
+          start_date: habit.startDate.toLocaleDateString('en-CA'),
           notification_time: convertTo24Hour(habit.notificationTime) + ':00'
         }));
 
