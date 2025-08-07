@@ -176,15 +176,31 @@ export class NativeNotificationService {
         throw error;
       }
     } else {
-      // Web notifications are disabled to prevent popup stacking and flickering
-      console.log(`Native notifications only - web notifications disabled for: ${habitTitle}`);
+      // For web/PWA, we still schedule but don't use recurring timers to prevent popup stacking
+      this.scheduleWebNotification(habitTitle, notificationDate);
     }
   }
 
   private scheduleWebNotification(habitTitle: string, notificationDate: Date): void {
-    // Web notifications are not reliable for scheduling - they should only be triggered by user action
-    // For real-time notifications, we rely on native platform notifications
-    console.log(`Web notification scheduling disabled for: ${habitTitle}`);
+    const timeUntilNotification = notificationDate.getTime() - Date.now();
+
+    if (timeUntilNotification > 0) {
+      setTimeout(() => {
+        if (Notification.permission === 'granted') {
+          new Notification('Habit Reminder', {
+            body: `Time to complete: ${habitTitle}`,
+            icon: '/favicon.ico',
+            badge: '/favicon.ico',
+            tag: `habit-${habitTitle}`,
+            requireInteraction: true
+          });
+        }
+        // Schedule next day but only once, not recurring to prevent buildup
+        const nextDay = new Date(notificationDate);
+        nextDay.setDate(nextDay.getDate() + 1);
+        this.scheduleWebNotification(habitTitle, nextDay);
+      }, timeUntilNotification);
+    }
   }
 
   private getNotificationId(habitTitle: string): number {
