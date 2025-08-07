@@ -53,18 +53,53 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
   }, []);
 
+  // CRITICAL FIX: Ensure manual overrides work properly
   useEffect(() => {
     const root = window.document.documentElement;
+    
+    // FORCE remove both classes first
     root.classList.remove('light', 'dark');
+    
+    // FORCE apply the chosen theme regardless of system preference
     root.classList.add(theme);
     
-    // Save user's explicit choice (this will override system detection)
+    // Save user's explicit choice
     localStorage.setItem('theme', theme);
-    console.log(`🎨 Theme set to: ${theme}`);
+    
+    // CRITICAL: Force CSS custom properties to update immediately
+    if (theme === 'light') {
+      root.style.colorScheme = 'light';
+    } else {
+      root.style.colorScheme = 'dark';
+    }
+    
+    console.log(`🎨 FORCED theme to: ${theme}, DOM classes: ${root.className}`);
   }, [theme]);
 
+  // SYSTEM THEME LISTENER: Only auto-update if NO saved preference exists
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    
+    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+      // CRITICAL: Only auto-update if user has NEVER saved a preference
+      const savedTheme = localStorage.getItem('theme');
+      if (!savedTheme) {
+        const newTheme = e.matches ? 'dark' : 'light';
+        setTheme(newTheme);
+        console.log(`🎨 Auto-switched to ${newTheme} mode (device preference changed, no user override)`);
+      } else {
+        console.log(`🎨 Ignoring system change - user has manual preference: ${savedTheme}`);
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleSystemThemeChange);
+    return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
+  }, []);
+
   const toggleTheme = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    console.log(`🎨 User manually toggled theme: ${theme} → ${newTheme}`);
+    setTheme(newTheme);
   };
 
   return (
