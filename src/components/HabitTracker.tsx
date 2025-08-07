@@ -97,10 +97,24 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
 
       const { data, error } = await supabase
         .from('habits')
-        .select('*')
+        .select(`
+          id,
+          title,
+          description,
+          frequency,
+          notification_time,
+          is_active,
+          created_at,
+          next_due_date,
+          start_date,
+          streak_count,
+          generation_count,
+          parent_habit_id,
+          original_habit_id
+        `)
         .eq('user_id', session.user.id)
-        .order('created_at', { ascending: false }) // Sort newest first
-        .order('next_due_date', { ascending: true }); // Then by due date
+        .eq('is_active', true) // Only load active habits
+        .order('created_at', { ascending: false }); // Single sort for better performance
 
       if (error) {
         console.error('Error loading habits:', error);
@@ -120,11 +134,12 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         return;
       }
 
-      console.log('Loaded habits:', data);
+      console.log('Loaded habits:', data?.length || 0, 'habits');
       const habitsList = data || [];
       setHabits(habitsList);
       
-      await scheduleNotifications(habitsList);
+      // Schedule notifications in the background to not block UI
+      setTimeout(() => scheduleNotifications(habitsList), 100);
     } catch (error) {
       console.error('Error loading habits:', error);
       
@@ -162,7 +177,8 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       const completionsQuery = await supabase
         .from('habit_completions')
         .select('id, habit_id, completed_at')
-        .gte('completed_at', thirtyDaysAgoISO);
+        .gte('completed_at', thirtyDaysAgoISO)
+        .order('completed_at', { ascending: false }); // Use index for sorting
 
       if (completionsQuery.error) {
         console.error('Error loading completions:', completionsQuery.error);
