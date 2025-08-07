@@ -215,10 +215,10 @@ const Account = () => {
               </div>
 
               {/* Theme Toggle */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  {theme === 'dark' ? <Moon className="w-5 h-5 text-gray-700 dark:text-gray-300" /> : <Sun className="w-5 h-5 text-gray-700 dark:text-gray-300" />}
-                  <div>
+              <div className="flex items-center justify-between h-auto min-h-fit">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  {theme === 'dark' ? <Moon className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" /> : <Sun className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" />}
+                  <div className="min-w-0 flex-1">
                     <Label className="text-base font-medium text-gray-800 dark:text-gray-200">Dark Mode</Label>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Toggle dark theme</p>
                   </div>
@@ -226,6 +226,7 @@ const Account = () => {
                 <Switch
                   checked={theme === 'dark'}
                   onCheckedChange={toggleTheme}
+                  className="flex-shrink-0"
                 />
               </div>
 
