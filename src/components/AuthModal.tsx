@@ -110,10 +110,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log('Auth state change in modal:', event, session?.user?.id);
       if (event === 'SIGNED_IN' && session && isOpen) {
-        toast({
-          title: "Welcome!",
-          description: "You have been signed in successfully.",
-        });
+        // Remove duplicate toast - handled by specific sign in/up functions
         onSuccess();
       }
     });

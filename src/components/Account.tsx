@@ -98,10 +98,8 @@ const Account = () => {
 
   const handleNotificationToggle = async () => {
     if (permission === 'granted') {
-      toast({
-        title: "Notifications enabled",
-        description: "You'll receive reminders for your habits.",
-      });
+      // Remove duplicate toast - notification status is already visible in UI
+      console.log('Notifications already enabled');
     } else {
       await requestPermission();
     }

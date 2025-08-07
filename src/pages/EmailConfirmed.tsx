@@ -6,12 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 const EmailConfirmed = () => {
   const { toast } = useToast();
 
-  useEffect(() => {
-    toast({
-      title: "Email confirmed!",
-      description: "Your email has been successfully verified.",
-    });
-  }, [toast]);
+  // Remove automatic toast - the page itself shows confirmation
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
