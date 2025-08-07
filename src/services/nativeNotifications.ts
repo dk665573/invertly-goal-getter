@@ -100,22 +100,21 @@ export class NativeNotificationService {
     
     console.log(`[NativeNotificationService] Permission granted, proceeding with scheduling...`);
 
-    // Parse the notification time (format: "HH:MM AM/PM" or "HH:MM:SS")
+    // Parse the notification time - use proper conversion utility
+    console.log(`[NativeNotificationService] Original notification time: ${notificationTime}`);
+    
     let hour24: number;
     let minutes: number;
     
     if (notificationTime.includes('AM') || notificationTime.includes('PM')) {
-      // 12-hour format
-      const [time, period] = notificationTime.split(' ');
-      const [hours, mins] = time.split(':').map(Number);
+      // Use the same conversion logic as the utils to ensure consistency
+      const { convertTo24Hour } = await import('@/components/habit-tracker/utils');
+      const time24 = convertTo24Hour(notificationTime);
+      console.log(`[NativeNotificationService] Converted to 24h: ${time24}`);
+      
+      const [hours, mins] = time24.split(':').map(Number);
       hour24 = hours;
       minutes = mins;
-      
-      if (period === 'PM' && hours !== 12) {
-        hour24 += 12;
-      } else if (period === 'AM' && hours === 12) {
-        hour24 = 0;
-      }
     } else {
       // 24-hour format (HH:MM:SS)
       const timeParts = notificationTime.split(':');
@@ -123,14 +122,22 @@ export class NativeNotificationService {
       minutes = parseInt(timeParts[1]);
     }
 
-    // Calculate the next notification time
+    console.log(`[NativeNotificationService] Final time: ${hour24}:${minutes.toString().padStart(2, '0')}`);
+
+    // Create notification date using the user's local timezone
     const now = new Date();
     const notificationDate = new Date();
+    
+    // Set time components properly for local timezone
     notificationDate.setHours(hour24, minutes, 0, 0);
+    
+    console.log(`[NativeNotificationService] Current time: ${now.toLocaleString()}`);
+    console.log(`[NativeNotificationService] Notification scheduled for: ${notificationDate.toLocaleString()}`);
 
     // If the time has passed today, schedule for tomorrow
     if (notificationDate <= now) {
       notificationDate.setDate(notificationDate.getDate() + 1);
+      console.log(`[NativeNotificationService] Time has passed, moved to tomorrow: ${notificationDate.toLocaleString()}`);
     }
 
     const notificationId = this.getNotificationId(habitTitle);
@@ -190,6 +197,7 @@ export class NativeNotificationService {
         });
 
         console.log(`[NativeNotificationService] Successfully scheduled native notification for "${habitTitle}" at ${hour24}:${minutes.toString().padStart(2, '0')} (ID: ${notificationId})`);
+        console.log(`[NativeNotificationService] Next notification: ${notificationDate.toLocaleString()}`);
         console.log(`[NativeNotificationService] Notification config:`, notificationConfig);
       } catch (error) {
         console.error('[NativeNotificationService] Error scheduling native notification:', error);

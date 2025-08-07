@@ -10,12 +10,19 @@ export const formatTime12Hour = (time24: string) => {
 export const convertTo24Hour = (time12h: string) => {
   const [time, modifier] = time12h.split(' ');
   let [hours, minutes] = time.split(':');
-  if (hours === '12') {
-    hours = '00';
+  
+  // Handle 12 AM (midnight) and 12 PM (noon) correctly
+  if (modifier === 'AM') {
+    if (hours === '12') {
+      hours = '00'; // 12 AM = 00:xx
+    }
+  } else if (modifier === 'PM') {
+    if (hours !== '12') {
+      hours = (parseInt(hours, 10) + 12).toString(); // 1 PM = 13:xx, 11 PM = 23:xx
+    }
+    // 12 PM stays as 12:xx
   }
-  if (modifier === 'PM') {
-    hours = (parseInt(hours, 10) + 12).toString();
-  }
+  
   return `${hours.padStart(2, '0')}:${minutes}`;
 };
 

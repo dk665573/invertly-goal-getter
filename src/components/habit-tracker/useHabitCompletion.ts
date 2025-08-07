@@ -154,9 +154,30 @@ export const useHabitCompletion = (
             // Show milestone immediately - it takes priority
             showMilestoneToast(newStreakCount, habit.title);
           } else {
+            // Random completion messages
+            const completionMessages = [
+              "Crushed it! 💥",
+              "You nailed it! 🔨", 
+              "Victory! 🏆",
+              "Power move! ⚡️",
+              "Level up! 🎮",
+              "Nice work! 👏",
+              "You did it! 🎉",
+              "Way to go! 🚀",
+              "Proud of you! 🫶",
+              "Yes! Keep it up! ✅",
+              "Boom! 💣",
+              "High five! ✋",
+              "Look at you go! 💃",
+              "That's the spirit! 🌟",
+              "On fire! 🔥"
+            ];
+            
+            const randomMessage = completionMessages[Math.floor(Math.random() * completionMessages.length)];
+            
             // Show completion toast only if no milestone
             toast({
-              title: "Well done! ✨",
+              title: randomMessage,
               description: `You completed "${habit.title}"! Keep up the great work!`,
               duration: 3000,
             });
