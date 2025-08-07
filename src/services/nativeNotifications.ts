@@ -124,20 +124,40 @@ export class NativeNotificationService {
 
     console.log(`[NativeNotificationService] Final time: ${hour24}:${minutes.toString().padStart(2, '0')}`);
 
-    // Create notification date using the user's local timezone
+    // Create notification date using explicit local timezone handling
     const now = new Date();
     const notificationDate = new Date();
     
-    // Set time components properly for local timezone
-    notificationDate.setHours(hour24, minutes, 0, 0);
+    // CRITICAL FIX: Use setTime to avoid timezone issues on Android
+    const todayAtNotificationTime = new Date(
+      now.getFullYear(),
+      now.getMonth(), 
+      now.getDate(),
+      hour24,
+      minutes,
+      0,
+      0
+    );
     
     console.log(`[NativeNotificationService] Current time: ${now.toLocaleString()}`);
-    console.log(`[NativeNotificationService] Notification scheduled for: ${notificationDate.toLocaleString()}`);
+    console.log(`[NativeNotificationService] Today at notification time: ${todayAtNotificationTime.toLocaleString()}`);
 
     // If the time has passed today, schedule for tomorrow
-    if (notificationDate <= now) {
-      notificationDate.setDate(notificationDate.getDate() + 1);
-      console.log(`[NativeNotificationService] Time has passed, moved to tomorrow: ${notificationDate.toLocaleString()}`);
+    let finalNotificationDate: Date;
+    if (todayAtNotificationTime <= now) {
+      finalNotificationDate = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+        hour24,
+        minutes,
+        0,
+        0
+      );
+      console.log(`[NativeNotificationService] Time has passed, moved to tomorrow: ${finalNotificationDate.toLocaleString()}`);
+    } else {
+      finalNotificationDate = todayAtNotificationTime;
+      console.log(`[NativeNotificationService] Scheduled for today: ${finalNotificationDate.toLocaleString()}`);
     }
 
     const notificationId = this.getNotificationId(habitTitle);
@@ -169,9 +189,10 @@ export class NativeNotificationService {
           body: randomMessage,
           id: notificationId,
           schedule: {
-            at: notificationDate,
+            at: finalNotificationDate,
             repeats: true,
-            every: 'day'
+            every: 'day',
+            allowWhileIdle: true  // CRITICAL: Allow on Android even when device is sleeping
           },
           sound: 'default',
           actionTypeId: 'HABIT_REMINDER',
@@ -181,7 +202,7 @@ export class NativeNotificationService {
           }
         };
 
-        // Add Android-specific properties
+        // Add Android-specific properties for better reliability
         if (Capacitor.getPlatform() === 'android') {
           notificationConfig.channelId = 'habit-reminders';
           notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
@@ -190,6 +211,8 @@ export class NativeNotificationService {
           notificationConfig.autoCancel = true;
           notificationConfig.priority = 5; // High priority
           notificationConfig.visibility = 1; // Public visibility
+          notificationConfig.category = 'reminder'; // Android category for better handling
+          notificationConfig.importance = 5; // High importance for Android
         }
 
         await LocalNotifications.schedule({
@@ -197,7 +220,7 @@ export class NativeNotificationService {
         });
 
         console.log(`[NativeNotificationService] Successfully scheduled native notification for "${habitTitle}" at ${hour24}:${minutes.toString().padStart(2, '0')} (ID: ${notificationId})`);
-        console.log(`[NativeNotificationService] Next notification: ${notificationDate.toLocaleString()}`);
+        console.log(`[NativeNotificationService] Next notification: ${finalNotificationDate.toLocaleString()}`);
         console.log(`[NativeNotificationService] Notification config:`, notificationConfig);
       } catch (error) {
         console.error('[NativeNotificationService] Error scheduling native notification:', error);
@@ -205,7 +228,7 @@ export class NativeNotificationService {
       }
     } else {
       // For web/PWA, we still schedule but don't use recurring timers to prevent popup stacking
-      this.scheduleWebNotification(habitTitle, notificationDate);
+      this.scheduleWebNotification(habitTitle, finalNotificationDate);
     }
   }
 
@@ -318,6 +341,26 @@ export class NativeNotificationService {
     } catch (error) {
       console.error('Error setting up notification handlers:', error);
     }
+  }
+
+  // Add debug method to check notification status
+  async debugNotificationStatus(): Promise<void> {
+    console.log('=== NOTIFICATION DEBUG INFO ===');
+    console.log('Platform:', Capacitor.getPlatform());
+    console.log('Is Native Platform:', Capacitor.isNativePlatform());
+    console.log('Is Initialized:', this.isInitialized);
+    
+    if (Capacitor.isNativePlatform()) {
+      const permissions = await LocalNotifications.checkPermissions();
+      console.log('Permission Status:', permissions);
+      
+      const pending = await this.getAllPendingNotifications();
+      console.log('Pending Notifications Count:', pending.length);
+      console.log('Pending Notifications:', pending);
+    }
+    
+    console.log('Current Time:', new Date().toLocaleString());
+    console.log('=== END DEBUG INFO ===');
   }
 }
 
