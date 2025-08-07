@@ -221,7 +221,10 @@ export class NativeNotificationService {
 
     if (Capacitor.isNativePlatform()) {
       try {
-        // Cancel existing notification for this habit
+        // CRITICAL FIX: Cancel ALL notifications for this habit title first
+        await this.cancelHabitNotification(habitTitle);
+        
+        // ADDITIONAL: Clear any existing notifications with same ID
         await LocalNotifications.cancel({ notifications: [{ id: notificationId }] });
 
         // Random motivational messages for habit notifications
@@ -369,10 +372,16 @@ export class NativeNotificationService {
   }
 
   private getNotificationId(habitTitle: string): number {
-    if (!this.notificationIds.has(habitTitle)) {
-      this.notificationIds.set(habitTitle, this.nextId++);
-    }
-    return this.notificationIds.get(habitTitle)!;
+    // FIXED: Use consistent ID based on habit title hash to prevent duplicates
+    const titleHash = habitTitle.toLowerCase().replace(/\s+/g, '');
+    const hashCode = titleHash.split('').reduce((a, b) => {
+      a = ((a << 5) - a) + b.charCodeAt(0);
+      return a & a; // Convert to 32-bit integer
+    }, 0);
+    const id = Math.abs(hashCode) % 10000 + 1000; // Ensure positive ID between 1000-10999
+    
+    console.log(`[NativeNotificationService] Generated ID ${id} for habit "${habitTitle}"`);
+    return id;
   }
 
   async cancelHabitNotification(habitTitle: string): Promise<void> {
