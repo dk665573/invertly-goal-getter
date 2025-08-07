@@ -192,12 +192,8 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       const habitsList = data || [];
       setHabits(habitsList);
       
-      // CRITICAL FIX: Delay notification scheduling to ensure permissions are fully processed
-      // Schedule notifications in the background with proper delay for Android
-      setTimeout(() => {
-        console.log('Starting notification scheduling with delay...');
-        scheduleNotifications(habitsList);
-      }, 2000); // Increased delay to 2 seconds for Android permission processing
+      // Schedule notifications immediately - no delays needed
+      scheduleNotifications(habitsList);
     } catch (error) {
       console.error('Error loading habits:', error);
       
