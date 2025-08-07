@@ -57,17 +57,34 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     
     console.log('Attempting to schedule notifications for', habitsList.length, 'habits, permission:', permission);
     
-    // Don't return early on permission check - let the service handle it
+    // CRITICAL FIX: Only schedule notifications for NEW habits, not all existing ones
+    const existingNotifications = new Set();
+    try {
+      const { nativeNotificationService } = await import('@/services/nativeNotifications');
+      const pending = await nativeNotificationService.getAllPendingNotifications();
+      pending.forEach(notif => {
+        if (notif.extra?.habitTitle) {
+          existingNotifications.add(notif.extra.habitTitle);
+        }
+      });
+      console.log('Found existing notifications for:', Array.from(existingNotifications));
+    } catch (error) {
+      console.error('Error checking existing notifications:', error);
+    }
+    
+    // Only schedule for habits that don't already have notifications
     for (const habit of habitsList) {
-      if (habit.notification_time) {
+      if (habit.notification_time && !existingNotifications.has(habit.title)) {
         try {
           const time12 = convertTimeFormat(habit.notification_time);
-          console.log(`Scheduling notification for "${habit.title}" at ${time12} (24h: ${habit.notification_time})`);
+          console.log(`Scheduling NEW notification for "${habit.title}" at ${time12} (24h: ${habit.notification_time})`);
           await scheduleHabitNotification(habit.title, time12);
           console.log(`Successfully scheduled notification for "${habit.title}"`);
         } catch (error) {
           console.error('Error scheduling notification for habit:', habit.title, error);
         }
+      } else if (existingNotifications.has(habit.title)) {
+        console.log(`Habit "${habit.title}" already has notification scheduled - skipping`);
       } else {
         console.log(`Habit "${habit.title}" has no notification time set`);
       }
