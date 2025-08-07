@@ -64,7 +64,10 @@ const config: CapacitorConfig = {
       'android.permission.SCHEDULE_EXACT_ALARM',
       'android.permission.USE_EXACT_ALARM',
       'android.permission.VIBRATE',
-      'android.permission.WAKE_LOCK'
+      'android.permission.WAKE_LOCK',
+      'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+      'android.permission.DISABLE_KEYGUARD',
+      'android.permission.RECEIVE_BOOT_COMPLETED'
     ]
   }
 };
