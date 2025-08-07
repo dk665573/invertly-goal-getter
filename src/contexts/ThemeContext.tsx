@@ -19,7 +19,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return 'light';
   };
 
-  // Initialize with system preference if no saved preference
+  // Initialize with light theme as default for non-logged users
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('theme') as Theme;
@@ -27,31 +27,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         console.log(`🎨 Using saved theme: ${saved}`);
         return saved;
       }
-      // If no saved preference, use system preference
-      const systemTheme = getSystemTheme();
-      console.log(`🎨 No saved preference, using system theme: ${systemTheme}`);
-      return systemTheme;
+      // Default to light theme for better accessibility and consistency
+      console.log(`🎨 No saved preference, defaulting to light theme`);
+      return 'light';
     }
     return 'light';
   });
 
-  // SYSTEM THEME LISTENER: Auto-update when device theme changes
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    
-    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
-      // Only auto-update if user hasn't explicitly set a preference
-      const savedTheme = localStorage.getItem('theme');
-      if (!savedTheme) {
-        const newTheme = e.matches ? 'dark' : 'light';
-        setTheme(newTheme);
-        console.log(`🎨 Auto-switched to ${newTheme} mode (device preference changed)`);
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleSystemThemeChange);
-    return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
-  }, []);
+  // Remove automatic system theme switching - keep user choice persistent
 
   // CRITICAL FIX: Ensure manual overrides work properly
   useEffect(() => {
@@ -76,25 +59,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     console.log(`🎨 FORCED theme to: ${theme}, DOM classes: ${root.className}`);
   }, [theme]);
 
-  // SYSTEM THEME LISTENER: Only auto-update if NO saved preference exists
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    
-    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
-      // CRITICAL: Only auto-update if user has NEVER saved a preference
-      const savedTheme = localStorage.getItem('theme');
-      if (!savedTheme) {
-        const newTheme = e.matches ? 'dark' : 'light';
-        setTheme(newTheme);
-        console.log(`🎨 Auto-switched to ${newTheme} mode (device preference changed, no user override)`);
-      } else {
-        console.log(`🎨 Ignoring system change - user has manual preference: ${savedTheme}`);
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleSystemThemeChange);
-    return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
-  }, []);
+  // Remove duplicate system listener - theme persistence handled above
 
   const toggleTheme = () => {
     const newTheme = theme === 'light' ? 'dark' : 'light';
