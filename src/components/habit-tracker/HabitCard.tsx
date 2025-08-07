@@ -94,15 +94,21 @@ const HabitCard = ({
         // Cancel old notification first
         const { nativeNotificationService } = await import('@/services/nativeNotifications');
         await nativeNotificationService.cancelHabitNotification(habit.title);
-        // Schedule new one
+        // FIXED: Schedule with proper timing and verification
         setTimeout(async () => {
           try {
+            console.log(`🔄 Rescheduling notification for "${editingHabit.title}" at "${editingHabit.notificationTime}"`);
             await nativeNotificationService.scheduleHabitNotification(editingHabit.title, editingHabit.notificationTime);
-            console.log(`Rescheduled notification for ${editingHabit.title}`);
+            console.log(`✅ Successfully rescheduled notification for ${editingHabit.title}`);
+            
+            // Verify the scheduling worked
+            setTimeout(async () => {
+              await nativeNotificationService.debugNotificationStatus();
+            }, 2000);
           } catch (error) {
-            console.error('Error rescheduling notification:', error);
+            console.error('❌ Error rescheduling notification:', error);
           }
-        }, 1000); // Wait for habit update to complete
+        }, 2000); // INCREASED: Wait longer for habit update to complete and avoid race conditions
       } catch (error) {
         console.error('Error updating notification:', error);
       }

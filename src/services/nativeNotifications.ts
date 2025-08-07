@@ -88,76 +88,90 @@ export class NativeNotificationService {
   }
 
   async scheduleHabitNotification(habitTitle: string, notificationTime: string): Promise<void> {
-    console.log(`[NativeNotificationService] Attempting to schedule notification for "${habitTitle}" at ${notificationTime}`);
+    console.log(`[NativeNotificationService] ⏰ SCHEDULING AUDIT: Starting for "${habitTitle}" at ${notificationTime}`);
     console.log(`[NativeNotificationService] Platform: ${Capacitor.getPlatform()}, isNativePlatform: ${Capacitor.isNativePlatform()}`);
+    
+    // CRITICAL FIX: Always initialize first to ensure channel exists on Android
+    await this.initialize();
     
     const hasPermission = await this.requestPermission();
     if (!hasPermission) {
       const errorMsg = `Notification permission denied for: ${habitTitle}`;
-      console.log(`[NativeNotificationService] ${errorMsg}`);
+      console.log(`[NativeNotificationService] ❌ ${errorMsg}`);
       throw new Error(errorMsg);
     }
     
-    console.log(`[NativeNotificationService] Permission granted, proceeding with scheduling...`);
+    console.log(`[NativeNotificationService] ✅ Permission granted, proceeding with scheduling...`);
 
-    // Parse the notification time - use proper conversion utility
-    console.log(`[NativeNotificationService] Original notification time: ${notificationTime}`);
+    // IMPROVED: More robust time parsing with validation
+    console.log(`[NativeNotificationService] 🔍 Parsing notification time: "${notificationTime}"`);
     
     let hour24: number;
     let minutes: number;
     
-    if (notificationTime.includes('AM') || notificationTime.includes('PM')) {
-      // Use the same conversion logic as the utils to ensure consistency
+    // Normalize the input string
+    const normalizedTime = notificationTime.trim().toUpperCase();
+    
+    if (normalizedTime.includes('AM') || normalizedTime.includes('PM')) {
+      // 12-hour format - use robust conversion
       const { convertTo24Hour } = await import('@/components/habit-tracker/utils');
-      const time24 = convertTo24Hour(notificationTime);
-      console.log(`[NativeNotificationService] Converted to 24h: ${time24}`);
+      const time24 = convertTo24Hour(normalizedTime);
+      console.log(`[NativeNotificationService] 🔄 Converted "${normalizedTime}" to 24h: "${time24}"`);
       
       const [hours, mins] = time24.split(':').map(Number);
       hour24 = hours;
       minutes = mins;
     } else {
-      // 24-hour format (HH:MM:SS)
-      const timeParts = notificationTime.split(':');
-      hour24 = parseInt(timeParts[0]);
-      minutes = parseInt(timeParts[1]);
+      // 24-hour format (HH:MM or HH:MM:SS)
+      const timeParts = normalizedTime.split(':');
+      hour24 = parseInt(timeParts[0], 10);
+      minutes = parseInt(timeParts[1], 10);
     }
 
-    console.log(`[NativeNotificationService] Final time: ${hour24}:${minutes.toString().padStart(2, '0')}`);
+    // Validate parsed time
+    if (isNaN(hour24) || isNaN(minutes) || hour24 < 0 || hour24 > 23 || minutes < 0 || minutes > 59) {
+      const errorMsg = `Invalid time format: ${notificationTime} -> ${hour24}:${minutes}`;
+      console.error(`[NativeNotificationService] ❌ ${errorMsg}`);
+      throw new Error(errorMsg);
+    }
 
-    // Create notification date using explicit local timezone handling
+    console.log(`[NativeNotificationService] 🎯 Parsed time: ${hour24}:${minutes.toString().padStart(2, '0')}`);
+
+    // ANDROID CRITICAL FIX: Use proper local time creation for Android timezone handling
     const now = new Date();
-    const notificationDate = new Date();
     
-    // CRITICAL FIX: Use setTime to avoid timezone issues on Android
-    const todayAtNotificationTime = new Date(
-      now.getFullYear(),
-      now.getMonth(), 
-      now.getDate(),
-      hour24,
-      minutes,
-      0,
-      0
-    );
+    // Create today's notification time in device's local timezone
+    const todayAtNotificationTime = new Date();
+    todayAtNotificationTime.setHours(hour24, minutes, 0, 0);
     
-    console.log(`[NativeNotificationService] Current time: ${now.toLocaleString()}`);
-    console.log(`[NativeNotificationService] Today at notification time: ${todayAtNotificationTime.toLocaleString()}`);
+    console.log(`[NativeNotificationService] 📅 Current device time: ${now.toLocaleString()}`);
+    console.log(`[NativeNotificationService] 📅 Today at notification time: ${todayAtNotificationTime.toLocaleString()}`);
+    console.log(`[NativeNotificationService] 📅 Timezone offset: ${now.getTimezoneOffset()} minutes`);
 
-    // If the time has passed today, schedule for tomorrow
+    // IMPROVED: Add buffer time for immediate scheduling edge cases
+    const bufferMinutes = 2; // 2-minute buffer to prevent immediate past scheduling
+    const nowWithBuffer = new Date(now.getTime() + (bufferMinutes * 60 * 1000));
+
+    // If the time has passed today (with buffer), schedule for tomorrow
     let finalNotificationDate: Date;
-    if (todayAtNotificationTime <= now) {
-      finalNotificationDate = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() + 1,
-        hour24,
-        minutes,
-        0,
-        0
-      );
-      console.log(`[NativeNotificationService] Time has passed, moved to tomorrow: ${finalNotificationDate.toLocaleString()}`);
+    if (todayAtNotificationTime <= nowWithBuffer) {
+      finalNotificationDate = new Date(todayAtNotificationTime);
+      finalNotificationDate.setDate(finalNotificationDate.getDate() + 1);
+      console.log(`[NativeNotificationService] ⏭️ Time has passed (with ${bufferMinutes}min buffer), scheduling for tomorrow: ${finalNotificationDate.toLocaleString()}`);
     } else {
       finalNotificationDate = todayAtNotificationTime;
-      console.log(`[NativeNotificationService] Scheduled for today: ${finalNotificationDate.toLocaleString()}`);
+      console.log(`[NativeNotificationService] ✅ Scheduling for today: ${finalNotificationDate.toLocaleString()}`);
+    }
+
+    // Additional validation for Android
+    if (Capacitor.getPlatform() === 'android') {
+      const msUntilNotification = finalNotificationDate.getTime() - now.getTime();
+      console.log(`[NativeNotificationService] 🤖 Android - Time until notification: ${Math.round(msUntilNotification / 1000 / 60)} minutes`);
+      
+      if (msUntilNotification < 60000) { // Less than 1 minute
+        console.log(`[NativeNotificationService] ⚠️ Android - Notification too soon, moving to tomorrow`);
+        finalNotificationDate.setDate(finalNotificationDate.getDate() + 1);
+      }
     }
 
     const notificationId = this.getNotificationId(habitTitle);
@@ -183,7 +197,7 @@ export class NativeNotificationService {
         
         const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
         
-        // Schedule new notification with habit title as the notification title
+        // ENHANCED: Create robust notification config with Android optimizations
         const notificationConfig: any = {
           title: habitTitle, // Use habit title instead of generic "Habit Reminder"
           body: randomMessage,
@@ -192,17 +206,18 @@ export class NativeNotificationService {
             at: finalNotificationDate,
             repeats: true,
             every: 'day',
-            allowWhileIdle: true  // CRITICAL: Allow on Android even when device is sleeping
+            allowWhileIdle: true, // CRITICAL: Allow on Android even when device is sleeping
           },
           sound: 'default',
           actionTypeId: 'HABIT_REMINDER',
           extra: {
             habitTitle: habitTitle,
-            action: 'open_habits_page'
+            action: 'open_habits_page',
+            scheduledFor: finalNotificationDate.getTime() // Add timestamp for debugging
           }
         };
 
-        // Add Android-specific properties for better reliability
+        // ENHANCED: Android-specific optimizations for reliability
         if (Capacitor.getPlatform() === 'android') {
           notificationConfig.channelId = 'habit-reminders';
           notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
@@ -211,17 +226,42 @@ export class NativeNotificationService {
           notificationConfig.autoCancel = true;
           notificationConfig.priority = 5; // High priority
           notificationConfig.visibility = 1; // Public visibility
-          notificationConfig.category = 'reminder'; // Android category for better handling
-          notificationConfig.importance = 5; // High importance for Android
+          notificationConfig.category = 'reminder'; // Android category
+          notificationConfig.importance = 5; // High importance
+          
+          // CRITICAL: Android exact alarm properties for precise timing
+          notificationConfig.schedule.exact = true; // Request exact timing
+          notificationConfig.schedule.androidAllowWhileIdle = true; // Explicit Android flag
         }
 
+        // SCHEDULE WITH VALIDATION
         await LocalNotifications.schedule({
           notifications: [notificationConfig]
         });
 
-        console.log(`[NativeNotificationService] Successfully scheduled native notification for "${habitTitle}" at ${hour24}:${minutes.toString().padStart(2, '0')} (ID: ${notificationId})`);
-        console.log(`[NativeNotificationService] Next notification: ${finalNotificationDate.toLocaleString()}`);
-        console.log(`[NativeNotificationService] Notification config:`, notificationConfig);
+        // IMPROVED: Comprehensive logging and immediate verification
+        console.log(`[NativeNotificationService] ✅ Successfully scheduled native notification for "${habitTitle}"`);
+        console.log(`[NativeNotificationService] 🎯 Time: ${hour24}:${minutes.toString().padStart(2, '0')} (ID: ${notificationId})`);
+        console.log(`[NativeNotificationService] 📅 Next notification: ${finalNotificationDate.toLocaleString()}`);
+        console.log(`[NativeNotificationService] ⚙️ Config:`, JSON.stringify(notificationConfig, null, 2));
+        
+        // ANDROID VERIFICATION: Immediately check if it was actually scheduled
+        if (Capacitor.getPlatform() === 'android') {
+          setTimeout(async () => {
+            try {
+              const pending = await this.getAllPendingNotifications();
+              const thisNotification = pending.find(n => n.id === notificationId);
+              if (thisNotification) {
+                console.log(`[NativeNotificationService] ✅ Android verification: Notification ${notificationId} confirmed in pending list`);
+                console.log(`[NativeNotificationService] 📋 Scheduled for: ${new Date(thisNotification.schedule?.at || 0).toLocaleString()}`);
+              } else {
+                console.warn(`[NativeNotificationService] ⚠️ Android verification: Notification ${notificationId} NOT found in pending list!`);
+              }
+            } catch (error) {
+              console.error(`[NativeNotificationService] ❌ Android verification failed:`, error);
+            }
+          }, 1000);
+        }
       } catch (error) {
         console.error('[NativeNotificationService] Error scheduling native notification:', error);
         throw error;
