@@ -47,19 +47,7 @@ export const useNotifications = () => {
     const granted = await nativeNotificationService.requestPermission();
     setPermission(granted ? 'granted' : 'denied');
     
-    if (granted) {
-      toast({
-        title: "Notifications enabled!",
-        description: "You'll receive native reminders for your habits.",
-      });
-    } else {
-      toast({
-        title: "Notifications disabled",
-        description: "You can enable them later in your device settings.",
-        variant: "destructive",
-      });
-    }
-    
+    // Remove automatic toasts to prevent popup stacking
     return granted;
   };
 
@@ -72,31 +60,10 @@ export const useNotifications = () => {
       const currentPermission = await nativeNotificationService.getPermissionStatus();
       setPermission(currentPermission);
       
-      toast({
-        title: "Notification scheduled",
-        description: `Reminder set for ${habitTitle} at ${notificationTime}`,
-      });
+      // Remove automatic toast to prevent popup stacking
     } catch (error) {
       console.error('Error scheduling notification:', error);
-      
-      // Check if it's a permission error
-      if (error.message?.includes('permission')) {
-        // Only show permission prompt once per day and only on native platforms
-        if (shouldShowPermissionPrompt() && Capacitor.isNativePlatform()) {
-          toast({
-            title: "🔔 Enable notifications?",
-            description: "Get daily reminders for your habits to stay on track.",
-            className: "border-yellow-400 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100",
-          });
-          markPermissionPromptShown();
-        }
-      } else {
-        toast({
-          title: "Notification error",
-          description: "Failed to schedule notification. Please try again.",
-          variant: "destructive",
-        });
-      }
+      // Remove all automatic popups to prevent flickering
     }
   };
 
@@ -113,11 +80,7 @@ export const useNotifications = () => {
       const pending = await nativeNotificationService.getAllPendingNotifications();
       const currentPermission = await nativeNotificationService.getPermissionStatus();
       
-      toast({
-        title: "Notification Debug",
-        description: `Permission: ${currentPermission}, Pending: ${pending.length}`,
-      });
-      
+      // Only log to console, don't show toast to prevent popup stacking
       console.log('Notification Debug Info:', {
         permission: currentPermission,
         pendingNotifications: pending,

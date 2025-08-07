@@ -161,10 +161,7 @@ function toast({ ...props }: Toast) {
     },
   })
 
-  // Auto-dismiss after 2 seconds
-  setTimeout(() => {
-    dismiss()
-  }, 2000)
+  // Remove auto-dismiss to prevent timing conflicts that cause flickering
 
   return {
     id: id,
