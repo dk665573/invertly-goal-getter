@@ -81,8 +81,8 @@ export const useNotifications = () => {
       
       // Check if it's a permission error
       if (error.message?.includes('permission')) {
-        // Only show permission prompt once per day
-        if (shouldShowPermissionPrompt()) {
+        // Only show permission prompt once per day and only on native platforms
+        if (shouldShowPermissionPrompt() && Capacitor.isNativePlatform()) {
           toast({
             title: "🔔 Enable notifications?",
             description: "Get daily reminders for your habits to stay on track.",
