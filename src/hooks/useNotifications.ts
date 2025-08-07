@@ -78,14 +78,26 @@ export const useNotifications = () => {
       
       // Check if it's a permission error
       if (error.message?.includes('permission')) {
-        // Show permission prompt when there's a permission error
+        // Only show permission prompt once per day and prevent rapid re-prompting
         if (shouldShowPermissionPrompt()) {
-          toast({
-            title: "🔔 Enable notifications?",
-            description: "Get daily reminders for your habits to stay on track.",
-            className: "border-yellow-400 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100",
-          });
-          markPermissionPromptShown();
+          // Additional check to prevent showing multiple permission prompts in quick succession
+          const currentPromptKey = 'currentPermissionPrompt';
+          const currentPrompt = sessionStorage.getItem(currentPromptKey);
+          
+          if (!currentPrompt) {
+            sessionStorage.setItem(currentPromptKey, 'true');
+            toast({
+              title: "🔔 Enable notifications?",
+              description: "Get daily reminders for your habits to stay on track.",
+              className: "border-yellow-400 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100",
+            });
+            markPermissionPromptShown();
+            
+            // Clear the session flag after 30 seconds
+            setTimeout(() => {
+              sessionStorage.removeItem(currentPromptKey);
+            }, 30000);
+          }
         }
       } else {
         toast({
