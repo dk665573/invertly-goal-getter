@@ -7,14 +7,14 @@
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
-    --foreground: 220 15% 25%;
+    --background: 0 0% 99%;
+    --foreground: 220 15% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 15% 25%;
+    --card-foreground: 220 15% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 15% 25%;
+    --popover-foreground: 220 15% 15%;
 
     --primary: 222.2 47.4% 11.2%;
     --primary-foreground: 210 40% 98%;
@@ -182,54 +182,54 @@
 
   /* Card backgrounds in dark mode */
   .bg-gray-50, .bg-gray-100 {
-    background-color: rgb(249 250 251) !important;
-    color: rgb(17 24 39) !important;
+    background-color: hsl(210 40% 98%) !important;
+    color: hsl(220 15% 25%) !important;
   }
 
   .dark .bg-gray-50, .dark .bg-gray-100 {
     background-color: hsl(217.2 32.6% 17.5%) !important;
-    color: rgb(243 244 246) !important;
+    color: hsl(210 40% 98%) !important;
   }
 
   .bg-gray-50 *, .bg-gray-100 * {
-    color: rgb(17 24 39) !important;
+    color: hsl(220 15% 25%) !important;
   }
 
   .dark .bg-gray-50 *, .dark .bg-gray-100 * {
-    color: rgb(243 244 246) !important;
+    color: hsl(210 40% 98%) !important;
   }
 
   /* Ways to fail/succeed sections - Remove interfering global overrides */
 
   /* Selected/Active states - Universal Fix */
   .bg-violet-50, .bg-violet-100, .bg-violet-900\/20, .bg-violet-900\/30 {
-    background-color: rgb(245 243 255) !important;
-    color: rgb(76 29 149) !important;
+    background-color: hsl(244 100% 97%) !important;
+    color: hsl(262 83% 36%) !important;
   }
 
   .dark .bg-violet-50, .dark .bg-violet-100,
   .dark .bg-violet-900\/20, .dark .bg-violet-900\/30 {
-    background-color: rgba(139 92 246, 0.1) !important;
-    color: rgb(196 181 253) !important;
+    background-color: hsl(262 83% 15%) !important;
+    color: hsl(262 69% 77%) !important;
   }
 
   .bg-violet-50 *, .bg-violet-100 *,
   .bg-violet-900\/20 *, .bg-violet-900\/30 * {
-    color: rgb(76 29 149) !important;
+    color: hsl(262 83% 36%) !important;
   }
 
   .dark .bg-violet-50 *, .dark .bg-violet-100 *,
   .dark .bg-violet-900\/20 *, .dark .bg-violet-900\/30 * {
-    color: rgb(196 181 253) !important;
+    color: hsl(262 69% 77%) !important;
   }
 
   /* ICON VISIBILITY - Universal Fix */
   svg, .lucide {
-    color: rgb(107 114 128) !important; /* gray-500 for light */
+    color: hsl(220 9% 46%) !important; /* gray-500 for light */
   }
 
   .dark svg, .dark .lucide {
-    color: rgb(156 163 175) !important; /* gray-400 for dark */
+    color: hsl(220 9% 64%) !important; /* gray-400 for dark */
   }
 
   /* Button text visibility - Universal - EXCLUDE PRIMARY BUTTONS */
@@ -243,38 +243,38 @@
 
   /* TEST TOGGLE TEXT FIXES - Universal */
   .text-slate-600, .text-slate-500, .text-slate-400 {
-    color: rgb(71 85 105) !important; /* slate-600 for light */
+    color: hsl(215 20% 41%) !important; /* slate-600 for light */
   }
 
   .dark .text-slate-600, .dark .text-slate-500, .dark .text-slate-400 {
-    color: rgb(203 213 225) !important; /* slate-300 for dark */
+    color: hsl(215 25% 85%) !important; /* slate-300 for dark */
   }
 
   .text-slate-700, .text-slate-800, .text-slate-900 {
-    color: rgb(51 65 85) !important; /* slate-700 for light */
+    color: hsl(215 28% 33%) !important; /* slate-700 for light */
   }
 
   .dark .text-slate-700, .dark .text-slate-800, .dark .text-slate-900 {
-    color: rgb(241 245 249) !important; /* slate-100 for dark */
+    color: hsl(215 29% 96%) !important; /* slate-100 for dark */
   }
 
   /* Input text visibility */
   input, textarea, select {
-    color: rgb(17 24 39) !important;
-    background-color: white !important;
+    color: hsl(220 15% 25%) !important;
+    background-color: hsl(0 0% 100%) !important;
   }
 
   .dark input, .dark textarea, .dark select {
-    color: rgb(243 244 246) !important;
+    color: hsl(210 40% 98%) !important;
     background-color: hsl(217.2 32.6% 17.5%) !important;
   }
 
   input::placeholder, textarea::placeholder {
-    color: rgb(107 114 128) !important; /* gray-500 */
+    color: hsl(220 9% 46%) !important; /* gray-500 */
   }
 
   .dark input::placeholder, .dark textarea::placeholder {
-    color: rgb(156 163 175) !important; /* gray-400 */
+    color: hsl(220 9% 64%) !important; /* gray-400 */
   }
 
   /* DIALOG OVERRIDES - Exclude toast from aggressive styling */
@@ -290,10 +290,10 @@
     min-width: 300px !important;
     padding: 12px !important;
     gap: 8px !important;
-    background: white !important;
-    color: black !important;
+    background: hsl(0 0% 100%) !important;
+    color: hsl(220 15% 25%) !important;
     border-radius: 12px !important;
-    border: 1px solid #e5e7eb !important;
+    border: 1px solid hsl(214.3 31.8% 91.4%) !important;
     box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
   }
 
@@ -303,7 +303,7 @@
   .dark .radix-dialog-content:not([data-radix-toast-root]):not(.w-auto),
   .dark div[data-radix-dialog-content]:not([data-radix-toast-root]):not(.w-auto) {
     background: hsl(222.2 84% 4.9%) !important;
-    color: white !important;
+    color: hsl(210 40% 98%) !important;
     border-color: hsl(217.2 32.6% 17.5%) !important;
   }
 
@@ -371,43 +371,43 @@
 
   /* Switch and Toggle visibility fixes - PREVENT STRETCHING */
   [role="switch"], .toggle {
-    background-color: rgb(229 231 235) !important; /* gray-200 for light */
+    background-color: hsl(220 13% 91%) !important; /* gray-200 for light */
     min-height: 16px !important; /* 4 in Tailwind = 16px */
     max-height: 16px !important;
     height: 16px !important;
   }
 
   .dark [role="switch"], .dark .toggle {
-    background-color: rgb(75 85 99) !important; /* gray-600 for dark */
+    background-color: hsl(220 9% 46%) !important; /* gray-600 for dark */
     min-height: 16px !important;
     max-height: 16px !important;
     height: 16px !important;
   }
 
   [role="switch"][data-state="checked"], .toggle[data-state="checked"] {
-    background-color: rgb(79 70 229) !important; /* indigo-600 */
+    background-color: hsl(238 75% 65%) !important; /* indigo-600 */
   }
 
   .dark [role="switch"][data-state="checked"], .dark .toggle[data-state="checked"] {
-    background-color: rgb(99 102 241) !important; /* indigo-500 for dark */
+    background-color: hsl(239 84% 67%) !important; /* indigo-500 for dark */
   }
 
   /* Switch thumb visibility */
   [role="switch"] > span, .toggle > span {
-    background-color: white !important;
+    background-color: hsl(0 0% 100%) !important;
   }
 
   .dark [role="switch"] > span, .dark .toggle > span {
-    background-color: rgb(243 244 246) !important;
+    background-color: hsl(210 40% 98%) !important;
   }
 
   /* Label text for form elements */
   label {
-    color: rgb(55 65 81) !important; /* gray-700 for light */
+    color: hsl(215 25% 27%) !important; /* gray-700 for light */
   }
 
   .dark label {
-    color: rgb(209 213 219) !important; /* gray-300 for dark */
+    color: hsl(220 14% 83%) !important; /* gray-300 for dark */
   }
 
   /* Ensure colored text remains colored when appropriate - but NOT for success/failure text - EXCLUDE BADGES */
@@ -428,22 +428,22 @@
 
   /* SELECT DROPDOWN VISIBILITY */
   [role="option"], [data-radix-collection-item] {
-    color: rgb(17 24 39) !important;
+    color: hsl(220 15% 25%) !important;
   }
 
   .dark [role="option"], .dark [data-radix-collection-item] {
-    color: rgb(243 244 246) !important;
+    color: hsl(210 40% 98%) !important;
   }
 
   /* POPOVER AND DROPDOWN CONTENT */
   [data-radix-popper-content-wrapper], [role="listbox"] {
-    background-color: white !important;
-    color: rgb(17 24 39) !important;
+    background-color: hsl(0 0% 100%) !important;
+    color: hsl(220 15% 25%) !important;
   }
 
   .dark [data-radix-popper-content-wrapper], .dark [role="listbox"] {
     background-color: hsl(217.2 32.6% 17.5%) !important;
-    color: rgb(243 244 246) !important;
+    color: hsl(210 40% 98%) !important;
   }
 
   /* MOBILE RESPONSIVE IMPROVEMENTS - TARGETED MARGIN CONTROL */
@@ -619,7 +619,7 @@
 
 @layer utilities {
   .bg-grid-gray-100 {
-    background-image: radial-gradient(circle, #f3f4f6 1px, transparent 1px);
+    background-image: radial-gradient(circle, hsl(220 13% 91%) 1px, transparent 1px);
     background-size: 20px 20px;
   }
 
