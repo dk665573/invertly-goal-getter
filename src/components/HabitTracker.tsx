@@ -57,15 +57,21 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     
     console.log('Attempting to schedule notifications for', habitsList.length, 'habits, permission:', permission);
     
-    // CRITICAL: Helper to check if habit is currently active (not past due or future)
-    const isHabitCurrentlyActive = (habit: Habit): boolean => {
+    // CRITICAL: Helper to check if habit should have notifications
+    const shouldHaveNotifications = (habit: Habit): boolean => {
+      // Don't schedule notifications for inactive habits
+      if (!habit.is_active) {
+        return false;
+      }
+      
+      // Don't schedule notifications for future habits (not started yet)
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       
       const startDate = new Date(habit.start_date);
       startDate.setHours(0, 0, 0, 0);
       
-      // Only schedule if habit started today or in the past (not future)
+      // Only schedule if habit started today or in the past
       return startDate <= today;
     };
     
@@ -75,10 +81,11 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       const pending = await nativeNotificationService.getAllPendingNotifications();
       console.log(`Found ${pending.length} existing notifications`);
       
-      // Cancel notifications for past due or future habits
+      // Cancel notifications for inactive or future habits
       for (const habit of habitsList) {
-        if (!isHabitCurrentlyActive(habit)) {
-          console.log(`🗑️ Cancelling notification for inactive habit: "${habit.title}" (start: ${habit.start_date})`);
+        if (!shouldHaveNotifications(habit)) {
+          const reason = !habit.is_active ? 'inactive' : 'future start date';
+          console.log(`🗑️ Cancelling notification for ${reason} habit: "${habit.title}" (active: ${habit.is_active}, start: ${habit.start_date})`);
           await nativeNotificationService.cancelHabitNotification(habit.title);
         }
       }
@@ -93,10 +100,11 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       });
       console.log('Active notifications after cleanup:', Array.from(existingNotifications));
       
-      // Only schedule for habits that are currently active AND don't have notifications
+      // Only schedule for habits that should have notifications AND don't already have them
       for (const habit of habitsList) {
-        if (!isHabitCurrentlyActive(habit)) {
-          console.log(`⏩ Skipping future/past habit: "${habit.title}" (start: ${habit.start_date})`);
+        if (!shouldHaveNotifications(habit)) {
+          const reason = !habit.is_active ? 'inactive' : 'future start date';
+          console.log(`⏩ Skipping ${reason} habit: "${habit.title}" (active: ${habit.is_active}, start: ${habit.start_date})`);
           continue;
         }
         
