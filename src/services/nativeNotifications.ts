@@ -191,13 +191,14 @@ export class NativeNotificationService {
     console.log(`[NativeNotificationService] 📅 Today at notification time: ${todayAtNotificationTime.toLocaleString()}`);
     console.log(`[NativeNotificationService] 📅 Timezone offset: ${now.getTimezoneOffset()} minutes`);
 
-    // IMPROVED: Add buffer time for immediate scheduling edge cases
+    // CRITICAL FIX: Add buffer time for immediate scheduling edge cases
     const bufferMinutes = 2; // 2-minute buffer to prevent immediate past scheduling
     const nowWithBuffer = new Date(now.getTime() + (bufferMinutes * 60 * 1000));
 
-    // If the time has passed today (with buffer), schedule for tomorrow
+    // FIXED: More robust next-day scheduling to prevent multiple notifications
     let finalNotificationDate: Date;
     if (todayAtNotificationTime <= nowWithBuffer) {
+      // Time has passed today (with buffer), schedule for tomorrow
       finalNotificationDate = new Date(todayAtNotificationTime);
       finalNotificationDate.setDate(finalNotificationDate.getDate() + 1);
       console.log(`[NativeNotificationService] ⏭️ Time has passed (with ${bufferMinutes}min buffer), scheduling for tomorrow: ${finalNotificationDate.toLocaleString()}`);
@@ -206,15 +207,11 @@ export class NativeNotificationService {
       console.log(`[NativeNotificationService] ✅ Scheduling for today: ${finalNotificationDate.toLocaleString()}`);
     }
 
-    // Additional validation for Android
-    if (Capacitor.getPlatform() === 'android') {
-      const msUntilNotification = finalNotificationDate.getTime() - now.getTime();
-      console.log(`[NativeNotificationService] 🤖 Android - Time until notification: ${Math.round(msUntilNotification / 1000 / 60)} minutes`);
-      
-      if (msUntilNotification < 60000) { // Less than 1 minute
-        console.log(`[NativeNotificationService] ⚠️ Android - Notification too soon, moving to tomorrow`);
-        finalNotificationDate.setDate(finalNotificationDate.getDate() + 1);
-      }
+    // CRITICAL: Validate final notification time is in the future
+    const msUntilNotification = finalNotificationDate.getTime() - now.getTime();
+    if (msUntilNotification < 60000) { // Less than 1 minute
+      console.warn(`[NativeNotificationService] ⚠️ Notification too soon (${Math.round(msUntilNotification/1000)}s), moving to next day`);
+      finalNotificationDate.setDate(finalNotificationDate.getDate() + 1);
     }
 
     const notificationId = this.getNotificationId(habitTitle);
