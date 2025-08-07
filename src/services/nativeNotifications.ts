@@ -255,10 +255,7 @@ export class NativeNotificationService {
             requireInteraction: true
           });
         }
-        // Schedule next day but only once, not recurring to prevent buildup
-        const nextDay = new Date(notificationDate);
-        nextDay.setDate(nextDay.getDate() + 1);
-        this.scheduleWebNotification(habitTitle, nextDay);
+        // Web notifications are single-shot, OS/browser handles recurring
       }, timeUntilNotification);
     }
   }

@@ -50,84 +50,19 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   };
 
   const scheduleNotifications = async (habitsList: Habit[]) => {
-    if (!habitsList || habitsList.length === 0) {
-      console.log('No habits to schedule notifications for');
-      return;
+    if (!habitsList || habitsList.length === 0) return;
+    
+    // Schedule notifications for active habits only
+    for (const habit of habitsList) {
+      if (habit.is_active && habit.notification_time) {
+        try {
+          const time12 = convertTimeFormat(habit.notification_time);
+          await scheduleHabitNotification(habit.title, time12);
+        } catch (error) {
+          console.error('Error scheduling notification for habit:', habit.title, error);
+        }
+      }
     }
-    
-    console.log('Attempting to schedule notifications for', habitsList.length, 'habits, permission:', permission);
-    
-    // CRITICAL: Helper to check if habit should have notifications
-    const shouldHaveNotifications = (habit: Habit): boolean => {
-      // Don't schedule notifications for inactive habits
-      if (!habit.is_active) {
-        return false;
-      }
-      
-      // Don't schedule notifications for future habits (not started yet)
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      
-      const startDate = new Date(habit.start_date);
-      startDate.setHours(0, 0, 0, 0);
-      
-      // Only schedule if habit started today or in the past
-      return startDate <= today;
-    };
-    
-    // CRITICAL: Get existing notifications and cancel invalid ones
-    try {
-      const { nativeNotificationService } = await import('@/services/nativeNotifications');
-      const pending = await nativeNotificationService.getAllPendingNotifications();
-      console.log(`Found ${pending.length} existing notifications`);
-      
-      // Cancel notifications for inactive or future habits
-      for (const habit of habitsList) {
-        if (!shouldHaveNotifications(habit)) {
-          const reason = !habit.is_active ? 'inactive' : 'future start date';
-          console.log(`🗑️ Cancelling notification for ${reason} habit: "${habit.title}" (active: ${habit.is_active}, start: ${habit.start_date})`);
-          await nativeNotificationService.cancelHabitNotification(habit.title);
-        }
-      }
-      
-      // Get updated pending notifications after cleanup
-      const updatedPending = await nativeNotificationService.getAllPendingNotifications();
-      const existingNotifications = new Set();
-      updatedPending.forEach(notif => {
-        if (notif.extra?.habitTitle) {
-          existingNotifications.add(notif.extra.habitTitle);
-        }
-      });
-      console.log('Active notifications after cleanup:', Array.from(existingNotifications));
-      
-      // Only schedule for habits that should have notifications AND don't already have them
-      for (const habit of habitsList) {
-        if (!shouldHaveNotifications(habit)) {
-          const reason = !habit.is_active ? 'inactive' : 'future start date';
-          console.log(`⏩ Skipping ${reason} habit: "${habit.title}" (active: ${habit.is_active}, start: ${habit.start_date})`);
-          continue;
-        }
-        
-        if (habit.notification_time && !existingNotifications.has(habit.title)) {
-          try {
-            const time12 = convertTimeFormat(habit.notification_time);
-            console.log(`📅 Scheduling notification for ACTIVE habit: "${habit.title}" at ${time12}`);
-            await scheduleHabitNotification(habit.title, time12);
-            console.log(`✅ Successfully scheduled notification for "${habit.title}"`);
-          } catch (error) {
-            console.error('❌ Error scheduling notification for habit:', habit.title, error);
-          }
-        } else if (existingNotifications.has(habit.title)) {
-          console.log(`✨ Habit "${habit.title}" already has notification scheduled - skipping`);
-        } else {
-          console.log(`⚠️ Habit "${habit.title}" has no notification time set`);
-        }
-      }
-    } catch (error) {
-      console.error('Error managing habit notifications:', error);
-    }
-    
-    console.log('Finished scheduling notifications');
   };
 
   const loadHabits = async (retryCount = 0) => {
