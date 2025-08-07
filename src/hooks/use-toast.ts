@@ -5,8 +5,8 @@ import type {
   ToastProps,
 } from "@/components/ui/toast"
 
-const TOAST_LIMIT = 1
-const TOAST_REMOVE_DELAY = 2000 // Auto-dismiss after 2 seconds
+const TOAST_LIMIT = 3 // Allow up to 3 toasts for multiple habit completions
+const TOAST_REMOVE_DELAY = 4000 // Slightly longer to prevent overlap
 
 type ToasterToast = ToastProps & {
   id: string
@@ -161,7 +161,10 @@ function toast({ ...props }: Toast) {
     },
   })
 
-  // Remove auto-dismiss to prevent timing conflicts that cause flickering
+  // Auto-dismiss with staggered timing to prevent overlap
+  setTimeout(() => {
+    dismiss()
+  }, 4000)
 
   return {
     id: id,

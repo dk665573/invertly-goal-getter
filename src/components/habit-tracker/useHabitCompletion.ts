@@ -47,22 +47,12 @@ export const useHabitCompletion = (
         365: "🎊 One full year! You're absolutely amazing!"
       };
 
-      // Prevent duplicate milestone toasts with unique key
-      const milestoneKey = `milestone-${habitTitle}-${streakCount}`;
-      const lastShown = localStorage.getItem(milestoneKey);
-      const now = Date.now();
-      
-      // Only show if not shown in the last 10 minutes
-      if (!lastShown || (now - parseInt(lastShown)) > 600000) {
-        localStorage.setItem(milestoneKey, now.toString());
-        
-        // Show in-app toast for milestone (no native notification)
-        toast({
-          title: "Milestone Achieved! 🎉",
-          description: messages[streakCount as keyof typeof messages],
-          duration: 5000,
-        });
-      }
+      // Always show milestone toasts - they're important achievements!
+      toast({
+        title: "Milestone Achieved! 🎉",
+        description: messages[streakCount as keyof typeof messages],
+        duration: 6000, // Longer duration for milestones
+      });
     }
   };
 
@@ -157,21 +147,20 @@ export const useHabitCompletion = (
             }
           }
 
-          // Show completion toast with animation (throttled to prevent spam)
-          const completionKey = `completion-${habitId}-${todayString}`;
-          const lastCompletion = localStorage.getItem(completionKey);
+          // Check for milestone first (priority over completion toast)
+          const isMilestone = [3, 7, 14, 21, 30, 60, 90, 180, 365].includes(newStreakCount);
           
-          if (!lastCompletion) {
-            localStorage.setItem(completionKey, Date.now().toString());
+          if (isMilestone) {
+            // Show milestone immediately - it takes priority
+            showMilestoneToast(newStreakCount, habit.title);
+          } else {
+            // Show completion toast only if no milestone
             toast({
               title: "Well done! ✨",
               description: `You completed "${habit.title}"! Keep up the great work!`,
               duration: 3000,
             });
           }
-
-          // Check for milestone and show congratulations (with delay to prevent stacking)
-          setTimeout(() => showMilestoneToast(newStreakCount, habit.title), 2000);
 
           // Refresh habits to update the display
           loadHabits();
