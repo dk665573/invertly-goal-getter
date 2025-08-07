@@ -333,7 +333,7 @@ const Index = () => {
 
   const renderAuthView = () => {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-secondary to-accent flex items-center justify-center px-4">
+      <div className="min-h-screen bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 flex items-center justify-center px-4">
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent mb-4">
@@ -468,7 +468,7 @@ const Index = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-secondary to-accent flex items-center justify-center">
+      <div className="min-h-screen bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-muted rounded-full animate-spin border-t-primary mx-auto mb-4"></div>
           <p className="text-muted-foreground">Loading...</p>
@@ -478,7 +478,7 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-secondary to-accent">
+    <div className="min-h-screen bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700">
       <div className="pb-20">
         {currentView === 'auth' && renderAuthView()}
         {currentView === 'goals' && renderGoalsFlow()}
