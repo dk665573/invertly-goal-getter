@@ -285,20 +285,6 @@ export class NativeNotificationService {
     }
   }
 
-  async getAllPendingNotifications(): Promise<any[]> {
-    if (Capacitor.isNativePlatform()) {
-      try {
-        const result = await LocalNotifications.getPending();
-        console.log('Pending notifications:', result.notifications);
-        return result.notifications;
-      } catch (error) {
-        console.error('Error getting pending notifications:', error);
-        return [];
-      }
-    }
-    return [];
-  }
-
   async checkNotificationSupport(): Promise<boolean> {
     if (Capacitor.isNativePlatform()) {
       return true;
@@ -318,17 +304,15 @@ export class NativeNotificationService {
     }
     return Notification.permission;
   }
+
   async setupNotificationHandlers(): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;
     
     try {
-      // Listen for notification taps to handle navigation
       await LocalNotifications.addListener('localNotificationActionPerformed', (notification) => {
         console.log('Notification tapped:', notification);
         
-        // Navigate to habits page when habit notification is tapped
         if (notification.notification.extra?.action === 'open_habits_page') {
-          // Post message to window to navigate to habits page
           window.postMessage({ type: 'NAVIGATE_TO_HABITS' }, '*');
         }
       });
@@ -337,26 +321,6 @@ export class NativeNotificationService {
     } catch (error) {
       console.error('Error setting up notification handlers:', error);
     }
-  }
-
-  // Add debug method to check notification status
-  async debugNotificationStatus(): Promise<void> {
-    console.log('=== NOTIFICATION DEBUG INFO ===');
-    console.log('Platform:', Capacitor.getPlatform());
-    console.log('Is Native Platform:', Capacitor.isNativePlatform());
-    console.log('Is Initialized:', this.isInitialized);
-    
-    if (Capacitor.isNativePlatform()) {
-      const permissions = await LocalNotifications.checkPermissions();
-      console.log('Permission Status:', permissions);
-      
-      const pending = await this.getAllPendingNotifications();
-      console.log('Pending Notifications Count:', pending.length);
-      console.log('Pending Notifications:', pending);
-    }
-    
-    console.log('Current Time:', new Date().toLocaleString());
-    console.log('=== END DEBUG INFO ===');
   }
 }
 
