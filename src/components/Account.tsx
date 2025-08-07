@@ -151,22 +151,22 @@ const Account = () => {
         <h1 className="text-xl sm:text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
           Account Settings
         </h1>
-        <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">Manage your preferences and account</p>
+        <p className="text-sm sm:text-base text-muted-foreground">Manage your preferences and account</p>
       </div>
 
       {user ? (
         <>
-          <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-lg rounded-xl sm:rounded-2xl">
+          <Card className="bg-card/95 backdrop-blur-xl border-0 shadow-lg rounded-xl sm:rounded-2xl">
             <CardHeader className="bg-gradient-to-r from-green-50/90 to-emerald-50/90 dark:from-emerald-900/20 dark:to-green-900/20 border-b border-gray-100 dark:border-gray-700 p-4 sm:p-6">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
                   <User className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <CardTitle className="text-base sm:text-xl font-bold text-gray-800 dark:text-gray-200 truncate">
+                  <CardTitle className="text-base sm:text-xl font-bold text-card-foreground truncate">
                     Hi, {user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'}!
                   </CardTitle>
-                  <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm truncate">{user.email}</p>
+                  <p className="text-muted-foreground text-xs sm:text-sm truncate">{user.email}</p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {isSubscribed ? (
@@ -175,8 +175,8 @@ const Account = () => {
                       <span className="text-[10px] sm:text-xs font-semibold text-amber-700 dark:text-amber-300 whitespace-nowrap">Premium</span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
-                      <span className="text-[10px] sm:text-xs font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Free</span>
+                    <div className="flex items-center gap-1 bg-muted px-2 py-1 rounded-full">
+                      <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground whitespace-nowrap">Free</span>
                     </div>
                   )}
                 </div>
@@ -215,10 +215,10 @@ const Account = () => {
               {/* Theme Toggle */}
               <div className="flex items-center justify-between h-auto min-h-fit">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  {theme === 'dark' ? <Moon className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" /> : <Sun className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" />}
+                  {theme === 'dark' ? <Moon className="w-5 h-5 text-muted-foreground flex-shrink-0" /> : <Sun className="w-5 h-5 text-muted-foreground flex-shrink-0" />}
                   <div className="min-w-0 flex-1">
-                    <Label className="text-base font-medium text-gray-800 dark:text-gray-200">Dark Mode</Label>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Toggle dark theme</p>
+                    <Label className="text-base font-medium text-foreground">Dark Mode</Label>
+                    <p className="text-sm text-muted-foreground">Toggle dark theme</p>
                   </div>
                 </div>
                 <Switch
@@ -232,10 +232,10 @@ const Account = () => {
               {isSupported && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    {permission === 'granted' ? <Bell className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" /> : <BellOff className="w-5 h-5 text-gray-700 dark:text-gray-300 flex-shrink-0" />}
+                    {permission === 'granted' ? <Bell className="w-5 h-5 text-muted-foreground flex-shrink-0" /> : <BellOff className="w-5 h-5 text-muted-foreground flex-shrink-0" />}
                     <div className="min-w-0 flex-1">
-                      <Label className="text-sm sm:text-base font-medium text-gray-800 dark:text-gray-200 block">Push Notifications</Label>
-                      <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
+                      <Label className="text-sm sm:text-base font-medium text-foreground block">Push Notifications</Label>
+                      <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                         {permission === 'granted' ? 'Enabled' : 'Get reminders for your habits'}
                       </p>
                     </div>
@@ -311,15 +311,15 @@ const Account = () => {
           </Card>
         </>
       ) : (
-        <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
+        <Card className="bg-card/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
           <CardContent className="p-8 text-center">
             <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-200 dark:from-blue-900/50 dark:to-indigo-900/50 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <User className="w-8 h-8 text-blue-600 dark:text-blue-400" />
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+            <h3 className="text-xl font-semibold text-card-foreground mb-2">
               Sign in to access your account
             </h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
+            <p className="text-muted-foreground mb-6">
               Create an account or sign in to save your goals and track habits
             </p>
             <div className="flex gap-3 justify-center">
