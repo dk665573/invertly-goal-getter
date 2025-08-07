@@ -496,7 +496,7 @@ const Index = () => {
           </div>
         )}
         {currentView === 'account' && (
-          <div className="mx-auto px-6 py-6 pb-24">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 pb-24">
             <Account />
           </div>
         )}

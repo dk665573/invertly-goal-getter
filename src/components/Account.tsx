@@ -146,7 +146,7 @@ const Account = () => {
   }
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-4 sm:space-y-6 px-0">
+    <div className="w-full space-y-4 sm:space-y-6">
       <div className="text-center mb-4 sm:mb-8">
         <h1 className="text-xl sm:text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
           Account Settings
