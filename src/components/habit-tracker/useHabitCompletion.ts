@@ -47,15 +47,12 @@ export const useHabitCompletion = (
         365: "🎊 One full year! You're absolutely amazing!"
       };
 
-      // Send native notification for milestone
-      try {
-        const { nativeNotificationService } = await import('@/services/nativeNotifications');
-        await nativeNotificationService.sendMilestoneNotification(habitTitle, streakCount);
-      } catch (error) {
-        console.error('Error sending milestone notification:', error);
-      }
-
-      // Don't show in-app toast to prevent popup stacking
+      // Show in-app toast for milestone (no native notification)
+      toast({
+        title: "Milestone Achieved! 🎉",
+        description: messages[streakCount as keyof typeof messages],
+        duration: 5000,
+      });
     }
   };
 
@@ -150,7 +147,12 @@ export const useHabitCompletion = (
             }
           }
 
-          // Remove in-app completion toast to prevent popup stacking
+          // Show completion toast with animation
+          toast({
+            title: "Well done! ✨",
+            description: `You completed "${habit.title}"! Keep up the great work!`,
+            duration: 3000,
+          });
 
           // Check for milestone and show congratulations
           setTimeout(() => showMilestoneToast(newStreakCount, habit.title), 1000);

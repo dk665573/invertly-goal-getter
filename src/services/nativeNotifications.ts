@@ -36,6 +36,9 @@ export class NativeNotificationService {
         });
       }
       
+      // Set up notification tap handlers
+      await this.setupNotificationHandlers();
+      
       this.isInitialized = true;
       console.log('Native notifications initialized successfully');
     } catch (error) {
@@ -137,10 +140,26 @@ export class NativeNotificationService {
         // Cancel existing notification for this habit
         await LocalNotifications.cancel({ notifications: [{ id: notificationId }] });
 
+        // Random motivational messages for habit notifications
+        const motivationalMessages = [
+          "Let's lock it in! 🔒",
+          "Build the streak! 🔥",
+          "Let's go! 💪",
+          "One step closer. 🚶‍♀️",
+          "Make it stick! 🧠",
+          "You've got this! 🙌",
+          "Habit mode: ON. ✅",
+          "Stack that win! 🧱",
+          "Keep building! 🔧",
+          "Start strong! 🚀"
+        ];
+        
+        const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+        
         // Schedule new notification with habit title as the notification title
         const notificationConfig: any = {
           title: habitTitle, // Use habit title instead of generic "Habit Reminder"
-          body: `Time to build this habit! 💪`,
+          body: randomMessage,
           id: notificationId,
           schedule: {
             at: notificationDate,
@@ -148,9 +167,10 @@ export class NativeNotificationService {
             every: 'day'
           },
           sound: 'default',
-          actionTypeId: '',
+          actionTypeId: 'HABIT_REMINDER',
           extra: {
-            habitTitle: habitTitle
+            habitTitle: habitTitle,
+            action: 'open_habits_page'
           }
         };
 
@@ -187,8 +207,23 @@ export class NativeNotificationService {
     if (timeUntilNotification > 0) {
       setTimeout(() => {
         if (Notification.permission === 'granted') {
+          const motivationalMessages = [
+            "Let's lock it in! 🔒",
+            "Build the streak! 🔥", 
+            "Let's go! 💪",
+            "One step closer. 🚶‍♀️",
+            "Make it stick! 🧠",
+            "You've got this! 🙌",
+            "Habit mode: ON. ✅",
+            "Stack that win! 🧱",
+            "Keep building! 🔧",
+            "Start strong! 🚀"
+          ];
+          
+          const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+          
           new Notification(habitTitle, { // Use habit title instead of generic title
-            body: `Time to build this habit! 💪`,
+            body: randomMessage,
             icon: '/favicon.ico',
             badge: '/favicon.ico',
             tag: `habit-${habitTitle}`,
@@ -256,87 +291,24 @@ export class NativeNotificationService {
     }
     return Notification.permission;
   }
-  async sendMilestoneNotification(habitTitle: string, streakCount: number): Promise<void> {
-    if (!Capacitor.isNativePlatform()) {
-      // For web, show notification immediately
-      if (Notification.permission === 'granted') {
-        const milestoneMessages = {
-          3: "🔥 3 days strong! You're building momentum!",
-          7: "🌟 One week down! You're on fire!",
-          14: "💪 Two weeks of consistency! Incredible!",
-          21: "🏆 21 days! You're forming a solid habit!",
-          30: "🎉 One month milestone! You're unstoppable!",
-          60: "⭐ 60 days! This is becoming second nature!",
-          90: "🚀 90 days! You're a habit master!",
-          180: "👑 6 months! You're truly committed!",
-          365: "🎊 One full year! You're absolutely amazing!"
-        };
-
-        const message = milestoneMessages[streakCount as keyof typeof milestoneMessages];
-        if (message) {
-          new Notification(`${habitTitle} - Milestone! 🎉`, {
-            body: message,
-            icon: '/favicon.ico',
-            badge: '/favicon.ico',
-            tag: `milestone-${habitTitle}-${streakCount}`,
-            requireInteraction: true
-          });
-        }
-      }
-      return;
-    }
-
-    // For native platforms, schedule immediate notification
+  async setupNotificationHandlers(): Promise<void> {
+    if (!Capacitor.isNativePlatform()) return;
+    
     try {
-      const milestoneMessages = {
-        3: "🔥 3 days strong! You're building momentum!",
-        7: "🌟 One week down! You're on fire!",
-        14: "💪 Two weeks of consistency! Incredible!",
-        21: "🏆 21 days! You're forming a solid habit!",
-        30: "🎉 One month milestone! You're unstoppable!",
-        60: "⭐ 60 days! This is becoming second nature!",
-        90: "🚀 90 days! You're a habit master!",
-        180: "👑 6 months! You're truly committed!",
-        365: "🎊 One full year! You're absolutely amazing!"
-      };
-
-      const message = milestoneMessages[streakCount as keyof typeof milestoneMessages];
-      if (!message) return;
-
-      const notificationConfig: any = {
-        title: `${habitTitle} - Milestone! 🎉`,
-        body: message,
-        id: this.nextId++,
-        schedule: {
-          at: new Date(Date.now() + 2000) // Show in 2 seconds
-        },
-        sound: 'default',
-        actionTypeId: '',
-        extra: {
-          type: 'milestone',
-          habitTitle: habitTitle,
-          streakCount: streakCount
+      // Listen for notification taps to handle navigation
+      await LocalNotifications.addListener('localNotificationActionPerformed', (notification) => {
+        console.log('Notification tapped:', notification);
+        
+        // Navigate to habits page when habit notification is tapped
+        if (notification.notification.extra?.action === 'open_habits_page') {
+          // Post message to window to navigate to habits page
+          window.postMessage({ type: 'NAVIGATE_TO_HABITS' }, '*');
         }
-      };
-
-      // Add Android-specific properties
-      if (Capacitor.getPlatform() === 'android') {
-        notificationConfig.channelId = 'habit-reminders';
-        notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
-        notificationConfig.iconColor = '#FFD700'; // Gold color for milestones
-        notificationConfig.ongoing = false;
-        notificationConfig.autoCancel = true;
-        notificationConfig.priority = 5;
-        notificationConfig.visibility = 1;
-      }
-
-      await LocalNotifications.schedule({
-        notifications: [notificationConfig]
       });
-
-      console.log(`[NativeNotificationService] Scheduled milestone notification for "${habitTitle}" - ${streakCount} days`);
+      
+      console.log('Notification handlers set up successfully');
     } catch (error) {
-      console.error('[NativeNotificationService] Error scheduling milestone notification:', error);
+      console.error('Error setting up notification handlers:', error);
     }
   }
 }

@@ -60,6 +60,19 @@ const Index = () => {
     }
   }, [refreshSubscription]);
 
+  // Handle notification tap navigation
+  useEffect(() => {
+    const handleNotificationNavigation = (event: MessageEvent) => {
+      if (event.data?.type === 'NAVIGATE_TO_HABITS') {
+        console.log('Navigating to habits page from notification tap');
+        setCurrentView('habits');
+      }
+    };
+
+    window.addEventListener('message', handleNotificationNavigation);
+    return () => window.removeEventListener('message', handleNotificationNavigation);
+  }, []);
+
   // Simple auth initialization - run once
   useEffect(() => {
     console.log('Initializing app...');

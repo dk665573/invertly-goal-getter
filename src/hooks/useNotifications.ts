@@ -47,7 +47,19 @@ export const useNotifications = () => {
     const granted = await nativeNotificationService.requestPermission();
     setPermission(granted ? 'granted' : 'denied');
     
-    // Remove automatic toasts to prevent popup stacking
+    if (granted) {
+      toast({
+        title: "Notifications enabled!",
+        description: "You'll receive native reminders for your habits.",
+      });
+    } else {
+      toast({
+        title: "Notifications disabled",
+        description: "You can enable them later in your device settings.",
+        variant: "destructive",
+      });
+    }
+    
     return granted;
   };
 
@@ -63,7 +75,25 @@ export const useNotifications = () => {
       // Remove automatic toast to prevent popup stacking
     } catch (error) {
       console.error('Error scheduling notification:', error);
-      // Remove all automatic popups to prevent flickering
+      
+      // Check if it's a permission error
+      if (error.message?.includes('permission')) {
+        // Show permission prompt when there's a permission error
+        if (shouldShowPermissionPrompt()) {
+          toast({
+            title: "🔔 Enable notifications?",
+            description: "Get daily reminders for your habits to stay on track.",
+            className: "border-yellow-400 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100",
+          });
+          markPermissionPromptShown();
+        }
+      } else {
+        toast({
+          title: "Notification error",
+          description: "Failed to schedule notification. Please try again.",
+          variant: "destructive",
+        });
+      }
     }
   };
 
