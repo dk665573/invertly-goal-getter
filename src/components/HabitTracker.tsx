@@ -57,37 +57,66 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     
     console.log('Attempting to schedule notifications for', habitsList.length, 'habits, permission:', permission);
     
-    // CRITICAL FIX: Only schedule notifications for NEW habits, not all existing ones
-    const existingNotifications = new Set();
+    // CRITICAL: Helper to check if habit is currently active (not past due or future)
+    const isHabitCurrentlyActive = (habit: Habit): boolean => {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      const startDate = new Date(habit.start_date);
+      startDate.setHours(0, 0, 0, 0);
+      
+      // Only schedule if habit started today or in the past (not future)
+      return startDate <= today;
+    };
+    
+    // CRITICAL: Get existing notifications and cancel invalid ones
     try {
       const { nativeNotificationService } = await import('@/services/nativeNotifications');
       const pending = await nativeNotificationService.getAllPendingNotifications();
-      pending.forEach(notif => {
+      console.log(`Found ${pending.length} existing notifications`);
+      
+      // Cancel notifications for past due or future habits
+      for (const habit of habitsList) {
+        if (!isHabitCurrentlyActive(habit)) {
+          console.log(`🗑️ Cancelling notification for inactive habit: "${habit.title}" (start: ${habit.start_date})`);
+          await nativeNotificationService.cancelHabitNotification(habit.title);
+        }
+      }
+      
+      // Get updated pending notifications after cleanup
+      const updatedPending = await nativeNotificationService.getAllPendingNotifications();
+      const existingNotifications = new Set();
+      updatedPending.forEach(notif => {
         if (notif.extra?.habitTitle) {
           existingNotifications.add(notif.extra.habitTitle);
         }
       });
-      console.log('Found existing notifications for:', Array.from(existingNotifications));
-    } catch (error) {
-      console.error('Error checking existing notifications:', error);
-    }
-    
-    // Only schedule for habits that don't already have notifications
-    for (const habit of habitsList) {
-      if (habit.notification_time && !existingNotifications.has(habit.title)) {
-        try {
-          const time12 = convertTimeFormat(habit.notification_time);
-          console.log(`Scheduling NEW notification for "${habit.title}" at ${time12} (24h: ${habit.notification_time})`);
-          await scheduleHabitNotification(habit.title, time12);
-          console.log(`Successfully scheduled notification for "${habit.title}"`);
-        } catch (error) {
-          console.error('Error scheduling notification for habit:', habit.title, error);
+      console.log('Active notifications after cleanup:', Array.from(existingNotifications));
+      
+      // Only schedule for habits that are currently active AND don't have notifications
+      for (const habit of habitsList) {
+        if (!isHabitCurrentlyActive(habit)) {
+          console.log(`⏩ Skipping future/past habit: "${habit.title}" (start: ${habit.start_date})`);
+          continue;
         }
-      } else if (existingNotifications.has(habit.title)) {
-        console.log(`Habit "${habit.title}" already has notification scheduled - skipping`);
-      } else {
-        console.log(`Habit "${habit.title}" has no notification time set`);
+        
+        if (habit.notification_time && !existingNotifications.has(habit.title)) {
+          try {
+            const time12 = convertTimeFormat(habit.notification_time);
+            console.log(`📅 Scheduling notification for ACTIVE habit: "${habit.title}" at ${time12}`);
+            await scheduleHabitNotification(habit.title, time12);
+            console.log(`✅ Successfully scheduled notification for "${habit.title}"`);
+          } catch (error) {
+            console.error('❌ Error scheduling notification for habit:', habit.title, error);
+          }
+        } else if (existingNotifications.has(habit.title)) {
+          console.log(`✨ Habit "${habit.title}" already has notification scheduled - skipping`);
+        } else {
+          console.log(`⚠️ Habit "${habit.title}" has no notification time set`);
+        }
       }
+    } catch (error) {
+      console.error('Error managing habit notifications:', error);
     }
     
     console.log('Finished scheduling notifications');
