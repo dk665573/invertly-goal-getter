@@ -125,7 +125,7 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md max-w-[90vw] bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 gap-2">
+      <DialogContent className="sm:max-w-md max-w-[90vw] bg-background border-border rounded-xl shadow-lg p-4 gap-2">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-center text-gray-900 dark:text-gray-100">
             Contact Support
@@ -143,7 +143,7 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
               placeholder="What can we help you with?"
               value={subject}
               onChange={(e) => setSubject(e.target.value.slice(0, 200))}
-              className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+              className="rounded-xl bg-background border-border"
               required
               maxLength={200}
             />
@@ -158,7 +158,7 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
               placeholder="Please describe your issue or question in detail..."
               value={message}
               onChange={(e) => setMessage(e.target.value.slice(0, 2000))}
-              className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 min-h-[120px]"
+              className="rounded-xl bg-background border-border min-h-[120px]"
               required
               maxLength={2000}
             />

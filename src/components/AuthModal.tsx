@@ -356,7 +356,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md max-w-[90vw] bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 gap-2">
+      <DialogContent className="sm:max-w-md max-w-[90vw] bg-background border-border rounded-xl shadow-lg p-4 gap-2">
         <DialogHeader className="relative z-10">
           <DialogTitle className="text-2xl font-bold text-center text-gray-900 dark:text-gray-100">
             Welcome to Inverso
@@ -368,7 +368,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           <Button
             type="button"
             variant="outline"
-            className="w-full bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+            className="w-full bg-background text-foreground border-border hover:bg-muted"
             onClick={handleGoogleAuth}
             disabled={isGoogleLoading}
           >
@@ -391,7 +391,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             <span className="w-full border-t border-gray-300 dark:border-gray-600" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white dark:bg-gray-800 px-2 text-gray-500 dark:text-gray-400">Or continue with email</span>
+            <span className="bg-background px-2 text-muted-foreground">Or continue with email</span>
           </div>
         </div> */}
         
@@ -460,7 +460,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                     placeholder="Enter your email"
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
-                    className="pl-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                    className="pl-10 rounded-xl bg-background border-border"
                     required
                   />
                 </div>
@@ -498,13 +498,13 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             <TabsList className="grid w-full grid-cols-2 bg-transparent rounded-xl gap-2 p-0 mb-6 h-auto">
               <TabsTrigger 
                 value="signin" 
-                className="rounded-lg py-2 px-3 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-md data-[state=active]:border dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-gray-100 hover:text-gray-900 dark:hover:text-gray-100 bg-transparent"
+                className="rounded-lg py-2 px-3 font-medium transition-all text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-md data-[state=active]:border hover:text-foreground bg-transparent"
               >
                 Sign In
               </TabsTrigger>
               <TabsTrigger 
                 value="signup" 
-                className="rounded-lg py-2 px-3 font-medium transition-all text-gray-600 dark:text-gray-400 data-[state=active]:bg-white data-[state=active]:text-gray-900 data-[state=active]:shadow-md data-[state=active]:border dark:data-[state=active]:bg-gray-800 dark:data-[state=active]:text-gray-100 hover:text-gray-900 dark:hover:text-gray-100 bg-transparent"
+                className="rounded-lg py-2 px-3 font-medium transition-all text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-md data-[state=active]:border hover:text-foreground bg-transparent"
               >
                 Sign Up
               </TabsTrigger>
@@ -524,7 +524,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                     placeholder="Enter your email"
                     value={email}
                     onChange={handleEmailChange}
-                    className={`pl-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 ${
+                    className={`pl-10 rounded-xl bg-background border-border ${
                       emailError ? 'border-red-500 dark:border-red-400' : ''
                     }`}
                     required
@@ -550,7 +550,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                    className="pl-10 rounded-xl bg-background border-border"
                     required
                   />
                 </div>
@@ -602,7 +602,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                     placeholder="Enter your email"
                     value={email}
                     onChange={handleEmailChange}
-                    className={`pl-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 ${
+                    className={`pl-10 rounded-xl bg-background border-border ${
                       emailError ? 'border-red-500 dark:border-red-400' : ''
                     }`}
                     required
@@ -628,7 +628,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                     placeholder="Create a password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                    className="pl-10 rounded-xl bg-background border-border"
                     required
                     minLength={6}
                   />
