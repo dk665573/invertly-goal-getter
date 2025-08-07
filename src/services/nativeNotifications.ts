@@ -131,203 +131,98 @@ export class NativeNotificationService {
   }
 
   async scheduleHabitNotification(habitTitle: string, notificationTime: string): Promise<void> {
-    console.log(`[NativeNotificationService] ⏰ SCHEDULING AUDIT: Starting for "${habitTitle}" at ${notificationTime}`);
-    console.log(`[NativeNotificationService] Platform: ${Capacitor.getPlatform()}, isNativePlatform: ${Capacitor.isNativePlatform()}`);
-    
-    // CRITICAL FIX: Always initialize first to ensure channel exists on Android
     await this.initialize();
     
     const hasPermission = await this.requestPermission();
     if (!hasPermission) {
-      const errorMsg = `Notification permission denied for: ${habitTitle}`;
-      console.log(`[NativeNotificationService] ❌ ${errorMsg}`);
-      throw new Error(errorMsg);
+      throw new Error(`Notification permission denied for: ${habitTitle}`);
     }
-    
-    console.log(`[NativeNotificationService] ✅ Permission granted, proceeding with scheduling...`);
 
-    // IMPROVED: More robust time parsing with validation
-    console.log(`[NativeNotificationService] 🔍 Parsing notification time: "${notificationTime}"`);
-    
+    // Parse time
     let hour24: number;
     let minutes: number;
     
-    // Normalize the input string
     const normalizedTime = notificationTime.trim().toUpperCase();
     
     if (normalizedTime.includes('AM') || normalizedTime.includes('PM')) {
-      // 12-hour format - use robust conversion
       const { convertTo24Hour } = await import('@/components/habit-tracker/utils');
       const time24 = convertTo24Hour(normalizedTime);
-      console.log(`[NativeNotificationService] 🔄 Converted "${normalizedTime}" to 24h: "${time24}"`);
-      
       const [hours, mins] = time24.split(':').map(Number);
       hour24 = hours;
       minutes = mins;
     } else {
-      // 24-hour format (HH:MM or HH:MM:SS)
       const timeParts = normalizedTime.split(':');
       hour24 = parseInt(timeParts[0], 10);
       minutes = parseInt(timeParts[1], 10);
     }
 
-    // Validate parsed time
     if (isNaN(hour24) || isNaN(minutes) || hour24 < 0 || hour24 > 23 || minutes < 0 || minutes > 59) {
-      const errorMsg = `Invalid time format: ${notificationTime} -> ${hour24}:${minutes}`;
-      console.error(`[NativeNotificationService] ❌ ${errorMsg}`);
-      throw new Error(errorMsg);
+      throw new Error(`Invalid time format: ${notificationTime}`);
     }
 
-    console.log(`[NativeNotificationService] 🎯 Parsed time: ${hour24}:${minutes.toString().padStart(2, '0')}`);
-
-    // ANDROID CRITICAL FIX: Use proper local time creation for Android timezone handling
+    // Create notification time - if it's past today, schedule for tomorrow
     const now = new Date();
+    const notificationDate = new Date();
+    notificationDate.setHours(hour24, minutes, 0, 0);
     
-    // Create today's notification time in device's local timezone
-    const todayAtNotificationTime = new Date();
-    todayAtNotificationTime.setHours(hour24, minutes, 0, 0);
-    
-    console.log(`[NativeNotificationService] 📅 Current device time: ${now.toLocaleString()}`);
-    console.log(`[NativeNotificationService] 📅 Today at notification time: ${todayAtNotificationTime.toLocaleString()}`);
-    console.log(`[NativeNotificationService] 📅 Timezone offset: ${now.getTimezoneOffset()} minutes`);
-
-    // CRITICAL FIX: Add buffer time for immediate scheduling edge cases
-    const bufferMinutes = 2; // 2-minute buffer to prevent immediate past scheduling
-    const nowWithBuffer = new Date(now.getTime() + (bufferMinutes * 60 * 1000));
-
-    // FIXED: More robust next-day scheduling to prevent multiple notifications
-    let finalNotificationDate: Date;
-    if (todayAtNotificationTime <= nowWithBuffer) {
-      // Time has passed today (with buffer), schedule for tomorrow
-      finalNotificationDate = new Date(todayAtNotificationTime);
-      finalNotificationDate.setDate(finalNotificationDate.getDate() + 1);
-      console.log(`[NativeNotificationService] ⏭️ Time has passed (with ${bufferMinutes}min buffer), scheduling for tomorrow: ${finalNotificationDate.toLocaleString()}`);
-    } else {
-      finalNotificationDate = todayAtNotificationTime;
-      console.log(`[NativeNotificationService] ✅ Scheduling for today: ${finalNotificationDate.toLocaleString()}`);
-    }
-
-    // CRITICAL: Validate final notification time is in the future
-    const msUntilNotification = finalNotificationDate.getTime() - now.getTime();
-    if (msUntilNotification < 60000) { // Less than 1 minute
-      console.warn(`[NativeNotificationService] ⚠️ Notification too soon (${Math.round(msUntilNotification/1000)}s), moving to next day`);
-      finalNotificationDate.setDate(finalNotificationDate.getDate() + 1);
+    if (notificationDate <= now) {
+      notificationDate.setDate(notificationDate.getDate() + 1);
     }
 
     const notificationId = this.getNotificationId(habitTitle);
 
     if (Capacitor.isNativePlatform()) {
-      try {
-        // CRITICAL FIX: Cancel ALL notifications for this habit title first
-        await this.cancelHabitNotification(habitTitle);
-        
-        // ADDITIONAL: Clear any existing notifications with same ID
-        await LocalNotifications.cancel({ notifications: [{ id: notificationId }] });
+      // Cancel existing notification
+      await this.cancelHabitNotification(habitTitle);
 
-        // Random motivational messages for habit notifications
-        const motivationalMessages = [
-          "Let's lock it in! 🔒",
-          "Build the streak! 🔥",
-          "Let's go! 💪",
-          "One step closer. 🚶‍♀️",
-          "Make it stick! 🧠",
-          "You've got this! 🙌",
-          "Habit mode: ON. ✅",
-          "Stack that win! 🧱",
-          "Keep building! 🔧",
-          "Start strong! 🚀"
-        ];
-        
-        const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
-        
-        // ENHANCED: Create robust notification config with Android optimizations
-        const notificationConfig: any = {
-          title: habitTitle, // Use habit title instead of generic "Habit Reminder"
-          body: randomMessage,
-          id: notificationId,
-          schedule: {
-            at: finalNotificationDate,
-            repeats: true,
-            every: 'day',
-            allowWhileIdle: true, // CRITICAL: Allow on Android even when device is sleeping
-          },
-          sound: 'default',
-          actionTypeId: 'HABIT_REMINDER',
-          extra: {
-            habitTitle: habitTitle,
-            action: 'open_habits_page',
-            scheduledFor: finalNotificationDate.getTime() // Add timestamp for debugging
-          }
-        };
-
-        // ENHANCED: Android-specific optimizations for background execution
-        if (Capacitor.getPlatform() === 'android') {
-          notificationConfig.channelId = 'habit-reminders';
-          notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
-          notificationConfig.iconColor = '#3B82F6';
-          notificationConfig.ongoing = false;
-          notificationConfig.autoCancel = true;
-          notificationConfig.priority = 5; // High priority
-          notificationConfig.visibility = 1; // Public visibility
-          notificationConfig.category = 'reminder'; // Android category
-          notificationConfig.importance = 5; // High importance
-          
-          // CRITICAL: Android exact alarm properties for precise timing
-          notificationConfig.schedule.exact = true; // Request exact timing
-          notificationConfig.schedule.androidAllowWhileIdle = true; // Explicit Android flag
-          
-          // BACKGROUND EXECUTION FIX: Force wake device and ignore battery optimization
-          notificationConfig.schedule.wakeup = true; // Wake device when notification fires
-          notificationConfig.schedule.forceShow = true; // Show even in Do Not Disturb
-          notificationConfig.ongoing = false; // Don't make it ongoing (can be dismissed)
-          notificationConfig.autoCancel = true; // Auto cancel when tapped
-          
-          // CRITICAL: High priority to bypass Doze mode
-          notificationConfig.priority = 2; // PRIORITY_HIGH for Android
-          notificationConfig.importance = 4; // IMPORTANCE_HIGH for notification channel
+      const motivationalMessages = [
+        "Let's lock it in! 🔒",
+        "Build the streak! 🔥",
+        "Let's go! 💪",
+        "One step closer. 🚶‍♀️",
+        "Make it stick! 🧠",
+        "You've got this! 🙌",
+        "Habit mode: ON. ✅",
+        "Stack that win! 🧱",
+        "Keep building! 🔧",
+        "Start strong! 🚀"
+      ];
+      
+      const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+      
+      const notificationConfig: any = {
+        title: habitTitle,
+        body: randomMessage,
+        id: notificationId,
+        schedule: {
+          at: notificationDate,
+          repeats: true,
+          every: 'day',
+          allowWhileIdle: true,
+        },
+        sound: 'default',
+        actionTypeId: 'HABIT_REMINDER',
+        extra: {
+          habitTitle: habitTitle,
+          action: 'open_habits_page',
         }
+      };
 
-        // SCHEDULE WITH VALIDATION
-        await LocalNotifications.schedule({
-          notifications: [notificationConfig]
-        });
-
-        // IMPROVED: Comprehensive logging and immediate verification
-        console.log(`[NativeNotificationService] ✅ Successfully scheduled native notification for "${habitTitle}"`);
-        console.log(`[NativeNotificationService] 🎯 Time: ${hour24}:${minutes.toString().padStart(2, '0')} (ID: ${notificationId})`);
-        console.log(`[NativeNotificationService] 📅 Next notification: ${finalNotificationDate.toLocaleString()}`);
-        console.log(`[NativeNotificationService] ⚙️ Config:`, JSON.stringify(notificationConfig, null, 2));
-        
-        // ANDROID VERIFICATION: Immediately check if it was actually scheduled
-        if (Capacitor.getPlatform() === 'android') {
-          console.log('🤖 Android Background Execution Tips for User:');
-          console.log('🤖 1. Disable battery optimization for this app');
-          console.log('🤖 2. Allow "Display over other apps" permission');
-          console.log('🤖 3. Set app to "No restrictions" in battery settings');
-          console.log('🤖 4. Enable "Allow background activity"');
-          
-          setTimeout(async () => {
-            try {
-              const pending = await this.getAllPendingNotifications();
-              const thisNotification = pending.find(n => n.id === notificationId);
-              if (thisNotification) {
-                console.log(`[NativeNotificationService] ✅ Android verification: Notification ${notificationId} confirmed in pending list`);
-                console.log(`[NativeNotificationService] 📋 Scheduled for: ${new Date(thisNotification.schedule?.at || 0).toLocaleString()}`);
-              } else {
-                console.warn(`[NativeNotificationService] ⚠️ Android verification: Notification ${notificationId} NOT found in pending list!`);
-              }
-            } catch (error) {
-              console.error(`[NativeNotificationService] ❌ Android verification failed:`, error);
-            }
-          }, 1000);
-        }
-      } catch (error) {
-        console.error('[NativeNotificationService] Error scheduling native notification:', error);
-        throw error;
+      if (Capacitor.getPlatform() === 'android') {
+        notificationConfig.channelId = 'habit-reminders';
+        notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
+        notificationConfig.iconColor = '#3B82F6';
+        notificationConfig.schedule.exact = true;
+        notificationConfig.schedule.androidAllowWhileIdle = true;
       }
+
+      await LocalNotifications.schedule({
+        notifications: [notificationConfig]
+      });
+
+      console.log(`✅ Scheduled notification for "${habitTitle}" at ${hour24}:${minutes.toString().padStart(2, '0')}`);
     } else {
-      // For web/PWA, we still schedule but don't use recurring timers to prevent popup stacking
-      this.scheduleWebNotification(habitTitle, finalNotificationDate);
+      this.scheduleWebNotification(habitTitle, notificationDate);
     }
   }
 
