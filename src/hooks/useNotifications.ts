@@ -117,21 +117,10 @@ export const useNotifications = () => {
     }
   };
 
-  const debugNotifications = async () => {
-    try {
-      const pending = await nativeNotificationService.getAllPendingNotifications();
-      const currentPermission = await nativeNotificationService.getPermissionStatus();
-      
-      // Only log to console, don't show toast to prevent popup stacking
-      console.log('Notification Debug Info:', {
-        permission: currentPermission,
-        pendingNotifications: pending,
-        isSupported,
-        platform: Capacitor.getPlatform()
-      });
-    } catch (error) {
-      console.error('Debug error:', error);
-    }
+  const debugNotifications = () => {
+    console.log('=== NOTIFICATION DEBUG ===');
+    console.log('Supported:', isSupported);
+    console.log('Permission:', permission);
   };
 
   return {

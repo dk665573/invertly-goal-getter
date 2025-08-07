@@ -247,7 +247,7 @@ export class NativeNotificationService {
           
           const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
           
-          new Notification(habitTitle, { // Use habit title instead of generic title
+          new Notification(habitTitle, {
             body: randomMessage,
             icon: '/favicon.ico',
             badge: '/favicon.ico',
@@ -255,7 +255,6 @@ export class NativeNotificationService {
             requireInteraction: true
           });
         }
-        // Web notifications are single-shot, OS/browser handles recurring
       }, timeUntilNotification);
     }
   }
