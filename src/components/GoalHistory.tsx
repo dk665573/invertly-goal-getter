@@ -162,11 +162,6 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-gray-100 dark:border-gray-700">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                    Click to generate personalized habits from this goal
-                  </p>
-                </div>
               </CardContent>
             </Card>
           ))}
