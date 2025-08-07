@@ -7,8 +7,8 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 0 0% 100%; /* FIXED: White background for light mode */
+    --foreground: 222.2 84% 4.9%; /* FIXED: Dark text for light mode */
 
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
@@ -104,8 +104,8 @@
   }
 
   body {
-    background: hsl(var(--background)) !important;
-    color: hsl(var(--foreground)) !important;
+    background: hsl(0 0% 100%) !important; /* FIXED: Pure white for light mode */
+    color: hsl(222.2 84% 4.9%) !important; /* FIXED: Dark text for light mode */
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     font-size: 16px;
     line-height: 1.5;
@@ -186,10 +186,10 @@
 
   /* INFO BOX - Removed interfering overlays for better component-level control */
 
-  /* Card backgrounds in dark mode */
+  /* Card backgrounds in light and dark mode */
   .bg-gray-50, .bg-gray-100 {
-    background-color: hsl(210 40% 98%) !important;
-    color: hsl(220 15% 25%) !important;
+    background-color: hsl(0 0% 98%) !important; /* FIXED: Light gray for light mode */
+    color: hsl(222.2 84% 4.9%) !important; /* FIXED: Dark text for light mode */
   }
 
   .dark .bg-gray-50, .dark .bg-gray-100 {
@@ -198,7 +198,7 @@
   }
 
   .bg-gray-50 *, .bg-gray-100 * {
-    color: hsl(220 15% 25%) !important;
+    color: hsl(222.2 84% 4.9%) !important; /* FIXED: Dark text for light mode */
   }
 
   .dark .bg-gray-50 *, .dark .bg-gray-100 * {
