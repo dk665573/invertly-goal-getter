@@ -369,13 +369,19 @@
     color: white !important;
   }
 
-  /* Switch and Toggle visibility fixes */
+  /* Switch and Toggle visibility fixes - PREVENT STRETCHING */
   [role="switch"], .toggle {
     background-color: rgb(229 231 235) !important; /* gray-200 for light */
+    min-height: 16px !important; /* 4 in Tailwind = 16px */
+    max-height: 16px !important;
+    height: 16px !important;
   }
 
   .dark [role="switch"], .dark .toggle {
     background-color: rgb(75 85 99) !important; /* gray-600 for dark */
+    min-height: 16px !important;
+    max-height: 16px !important;
+    height: 16px !important;
   }
 
   [role="switch"][data-state="checked"], .toggle[data-state="checked"] {
@@ -547,8 +553,8 @@
       line-height: 1.5 !important;
     }
     
-    /* Button text consistent - EXCLUDE FORM BUTTONS IN DROPDOWNS */
-    button:not([role="option"]):not([data-radix-collection-item] button) {
+    /* Button text consistent - EXCLUDE FORM BUTTONS IN DROPDOWNS AND SWITCHES */
+    button:not([role="option"]):not([data-radix-collection-item] button):not([role="switch"]) {
       font-size: 0.875rem !important; /* 14px - same as desktop */
       font-weight: 500 !important;
       min-height: 44px !important; /* Touch target size */
