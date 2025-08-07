@@ -333,28 +333,28 @@ const Index = () => {
 
   const renderAuthView = () => {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center px-4">
+      <div className="min-h-screen bg-gradient-to-br from-background via-secondary to-accent flex items-center justify-center px-4">
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent mb-4">
               Welcome to Inverso
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 mb-8">
+            <p className="text-muted-foreground mb-8">
               Transform ways to fail into habits using the inversion method
             </p>
           </div>
           
-          <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
+          <Card className="bg-card/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
             <CardContent className="p-8 text-center">
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+              <h3 className="text-xl font-semibold text-card-foreground mb-2">
                 Get Started
               </h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
+              <p className="text-muted-foreground mb-6">
                 Sign in or create an account to start building better habits
               </p>
               <Button
                 onClick={() => setShowAuthModal(true)}
-                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl py-3"
+                className="w-full bg-gradient-to-r from-primary to-primary hover:from-primary/90 hover:to-primary/90 text-primary-foreground rounded-xl py-3"
               >
                 Continue
               </Button>
@@ -370,7 +370,7 @@ const Index = () => {
         <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-6 pb-20 sm:pb-24">
           <div className="text-center mb-8 sm:mb-8">
             <div className="flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-3">
-            <h1 className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            <h1 className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
               Inverso
             </h1>
             {/* TEST/LIVE MODE TOGGLE - TEMPORARILY HIDDEN */}
@@ -386,16 +386,16 @@ const Index = () => {
             </Button>
             */}
           </div>
-          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-6">Transform ways to fail into habits using the inversion method</p>
+          <p className="text-sm sm:text-base text-muted-foreground mb-6">Transform ways to fail into habits using the inversion method</p>
           
-          <div className="mt-0 sm:mt-6 p-4 sm:p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl sm:rounded-2xl border border-blue-100 dark:border-blue-800">
+          <div className="mt-0 sm:mt-6 p-4 sm:p-4 bg-accent rounded-xl sm:rounded-2xl border border-border">
             <div className="flex items-start gap-2 sm:gap-3">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-blue-600 dark:bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
-                <AlertTriangle size={12} className="text-white sm:w-4 sm:h-4" />
+              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
+                <AlertTriangle size={12} className="text-primary-foreground sm:w-4 sm:h-4" />
               </div>
               <div className="text-left">
-                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-1 sm:mb-2 text-sm sm:text-base">Why This Method Works</h3>
-                <p className="text-xs sm:text-sm text-blue-900 dark:text-blue-100 leading-relaxed font-medium">
+                <h3 className="font-semibold text-accent-foreground mb-1 sm:mb-2 text-sm sm:text-base">Why This Method Works</h3>
+                <p className="text-xs sm:text-sm text-accent-foreground leading-relaxed font-medium">
                   Our brains are naturally wired to spot danger and avoid failure. By first identifying what could go wrong, 
                   we activate this powerful instinct. Then we flip those ways to fail into positive habits that prevent them - 
                   creating a bulletproof path to success.
@@ -410,23 +410,23 @@ const Index = () => {
             <div key={step} className="flex items-center">
               <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold transition-all ${
                 step <= currentStep 
-                  ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md' 
-                  : 'bg-white dark:bg-gray-700 text-gray-400 dark:text-gray-500 border-2 border-gray-200 dark:border-gray-600'
+                  ? 'bg-gradient-to-r from-primary to-primary text-primary-foreground shadow-md' 
+                  : 'bg-card text-muted-foreground border-2 border-border'
               }`}>
                 {step}
               </div>
               {step < 5 && (
                 <div className={`w-4 sm:w-6 h-0.5 transition-all ${
-                  step < currentStep ? 'bg-gradient-to-r from-blue-500 to-indigo-500' : 'bg-gray-200 dark:bg-gray-600'
+                  step < currentStep ? 'bg-gradient-to-r from-primary to-primary' : 'bg-border'
                 }`} />
               )}
             </div>
           ))}
         </div>
 
-        <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-0 shadow-lg sm:shadow-xl rounded-xl sm:rounded-2xl overflow-hidden">
-          <CardHeader className="bg-gradient-to-r from-white/90 to-gray-50/90 dark:from-gray-700/90 dark:to-gray-800/90 border-b border-gray-100 dark:border-gray-600 p-4 sm:p-6">
-            <CardTitle className="text-center text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200">
+        <Card className="bg-card/95 backdrop-blur-xl border-0 shadow-lg sm:shadow-xl rounded-xl sm:rounded-2xl overflow-hidden">
+          <CardHeader className="bg-gradient-to-r from-card/90 to-secondary/90 border-b border-border p-4 sm:p-6">
+            <CardTitle className="text-center text-base sm:text-lg font-semibold text-card-foreground">
               {stepTitles[currentStep - 1]}
             </CardTitle>
           </CardHeader>
@@ -444,13 +444,13 @@ const Index = () => {
             )}
             {currentStep === 5 && (
               <div className="text-center space-y-4 sm:space-y-6">
-                <CheckCircle2 className="w-12 h-12 sm:w-16 sm:h-16 text-green-500 mx-auto" />
+                <CheckCircle2 className="w-12 h-12 sm:w-16 sm:h-16 text-primary mx-auto" />
                 <div>
-                  <h3 className="text-lg sm:text-xl font-semibold text-green-600 dark:text-green-400 mb-2">Success!</h3>
-                  <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">Your habits are ready to track!</p>
+                  <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2">Success!</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">Your habits are ready to track!</p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <Button onClick={resetFlow} className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white rounded-xl px-4 sm:px-6 text-sm sm:text-base">
+                  <Button onClick={resetFlow} className="bg-gradient-to-r from-primary to-primary hover:from-primary/90 hover:to-primary/90 text-primary-foreground rounded-xl px-4 sm:px-6 text-sm sm:text-base">
                     <Plus size={14} className="mr-2 sm:w-4 sm:h-4" />
                     New Goal
                   </Button>
@@ -468,17 +468,17 @@ const Index = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-background via-secondary to-accent flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-2 border-blue-200 rounded-full animate-spin border-t-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-400">Loading...</p>
+          <div className="w-8 h-8 border-2 border-muted rounded-full animate-spin border-t-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-background via-secondary to-accent">
       <div className="pb-20">
         {currentView === 'auth' && renderAuthView()}
         {currentView === 'goals' && renderGoalsFlow()}

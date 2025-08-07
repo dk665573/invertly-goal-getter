@@ -35,7 +35,7 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-lg border-t border-gray-200 dark:border-gray-700 px-2 py-1.5 z-50 safe-area-inset-bottom">
+    <div className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-lg border-t border-border px-2 py-1.5 z-50 safe-area-inset-bottom">
       <div className="flex justify-around items-center max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -48,8 +48,8 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
               onClick={() => onViewChange(item.id)}
               className={`flex flex-col items-center gap-0.5 p-2 h-auto min-h-[44px] transition-all relative touch-manipulation ${
                 isActive 
-                  ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20' 
-                  : 'text-gray-800 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400'
+                  ? 'text-primary bg-accent' 
+                  : 'text-foreground hover:text-primary hover:bg-accent/50'
               }`}
             >
               <Icon size={18} className="flex-shrink-0" />
