@@ -358,7 +358,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md max-w-[90vw] bg-background border-border rounded-xl shadow-lg p-4 gap-2">
         <DialogHeader className="relative z-10">
-          <DialogTitle className="text-2xl font-bold text-center text-gray-900 dark:text-gray-100">
+          <DialogTitle className="text-2xl font-bold text-center text-foreground">
             Welcome to Inverso
           </DialogTitle>
         </DialogHeader>
@@ -402,10 +402,10 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             </div>
             
             <div className="space-y-3">
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+              <h3 className="text-xl font-semibold text-foreground">
                 Check Your Email
               </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-sm text-muted-foreground">
                 We sent a confirmation link to:
               </p>
               <p className="text-sm font-medium text-blue-600 dark:text-blue-400 break-all px-2">
@@ -431,7 +431,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 Sign In
               </Button>
               
-              <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed px-2">
+              <p className="text-xs text-muted-foreground leading-relaxed px-2">
                 Didn't receive the email? Check your spam folder or try signing up again.
               </p>
             </div>
@@ -439,21 +439,21 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         ) : showForgotPassword ? (
           <div className="space-y-4">
             <div className="text-center">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 Reset Password
               </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-sm text-muted-foreground">
                 Enter your email address and we'll send you a password reset link.
               </p>
             </div>
             
             <form onSubmit={handleForgotPassword} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="reset-email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <Label htmlFor="reset-email" className="text-sm font-medium text-foreground">
                   Email
                 </Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
                     id="reset-email"
                     type="email"
@@ -513,11 +513,11 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           <TabsContent value="signin" className="space-y-4">
             <form onSubmit={handleSignIn} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="signin-email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <Label htmlFor="signin-email" className="text-sm font-medium text-foreground">
                   Email
                 </Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
                     id="signin-email"
                     type="email"
@@ -539,11 +539,11 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="signin-password" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <Label htmlFor="signin-password" className="text-sm font-medium text-foreground">
                   Password
                 </Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
                     id="signin-password"
                     type="password"
@@ -591,11 +591,11 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             <form onSubmit={handleSignUp} className="space-y-4">
               
               <div className="space-y-2">
-                <Label htmlFor="signup-email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <Label htmlFor="signup-email" className="text-sm font-medium text-foreground">
                   Email
                 </Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
                     id="signup-email"
                     type="email"
@@ -617,11 +617,11 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="signup-password" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                <Label htmlFor="signup-password" className="text-sm font-medium text-foreground">
                   Password
                 </Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
                     id="signup-password"
                     type="password"

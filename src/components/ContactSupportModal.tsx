@@ -127,14 +127,14 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md max-w-[90vw] bg-background border-border rounded-xl shadow-lg p-4 gap-2">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-center text-gray-900 dark:text-gray-100">
+          <DialogTitle className="text-2xl font-bold text-center text-foreground">
             Contact Support
           </DialogTitle>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="subject" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <Label htmlFor="subject" className="text-sm font-medium text-foreground">
               Subject
             </Label>
             <Input
@@ -150,7 +150,7 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="message" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            <Label htmlFor="message" className="text-sm font-medium text-foreground">
               Message
             </Label>
             <Textarea

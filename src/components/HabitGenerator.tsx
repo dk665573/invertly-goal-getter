@@ -362,8 +362,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
           <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-200 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl flex items-center justify-center mx-auto">
             <Sparkles className="w-6 h-6 text-green-600 dark:text-green-400" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100">Ready to Build Habits!</h3>
-          <p className="text-sm text-gray-600 dark:text-gray-300 px-4">
+          <h3 className="text-lg font-semibold text-foreground">Ready to Build Habits!</h3>
+          <p className="text-sm text-muted-foreground px-4">
             Now let's transform your success strategies into daily habits that will make achievement automatic.
           </p>
         </div>
@@ -397,15 +397,15 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-200 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl flex items-center justify-center mx-auto mb-4">
           <Sparkles className="w-6 h-6 text-green-600 dark:text-green-400" />
         </div>
-        <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">Your Personalized Habits</h3>
-        <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+        <h3 className="text-lg font-semibold text-foreground mb-3">Your Personalized Habits</h3>
+        <p className="text-sm text-muted-foreground mb-4">
           Select and customize the habits you want to track. All fields are editable.
         </p>
       </div>
 
       <div className="space-y-4">
         {habits.map((habit) => (
-          <Card key={habit.id} className="border border-gray-200 dark:border-gray-700 hover:border-indigo-300 dark:hover:border-indigo-600 transition-all">
+          <Card key={habit.id} className="border border-border hover:border-indigo-300 dark:hover:border-indigo-600 transition-all">
             <CardContent className="p-4">
               <div className="flex items-center gap-4 sm:gap-3">
                 <Button
@@ -416,7 +416,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                     "w-6 h-6 p-0 rounded-full transition-all flex-shrink-0",
                     selectedHabits.has(habit.id)
                       ? "text-green-600 hover:text-green-700 hover:bg-green-100" 
-                      : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
                   {selectedHabits.has(habit.id) ? (
@@ -452,7 +452,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                           size="sm"
                           variant="outline"
                           onClick={cancelEdit}
-                          className="border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 text-xs"
+                          className="border-border rounded-lg px-3 py-1.5 text-xs"
                         >
                           <X className="w-3 h-3 mr-1" />
                           Cancel
@@ -461,12 +461,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                     </div>
                   ) : (
                     <div
-                      className="text-sm text-gray-800 dark:text-gray-200 leading-relaxed cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors group"
+                      className="text-sm text-foreground leading-relaxed cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors group"
                       onClick={() => startEditing(habit.id, habit.text)}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span className="flex-1 break-words">{habit.text}</span>
-                        <Edit3 className="w-3 h-3 text-gray-400 group-hover:text-indigo-500 flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <Edit3 className="w-3 h-3 text-muted-foreground group-hover:text-indigo-500 flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                       </div>
                     </div>
                   )}
@@ -475,7 +475,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
                     {/* Frequency */}
                     <div className="space-y-2">
-                      <label className="text-xs font-medium text-gray-600 dark:text-gray-400 block">Frequency</label>
+                      <label className="text-xs font-medium text-muted-foreground block">Frequency</label>
                       <Select 
                         value={habit.frequency} 
                         onValueChange={(value) => updateHabitField(habit.id, 'frequency', value)}
@@ -494,7 +494,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
                     {/* Start Date */}
                     <div>
-                      <label className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1 block">Start Date</label>
+                      <label className="text-xs font-medium text-muted-foreground mb-1 block">Start Date</label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
@@ -522,7 +522,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
                     {/* Notification Time */}
                     <div>
-                      <label className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1 block">Time</label>
+                      <label className="text-xs font-medium text-muted-foreground mb-1 block">Time</label>
                       <Select 
                         value={habit.notificationTime} 
                         onValueChange={(value) => updateHabitField(habit.id, 'notificationTime', value)}
@@ -573,7 +573,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                       setShowCustomInput(false);
                       setCustomHabit('');
                     }}
-                    className="border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 text-xs"
+                    className="border-border rounded-lg px-3 py-1.5 text-xs"
                   >
                     <X className="w-3 h-3 mr-1" />
                     Cancel

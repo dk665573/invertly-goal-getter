@@ -245,7 +245,7 @@ const HabitCard = ({
 
   return (
     <div className={cn(
-      "border-b border-gray-100 py-3 hover:bg-gray-50 transition-all",
+      "border-b border-border py-3 hover:bg-muted transition-all",
       isCompleted && "bg-green-50/30"
     )}>
       <div className="px-4 space-y-2">
@@ -265,7 +265,7 @@ const HabitCard = ({
               variant="ghost"
               size="sm"
               onClick={handleEdit}
-              className="w-7 h-7 p-0 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded"
+              className="w-7 h-7 p-0 text-muted-foreground hover:text-foreground hover:bg-muted rounded"
             >
               <Settings className="w-4 h-4" />
             </Button>
@@ -274,7 +274,7 @@ const HabitCard = ({
               variant="ghost"
               size="sm"
               onClick={() => onDeleteHabit(habit.id)}
-              className="w-7 h-7 p-0 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded"
+              className="w-7 h-7 p-0 text-muted-foreground hover:text-red-500 hover:bg-red-50 rounded"
             >
               <Trash2 className="w-4 h-4" />
             </Button>
@@ -292,11 +292,11 @@ const HabitCard = ({
               "w-6 h-6 p-0 rounded-full transition-all flex-shrink-0",
               isCompleted 
                 ? "text-green-600 hover:text-green-700 hover:bg-green-100" 
-                : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted"
             )}
           >
             {isCompleting ? (
-              <div className="w-4 h-4 border-2 border-gray-300 rounded-full animate-spin border-t-violet-500" />
+              <div className="w-4 h-4 border-2 border-border rounded-full animate-spin border-t-violet-500" />
             ) : isCompleted ? (
               <CheckCircle2 className="w-4 h-4" />
             ) : (
@@ -306,16 +306,16 @@ const HabitCard = ({
 
           <div className="flex-1 min-w-0">
             <h3 className={cn(
-              "font-medium text-gray-800 !text-base leading-relaxed text-justify",
-              isCompleted && "line-through text-gray-500"
+              "font-medium text-foreground !text-base leading-relaxed text-justify",
+              isCompleted && "line-through text-muted-foreground"
             )}>
               {habit.title}
             </h3>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 mt-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mt-1">
               <span>{formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00')}</span>
-              <span className="text-gray-400">•</span>
+              <span className="text-muted-foreground">•</span>
               <span>{format(parseLocalDate(habit.start_date), "MMM d")}</span>
-              <span className="text-gray-400">•</span>
+              <span className="text-muted-foreground">•</span>
               <Badge 
                 variant="secondary" 
                 className="bg-violet-600 dark:bg-violet-500 text-white dark:text-white border-violet-700 dark:border-violet-400 capitalize text-xs font-semibold"

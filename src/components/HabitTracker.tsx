@@ -285,10 +285,10 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 space-y-3 sm:space-y-4">
       <div className="flex items-start sm:items-center justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h1 className="!text-base sm:!text-base !font-bold text-gray-900 dark:text-gray-100 leading-tight">
+          <h1 className="!text-base sm:!text-base !font-bold text-foreground leading-tight">
             Your Habits
           </h1>
-          <p className="!text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+          <p className="!text-xs text-muted-foreground mt-0.5">
             Track your daily progress
           </p>
         </div>
@@ -297,7 +297,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
              onClick={handleAddHabitClick}
              disabled={subscriptionLoading}
               className={`flex-shrink-0 ${(!isSubscribed && habits.length >= 5 && !subscriptionLoading)
-                ? "bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm" 
+                ? "bg-gradient-to-r from-muted to-muted hover:from-muted hover:to-muted text-foreground rounded-lg px-2.5 py-2 text-xs sm:text-sm" 
                 : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm"
               }`}
             >
@@ -317,7 +317,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         </div>
       )}
 
-      <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+      <div className="bg-card rounded-lg border border-border overflow-hidden shadow-sm">
         {habits.map((habit, index) => (
           <div 
             key={habit.id}

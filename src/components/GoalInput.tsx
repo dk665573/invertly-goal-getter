@@ -23,7 +23,7 @@ const GoalInput = ({ onSubmit }: GoalInputProps) => {
     <div className="space-y-6 sm:space-y-8">
       <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
         <div className="space-y-3 sm:space-y-4">
-          <Label htmlFor="goal" className="text-base sm:text-lg font-medium text-gray-900 block">
+          <Label htmlFor="goal" className="text-base sm:text-lg font-medium text-foreground block">
             What would you like to achieve?
           </Label>
           <div className="relative">
@@ -33,10 +33,10 @@ const GoalInput = ({ onSubmit }: GoalInputProps) => {
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
               placeholder="e.g., Get in better shape, Learn a new skill..."
-              className="text-sm sm:text-base p-4 sm:p-6 h-auto bg-white border-gray-200 rounded-xl sm:rounded-2xl focus:border-blue-400 focus:ring-blue-400/20 transition-all placeholder:text-gray-400 shadow-sm"
+              className="text-sm sm:text-base p-4 sm:p-6 h-auto bg-background border-border rounded-xl sm:rounded-2xl focus:border-blue-400 focus:ring-blue-400/20 transition-all placeholder:text-muted-foreground shadow-sm"
               maxLength={200}
             />
-            <div className="absolute -bottom-5 right-0 text-xs text-gray-400">
+            <div className="absolute -bottom-5 right-0 text-xs text-muted-foreground">
               {goal.length}/200
             </div>
           </div>
