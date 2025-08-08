@@ -55,18 +55,27 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     // Only schedule notifications if permissions are granted to avoid loops
     if (permission !== 'granted') return;
     
-    console.log('Scheduling notifications for', habitsList.length, 'habits');
+    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
     
-    // Schedule notifications for active habits only
-    for (const habit of habitsList) {
-      if (habit.is_active && habit.notification_time) {
-        try {
-          const time12 = convertTimeFormat(habit.notification_time);
-          await scheduleHabitNotification(habit.title, time12);
-          console.log(`Scheduled notification for: ${habit.title} at ${time12}`);
-        } catch (error) {
-          console.error('Error scheduling notification for habit:', habit.title, error);
-        }
+    // Filter habits that are due today
+    const habitsForToday = habitsList.filter(habit => {
+      if (!habit.is_active || !habit.notification_time) return false;
+      
+      // Check if habit is due today
+      const habitDueDate = habit.next_due_date ? habit.next_due_date.split('T')[0] : null;
+      return habitDueDate === today;
+    });
+    
+    console.log(`Scheduling notifications for ${habitsForToday.length} habits due today (out of ${habitsList.length} total habits)`);
+    
+    // Schedule notifications only for habits due today
+    for (const habit of habitsForToday) {
+      try {
+        const time12 = convertTimeFormat(habit.notification_time);
+        await scheduleHabitNotification(habit.title, time12);
+        console.log(`Scheduled notification for: ${habit.title} at ${time12}`);
+      } catch (error) {
+        console.error('Error scheduling notification for habit:', habit.title, error);
       }
     }
   };
