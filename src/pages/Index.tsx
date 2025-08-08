@@ -424,7 +424,7 @@ const Index = () => {
           ))}
         </div>
 
-        <Card className="bg-card/95 backdrop-blur-xl border-0 shadow-lg sm:shadow-xl rounded-xl sm:rounded-2xl overflow-hidden">
+        <Card className="bg-card/60 backdrop-blur-xl border-0 shadow-lg sm:shadow-xl rounded-xl sm:rounded-2xl overflow-hidden">
           <CardHeader className="bg-gradient-to-r from-card/90 to-secondary/90 border-b border-border p-4 sm:p-6">
             <CardTitle className="text-center text-base sm:text-lg font-semibold text-card-foreground">
               {stepTitles[currentStep - 1]}
