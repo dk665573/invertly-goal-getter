@@ -163,17 +163,17 @@ export class NativeNotificationService {
       throw new Error(`Invalid time format: ${notificationTime}`);
     }
 
-    // Create notification time for today at the specified time
+    // Create notification time for the appropriate day
     const now = new Date();
     const notificationDate = new Date();
     notificationDate.setHours(hour24, minutes, 0, 0);
     
-    // If the time has already passed today, don't schedule for tomorrow automatically
-    // Let the habit tracker logic determine when to reschedule
+    // If the time has already passed today, schedule for tomorrow
     if (notificationDate <= now) {
-      // Add 1 minute buffer to avoid immediate notification
-      notificationDate.setTime(now.getTime() + 60000);
+      notificationDate.setDate(notificationDate.getDate() + 1);
     }
+
+    console.log(`Scheduling notification for ${habitTitle} at ${notificationDate.toLocaleString()}`);
 
     const notificationId = this.getNotificationId(habitTitle);
 
@@ -317,11 +317,27 @@ export class NativeNotificationService {
     if (!Capacitor.isNativePlatform()) return;
     
     try {
+      // Listen for notification actions (tap/dismiss)
       await LocalNotifications.addListener('localNotificationActionPerformed', (notification) => {
         console.log('Notification tapped:', notification);
         
         if (notification.notification.extra?.action === 'open_habits_page') {
           window.postMessage({ type: 'NAVIGATE_TO_HABITS' }, '*');
+        }
+      });
+
+      // Listen for notification delivery/trigger
+      await LocalNotifications.addListener('localNotificationReceived', async (notification) => {
+        console.log('Notification delivered:', notification.title);
+        
+        // Automatically reschedule for next occurrence
+        const habitTitle = notification.extra?.habitTitle;
+        if (habitTitle) {
+          // Trigger rescheduling logic for this habit
+          window.postMessage({ 
+            type: 'RESCHEDULE_HABIT_NOTIFICATION', 
+            habitTitle: habitTitle 
+          }, '*');
         }
       });
       

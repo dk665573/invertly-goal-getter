@@ -93,9 +93,34 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     console.log('Checking for habits that need notification rescheduling...');
     localStorage.setItem('lastNotificationScheduleCheck', today);
     
-    // Reload and reschedule
+    // Reload habits and reschedule notifications for newly due habits
     await loadHabits();
   };
+
+  // Listen for automatic rescheduling messages from notification handler
+  useEffect(() => {
+    const handleMessage = async (event: MessageEvent) => {
+      if (event.data.type === 'RESCHEDULE_HABIT_NOTIFICATION') {
+        const habitTitle = event.data.habitTitle;
+        console.log(`Auto-rescheduling notification for: ${habitTitle}`);
+        
+        // Find the habit and reschedule it for next occurrence
+        const habit = habits.find(h => h.title === habitTitle);
+        if (habit && habit.notification_time) {
+          try {
+            const time12 = convertTimeFormat(habit.notification_time);
+            await scheduleHabitNotification(habit.title, time12);
+            console.log(`Rescheduled notification for: ${habit.title}`);
+          } catch (error) {
+            console.error('Error rescheduling notification:', error);
+          }
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [habits, scheduleHabitNotification]);
 
   const loadHabits = async (retryCount = 0) => {
     try {
