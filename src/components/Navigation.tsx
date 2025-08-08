@@ -35,7 +35,7 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-lg border-t border-border px-2 py-1.5 z-50 safe-area-inset-bottom">
+    <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border px-2 py-1.5 z-50 safe-area-inset-bottom">
       <div className="flex justify-around items-center max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -46,11 +46,11 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
               key={item.id}
               variant="ghost"
               onClick={() => onViewChange(item.id)}
-              className={`flex flex-col items-center gap-0.5 p-2 h-auto min-h-[44px] transition-all relative touch-manipulation ${
-                isActive 
-                  ? '!bg-accent !text-accent-foreground' 
-                  : 'text-foreground hover:text-accent-foreground hover:bg-accent/50'
-              }`}
+              className={`flex flex-col items-center gap-0.5 p-2 h-auto min-h-[44px] transition-all relative touch-manipulation`}
+              style={{
+                backgroundColor: isActive ? 'hsl(var(--primary))' : 'transparent',
+                color: isActive ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground))',
+              }}
             >
               <Icon size={18} className="flex-shrink-0" />
               <span className="text-[10px] font-medium leading-none">{item.label}</span>
