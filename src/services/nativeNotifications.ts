@@ -163,13 +163,16 @@ export class NativeNotificationService {
       throw new Error(`Invalid time format: ${notificationTime}`);
     }
 
-    // Create notification time - if it's past today, schedule for tomorrow
+    // Create notification time for today at the specified time
     const now = new Date();
     const notificationDate = new Date();
     notificationDate.setHours(hour24, minutes, 0, 0);
     
+    // If the time has already passed today, don't schedule for tomorrow automatically
+    // Let the habit tracker logic determine when to reschedule
     if (notificationDate <= now) {
-      notificationDate.setDate(notificationDate.getDate() + 1);
+      // Add 1 minute buffer to avoid immediate notification
+      notificationDate.setTime(now.getTime() + 60000);
     }
 
     const notificationId = this.getNotificationId(habitTitle);
@@ -198,8 +201,7 @@ export class NativeNotificationService {
         id: notificationId,
         schedule: {
           at: notificationDate,
-          repeats: true,
-          every: 'day',
+          repeats: false, // Don't repeat - let the app reschedule as needed
           allowWhileIdle: true,
         },
         sound: 'default',
@@ -222,7 +224,7 @@ export class NativeNotificationService {
         notifications: [notificationConfig]
       });
 
-      console.log(`✅ Scheduled notification for "${habitTitle}" at ${hour24}:${minutes.toString().padStart(2, '0')}`);
+      console.log(`✅ Scheduled notification for "${habitTitle}" at ${notificationDate.toLocaleString()}`);
     } else {
       this.scheduleWebNotification(habitTitle, notificationDate);
     }

@@ -73,11 +73,28 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       try {
         const time12 = convertTimeFormat(habit.notification_time);
         await scheduleHabitNotification(habit.title, time12);
-        console.log(`Scheduled notification for: ${habit.title} at ${time12}`);
+        console.log(`Scheduled notification for: ${habit.title} at ${time12} (due: ${habit.next_due_date})`);
       } catch (error) {
         console.error('Error scheduling notification for habit:', habit.title, error);
       }
     }
+  };
+
+  // Function to check and reschedule notifications daily
+  const rescheduleNotificationsIfNeeded = async () => {
+    // Check if we need to reschedule (once per day)
+    const lastScheduleCheck = localStorage.getItem('lastNotificationScheduleCheck');
+    const today = new Date().toISOString().split('T')[0];
+    
+    if (lastScheduleCheck === today) {
+      return; // Already checked today
+    }
+    
+    console.log('Checking for habits that need notification rescheduling...');
+    localStorage.setItem('lastNotificationScheduleCheck', today);
+    
+    // Reload and reschedule
+    await loadHabits();
   };
 
   const loadHabits = async (retryCount = 0) => {
@@ -225,6 +242,14 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   useEffect(() => {
     loadHabits();
     loadCompletions();
+    
+    // Set up daily reschedule check
+    rescheduleNotificationsIfNeeded();
+    
+    // Set up interval to check for rescheduling every hour
+    const interval = setInterval(rescheduleNotificationsIfNeeded, 60 * 60 * 1000); // Check every hour
+    
+    return () => clearInterval(interval);
   }, []); // Remove permission dependency to prevent reload loops
 
   const {
