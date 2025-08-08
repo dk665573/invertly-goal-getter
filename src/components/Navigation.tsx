@@ -56,26 +56,41 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
               key={item.id}
               variant="ghost"
               onClick={() => onViewChange(item.id)}
-              className={`flex flex-col items-center gap-0.5 p-2 h-auto min-h-[44px] transition-all relative touch-manipulation`}
+              className="flex flex-col items-center gap-0.5 p-2 h-auto min-h-[44px] transition-all relative touch-manipulation"
             >
               <Icon 
                 size={18} 
                 className="flex-shrink-0" 
                 style={{
-                  color: isActive ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground))',
+                  color: isActive ? '#ffffff' : '#666666',
                 }}
               />
               <span 
                 className="text-[10px] font-medium leading-none"
                 style={{
-                  color: isActive ? 'hsl(var(--primary-foreground))' : 'hsl(var(--foreground))',
-                  backgroundColor: isActive ? 'hsl(var(--primary))' : 'transparent',
-                  padding: isActive ? '2px 6px' : '0',
-                  borderRadius: isActive ? '4px' : '0',
+                  color: isActive ? '#ffffff' : '#666666',
+                  backgroundColor: isActive ? '#3b82f6' : 'transparent',
+                  padding: isActive ? '2px 8px' : '0',
+                  borderRadius: isActive ? '6px' : '0',
+                  fontWeight: isActive ? '600' : '500',
                 }}
               >
                 {item.label}
               </span>
+              {/* Debug indicator */}
+              {isActive && (
+                <div 
+                  style={{
+                    position: 'absolute',
+                    top: '-2px',
+                    right: '-2px',
+                    width: '8px',
+                    height: '8px',
+                    backgroundColor: '#ef4444',
+                    borderRadius: '50%',
+                  }}
+                />
+              )}
             </Button>
           );
         })}
