@@ -37,9 +37,10 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-lg border-t border-border px-2 py-1.5 z-50 safe-area-inset-bottom">
       <div className="flex justify-around items-center max-w-md mx-auto">
-        {navItems.map((item) => {
+        {navItems.map((item, index) => {
           const Icon = item.icon;
           const isActive = currentView === item.id;
+          const number = index + 1;
           
           return (
             <Button
@@ -52,7 +53,15 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
                   : 'text-foreground hover:text-primary hover:bg-accent/50'
               }`}
             >
-              <Icon size={18} className="flex-shrink-0" />
+              <div className="relative">
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold ${
+                  isActive 
+                    ? 'bg-primary text-primary-foreground' 
+                    : 'bg-muted text-muted-foreground border border-border'
+                }`}>
+                  {number}
+                </div>
+              </div>
               <span className="text-[10px] font-medium leading-none">{item.label}</span>
             </Button>
           );
