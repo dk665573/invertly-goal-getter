@@ -15,22 +15,26 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
     { 
       id: 'goals' as const, 
       icon: Target, 
-      label: 'Goals'
+      label: 'Goals',
+      number: '1'
     },
     { 
       id: 'history' as const, 
       icon: History, 
-      label: 'History'
+      label: 'History',
+      number: '2'
     },
     { 
       id: 'habits' as const, 
       icon: Calendar, 
-      label: 'Habits'
+      label: 'Habits',
+      number: '3'
     },
     { 
       id: 'account' as const, 
       icon: User, 
-      label: 'Account'
+      label: 'Account',
+      number: '4'
     },
   ];
 
@@ -58,39 +62,25 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
               onClick={() => onViewChange(item.id)}
               className="flex flex-col items-center gap-0.5 p-2 h-auto min-h-[44px] transition-all relative touch-manipulation"
             >
-              <Icon 
-                size={18} 
-                className="flex-shrink-0" 
+              {/* Show the number instead of icon */}
+              <div 
+                className="w-6 h-6 rounded-full flex items-center justify-center text-sm font-bold"
                 style={{
-                  color: isActive ? '#ffffff' : '#666666',
+                  backgroundColor: isActive ? 'hsl(var(--primary))' : 'transparent',
+                  color: isActive ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                  border: isActive ? 'none' : '1px solid hsl(var(--border))',
                 }}
-              />
+              >
+                {item.number}
+              </div>
               <span 
                 className="text-[10px] font-medium leading-none"
                 style={{
-                  color: isActive ? '#ffffff' : '#666666',
-                  backgroundColor: isActive ? '#3b82f6' : 'transparent',
-                  padding: isActive ? '2px 8px' : '0',
-                  borderRadius: isActive ? '6px' : '0',
-                  fontWeight: isActive ? '600' : '500',
+                  color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
                 }}
               >
                 {item.label}
               </span>
-              {/* Debug indicator */}
-              {isActive && (
-                <div 
-                  style={{
-                    position: 'absolute',
-                    top: '-2px',
-                    right: '-2px',
-                    width: '8px',
-                    height: '8px',
-                    backgroundColor: '#ef4444',
-                    borderRadius: '50%',
-                  }}
-                />
-              )}
             </Button>
           );
         })}
