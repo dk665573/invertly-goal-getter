@@ -48,8 +48,8 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
               onClick={() => onViewChange(item.id)}
               className={`flex flex-col items-center gap-0.5 p-2 h-auto min-h-[44px] transition-all relative touch-manipulation ${
                 isActive 
-                  ? 'text-accent-foreground bg-accent/80 dark:text-primary dark:bg-accent' 
-                  : 'text-foreground hover:text-primary hover:bg-accent/50'
+                  ? '!bg-accent !text-accent-foreground' 
+                  : 'text-foreground hover:text-accent-foreground hover:bg-accent/50'
               }`}
             >
               <Icon size={18} className="flex-shrink-0" />
