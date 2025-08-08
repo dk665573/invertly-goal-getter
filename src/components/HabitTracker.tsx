@@ -52,12 +52,18 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   const scheduleNotifications = async (habitsList: Habit[]) => {
     if (!habitsList || habitsList.length === 0) return;
     
+    // Only schedule notifications if permissions are granted to avoid loops
+    if (permission !== 'granted') return;
+    
+    console.log('Scheduling notifications for', habitsList.length, 'habits');
+    
     // Schedule notifications for active habits only
     for (const habit of habitsList) {
       if (habit.is_active && habit.notification_time) {
         try {
           const time12 = convertTimeFormat(habit.notification_time);
           await scheduleHabitNotification(habit.title, time12);
+          console.log(`Scheduled notification for: ${habit.title} at ${time12}`);
         } catch (error) {
           console.error('Error scheduling notification for habit:', habit.title, error);
         }
@@ -127,8 +133,10 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       const habitsList = data || [];
       setHabits(habitsList);
       
-      // Schedule notifications immediately - no delays needed
-      scheduleNotifications(habitsList);
+      // Only schedule notifications on initial load, not on permission changes
+      if (retryCount === 0 && permission === 'granted') {
+        scheduleNotifications(habitsList);
+      }
     } catch (error) {
       console.error('Error loading habits:', error);
       
@@ -208,7 +216,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   useEffect(() => {
     loadHabits();
     loadCompletions();
-  }, [permission]);
+  }, []); // Remove permission dependency to prevent reload loops
 
   const {
     completingHabit,

@@ -138,6 +138,9 @@ export class NativeNotificationService {
       throw new Error(`Notification permission denied for: ${habitTitle}`);
     }
 
+    // Cancel any existing notification first to prevent duplicates
+    await this.cancelHabitNotification(habitTitle);
+
     // Parse time
     let hour24: number;
     let minutes: number;
@@ -172,8 +175,7 @@ export class NativeNotificationService {
     const notificationId = this.getNotificationId(habitTitle);
 
     if (Capacitor.isNativePlatform()) {
-      // Cancel existing notification
-      await this.cancelHabitNotification(habitTitle);
+      // Notification already cancelled above, no need to cancel again
 
       const motivationalMessages = [
         "Let's lock it in! 🔒",
