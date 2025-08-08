@@ -209,7 +209,11 @@ export class NativeNotificationService {
         extra: {
           habitTitle: habitTitle,
           action: 'open_habits_page',
-        }
+        },
+        // Add these for better background reliability
+        ongoing: false,
+        autoCancel: true,
+        priority: 'high'
       };
 
       if (Capacitor.getPlatform() === 'android') {
