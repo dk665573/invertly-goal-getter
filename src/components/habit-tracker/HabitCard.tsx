@@ -256,10 +256,19 @@ const HabitCard = ({
           </div>
           
           <div className="flex gap-1">
-            <Button
-              variant="ghost"
+            <Button 
+              variant="ghost" 
               size="sm"
-              onClick={handleEdit}
+              onClick={() => {
+                console.log('⚡ SETTINGS BUTTON CLICKED - RAW CLICK DETECTED');
+                console.log('⚡ About to call handleEdit');
+                try {
+                  handleEdit();
+                  console.log('⚡ handleEdit completed successfully');
+                } catch (error) {
+                  console.error('⚡ ERROR in handleEdit:', error);
+                }
+              }}
               className="w-7 h-7 p-0 text-muted-foreground hover:text-foreground hover:bg-muted rounded"
             >
               <Settings className="w-4 h-4" />
