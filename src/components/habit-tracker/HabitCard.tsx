@@ -73,34 +73,31 @@ const HabitCard = ({
   };
 
   const handleSave = async () => {
-    console.log('💾 About to save habit with date:', editingHabit.startDate);
-    console.log('💾 editingHabit.startDate toString:', editingHabit.startDate.toString());
-    console.log('💾 editingHabit.startDate getDate():', editingHabit.startDate.getDate());
+    console.log('💾 [HABIT CARD] Starting save process...');
+    console.log('💾 [HABIT CARD] Original habit:', habit);
+    console.log('💾 [HABIT CARD] Editing habit:', editingHabit);
+    console.log('💾 [HABIT CARD] Original notification time:', habit.notification_time);
+    console.log('💾 [HABIT CARD] New notification time (12hr):', editingHabit.notificationTime);
+    
+    const convertedTime = convertTo24Hour(editingHabit.notificationTime) + ':00';
+    console.log('💾 [HABIT CARD] Converted to 24hr format:', convertedTime);
     
     const formattedDate = formatLocalDate(editingHabit.startDate);
-    console.log('💾 Formatted date being sent to database:', formattedDate);
+    console.log('💾 [HABIT CARD] Formatted date:', formattedDate);
     
-    // Update the habit
-    onUpdateHabit(habit.id, {
+    const updateData = {
       title: editingHabit.title,
       frequency: editingHabit.frequency,
-      notification_time: convertTo24Hour(editingHabit.notificationTime) + ':00',
+      notification_time: convertedTime,
       start_date: formattedDate
-    });
+    };
     
-    // Re-schedule notification with new settings if notification time changed
-    if (editingHabit.notificationTime !== formatTime12Hour(habit.notification_time?.substring(0, 5) || '09:00')) {
-      try {
-        // Cancel old notification first
-        const { nativeNotificationService } = await import('@/services/nativeNotifications');
-        await nativeNotificationService.cancelHabitNotification(habit.title);
-        // Schedule immediately - no delays needed
-        await nativeNotificationService.scheduleHabitNotification(editingHabit.title, editingHabit.notificationTime);
-      } catch (error) {
-        console.error('Error updating notification:', error);
-      }
-    }
+    console.log('💾 [HABIT CARD] Calling onUpdateHabit with:', updateData);
     
+    // Update the habit
+    onUpdateHabit(habit.id, updateData);
+    
+    console.log('💾 [HABIT CARD] Save completed, setting editing to false');
     setIsEditing(false);
   };
 
