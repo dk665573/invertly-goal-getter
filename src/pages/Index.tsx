@@ -411,7 +411,7 @@ const Index = () => {
               <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold transition-all ${
                 step <= currentStep 
                   ? 'bg-gradient-to-r from-primary to-primary text-primary-foreground shadow-md' 
-                  : 'bg-white text-gray-900 dark:bg-gray-800 dark:text-white border-2 border-gray-300 dark:border-gray-600'
+                  : 'bg-muted text-muted-foreground border-2 border-border'
               }`}>
                 {step}
               </div>
