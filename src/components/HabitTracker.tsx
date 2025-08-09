@@ -21,7 +21,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   const [completions, setCompletions] = useState<HabitCompletion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
-  const { scheduleHabitNotification, permission } = useNotifications();
+  const { scheduleHabitNotification, scheduleMultipleFutureNotifications, permission } = useNotifications();
   const { isSubscribed, isLoading: subscriptionLoading } = useSubscription();
   const { toast } = useToast();
 
@@ -55,27 +55,29 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     // Only schedule notifications if permissions are granted to avoid loops
     if (permission !== 'granted') return;
     
-    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+    // Filter active habits with notification times
+    const habitsWithNotifications = habitsList.filter(habit => 
+      habit.is_active && habit.notification_time
+    );
     
-    // Filter habits that are due today
-    const habitsForToday = habitsList.filter(habit => {
-      if (!habit.is_active || !habit.notification_time) return false;
-      
-      // Check if habit is due today
-      const habitDueDate = habit.next_due_date ? habit.next_due_date.split('T')[0] : null;
-      return habitDueDate === today;
-    });
+    console.log(`Scheduling multiple future notifications for ${habitsWithNotifications.length} habits`);
     
-    console.log(`Scheduling notifications for ${habitsForToday.length} habits due today (out of ${habitsList.length} total habits)`);
-    
-    // Schedule notifications only for habits due today
-    for (const habit of habitsForToday) {
+    // Schedule multiple future notifications for each habit
+    for (const habit of habitsWithNotifications) {
       try {
         const time12 = convertTimeFormat(habit.notification_time);
-        await scheduleHabitNotification(habit.title, time12);
-        console.log(`Scheduled notification for: ${habit.title} at ${time12} (due: ${habit.next_due_date})`);
+        
+        // Use the new multiple notification scheduling method
+        if (scheduleMultipleFutureNotifications) {
+          await scheduleMultipleFutureNotifications(habit, time12);
+        } else {
+          // Fallback to single notification
+          await scheduleHabitNotification(habit.title, time12);
+        }
+        
+        console.log(`Scheduled future notifications for: ${habit.title} at ${time12}`);
       } catch (error) {
-        console.error('Error scheduling notification for habit:', habit.title, error);
+        console.error('Error scheduling notifications for habit:', habit.title, error);
       }
     }
   };
@@ -97,30 +99,24 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     await loadHabits();
   };
 
-  // Listen for automatic rescheduling messages from notification handler
+  // Listen for notification delivery messages from notification handler
   useEffect(() => {
     const handleMessage = async (event: MessageEvent) => {
-      if (event.data.type === 'RESCHEDULE_HABIT_NOTIFICATION') {
-        const habitTitle = event.data.habitTitle;
-        console.log(`Auto-rescheduling notification for: ${habitTitle}`);
+      if (event.data.type === 'NOTIFICATION_DELIVERED') {
+        const { habitTitle, habitId, dueDate } = event.data;
+        console.log(`Notification delivered for: ${habitTitle} on ${dueDate}`);
         
-        // Find the habit and reschedule it for next occurrence
-        const habit = habits.find(h => h.title === habitTitle);
-        if (habit && habit.notification_time) {
-          try {
-            const time12 = convertTimeFormat(habit.notification_time);
-            await scheduleHabitNotification(habit.title, time12);
-            console.log(`Rescheduled notification for: ${habit.title}`);
-          } catch (error) {
-            console.error('Error rescheduling notification:', error);
-          }
+        // Optional: Refresh habits data to show updated status
+        // This can help ensure the UI reflects any background changes
+        if (habitId) {
+          loadHabits();
         }
       }
     };
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [habits, scheduleHabitNotification]);
+  }, []);
 
   const loadHabits = async (retryCount = 0) => {
     try {

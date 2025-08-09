@@ -4,9 +4,11 @@ import { Capacitor } from '@capacitor/core';
 
 export class NativeNotificationService {
   private static instance: NativeNotificationService;
-  private notificationIds: Map<string, number> = new Map();
+  private notificationIds: Map<string, number[]> = new Map(); // Store multiple IDs per habit
   private nextId = 1;
   private isInitialized = false;
+  private readonly DAYS_TO_SCHEDULE = 30; // Schedule 30 days ahead
+  private readonly IOS_NOTIFICATION_LIMIT = 64; // iOS system limit
 
   static getInstance(): NativeNotificationService {
     if (!NativeNotificationService.instance) {
@@ -130,16 +132,16 @@ export class NativeNotificationService {
     }
   }
 
-  async scheduleHabitNotification(habitTitle: string, notificationTime: string): Promise<void> {
+  async scheduleMultipleFutureNotifications(habit: any, notificationTime: string): Promise<void> {
     await this.initialize();
     
     const hasPermission = await this.requestPermission();
     if (!hasPermission) {
-      throw new Error(`Notification permission denied for: ${habitTitle}`);
+      throw new Error(`Notification permission denied for: ${habit.title}`);
     }
 
-    // Cancel any existing notification first to prevent duplicates
-    await this.cancelHabitNotification(habitTitle);
+    // Cancel any existing notifications for this habit first
+    await this.cancelHabitNotification(habit.title);
 
     // Parse time
     let hour24: number;
@@ -163,75 +165,98 @@ export class NativeNotificationService {
       throw new Error(`Invalid time format: ${notificationTime}`);
     }
 
-    // Create notification time for the appropriate day
     const now = new Date();
-    const notificationDate = new Date();
-    notificationDate.setHours(hour24, minutes, 0, 0);
+    const notifications: any[] = [];
+    const scheduledIds: number[] = [];
     
-    // If the time has already passed today, schedule for tomorrow
-    if (notificationDate <= now) {
-      notificationDate.setDate(notificationDate.getDate() + 1);
-    }
+    // Calculate maximum notifications based on platform
+    const maxNotifications = this.getMaxNotificationsAllowed();
+    let notificationsToSchedule = Math.min(this.DAYS_TO_SCHEDULE, maxNotifications);
+    
+    // Generate future notification dates based on habit frequency
+    const futureDates = this.calculateFutureDueDates(habit, notificationsToSchedule);
+    
+    console.log(`Scheduling ${futureDates.length} future notifications for ${habit.title}`);
 
-    console.log(`Scheduling notification for ${habitTitle} at ${notificationDate.toLocaleString()}`);
-
-    const notificationId = this.getNotificationId(habitTitle);
-
-    if (Capacitor.isNativePlatform()) {
-      // Notification already cancelled above, no need to cancel again
-
-      const motivationalMessages = [
-        "Let's lock it in! 🔒",
-        "Build the streak! 🔥",
-        "Let's go! 💪",
-        "One step closer. 🚶‍♀️",
-        "Make it stick! 🧠",
-        "You've got this! 🙌",
-        "Habit mode: ON. ✅",
-        "Stack that win! 🧱",
-        "Keep building! 🔧",
-        "Start strong! 🚀"
-      ];
+    for (const [index, dueDate] of futureDates.entries()) {
+      const notificationDate = new Date(dueDate);
+      notificationDate.setHours(hour24, minutes, 0, 0);
       
-      const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
-      
-      const notificationConfig: any = {
-        title: habitTitle,
-        body: randomMessage,
-        id: notificationId,
-        schedule: {
-          at: notificationDate,
-          repeats: false, // Don't repeat - let the app reschedule as needed
-          allowWhileIdle: true,
-        },
-        sound: 'default',
-        actionTypeId: 'HABIT_REMINDER',
-        extra: {
-          habitTitle: habitTitle,
-          action: 'open_habits_page',
-        },
-        // Add these for better background reliability
-        ongoing: false,
-        autoCancel: true,
-        priority: 'high'
-      };
-
-      if (Capacitor.getPlatform() === 'android') {
-        notificationConfig.channelId = 'habit-reminders';
-        notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
-        notificationConfig.iconColor = '#3B82F6';
-        notificationConfig.schedule.exact = true;
-        notificationConfig.schedule.androidAllowWhileIdle = true;
+      // Skip past dates
+      if (notificationDate <= now) {
+        continue;
       }
 
-      await LocalNotifications.schedule({
-        notifications: [notificationConfig]
-      });
+      const notificationId = this.generateUniqueNotificationId(habit.title, index);
+      scheduledIds.push(notificationId);
 
-      console.log(`✅ Scheduled notification for "${habitTitle}" at ${notificationDate.toLocaleString()}`);
-    } else {
-      this.scheduleWebNotification(habitTitle, notificationDate);
+      if (Capacitor.isNativePlatform()) {
+        const motivationalMessages = [
+          "Let's lock it in! 🔒",
+          "Build the streak! 🔥",
+          "Let's go! 💪",
+          "One step closer. 🚶‍♀️",
+          "Make it stick! 🧠",
+          "You've got this! 🙌",
+          "Habit mode: ON. ✅",
+          "Stack that win! 🧱",
+          "Keep building! 🔧",
+          "Start strong! 🚀"
+        ];
+        
+        const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+        
+        const notificationConfig: any = {
+          title: habit.title,
+          body: randomMessage,
+          id: notificationId,
+          schedule: {
+            at: notificationDate,
+            repeats: false,
+            allowWhileIdle: true,
+          },
+          sound: 'default',
+          actionTypeId: 'HABIT_REMINDER',
+          extra: {
+            habitTitle: habit.title,
+            habitId: habit.id,
+            dueDate: dueDate,
+            action: 'open_habits_page',
+          },
+          ongoing: false,
+          autoCancel: true,
+          priority: 'high'
+        };
+
+        if (Capacitor.getPlatform() === 'android') {
+          notificationConfig.channelId = 'habit-reminders';
+          notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
+          notificationConfig.iconColor = '#3B82F6';
+          notificationConfig.schedule.exact = true;
+          notificationConfig.schedule.androidAllowWhileIdle = true;
+        }
+
+        notifications.push(notificationConfig);
+      } else {
+        // For web, schedule individual timeouts
+        this.scheduleWebNotification(habit.title, notificationDate);
+      }
     }
+
+    // Store the scheduled notification IDs
+    this.notificationIds.set(habit.title, scheduledIds);
+
+    if (Capacitor.isNativePlatform() && notifications.length > 0) {
+      await LocalNotifications.schedule({ notifications });
+      console.log(`✅ Scheduled ${notifications.length} notifications for "${habit.title}"`);
+    }
+  }
+
+  // Backward compatibility method
+  async scheduleHabitNotification(habitTitle: string, notificationTime: string): Promise<void> {
+    // Create a minimal habit object for the new method
+    const habit = { title: habitTitle, frequency: 'daily', id: habitTitle };
+    await this.scheduleMultipleFutureNotifications(habit, notificationTime);
   }
 
   private scheduleWebNotification(habitTitle: string, notificationDate: Date): void {
@@ -267,28 +292,105 @@ export class NativeNotificationService {
     }
   }
 
-  private getNotificationId(habitTitle: string): number {
-    // FIXED: Use consistent ID based on habit title hash to prevent duplicates
+  private generateUniqueNotificationId(habitTitle: string, index: number): number {
+    // Generate unique ID based on habit title hash and index
     const titleHash = habitTitle.toLowerCase().replace(/\s+/g, '');
     const hashCode = titleHash.split('').reduce((a, b) => {
       a = ((a << 5) - a) + b.charCodeAt(0);
-      return a & a; // Convert to 32-bit integer
+      return a & a;
     }, 0);
-    const id = Math.abs(hashCode) % 10000 + 1000; // Ensure positive ID between 1000-10999
+    const baseId = Math.abs(hashCode) % 1000 + 1000; // Base ID between 1000-1999
+    const id = baseId + (index * 1000); // Add index to make unique
     
-    console.log(`[NativeNotificationService] Generated ID ${id} for habit "${habitTitle}"`);
+    console.log(`[NativeNotificationService] Generated ID ${id} for habit "${habitTitle}" (index: ${index})`);
     return id;
   }
 
-  async cancelHabitNotification(habitTitle: string): Promise<void> {
-    const notificationId = this.getNotificationId(habitTitle);
+  private getNotificationId(habitTitle: string): number {
+    // Backward compatibility - use index 0
+    return this.generateUniqueNotificationId(habitTitle, 0);
+  }
+
+  private calculateFutureDueDates(habit: any, daysToSchedule: number): string[] {
+    const dates: string[] = [];
+    const now = new Date();
+    const startDate = new Date(habit.next_due_date || now);
     
+    // Ensure we start from today or later
+    if (startDate < now) {
+      startDate.setTime(now.getTime());
+    }
+
+    let currentDate = new Date(startDate);
+    
+    for (let i = 0; i < daysToSchedule; i++) {
+      dates.push(currentDate.toISOString().split('T')[0]);
+      
+      // Calculate next date based on frequency
+      switch (habit.frequency) {
+        case 'daily':
+          currentDate.setDate(currentDate.getDate() + 1);
+          break;
+        case 'weekly':
+          currentDate.setDate(currentDate.getDate() + 7);
+          break;
+        case 'monthly':
+          currentDate.setMonth(currentDate.getMonth() + 1);
+          break;
+        case 'quarterly':
+          currentDate.setMonth(currentDate.getMonth() + 3);
+          break;
+        default:
+          currentDate.setDate(currentDate.getDate() + 1);
+      }
+    }
+    
+    return dates;
+  }
+
+  private getMaxNotificationsAllowed(): number {
+    if (Capacitor.getPlatform() === 'ios') {
+      return this.IOS_NOTIFICATION_LIMIT;
+    }
+    return this.DAYS_TO_SCHEDULE; // Android has no hard limit
+  }
+
+  async cleanupExpiredNotifications(): Promise<void> {
+    if (!Capacitor.isNativePlatform()) return;
+    
+    try {
+      const now = new Date();
+      const pending = await LocalNotifications.getPending();
+      const expiredIds: number[] = [];
+      
+      for (const notification of pending.notifications) {
+        if (notification.schedule?.at && new Date(notification.schedule.at) < now) {
+          expiredIds.push(notification.id);
+        }
+      }
+      
+      if (expiredIds.length > 0) {
+        await LocalNotifications.cancel({ notifications: expiredIds.map(id => ({ id })) });
+        console.log(`Cleaned up ${expiredIds.length} expired notifications`);
+      }
+    } catch (error) {
+      console.error('Error cleaning up expired notifications:', error);
+    }
+  }
+
+  async cancelHabitNotification(habitTitle: string): Promise<void> {
     if (Capacitor.isNativePlatform()) {
       try {
-        await LocalNotifications.cancel({ notifications: [{ id: notificationId }] });
-        console.log(`Cancelled native notification for "${habitTitle}" (ID: ${notificationId})`);
+        const scheduledIds = this.notificationIds.get(habitTitle) || [];
+        if (scheduledIds.length > 0) {
+          await LocalNotifications.cancel({ 
+            notifications: scheduledIds.map(id => ({ id })) 
+          });
+          console.log(`Cancelled ${scheduledIds.length} notifications for "${habitTitle}"`);
+          this.notificationIds.delete(habitTitle);
+        }
       } catch (error) {
-        console.error('Error cancelling native notification:', error);
+        console.error('Error cancelling native notifications:', error);
       }
     }
   }
@@ -330,14 +432,22 @@ export class NativeNotificationService {
       await LocalNotifications.addListener('localNotificationReceived', async (notification) => {
         console.log('Notification delivered:', notification.title);
         
-        // Automatically reschedule for next occurrence
+        // Handle automatic rescheduling for delivered notification
         const habitTitle = notification.extra?.habitTitle;
-        if (habitTitle) {
-          // Trigger rescheduling logic for this habit
+        const habitId = notification.extra?.habitId;
+        const dueDate = notification.extra?.dueDate;
+        
+        if (habitTitle && habitId) {
+          // Post message to app for potential habit refresh
           window.postMessage({ 
-            type: 'RESCHEDULE_HABIT_NOTIFICATION', 
-            habitTitle: habitTitle 
+            type: 'NOTIFICATION_DELIVERED', 
+            habitTitle: habitTitle,
+            habitId: habitId,
+            dueDate: dueDate
           }, '*');
+          
+          // Clean up expired notifications
+          await this.cleanupExpiredNotifications();
         }
       });
       
