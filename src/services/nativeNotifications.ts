@@ -1,6 +1,7 @@
 
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
+import { createLocalDateTime, getTimezoneInfo } from '@/utils/timezoneUtils';
 
 export class NativeNotificationService {
   private static instance: NativeNotificationService;
@@ -177,18 +178,22 @@ export class NativeNotificationService {
     const futureDates = this.calculateFutureDueDates(habit, notificationsToSchedule);
     
     console.log(`Scheduling ${futureDates.length} future notifications for ${habit.title}`);
+    console.log('Timezone info:', getTimezoneInfo());
 
     for (const [index, dueDate] of futureDates.entries()) {
-      const notificationDate = new Date(dueDate);
-      notificationDate.setHours(hour24, minutes, 0, 0);
+      // TIMEZONE FIX: Create notification date in user's local timezone
+      const notificationDate = createLocalDateTime(dueDate, hour24, minutes);
       
-      // Skip past dates
+      // Skip past dates (compare in local timezone)
       if (notificationDate <= now) {
+        console.log(`Skipping past date: ${notificationDate.toLocaleString()}`);
         continue;
       }
 
       const notificationId = this.generateUniqueNotificationId(habit.title, index);
       scheduledIds.push(notificationId);
+      
+      console.log(`Scheduling notification ${index + 1} for ${habit.title} at ${notificationDate.toLocaleString()} (${dueDate})`);
 
       if (Capacitor.isNativePlatform()) {
         const motivationalMessages = [
@@ -211,7 +216,7 @@ export class NativeNotificationService {
           body: randomMessage,
           id: notificationId,
           schedule: {
-            at: notificationDate,
+            at: notificationDate, // Native platforms handle timezone automatically
             repeats: false,
             allowWhileIdle: true,
           },
@@ -314,19 +319,33 @@ export class NativeNotificationService {
   private calculateFutureDueDates(habit: any, daysToSchedule: number): string[] {
     const dates: string[] = [];
     const now = new Date();
-    const startDate = new Date(habit.next_due_date || now);
     
-    // Ensure we start from today or later
-    if (startDate < now) {
-      startDate.setTime(now.getTime());
+    // Parse start date in user's local timezone
+    let startDate: Date;
+    if (habit.next_due_date) {
+      // TIMEZONE FIX: Parse YYYY-MM-DD as local date, not UTC
+      const dateParts = habit.next_due_date.split('T')[0].split('-');
+      startDate = new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2]));
+    } else {
+      startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+    
+    // Ensure we start from today or later (in local timezone)
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (startDate < today) {
+      startDate = today;
     }
 
     let currentDate = new Date(startDate);
     
     for (let i = 0; i < daysToSchedule; i++) {
-      dates.push(currentDate.toISOString().split('T')[0]);
+      // Format as YYYY-MM-DD in local timezone
+      const year = currentDate.getFullYear();
+      const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
+      const day = currentDate.getDate().toString().padStart(2, '0');
+      dates.push(`${year}-${month}-${day}`);
       
-      // Calculate next date based on frequency
+      // Calculate next date based on frequency (in local timezone)
       switch (habit.frequency) {
         case 'daily':
           currentDate.setDate(currentDate.getDate() + 1);
