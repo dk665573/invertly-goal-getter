@@ -98,13 +98,17 @@ export const useHabitCompletion = (
         setCompletions(prev => prev.filter(c => c.id !== existingCompletion.id));
       }
     } else {
+      // Creating a completion record
       const { data, error } = await supabase
         .from('habit_completions')
         .insert({ habit_id: habitId })
         .select();
 
+      console.log('Completion created:', data, 'Error:', error);
+
       if (!error && data) {
         setCompletions(prev => [...prev, ...data]);
+        console.log('Updated completions array');
         
         const habit = habits.find(h => h.id === habitId);
         if (habit) {
