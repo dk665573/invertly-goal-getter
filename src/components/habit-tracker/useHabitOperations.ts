@@ -26,10 +26,35 @@ export const useHabitOperations = (
 
     console.log('🔄 Supabase update result:', { error, data });
 
-    if (!error) {
+    if (!error && data && data[0]) {
+      const updatedHabit = data[0];
       setHabits(prev => prev.map(h => 
         h.id === habitId ? { ...h, ...processedUpdates } : h
       ));
+
+      // If notification_time was updated, reschedule the notification
+      if (updates.notification_time) {
+        try {
+          const { nativeNotificationService } = await import('@/services/nativeNotifications');
+          
+          // Cancel existing notifications first
+          await nativeNotificationService.cancelHabitNotification(updatedHabit.title);
+          console.log(`🗑️ Cancelled old notifications for: ${updatedHabit.title}`);
+          
+          // Schedule new notification with updated time
+          const timeString = updates.notification_time.includes(' ') 
+            ? updates.notification_time 
+            : updates.notification_time.substring(0, 5); // Remove seconds if present
+          
+          await nativeNotificationService.scheduleHabitOccurrenceNotification(
+            updatedHabit, 
+            timeString
+          );
+          console.log(`✅ Rescheduled notification for: ${updatedHabit.title} at ${timeString}`);
+        } catch (notificationError) {
+          console.error('❌ Error rescheduling notification:', notificationError);
+        }
+      }
     }
   };
 
