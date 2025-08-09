@@ -329,7 +329,16 @@ export class NativeNotificationService {
       // Listen for notification delivery/trigger
       await LocalNotifications.addListener('localNotificationReceived', async (notification) => {
         console.log('Notification delivered:', notification.title);
-        // NOTE: No auto-rescheduling - notifications only happen when habits are actually due
+        
+        // Automatically reschedule for next occurrence
+        const habitTitle = notification.extra?.habitTitle;
+        if (habitTitle) {
+          // Trigger rescheduling logic for this habit
+          window.postMessage({ 
+            type: 'RESCHEDULE_HABIT_NOTIFICATION', 
+            habitTitle: habitTitle 
+          }, '*');
+        }
       });
       
       console.log('Notification handlers set up successfully');

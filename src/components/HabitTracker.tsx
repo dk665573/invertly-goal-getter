@@ -80,23 +80,47 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     }
   };
 
-  // Function to check for newly due habits (once per day)
-  const checkForNewlyDueHabits = async () => {
-    const lastCheck = localStorage.getItem('lastHabitDueCheck');
+  // Function to check and reschedule notifications daily
+  const rescheduleNotificationsIfNeeded = async () => {
+    // Check if we need to reschedule (once per day)
+    const lastScheduleCheck = localStorage.getItem('lastNotificationScheduleCheck');
     const today = new Date().toISOString().split('T')[0];
     
-    if (lastCheck === today) {
+    if (lastScheduleCheck === today) {
       return; // Already checked today
     }
     
-    console.log('Checking for newly due habits...');
-    localStorage.setItem('lastHabitDueCheck', today);
+    console.log('Checking for habits that need notification rescheduling...');
+    localStorage.setItem('lastNotificationScheduleCheck', today);
     
-    // Reload habits to check for newly due ones
+    // Reload habits and reschedule notifications for newly due habits
     await loadHabits();
   };
 
-  // Removed auto-rescheduling - notifications only happen when habits are due
+  // Listen for automatic rescheduling messages from notification handler
+  useEffect(() => {
+    const handleMessage = async (event: MessageEvent) => {
+      if (event.data.type === 'RESCHEDULE_HABIT_NOTIFICATION') {
+        const habitTitle = event.data.habitTitle;
+        console.log(`Auto-rescheduling notification for: ${habitTitle}`);
+        
+        // Find the habit and reschedule it for next occurrence
+        const habit = habits.find(h => h.title === habitTitle);
+        if (habit && habit.notification_time) {
+          try {
+            const time12 = convertTimeFormat(habit.notification_time);
+            await scheduleHabitNotification(habit.title, time12);
+            console.log(`Rescheduled notification for: ${habit.title}`);
+          } catch (error) {
+            console.error('Error rescheduling notification:', error);
+          }
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [habits, scheduleHabitNotification]);
 
   const loadHabits = async (retryCount = 0) => {
     try {
@@ -244,14 +268,14 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     loadHabits();
     loadCompletions();
     
-    // Set up daily check for newly due habits
-    checkForNewlyDueHabits();
+    // Set up daily reschedule check
+    rescheduleNotificationsIfNeeded();
     
-    // Set up interval to check for newly due habits every hour
-    const interval = setInterval(checkForNewlyDueHabits, 60 * 60 * 1000);
+    // Set up interval to check for rescheduling every hour
+    const interval = setInterval(rescheduleNotificationsIfNeeded, 60 * 60 * 1000); // Check every hour
     
     return () => clearInterval(interval);
-  }, []);
+  }, []); // Remove permission dependency to prevent reload loops
 
   const {
     completingHabit,
