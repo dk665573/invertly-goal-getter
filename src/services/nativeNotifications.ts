@@ -278,10 +278,10 @@ export class NativeNotificationService {
     
     console.log(`Scheduling single notification for ${habit.title} at ${notificationDate.toLocaleString()}`);
     
-    // Only schedule if the notification time is in the future
+    // Schedule immediate notification if time is now or in the past
     if (notificationDate <= new Date()) {
-      console.log(`Skipping past notification time for ${habit.title}`);
-      return;
+      console.log(`Scheduling immediate notification for ${habit.title}`);
+      notificationDate.setTime(Date.now() + 1000); // Schedule 1 second from now
     }
 
     const notificationId = this.generateUniqueNotificationId(habit.title, 0);
