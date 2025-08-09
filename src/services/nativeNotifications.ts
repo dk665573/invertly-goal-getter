@@ -238,44 +238,32 @@ export class NativeNotificationService {
     const timeUntilNotification = notificationDate.getTime() - Date.now();
 
     if (timeUntilNotification > 0) {
-      // Use service worker for better persistence
-      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage({
-          type: 'SCHEDULE_WEB_NOTIFICATION',
-          habitTitle: habitTitle,
-          time: notificationDate.toISOString(),
-          id: this.getNotificationId(habitTitle)
-        });
-        console.log(`✅ Scheduled service worker notification for "${habitTitle}" at ${notificationDate.toLocaleString()}`);
-      } else {
-        // Fallback to setTimeout for immediate notifications
-        setTimeout(() => {
-          if (Notification.permission === 'granted') {
-            const motivationalMessages = [
-              "Let's lock it in! 🔒",
-              "Build the streak! 🔥", 
-              "Let's go! 💪",
-              "One step closer. 🚶‍♀️",
-              "Make it stick! 🧠",
-              "You've got this! 🙌",
-              "Habit mode: ON. ✅",
-              "Stack that win! 🧱",
-              "Keep building! 🔧",
-              "Start strong! 🚀"
-            ];
-            
-            const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
-            
-            new Notification(habitTitle, {
-              body: randomMessage,
-              icon: '/favicon.ico',
-              badge: '/favicon.ico',
-              tag: `habit-${habitTitle}`,
-              requireInteraction: true
-            });
-          }
-        }, timeUntilNotification);
-      }
+      setTimeout(() => {
+        if (Notification.permission === 'granted') {
+          const motivationalMessages = [
+            "Let's lock it in! 🔒",
+            "Build the streak! 🔥", 
+            "Let's go! 💪",
+            "One step closer. 🚶‍♀️",
+            "Make it stick! 🧠",
+            "You've got this! 🙌",
+            "Habit mode: ON. ✅",
+            "Stack that win! 🧱",
+            "Keep building! 🔧",
+            "Start strong! 🚀"
+          ];
+          
+          const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+          
+          new Notification(habitTitle, {
+            body: randomMessage,
+            icon: '/favicon.ico',
+            badge: '/favicon.ico',
+            tag: `habit-${habitTitle}`,
+            requireInteraction: true
+          });
+        }
+      }, timeUntilNotification);
     }
   }
 
@@ -342,9 +330,15 @@ export class NativeNotificationService {
       await LocalNotifications.addListener('localNotificationReceived', async (notification) => {
         console.log('Notification delivered:', notification.title);
         
-        // REMOVED: Automatic rescheduling that was causing daily notifications regardless of frequency
-        // Notifications are now only rescheduled based on the habit's actual next_due_date
-        // which is calculated using the database function that respects the habit's frequency
+        // Automatically reschedule for next occurrence
+        const habitTitle = notification.extra?.habitTitle;
+        if (habitTitle) {
+          // Trigger rescheduling logic for this habit
+          window.postMessage({ 
+            type: 'RESCHEDULE_HABIT_NOTIFICATION', 
+            habitTitle: habitTitle 
+          }, '*');
+        }
       });
       
       console.log('Notification handlers set up successfully');
