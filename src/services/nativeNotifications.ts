@@ -342,15 +342,9 @@ export class NativeNotificationService {
       await LocalNotifications.addListener('localNotificationReceived', async (notification) => {
         console.log('Notification delivered:', notification.title);
         
-        // Automatically reschedule for next occurrence
-        const habitTitle = notification.extra?.habitTitle;
-        if (habitTitle) {
-          // Trigger rescheduling logic for this habit
-          window.postMessage({ 
-            type: 'RESCHEDULE_HABIT_NOTIFICATION', 
-            habitTitle: habitTitle 
-          }, '*');
-        }
+        // REMOVED: Automatic rescheduling that was causing daily notifications regardless of frequency
+        // Notifications are now only rescheduled based on the habit's actual next_due_date
+        // which is calculated using the database function that respects the habit's frequency
       });
       
       console.log('Notification handlers set up successfully');

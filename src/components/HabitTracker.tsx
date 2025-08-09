@@ -57,13 +57,15 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     
     const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
     
-    // Filter habits that are due today
+    // Filter habits that are due today or overdue
     const habitsForToday = habitsList.filter(habit => {
       if (!habit.is_active || !habit.notification_time) return false;
       
-      // Check if habit is due today
+      // Check if habit is due today or overdue
       const habitDueDate = habit.next_due_date ? habit.next_due_date.split('T')[0] : null;
-      return habitDueDate === today;
+      
+      // Schedule if due today, overdue, or no due date set yet (new habits)
+      return !habitDueDate || habitDueDate <= today;
     });
     
     console.log(`Scheduling notifications for ${habitsForToday.length} habits due today (out of ${habitsList.length} total habits)`);
@@ -97,30 +99,9 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     await loadHabits();
   };
 
-  // Listen for automatic rescheduling messages from notification handler
-  useEffect(() => {
-    const handleMessage = async (event: MessageEvent) => {
-      if (event.data.type === 'RESCHEDULE_HABIT_NOTIFICATION') {
-        const habitTitle = event.data.habitTitle;
-        console.log(`Auto-rescheduling notification for: ${habitTitle}`);
-        
-        // Find the habit and reschedule it for next occurrence
-        const habit = habits.find(h => h.title === habitTitle);
-        if (habit && habit.notification_time) {
-          try {
-            const time12 = convertTimeFormat(habit.notification_time);
-            await scheduleHabitNotification(habit.title, time12);
-            console.log(`Rescheduled notification for: ${habit.title}`);
-          } catch (error) {
-            console.error('Error rescheduling notification:', error);
-          }
-        }
-      }
-    };
-
-    window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
-  }, [habits, scheduleHabitNotification]);
+  // REMOVED: Automatic rescheduling that was causing daily notifications regardless of frequency
+  // The automatic rescheduling is now handled by the daily check function instead
+  // which respects the habit's actual next_due_date based on its frequency
 
   const loadHabits = async (retryCount = 0) => {
     try {
