@@ -115,35 +115,24 @@ export const useHabitCompletion = (
             .update({ streak_count: newStreakCount })
             .eq('id', habitId);
 
-          // Create new habit for the next occurrence
+          // Calculate next due date and update the existing habit
           const nextDueDate = await calculateNextDueDate(habit);
           if (nextDueDate) {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session?.user) {
-              console.log('Creating new habit for:', habit.title, 'with next due date:', nextDueDate);
-              const { data: newHabitData, error: newHabitError } = await supabase
-                .from('habits')
-                .insert({
-                  user_id: session.user.id,
-                  title: habit.title,
-                  description: habit.description,
-                  frequency: habit.frequency,
-                  notification_time: habit.notification_time,
-                  start_date: nextDueDate,
-                  next_due_date: nextDueDate,
-                  parent_habit_id: habit.parent_habit_id || habit.id,
-                  generation_count: (habit.generation_count || 1) + 1,
-                  is_active: true,
-                  streak_count: newStreakCount,
-                  original_habit_id: habit.original_habit_id || habit.id
-                })
-                .select();
-              
-              if (newHabitError) {
-                console.error('Error creating new habit:', newHabitError);
-              } else if (newHabitData) {
-                console.log('Successfully created new habit:', newHabitData[0]);
-              }
+            console.log('Updating habit:', habit.title, 'with next due date:', nextDueDate);
+            
+            // Update the existing habit instead of creating a new one
+            const { error: updateError } = await supabase
+              .from('habits')
+              .update({
+                next_due_date: nextDueDate,
+                streak_count: newStreakCount,
+              })
+              .eq('id', habitId);
+            
+            if (updateError) {
+              console.error('Error updating habit:', updateError);
+            } else {
+              console.log('Successfully updated habit with next due date:', nextDueDate);
             }
           }
 
