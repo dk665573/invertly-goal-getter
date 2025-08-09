@@ -102,6 +102,9 @@ const HabitCard = ({
     
     console.log('💾 [HABIT CARD] Calling onUpdateHabit with:', updateData);
     
+    console.log('💾 [HABIT CARD] About to call onUpdateHabit with:', updateData);
+    console.log('💾 [HABIT CARD] onUpdateHabit function is:', typeof onUpdateHabit, onUpdateHabit);
+    
     // Update the habit
     onUpdateHabit(habit.id, updateData);
     
