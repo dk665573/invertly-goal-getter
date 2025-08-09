@@ -63,13 +63,21 @@ const HabitCard = ({
   });
 
   const handleEdit = () => {
+    console.log('🔧 [HABIT CARD] Edit button clicked for habit:', habit);
     setEditingHabit({
       title: habit.title,
       frequency: habit.frequency,
       notificationTime: formatTime12Hour(habit.notification_time?.substring(0, 5)) || getCurrentTimeRoundedUp(),
       startDate: parseLocalDate(habit.start_date || new Date().toISOString().split('T')[0])
     });
+    console.log('🔧 [HABIT CARD] Set editing habit to:', {
+      title: habit.title,
+      frequency: habit.frequency,
+      notificationTime: formatTime12Hour(habit.notification_time?.substring(0, 5)) || getCurrentTimeRoundedUp(),
+      startDate: parseLocalDate(habit.start_date || new Date().toISOString().split('T')[0])
+    });
     setIsEditing(true);
+    console.log('🔧 [HABIT CARD] Set isEditing to true');
   };
 
   const handleSave = async () => {
@@ -208,7 +216,10 @@ const HabitCard = ({
 
           <div className="flex gap-3 pt-4">
             <Button 
-              onClick={handleSave} 
+              onClick={() => {
+                console.log('🖱️ [HABIT CARD] Save button clicked!');
+                handleSave();
+              }} 
               className="flex-1 !bg-primary !text-primary-foreground hover:!bg-primary/90 !min-h-[36px]"
               style={{ minHeight: '36px !important' }}
             >
