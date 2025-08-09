@@ -221,15 +221,8 @@ const HabitCard = ({
           <div className="flex gap-3 pt-4">
             <Button 
               onClick={() => {
-                console.log('⚡ SAVE BUTTON CLICKED - RAW CLICK DETECTED');
-                console.log('⚡ Current editingHabit state:', editingHabit);
-                console.log('⚡ About to call handleSave');
-                try {
-                  handleSave();
-                  console.log('⚡ handleSave completed successfully');
-                } catch (error) {
-                  console.error('⚡ ERROR in handleSave:', error);
-                }
+                alert('SAVE BUTTON CLICKED - NOW CALLING handleSave');
+                handleSave();
               }} 
               className="flex-1 !bg-primary !text-primary-foreground hover:!bg-primary/90 !min-h-[36px]"
               style={{ minHeight: '36px !important' }}
