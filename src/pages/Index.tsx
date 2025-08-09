@@ -478,7 +478,7 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700">
+    <div className="min-h-screen bg-transparent dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700">
       <div className="pb-20">
         {currentView === 'auth' && renderAuthView()}
         {currentView === 'goals' && renderGoalsFlow()}
