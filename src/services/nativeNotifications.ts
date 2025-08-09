@@ -259,10 +259,13 @@ export class NativeNotificationService {
 
   // Schedule a single notification for a habit occurrence
   async scheduleHabitOccurrenceNotification(habit: any, notificationTime: string): Promise<void> {
+    console.log(`🔔 Starting notification scheduling for "${habit.title}" at ${notificationTime}`);
     await this.initialize();
     
     const hasPermission = await this.requestPermission();
+    console.log(`Permission status: ${hasPermission}`);
     if (!hasPermission) {
+      console.error(`Notification permission denied for: ${habit.title}`);
       throw new Error(`Notification permission denied for: ${habit.title}`);
     }
 
@@ -333,8 +336,14 @@ export class NativeNotificationService {
         notificationConfig.schedule.androidAllowWhileIdle = true;
       }
 
-      await LocalNotifications.schedule({ notifications: [notificationConfig] });
-      console.log(`✅ Scheduled single notification for "${habit.title}"`);
+      try {
+        await LocalNotifications.schedule({ notifications: [notificationConfig] });
+        console.log(`✅ Successfully scheduled notification for "${habit.title}" at ${notificationDate.toLocaleString()}`);
+        console.log('Notification config:', JSON.stringify(notificationConfig, null, 2));
+      } catch (error) {
+        console.error('Failed to schedule notification:', error);
+        throw new Error(`Failed to schedule notification for ${habit.title}: ${error.message}`);
+      }
     } else {
       // For web, schedule individual timeout
       this.scheduleWebNotification(habit.title, notificationDate);
