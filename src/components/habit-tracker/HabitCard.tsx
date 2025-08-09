@@ -114,6 +114,7 @@ const HabitCard = ({
   };
 
   if (isEditing) {
+    console.log('🎭 RENDERING EDIT MODE for habit:', habit.title);
     return (
       <Card className="bg-card backdrop-blur-sm border-border rounded-xl shadow-md">
         <CardContent className="p-6">
