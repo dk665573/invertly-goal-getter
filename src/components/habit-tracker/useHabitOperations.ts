@@ -41,10 +41,8 @@ export const useHabitOperations = (
           await nativeNotificationService.cancelHabitNotification(updatedHabit.title);
           console.log(`🗑️ Cancelled old notifications for: ${updatedHabit.title}`);
           
-          // Schedule new notification with updated time
-          const timeString = updates.notification_time.includes(' ') 
-            ? updates.notification_time 
-            : updates.notification_time.substring(0, 5); // Remove seconds if present
+          // Schedule new notification with updated time (always in 24-hour format from HabitCard)
+          const timeString = processedUpdates.notification_time!.substring(0, 5); // Remove seconds
           
           await nativeNotificationService.scheduleHabitOccurrenceNotification(
             updatedHabit, 
