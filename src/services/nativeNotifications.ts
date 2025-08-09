@@ -257,11 +257,127 @@ export class NativeNotificationService {
     }
   }
 
+  // Schedule a single notification for a habit occurrence
+  async scheduleHabitOccurrenceNotification(habit: any, notificationTime: string): Promise<void> {
+    await this.initialize();
+    
+    const hasPermission = await this.requestPermission();
+    if (!hasPermission) {
+      throw new Error(`Notification permission denied for: ${habit.title}`);
+    }
+
+    // Cancel any existing notifications for this habit first
+    await this.cancelHabitNotification(habit.title);
+
+    // Parse notification time  
+    const { hour24, minutes } = this.parseNotificationTime(notificationTime);
+
+    // Use habit's next_due_date or start_date
+    const dueDate = habit.next_due_date || habit.start_date;
+    const notificationDate = createLocalDateTime(dueDate, hour24, minutes);
+    
+    console.log(`Scheduling single notification for ${habit.title} at ${notificationDate.toLocaleString()}`);
+    
+    // Only schedule if the notification time is in the future
+    if (notificationDate <= new Date()) {
+      console.log(`Skipping past notification time for ${habit.title}`);
+      return;
+    }
+
+    const notificationId = this.generateUniqueNotificationId(habit.title, 0);
+    this.notificationIds.set(habit.title, [notificationId]);
+
+    if (Capacitor.isNativePlatform()) {
+      const motivationalMessages = [
+        "Let's lock it in! 🔒",
+        "Build the streak! 🔥",
+        "Let's go! 💪",
+        "One step closer. 🚶‍♀️",
+        "Make it stick! 🧠",
+        "You've got this! 🙌",
+        "Habit mode: ON. ✅",
+        "Stack that win! 🧱",
+        "Keep building! 🔧",
+        "Start strong! 🚀"
+      ];
+      
+      const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+      
+      const notificationConfig: any = {
+        title: habit.title,
+        body: randomMessage,
+        id: notificationId,
+        schedule: {
+          at: notificationDate,
+          repeats: false,
+          allowWhileIdle: true,
+        },
+        sound: 'default',
+        actionTypeId: 'HABIT_REMINDER',
+        extra: {
+          habitTitle: habit.title,
+          habitId: habit.id,
+          dueDate: dueDate,
+          action: 'open_habits_page',
+        },
+        ongoing: false,
+        autoCancel: true,
+        priority: 'high'
+      };
+
+      if (Capacitor.getPlatform() === 'android') {
+        notificationConfig.channelId = 'habit-reminders';
+        notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
+        notificationConfig.iconColor = '#3B82F6';
+        notificationConfig.schedule.exact = true;
+        notificationConfig.schedule.androidAllowWhileIdle = true;
+      }
+
+      await LocalNotifications.schedule({ notifications: [notificationConfig] });
+      console.log(`✅ Scheduled single notification for "${habit.title}"`);
+    } else {
+      // For web, schedule individual timeout
+      this.scheduleWebNotification(habit.title, notificationDate);
+    }
+  }
+
+  // Helper method to parse notification time
+  private parseNotificationTime(notificationTime: string): { hour24: number; minutes: number } {
+    const normalizedTime = notificationTime.trim().toUpperCase();
+    
+    let hour24: number;
+    let minutes: number;
+    
+    if (normalizedTime.includes('AM') || normalizedTime.includes('PM')) {
+      const { convertTo24Hour } = require('@/components/habit-tracker/utils');
+      const time24 = convertTo24Hour(normalizedTime);
+      const [hours, mins] = time24.split(':').map(Number);
+      hour24 = hours;
+      minutes = mins;
+    } else {
+      const timeParts = normalizedTime.split(':');
+      hour24 = parseInt(timeParts[0], 10);
+      minutes = parseInt(timeParts[1], 10);
+    }
+
+    if (isNaN(hour24) || isNaN(minutes) || hour24 < 0 || hour24 > 23 || minutes < 0 || minutes > 59) {
+      throw new Error(`Invalid time format: ${notificationTime}`);
+    }
+
+    return { hour24, minutes };
+  }
+
   // Backward compatibility method
   async scheduleHabitNotification(habitTitle: string, notificationTime: string): Promise<void> {
     // Create a minimal habit object for the new method
-    const habit = { title: habitTitle, frequency: 'daily', id: habitTitle };
-    await this.scheduleMultipleFutureNotifications(habit, notificationTime);
+    const habit = { 
+      title: habitTitle, 
+      frequency: 'daily', 
+      id: habitTitle,
+      next_due_date: new Date().toISOString().split('T')[0],
+      start_date: new Date().toISOString().split('T')[0]
+    };
+    await this.scheduleHabitOccurrenceNotification(habit, notificationTime);
   }
 
   private scheduleWebNotification(habitTitle: string, notificationDate: Date): void {

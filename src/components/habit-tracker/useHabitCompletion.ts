@@ -141,8 +141,20 @@ export const useHabitCompletion = (
               
               if (newHabitError) {
                 console.error('Error creating new habit:', newHabitError);
-              } else if (newHabitData) {
+              } else if (newHabitData && newHabitData[0]) {
                 console.log('Successfully created new habit:', newHabitData[0]);
+                
+                // Schedule notification for the new habit occurrence
+                try {
+                  const { nativeNotificationService } = await import('@/services/nativeNotifications');
+                  await nativeNotificationService.scheduleHabitOccurrenceNotification(
+                    newHabitData[0], 
+                    habit.notification_time
+                  );
+                  console.log('✅ Scheduled notification for new habit occurrence:', newHabitData[0].title);
+                } catch (notificationError) {
+                  console.error('❌ Error scheduling notification for new habit occurrence:', notificationError);
+                }
               }
             }
           }

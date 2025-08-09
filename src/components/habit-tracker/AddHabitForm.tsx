@@ -86,9 +86,10 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
         is_active: true
       };
 
-      const { error } = await supabase
+      const { data: newHabitData, error } = await supabase
         .from('habits')
-        .insert(habitToInsert);
+        .insert(habitToInsert)
+        .select();
 
       if (error) {
         console.error('Error saving habit:', error);
@@ -98,6 +99,21 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
           variant: "destructive",
         });
         return;
+      }
+
+      // Schedule notification for the new habit
+      if (newHabitData && newHabitData[0]) {
+        try {
+          const { nativeNotificationService } = await import('@/services/nativeNotifications');
+          await nativeNotificationService.scheduleHabitOccurrenceNotification(
+            newHabitData[0], 
+            habit.notificationTime
+          );
+          console.log('✅ Scheduled notification for new habit:', newHabitData[0].title);
+        } catch (notificationError) {
+          console.error('❌ Error scheduling notification for new habit:', notificationError);
+          // Don't fail the habit creation if notification scheduling fails
+        }
       }
 
       toast({

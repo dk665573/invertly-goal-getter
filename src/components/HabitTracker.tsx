@@ -50,35 +50,23 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   };
 
   const scheduleNotifications = async (habitsList: Habit[]) => {
-    if (!habitsList || habitsList.length === 0) return;
-    
-    // Only schedule notifications if permissions are granted to avoid loops
-    if (permission !== 'granted') return;
-    
-    // Filter active habits with notification times
-    const habitsWithNotifications = habitsList.filter(habit => 
-      habit.is_active && habit.notification_time
-    );
-    
-    console.log(`Scheduling multiple future notifications for ${habitsWithNotifications.length} habits`);
-    
-    // Schedule multiple future notifications for each habit
-    for (const habit of habitsWithNotifications) {
-      try {
-        const time12 = convertTimeFormat(habit.notification_time);
-        
-        // Use the new multiple notification scheduling method
-        if (scheduleMultipleFutureNotifications) {
-          await scheduleMultipleFutureNotifications(habit, time12);
-        } else {
-          // Fallback to single notification
-          await scheduleHabitNotification(habit.title, time12);
+    try {
+      console.log('🔔 Scheduling notifications for habits:', habitsList.length);
+      const { nativeNotificationService } = await import('@/services/nativeNotifications');
+      
+      for (const habit of habitsList) {
+        if (habit.notification_time) {
+          const timeString = convertTimeFormat(habit.notification_time);
+          console.log(`📅 Scheduling single notification for ${habit.title} at ${timeString}`);
+          try {
+            await nativeNotificationService.scheduleHabitOccurrenceNotification(habit, timeString);
+          } catch (error) {
+            console.error(`❌ Failed to schedule notification for ${habit.title}:`, error);
+          }
         }
-        
-        console.log(`Scheduled future notifications for: ${habit.title} at ${time12}`);
-      } catch (error) {
-        console.error('Error scheduling notifications for habit:', habit.title, error);
       }
+    } catch (error) {
+      console.error('❌ Error in scheduleNotifications:', error);
     }
   };
 
