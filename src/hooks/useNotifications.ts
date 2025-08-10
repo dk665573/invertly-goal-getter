@@ -170,7 +170,7 @@ export const useNotifications = () => {
 
   const scheduleMultipleFutureNotifications = async (habit: any, notificationTime: string) => {
     try {
-      await nativeNotificationService.scheduleMultipleFutureNotifications(habit, notificationTime);
+      await nativeNotificationService.scheduleHabitNotification(habit, notificationTime);
       
       // Update permission status after successful scheduling
       const currentPermission = await nativeNotificationService.getPermissionStatus();

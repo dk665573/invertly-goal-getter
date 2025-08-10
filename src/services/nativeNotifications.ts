@@ -146,135 +146,9 @@ export class NativeNotificationService {
     }
   }
 
-  async scheduleMultipleFutureNotifications(habit: any, notificationTime: string): Promise<void> {
-    await this.initialize();
-    
-    const hasPermission = await this.requestPermission();
-    if (!hasPermission) {
-      throw new Error(`Notification permission denied for: ${habit.title}`);
-    }
-
-    // Cancel any existing notifications for this habit first
-    await this.cancelHabitNotification(habit.title);
-
-    // Parse time
-    let hour24: number;
-    let minutes: number;
-    
-    const normalizedTime = notificationTime.trim().toUpperCase();
-    
-    if (normalizedTime.includes('AM') || normalizedTime.includes('PM')) {
-      const { convertTo24Hour } = await import('@/components/habit-tracker/utils');
-      const time24 = convertTo24Hour(normalizedTime);
-      const [hours, mins] = time24.split(':').map(Number);
-      hour24 = hours;
-      minutes = mins;
-    } else {
-      const timeParts = normalizedTime.split(':');
-      hour24 = parseInt(timeParts[0], 10);
-      minutes = parseInt(timeParts[1], 10);
-    }
-
-    if (isNaN(hour24) || isNaN(minutes) || hour24 < 0 || hour24 > 23 || minutes < 0 || minutes > 59) {
-      throw new Error(`Invalid time format: ${notificationTime}`);
-    }
-
-    const now = new Date();
-    const notifications: any[] = [];
-    const scheduledIds: number[] = [];
-    
-    // Calculate maximum notifications based on platform
-    const maxNotifications = this.getMaxNotificationsAllowed();
-    let notificationsToSchedule = Math.min(this.DAYS_TO_SCHEDULE, maxNotifications);
-    
-    // Generate future notification dates based on habit frequency
-    const futureDates = this.calculateFutureDueDates(habit, notificationsToSchedule);
-    
-    console.log(`Scheduling ${futureDates.length} future notifications for ${habit.title}`);
-    console.log('Timezone info:', getTimezoneInfo());
-
-    for (const [index, dueDate] of futureDates.entries()) {
-      // Create notification date in user's local timezone
-      const notificationDate = createLocalDateTime(dueDate, hour24, minutes);
-      
-      // Skip past dates (compare in local timezone)
-      if (notificationDate <= now) {
-        console.log(`Skipping past date: ${notificationDate.toLocaleString()}`);
-        continue;
-      }
-
-      const notificationId = this.generateUniqueNotificationId(habit.title, index);
-      scheduledIds.push(notificationId);
-      
-      console.log(`Scheduling notification ${index + 1} for ${habit.title} at ${notificationDate.toLocaleString()} (${dueDate})`);
-
-      if (Capacitor.isNativePlatform()) {
-        const motivationalMessages = [
-          "Let's lock it in! 🔒",
-          "Build the streak! 🔥",
-          "Let's go! 💪",
-          "One step closer. 🚶‍♀️",
-          "Make it stick! 🧠",
-          "You've got this! 🙌",
-          "Habit mode: ON. ✅",
-          "Stack that win! 🧱",
-          "Keep building! 🔧",
-          "Start strong! 🚀"
-        ];
-        
-        const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
-        
-        const notificationConfig: any = {
-          title: habit.title,
-          body: randomMessage,
-          id: notificationId,
-          schedule: {
-            at: notificationDate, // Native platforms handle timezone automatically
-            repeats: false,
-            allowWhileIdle: true,
-          },
-          sound: 'default',
-          actionTypeId: 'HABIT_REMINDER',
-          extra: {
-            habitTitle: habit.title,
-            habitId: habit.id,
-            dueDate: dueDate,
-            action: 'open_habits_page',
-          },
-          ongoing: false,
-          autoCancel: true,
-          priority: 'high'
-        };
-
-        if (Capacitor.getPlatform() === 'android') {
-          notificationConfig.channelId = 'habit-reminders';
-          notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
-          notificationConfig.iconColor = '#3B82F6';
-          notificationConfig.schedule.exact = true;
-          notificationConfig.schedule.androidAllowWhileIdle = true;
-        }
-
-        notifications.push(notificationConfig);
-      } else {
-        // For web, schedule individual timeouts
-        this.scheduleWebNotification(habit.title, notificationDate);
-      }
-    }
-
-    // Store the scheduled notification IDs
-    this.notificationIds.set(habit.title, scheduledIds);
-
-    if (Capacitor.isNativePlatform() && notifications.length > 0) {
-      await LocalNotifications.schedule({ notifications });
-      console.log(`✅ Scheduled ${notifications.length} notifications for "${habit.title}"`);
-    }
-  }
-
-  // Schedule a single notification for a habit occurrence
-  async scheduleHabitOccurrenceNotification(habit: any, notificationTime: string): Promise<void> {
-    console.log(`🔔 === NOTIFICATION SCHEDULING START ===`);
-    console.log(`Platform: ${Capacitor.getPlatform()}, Native: ${Capacitor.isNativePlatform()}`);
-    console.log(`Habit: "${habit.title}", Time: ${notificationTime}`);
+  // SIMPLIFIED: Schedule single notification for habit's next occurrence
+  async scheduleHabitNotification(habit: any, notificationTime: string): Promise<void> {
+    console.log(`🔔 Scheduling single notification for "${habit.title}" at ${notificationTime}`);
     
     await this.initialize();
     
@@ -284,35 +158,40 @@ export class NativeNotificationService {
       throw new Error(`Notification permission denied for: ${habit.title}`);
     }
 
-    // Cancel any existing notifications for this habit first
-    await this.cancelHabitNotification(habit.title);
-
-    // Parse notification time - SAME AS HABITS DO IT
+    // Parse notification time
     const { hour24, minutes } = this.parseNotificationTime(notificationTime);
     console.log(`Parsed time: ${hour24}:${minutes.toString().padStart(2, '0')}`);
 
-    // Create notification date for today
+    // Create notification date for today first
     const today = new Date();
     const notificationDate = new Date();
     notificationDate.setHours(hour24, minutes, 0, 0);
     
-    console.log(`Initial notification date: ${notificationDate.toLocaleString()}`);
+    console.log(`Today's notification time: ${notificationDate.toLocaleString()}`);
     console.log(`Current time: ${today.toLocaleString()}`);
     
-    // If time has passed today, schedule for the next due date based on habit frequency
+    // If time has passed today, schedule for next occurrence based on frequency
     if (notificationDate <= today) {
-      console.log(`⏰ Time has passed today, scheduling for next occurrence based on frequency: ${habit.frequency}`);
+      console.log(`⏰ Time passed today, calculating next occurrence for frequency: ${habit.frequency}`);
       
-      // Calculate next due date based on habit frequency
-      const nextDueDate = this.calculateNextDueDate(habit.next_due_date || new Date().toISOString().split('T')[0], habit.frequency);
-      console.log(`Next due date calculated: ${nextDueDate}`);
+      switch (habit.frequency) {
+        case 'daily':
+          notificationDate.setDate(notificationDate.getDate() + 1);
+          break;
+        case 'weekly':
+          notificationDate.setDate(notificationDate.getDate() + 7);
+          break;
+        case 'monthly':
+          notificationDate.setMonth(notificationDate.getMonth() + 1);
+          break;
+        case 'quarterly':
+          notificationDate.setMonth(notificationDate.getMonth() + 3);
+          break;
+        default:
+          notificationDate.setDate(notificationDate.getDate() + 1);
+      }
       
-      // Set notification for the next due date
-      const nextNotificationDate = new Date(nextDueDate + 'T00:00:00');
-      nextNotificationDate.setHours(hour24, minutes, 0, 0);
-      notificationDate.setTime(nextNotificationDate.getTime());
-      
-      console.log(`Scheduled for next occurrence: ${notificationDate.toLocaleString()}`);
+      console.log(`Next occurrence scheduled for: ${notificationDate.toLocaleString()}`);
     }
 
     const notificationId = this.generateUniqueNotificationId(habit.title, 0);
@@ -348,7 +227,7 @@ export class NativeNotificationService {
         extra: {
           habitTitle: habit.title,
           habitId: habit.id,
-          dueDate: new Date().toISOString().split('T')[0],
+          dueDate: notificationDate.toISOString().split('T')[0],
           action: 'open_habits_page',
         },
         ongoing: false,
@@ -357,39 +236,24 @@ export class NativeNotificationService {
       };
 
       if (Capacitor.getPlatform() === 'android') {
-        console.log(`🤖 Configuring Android-specific settings`);
         notificationConfig.channelId = 'habit-reminders';
         notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
         notificationConfig.iconColor = '#3B82F6';
         notificationConfig.schedule.exact = true;
         notificationConfig.schedule.androidAllowWhileIdle = true;
-        console.log(`Android config applied`);
       }
 
-      console.log(`📋 Final notification config:`, JSON.stringify(notificationConfig, null, 2));
-
       try {
-        console.log(`🚀 Attempting to schedule notification...`);
         await LocalNotifications.schedule({ notifications: [notificationConfig] });
-        console.log(`✅ Successfully scheduled notification for "${habit.title}" at ${notificationDate.toLocaleString()} (Local Time)`);
-        
-        // Verify the notification was scheduled
-        const pending = await LocalNotifications.getPending();
-        console.log(`📋 Pending notifications count: ${pending.notifications.length}`);
-        console.log(`📋 Pending notifications:`, pending.notifications.map(n => ({ id: n.id, title: n.title, schedule: n.schedule })));
-        
+        console.log(`✅ Scheduled single notification for "${habit.title}" at ${notificationDate.toLocaleString()}`);
       } catch (error) {
         console.error('❌ Failed to schedule notification:', error);
-        console.error('Error details:', JSON.stringify(error, null, 2));
         throw new Error(`Failed to schedule notification for ${habit.title}: ${error.message}`);
       }
     } else {
-      console.log(`🌐 Web platform - using setTimeout`);
-      // For web, schedule individual timeout
+      // For web, schedule timeout
       this.scheduleWebNotification(habit.title, notificationDate);
     }
-    
-    console.log(`🔔 === NOTIFICATION SCHEDULING END ===`);
   }
 
   // Helper method to parse notification time
@@ -415,19 +279,6 @@ export class NativeNotificationService {
     }
 
     return { hour24, minutes };
-  }
-
-  // Backward compatibility method
-  async scheduleHabitNotification(habitTitle: string, notificationTime: string): Promise<void> {
-    // Create a minimal habit object for the new method
-    const habit = { 
-      title: habitTitle, 
-      frequency: 'daily', 
-      id: habitTitle,
-      next_due_date: new Date().toISOString().split('T')[0],
-      start_date: new Date().toISOString().split('T')[0]
-    };
-    await this.scheduleHabitOccurrenceNotification(habit, notificationTime);
   }
 
   private scheduleWebNotification(habitTitle: string, notificationDate: Date): void {
@@ -608,6 +459,32 @@ export class NativeNotificationService {
         console.error('Error cancelling native notifications:', error);
       }
     }
+  }
+
+  async cancelAllNotifications(): Promise<void> {
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const pending = await LocalNotifications.getPending();
+        if (pending.notifications.length > 0) {
+          await LocalNotifications.cancel({ 
+            notifications: pending.notifications.map(n => ({ id: n.id })) 
+          });
+          console.log(`Cancelled all ${pending.notifications.length} pending notifications`);
+          this.notificationIds.clear();
+        }
+      } catch (error) {
+        console.error('Error cancelling all notifications:', error);
+      }
+    }
+  }
+
+  // Backward compatibility methods
+  async scheduleHabitOccurrenceNotification(habit: any, notificationTime: string): Promise<void> {
+    return this.scheduleHabitNotification(habit, notificationTime);
+  }
+
+  async scheduleMultipleFutureNotifications(habit: any, notificationTime: string): Promise<void> {
+    return this.scheduleHabitNotification(habit, notificationTime);
   }
 
   async checkNotificationSupport(): Promise<boolean> {

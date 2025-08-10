@@ -52,18 +52,17 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
 
   const scheduleNotifications = async (habitsList: Habit[]) => {
     try {
-      console.log('🔔 [SCHEDULE] Starting notification scheduling for', habitsList.length, 'habits');
-      console.log('🌍 [SCHEDULE] User timezone info:', JSON.stringify(require('@/utils/timezoneUtils').getTimezoneInfo(), null, 2));
+      console.log('🔔 [SIMPLE] Starting simple notification scheduling for', habitsList.length, 'habits');
       
       const { nativeNotificationService } = await import('@/services/nativeNotifications');
       
       // Request permissions first
-      console.log('🔔 [SCHEDULE] Requesting notification permissions...');
+      console.log('🔔 [SIMPLE] Requesting notification permissions...');
       const hasPermission = await nativeNotificationService.requestPermission();
-      console.log('🔔 [SCHEDULE] Permission result:', hasPermission);
+      console.log('🔔 [SIMPLE] Permission result:', hasPermission);
       
       if (!hasPermission) {
-        console.log('🔔 [SCHEDULE] Permission denied, showing toast');
+        console.log('🔔 [SIMPLE] Permission denied, showing toast');
         toast({
           title: "Notification Permission Needed",
           description: "Enable notifications to get reminders for your habits.",
@@ -72,23 +71,26 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         return;
       }
       
+      // Cancel all existing notifications first
+      await nativeNotificationService.cancelAllNotifications();
+      console.log('🔔 [SIMPLE] Cancelled all existing notifications');
+      
       for (const habit of habitsList) {
         if (habit.notification_time) {
           const timeString = convertTimeFormat(habit.notification_time);
-          console.log(`📅 [SCHEDULE] Scheduling notification for "${habit.title}" at ${timeString} (user local time)`);
+          console.log(`📅 [SIMPLE] Scheduling single notification for "${habit.title}" at ${timeString}`);
           try {
-            // Use multiple future notifications for better reliability
-            await nativeNotificationService.scheduleMultipleFutureNotifications(habit, timeString);
-            console.log(`✅ [SCHEDULE] Successfully scheduled multiple notifications for: ${habit.title}`);
+            await nativeNotificationService.scheduleHabitNotification(habit, timeString);
+            console.log(`✅ [SIMPLE] Successfully scheduled: ${habit.title}`);
           } catch (error) {
-            console.error(`❌ [SCHEDULE] Failed to schedule ${habit.title}:`, error);
+            console.error(`❌ [SIMPLE] Failed to schedule ${habit.title}:`, error);
           }
         } else {
-          console.log(`⏭️ [SCHEDULE] Skipping ${habit.title} - no notification time set`);
+          console.log(`⏭️ [SIMPLE] Skipping ${habit.title} - no notification time set`);
         }
       }
     } catch (error) {
-      console.error('❌ [SCHEDULE] Error in scheduleNotifications:', error);
+      console.error('❌ [SIMPLE] Error in scheduleNotifications:', error);
     }
   };
 

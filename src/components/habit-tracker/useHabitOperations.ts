@@ -53,7 +53,7 @@ export const useHabitOperations = (
           
           // Schedule new notification
           const timeString = processedUpdates.notification_time!.substring(0, 5); // Remove seconds
-          await nativeNotificationService.scheduleHabitOccurrenceNotification(
+          await nativeNotificationService.scheduleHabitNotification(
             updatedHabit, 
             timeString
           );

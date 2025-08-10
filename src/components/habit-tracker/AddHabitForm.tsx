@@ -105,7 +105,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
       if (newHabitData && newHabitData[0]) {
         try {
           const { nativeNotificationService } = await import('@/services/nativeNotifications');
-          await nativeNotificationService.scheduleHabitOccurrenceNotification(
+          await nativeNotificationService.scheduleHabitNotification(
             newHabitData[0], 
             habit.notificationTime
           );

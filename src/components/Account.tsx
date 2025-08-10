@@ -292,7 +292,7 @@ const Account = () => {
                             start_date: new Date().toISOString().split('T')[0]
                           };
                           
-                          await nativeNotificationService.scheduleHabitOccurrenceNotification(testHabit, '12:00 PM');
+                          await nativeNotificationService.scheduleHabitNotification(testHabit, '12:00 PM');
                           toast({ title: "Native test scheduled! Check in 2 seconds..." });
                         } else {
                           console.log('🌐 Testing WEB notification...');
