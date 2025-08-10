@@ -61,6 +61,30 @@ export const getTimezoneInfo = () => {
     offset: now.getTimezoneOffset(),
     offsetHours: now.getTimezoneOffset() / 60,
     localTime: now.toLocaleString(),
-    utcTime: now.toISOString()
+    utcTime: now.toISOString(),
+    localTimeString: now.toLocaleTimeString('en-US', { hour12: false }),
+    localDateString: now.toLocaleDateString('en-CA') // YYYY-MM-DD format
   };
+};
+
+/**
+ * Convert a time string (HH:MM or HH:MM:SS) to user's local time for display
+ * This ensures time displays consistently in the user's timezone
+ */
+export const formatTimeForDisplay = (timeString: string): string => {
+  if (!timeString) return '';
+  
+  // Parse the time string
+  const [hours, minutes] = timeString.split(':').map(Number);
+  
+  // Create a date object for today with the given time
+  const today = new Date();
+  today.setHours(hours, minutes, 0, 0);
+  
+  // Return formatted time in user's locale
+  return today.toLocaleTimeString('en-US', { 
+    hour: 'numeric', 
+    minute: '2-digit',
+    hour12: true 
+  });
 };

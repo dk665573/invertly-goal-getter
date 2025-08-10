@@ -52,12 +52,14 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   const scheduleNotifications = async (habitsList: Habit[]) => {
     try {
       console.log('🔔 Scheduling notifications for habits:', habitsList.length);
+      console.log('🌍 User timezone info:', JSON.stringify(require('@/utils/timezoneUtils').getTimezoneInfo(), null, 2));
+      
       const { nativeNotificationService } = await import('@/services/nativeNotifications');
       
       for (const habit of habitsList) {
         if (habit.notification_time) {
           const timeString = convertTimeFormat(habit.notification_time);
-          console.log(`📅 Scheduling single notification for ${habit.title} at ${timeString}`);
+          console.log(`📅 Scheduling notification for ${habit.title} at ${timeString} (user local time)`);
           try {
             await nativeNotificationService.scheduleHabitOccurrenceNotification(habit, timeString);
           } catch (error) {

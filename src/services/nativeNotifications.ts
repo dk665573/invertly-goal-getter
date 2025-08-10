@@ -181,7 +181,7 @@ export class NativeNotificationService {
     console.log('Timezone info:', getTimezoneInfo());
 
     for (const [index, dueDate] of futureDates.entries()) {
-      // TIMEZONE FIX: Create notification date in user's local timezone
+      // Create notification date in user's local timezone
       const notificationDate = createLocalDateTime(dueDate, hour24, minutes);
       
       // Skip past dates (compare in local timezone)
@@ -287,15 +287,16 @@ export class NativeNotificationService {
     console.log(`Due date: ${dueDate}`);
     
     const notificationDate = createLocalDateTime(dueDate, hour24, minutes);
-    console.log(`Notification date created: ${notificationDate.toISOString()}`);
-    console.log(`Current time: ${new Date().toISOString()}`);
+    console.log(`Notification date created: ${notificationDate.toLocaleString()} (Local Time)`);
+    console.log(`Current time: ${new Date().toLocaleString()} (Local Time)`);
     console.log(`Time difference: ${notificationDate.getTime() - Date.now()}ms`);
+    console.log(`User timezone: ${getTimezoneInfo().timezone}`);
     
     // Schedule immediate notification if time is now or in the past
     if (notificationDate <= new Date()) {
       console.log(`⚡ Scheduling immediate notification for ${habit.title}`);
       notificationDate.setTime(Date.now() + 1000); // Schedule 1 second from now
-      console.log(`Adjusted to: ${notificationDate.toISOString()}`);
+      console.log(`Adjusted to: ${notificationDate.toLocaleString()}`);
     }
 
     const notificationId = this.generateUniqueNotificationId(habit.title, 0);
@@ -355,7 +356,7 @@ export class NativeNotificationService {
       try {
         console.log(`🚀 Attempting to schedule notification...`);
         await LocalNotifications.schedule({ notifications: [notificationConfig] });
-        console.log(`✅ Successfully scheduled notification for "${habit.title}" at ${notificationDate.toLocaleString()}`);
+        console.log(`✅ Successfully scheduled notification for "${habit.title}" at ${notificationDate.toLocaleString()} (Local Time)`);
         
         // Verify the notification was scheduled
         const pending = await LocalNotifications.getPending();
