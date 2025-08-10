@@ -1,11 +1,16 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export const createDummyHabits = async () => {
+  console.log("🚀 Starting dummy habits creation...");
+  
   const { data: { session } } = await supabase.auth.getSession();
   
   if (!session?.user) {
+    console.error("❌ No authenticated user found");
     throw new Error("No authenticated user");
   }
+
+  console.log(`👤 User ID: ${session.user.id}`);
 
   const now = new Date();
   const habits = [];
@@ -31,32 +36,21 @@ export const createDummyHabits = async () => {
     });
   }
 
+  console.log(`📝 Prepared ${habits.length} habits for insertion`);
+  console.log("Sample habit:", habits[0]);
+
   const { data, error } = await supabase
     .from('habits')
     .insert(habits)
     .select();
 
   if (error) {
+    console.error("❌ Database insertion error:", error);
     throw error;
   }
 
-  // Schedule notifications for all new habits
-  const { nativeNotificationService } = await import('@/services/nativeNotifications');
-  
-  for (const habit of data) {
-    try {
-      const time24 = habit.notification_time.slice(0, 5); // "HH:MM"
-      const [hours, minutes] = time24.split(':').map(Number);
-      const hour12 = hours % 12 || 12;
-      const ampm = hours >= 12 ? 'PM' : 'AM';
-      const timeString = `${hour12}:${minutes.toString().padStart(2, '0')} ${ampm}`;
-      
-      await nativeNotificationService.scheduleHabitOccurrenceNotification(habit, timeString);
-      console.log(`✅ Scheduled notification for: ${habit.title} at ${timeString}`);
-    } catch (error) {
-      console.error(`❌ Failed to schedule notification for ${habit.title}:`, error);
-    }
-  }
+  console.log(`✅ Successfully inserted ${data?.length || 0} habits into database`);
+  console.log("Inserted habits:", data);
 
   return data;
 };
