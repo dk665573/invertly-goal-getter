@@ -116,27 +116,23 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   }, []);
 
   const loadHabits = async (retryCount = 0) => {
-    console.log('🐞 [DEBUG] loadHabits called with retryCount:', retryCount);
     try {
-      console.log('🐞 [DEBUG] Getting session...');
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
-        console.error('🐞 [DEBUG] Session error:', sessionError);
         console.error('Session error:', sessionError);
         setIsLoading(false);
         return;
       }
 
       if (!session?.user) {
-        console.log('🐞 [DEBUG] No authenticated user');
         console.log('No authenticated user');
         setHabits([]);
         setIsLoading(false);
         return;
       }
 
-      console.log('🐞 [DEBUG] Loading habits for user:', session.user.id);
+      console.log('Loading habits for user:', session.user.id);
 
       const { data, error } = await supabase
         .from('habits')
@@ -158,8 +154,6 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         .eq('user_id', session.user.id)
         .eq('is_active', true) // Only load active habits
         .order('created_at', { ascending: false }); // Single sort for better performance
-
-      console.log('🐞 [DEBUG] Supabase query result:', { data, error });
 
       if (error) {
         console.error('Error loading habits:', error);
@@ -268,7 +262,6 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   };
 
   useEffect(() => {
-    console.log('🐞 [DEBUG] HabitTracker useEffect running - about to load habits');
     loadHabits();
     loadCompletions();
   }, []); // Simple - load data once when component mounts

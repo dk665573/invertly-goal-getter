@@ -145,16 +145,11 @@ export class NativeNotificationService {
 
   // SIMPLIFIED: Schedule single notification for habit's next occurrence
   async scheduleHabitNotification(habit: any, notificationTime: string): Promise<void> {
-    console.log('🐞 [DEBUG] scheduleHabitNotification called with:', { habit: habit.title, notificationTime });
     console.log(`🔔 Scheduling single notification for "${habit.title}" at ${notificationTime}`);
     
-    console.log('🐞 [DEBUG] About to initialize...');
     await this.initialize();
-    console.log('🐞 [DEBUG] Initialization complete');
     
-    console.log('🐞 [DEBUG] About to request permissions...');
     const hasPermission = await this.requestPermission();
-    console.log('🐞 [DEBUG] Permission request result:', hasPermission);
     if (!hasPermission) {
       console.error(`❌ Notification permission denied for: ${habit.title}`);
       throw new Error(`Notification permission denied for: ${habit.title}`);

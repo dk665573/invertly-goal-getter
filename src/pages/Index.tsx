@@ -93,9 +93,6 @@ const Index = () => {
           
           // Load data for authenticated user
           loadUserData(session.user.id);
-          
-          // CRITICAL FIX: Initialize notifications when user is authenticated
-          initializeNotifications();
         } else {
           console.log('No user found, showing auth view');
           setUser(null);
@@ -124,9 +121,6 @@ const Index = () => {
         setCurrentView('goals');
         setShowAuthModal(false);
         loadUserData(session.user.id);
-        
-        // CRITICAL FIX: Initialize notifications when user signs in
-        initializeNotifications();
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
         setCurrentView('auth');
@@ -177,103 +171,6 @@ const Index = () => {
       }
     } catch (error) {
       console.error('Error loading user data:', error);
-    }
-  };
-
-  // CRITICAL FIX: Initialize notifications function
-  const initializeNotifications = async () => {
-    try {
-      console.log('🐞 [DEBUG] initializeNotifications called');
-      
-      if (!user?.id) {
-        console.log('🐞 [DEBUG] No user, skipping notification initialization');
-        return;
-      }
-      
-      console.log('🐞 [DEBUG] Loading habits for notification scheduling...');
-      
-      // Load habits from database
-      const { data: habitsData, error } = await supabase
-        .from('habits')
-        .select(`
-          id,
-          title,
-          description,
-          frequency,
-          notification_time,
-          is_active,
-          created_at,
-          next_due_date,
-          start_date,
-          streak_count,
-          generation_count,
-          original_habit_id,
-          parent_habit_id,
-          success_item_id
-        `)
-        .eq('user_id', user.id)
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('🐞 [DEBUG] Error loading habits for notifications:', error);
-        return;
-      }
-
-      const habitsList = habitsData || [];
-      console.log('🐞 [DEBUG] Loaded', habitsList.length, 'habits for notification scheduling');
-      
-      if (habitsList.length === 0) {
-        console.log('🐞 [DEBUG] No habits to schedule notifications for');
-        return;
-      }
-
-      // Schedule notifications for all habits
-      const { nativeNotificationService } = await import('@/services/nativeNotifications');
-      
-      console.log('🔔 [APP] Starting notification scheduling for', habitsList.length, 'habits');
-      
-      // Request permissions first
-      const hasPermission = await nativeNotificationService.requestPermission();
-      console.log('🔔 [APP] Permission result:', hasPermission);
-      
-      if (!hasPermission) {
-        console.log('🔔 [APP] Permission denied, skipping scheduling');
-        return;
-      }
-      
-      // Cancel all existing notifications first
-      await nativeNotificationService.cancelAllNotifications();
-      console.log('🔔 [APP] Cancelled all existing notifications');
-      
-      // Helper function to convert 24h to 12h format
-      const convertTimeFormat = (time24: string): string => {
-        const time24Str = time24.slice(0, 5); // "HH:MM"
-        const [hours, minutes] = time24Str.split(':').map(Number);
-        const hour12 = hours % 12 || 12;
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        return `${hour12}:${minutes.toString().padStart(2, '0')} ${ampm}`;
-      };
-      
-      for (const habit of habitsList) {
-        if (habit.notification_time) {
-          const timeString = convertTimeFormat(habit.notification_time);
-          console.log(`📅 [APP] Scheduling notification for "${habit.title}" at ${timeString}`);
-          try {
-            await nativeNotificationService.scheduleHabitNotification(habit, timeString);
-            console.log(`✅ [APP] Successfully scheduled: ${habit.title}`);
-          } catch (error) {
-            console.error(`❌ [APP] Failed to schedule ${habit.title}:`, error);
-          }
-        } else {
-          console.log(`⏭️ [APP] Skipping ${habit.title} - no notification time set`);
-        }
-      }
-      
-      console.log('🔔 [APP] Notification initialization complete');
-      
-    } catch (error) {
-      console.error('🐞 [DEBUG] Error in initializeNotifications:', error);
     }
   };
 
