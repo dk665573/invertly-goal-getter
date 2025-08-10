@@ -75,6 +75,10 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       await nativeNotificationService.cancelAllNotifications();
       console.log('🔔 [SIMPLE] Cancelled all existing notifications');
       
+      let successCount = 0;
+      let errorCount = 0;
+      let skippedCount = 0;
+      
       for (const habit of habitsList) {
         if (habit.notification_time) {
           const timeString = convertTimeFormat(habit.notification_time);
@@ -82,12 +86,22 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
           try {
             await nativeNotificationService.scheduleHabitNotification(habit, timeString);
             console.log(`✅ [SIMPLE] Successfully scheduled: ${habit.title}`);
+            successCount++;
           } catch (error) {
             console.error(`❌ [SIMPLE] Failed to schedule ${habit.title}:`, error);
+            console.error(`❌ [SIMPLE] Error details:`, error.message);
+            errorCount++;
           }
         } else {
           console.log(`⏭️ [SIMPLE] Skipping ${habit.title} - no notification time set`);
+          skippedCount++;
         }
+      }
+      
+      console.log(`🔔 [SUMMARY] Scheduling results: ${successCount} success, ${errorCount} errors, ${skippedCount} skipped out of ${habitsList.length} total habits`);
+      
+      if (errorCount > 0) {
+        console.warn(`⚠️ [WARNING] ${errorCount} habits failed to schedule. Check individual error logs above.`);
       }
     } catch (error) {
       console.error('❌ [SIMPLE] Error in scheduleNotifications:', error);
