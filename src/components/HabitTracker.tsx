@@ -78,11 +78,24 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       let successCount = 0;
       let errorCount = 0;
       let skippedCount = 0;
+      let filteredOutCount = 0;
+      
+      // Calculate 7 days from now
+      const sevenDaysFromNow = new Date();
+      sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
       
       for (const habit of habitsList) {
         if (habit.notification_time) {
+          // Check if habit's next due date is within 7 days
+          const nextDueDate = new Date(habit.next_due_date);
+          if (nextDueDate > sevenDaysFromNow) {
+            console.log(`📅 [FILTER] Skipping ${habit.title} - due date ${habit.next_due_date} is beyond 7 days`);
+            filteredOutCount++;
+            continue;
+          }
+          
           const timeString = convertTimeFormat(habit.notification_time);
-          console.log(`📅 [SIMPLE] Scheduling single notification for "${habit.title}" at ${timeString}`);
+          console.log(`📅 [SIMPLE] Scheduling single notification for "${habit.title}" at ${timeString} for due date ${habit.next_due_date}`);
           try {
             await nativeNotificationService.scheduleHabitNotification(habit, timeString);
             console.log(`✅ [SIMPLE] Successfully scheduled: ${habit.title}`);
@@ -98,7 +111,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         }
       }
       
-      console.log(`🔔 [SUMMARY] Scheduling results: ${successCount} success, ${errorCount} errors, ${skippedCount} skipped out of ${habitsList.length} total habits`);
+      console.log(`🔔 [SUMMARY] Scheduling results: ${successCount} success, ${errorCount} errors, ${skippedCount} skipped (no time), ${filteredOutCount} filtered (>7 days) out of ${habitsList.length} total habits`);
       
       if (errorCount > 0) {
         console.warn(`⚠️ [WARNING] ${errorCount} habits failed to schedule. Check individual error logs above.`);
