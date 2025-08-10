@@ -261,6 +261,29 @@ const Account = () => {
                 >
                   {permission === 'granted' ? 'Disable' : 'Enable'}
                 </Button>
+                {/* Test notification button */}
+                {permission === 'granted' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      console.log('🔔 TEST: Triggering test notification...');
+                      // Simple web notification test
+                      if ('Notification' in window && Notification.permission === 'granted') {
+                        new Notification('Test Notification', {
+                          body: 'This is a test notification from Inverso',
+                          icon: '/favicon.ico'
+                        });
+                        toast({ title: "Test notification sent!" });
+                      } else {
+                        toast({ title: "Notifications not available", variant: "destructive" });
+                      }
+                    }}
+                    className="flex-shrink-0 ml-2"
+                  >
+                    Test
+                  </Button>
+                )}
               </div>
 
               {/* Auto-generate Habits Toggle - TEMPORARILY HIDDEN */}

@@ -188,11 +188,13 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       const habitsList = data || [];
       setHabits(habitsList);
       
-      // Always try to schedule notifications on initial load - this will handle permission requests
+      // DEBUG: Always try to schedule notifications and log everything
       if (retryCount === 0 && habitsList.length > 0) {
-        console.log('📱 Attempting to schedule notifications for', habitsList.length, 'habits');
-        console.log('📱 Current permission status:', permission);
+        console.log('📱 [HABIT TRACKER] Attempting to schedule notifications for', habitsList.length, 'habits');
+        console.log('📱 [HABIT TRACKER] Habits with notification times:', habitsList.filter(h => h.notification_time));
         scheduleNotifications(habitsList);
+      } else {
+        console.log('📱 [HABIT TRACKER] Skipping notification scheduling:', { retryCount, habitsLength: habitsList.length });
       }
     } catch (error) {
       console.error('Error loading habits:', error);
