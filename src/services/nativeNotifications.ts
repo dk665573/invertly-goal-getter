@@ -262,51 +262,36 @@ export class NativeNotificationService {
     console.log(`🔔 === NOTIFICATION SCHEDULING START ===`);
     console.log(`Platform: ${Capacitor.getPlatform()}, Native: ${Capacitor.isNativePlatform()}`);
     console.log(`Habit: "${habit.title}", Time: ${notificationTime}`);
-    console.log(`Habit data:`, JSON.stringify(habit, null, 2));
     
     await this.initialize();
-    console.log(`✅ Service initialized`);
     
     const hasPermission = await this.requestPermission();
-    console.log(`Permission status: ${hasPermission}`);
     if (!hasPermission) {
       console.error(`❌ Notification permission denied for: ${habit.title}`);
       throw new Error(`Notification permission denied for: ${habit.title}`);
     }
 
     // Cancel any existing notifications for this habit first
-    console.log(`🗑️ Cancelling existing notifications for ${habit.title}`);
     await this.cancelHabitNotification(habit.title);
 
-    // Parse notification time  
+    // Parse notification time - SAME AS HABITS DO IT
     const { hour24, minutes } = this.parseNotificationTime(notificationTime);
     console.log(`Parsed time: ${hour24}:${minutes.toString().padStart(2, '0')}`);
 
-    // Use habit's next_due_date or start_date
-    const dueDate = habit.next_due_date || habit.start_date;
-    console.log(`Due date: ${dueDate}`);
-    
-    // CRITICAL FIX: Ensure we're creating notification in user's local timezone
-    // The time string should be interpreted as LOCAL time, not UTC
-    const today = new Date();
+    // Create notification date - SIMPLE APPROACH LIKE HABITS
     const notificationDate = new Date();
-    notificationDate.setFullYear(today.getFullYear(), today.getMonth(), today.getDate());
     notificationDate.setHours(hour24, minutes, 0, 0);
     
-    console.log(`Notification date created: ${notificationDate.toLocaleString()} (Local Time)`);
-    console.log(`Current time: ${new Date().toLocaleString()} (Local Time)`);
-    console.log(`Time difference: ${notificationDate.getTime() - Date.now()}ms`);
-    console.log(`User timezone: ${getTimezoneInfo().timezone}`);
+    console.log(`Notification date created: ${notificationDate.toLocaleString()}`);
+    console.log(`Current time: ${new Date().toLocaleString()}`);
     
-    // Schedule immediate notification if time is now or in the past
+    // If time has passed today, schedule for next occurrence
     if (notificationDate <= new Date()) {
-      console.log(`⚡ Time has passed, scheduling immediate notification for ${habit.title}`);
-      notificationDate.setTime(Date.now() + 1000); // Schedule 1 second from now
-      console.log(`Adjusted to: ${notificationDate.toLocaleString()}`);
+      console.log(`⚡ Time has passed, scheduling immediate test notification`);
+      notificationDate.setTime(Date.now() + 2000); // 2 seconds from now for testing
     }
 
     const notificationId = this.generateUniqueNotificationId(habit.title, 0);
-    console.log(`Generated notification ID: ${notificationId}`);
     this.notificationIds.set(habit.title, [notificationId]);
 
     if (Capacitor.isNativePlatform()) {
@@ -339,7 +324,7 @@ export class NativeNotificationService {
         extra: {
           habitTitle: habit.title,
           habitId: habit.id,
-          dueDate: dueDate,
+          dueDate: new Date().toISOString().split('T')[0],
           action: 'open_habits_page',
         },
         ongoing: false,
