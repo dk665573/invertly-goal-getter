@@ -26,18 +26,26 @@ export const useNotifications = () => {
   useEffect(() => {
     const checkSupport = async () => {
       try {
+        console.log('🔔 Checking notification support...');
+        
         // Simple permission check - works on both native and web
         if (typeof window !== 'undefined') {
           // Check for Capacitor native notifications
-          const { Capacitor } = await import('@capacitor/core');
           if (Capacitor.isNativePlatform()) {
+            console.log('🔔 Native platform detected');
             const { LocalNotifications } = await import('@capacitor/local-notifications');
             const perms = await LocalNotifications.checkPermissions();
+            console.log('🔔 Native permissions:', perms);
             setPermission(perms.display);
           } else {
+            console.log('🔔 Web platform detected');
             // Web notifications
             if ('Notification' in window) {
+              console.log('🔔 Web notifications supported, permission:', Notification.permission);
               setPermission(Notification.permission);
+            } else {
+              console.log('🔔 Web notifications NOT supported');
+              setPermission('denied');
             }
           }
         }
@@ -52,9 +60,10 @@ export const useNotifications = () => {
 
   const requestPermission = async (): Promise<boolean> => {
     try {
-      const { Capacitor } = await import('@capacitor/core');
+      console.log('🔔 Requesting notification permission...');
       
       if (Capacitor.isNativePlatform()) {
+        console.log('🔔 Using native permission request');
         // Native permissions
         const { LocalNotifications } = await import('@capacitor/local-notifications');
         const result = await LocalNotifications.requestPermissions();
@@ -76,9 +85,12 @@ export const useNotifications = () => {
         
         return granted;
       } else {
+        console.log('🔔 Using web permission request');
         // Web permissions
         if ('Notification' in window) {
+          console.log('🔔 Calling Notification.requestPermission...');
           const permission = await Notification.requestPermission();
+          console.log('🔔 Web permission result:', permission);
           const granted = permission === 'granted';
           setPermission(permission);
           
