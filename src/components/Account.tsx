@@ -26,6 +26,10 @@ const Account = () => {
   const { theme, toggleTheme } = useTheme();
   const { permission, requestPermission, isSupported } = useNotifications();
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
+  
+  // DEBUG: Log notification states
+  console.log('🔔 [ACCOUNT] Notification states:', { isSupported, permission });
+  console.log('🔔 [ACCOUNT] Should show notification section:', isSupported);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -233,7 +237,9 @@ const Account = () => {
               </div>
 
               {/* Notifications Toggle */}
-              {isSupported && (
+              {(() => {
+                console.log('🔔 [ACCOUNT] Rendering notification section check:', { isSupported, showSection: isSupported });
+                return isSupported ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     {permission === 'granted' ? <Bell className="w-5 h-5 text-muted-foreground flex-shrink-0" /> : <BellOff className="w-5 h-5 text-muted-foreground flex-shrink-0" />}
@@ -253,7 +259,12 @@ const Account = () => {
                     {permission === 'granted' ? 'Disable' : 'Enable'}
                   </Button>
                 </div>
-              )}
+                ) : (
+                  <div className="text-red-500 text-sm">
+                    🔔 DEBUG: Notifications not supported (isSupported: {String(isSupported)})
+                  </div>
+                );
+              })()}
 
               {/* Auto-generate Habits Toggle - TEMPORARILY HIDDEN */}
               {false && (
