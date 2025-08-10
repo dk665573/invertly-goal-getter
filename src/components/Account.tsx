@@ -268,8 +268,8 @@ const Account = () => {
                     variant="outline"
                     size="sm"
                     onClick={async () => {
-                      console.log('🔔 === TEST NOTIFICATION START ===');
-                      console.log('🔔 Platform:', Capacitor.getPlatform());
+                      console.log('🚨 TEST BUTTON CLICKED!');
+                      console.log('🚨 This should appear in console immediately!');
                       console.log('🔔 Is Native:', Capacitor.isNativePlatform());
                       console.log('🔔 Permission status:', permission);
                       console.log('🔔 User Agent:', navigator.userAgent);
