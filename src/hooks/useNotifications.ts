@@ -24,15 +24,24 @@ export const useNotifications = () => {
   const [permission, setPermission] = useState<string>('default');
   const { toast } = useToast();
 
+  console.log('🔔 [HOOK INIT] useNotifications hook initialized', { isSupported, permission });
+
   useEffect(() => {
+    console.log('🔔 [HOOK] useEffect running...');
+    
     const checkSupport = async () => {
       try {
-        console.log('🔔 [HOOK] Checking notification support...');
+        console.log('🔔 [HOOK] About to check notification support...');
+        console.log('🔔 [HOOK] nativeNotificationService:', nativeNotificationService);
+        
         const supported = await nativeNotificationService.checkNotificationSupport();
         console.log('🔔 [HOOK] Notification support result:', supported);
+        console.log('🔔 [HOOK] About to setIsSupported:', supported);
         setIsSupported(supported);
+        console.log('🔔 [HOOK] setIsSupported called');
         
         if (supported) {
+          console.log('🔔 [HOOK] Getting permission status...');
           const currentPermission = await nativeNotificationService.getPermissionStatus();
           console.log('🔔 [HOOK] Current notification permission:', currentPermission);
           setPermission(currentPermission);
@@ -41,12 +50,14 @@ export const useNotifications = () => {
           setPermission('denied');
         }
       } catch (error) {
-        console.error('🔔 [HOOK] Error checking notification support:', error);
+        console.error('🔔 [HOOK] Error in checkSupport:', error);
+        console.error('🔔 [HOOK] Error stack:', error?.stack);
         setIsSupported(false);
         setPermission('denied');
       }
     };
 
+    console.log('🔔 [HOOK] About to call checkSupport...');
     checkSupport();
   }, []);
 
