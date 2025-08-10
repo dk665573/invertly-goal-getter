@@ -220,10 +220,7 @@ const HabitCard = ({
 
           <div className="flex gap-3 pt-4">
             <Button 
-              onClick={() => {
-                alert('SAVE BUTTON CLICKED - NOW CALLING handleSave');
-                handleSave();
-              }} 
+              onClick={handleSave}
               className="flex-1 !bg-primary !text-primary-foreground hover:!bg-primary/90 !min-h-[36px]"
               style={{ minHeight: '36px !important' }}
             >
