@@ -27,16 +27,23 @@ export const useNotifications = () => {
   useEffect(() => {
     const checkSupport = async () => {
       try {
-        console.log('Checking notification support...');
+        console.log('🔔 [HOOK] Checking notification support...');
         const supported = await nativeNotificationService.checkNotificationSupport();
-        console.log('Notification support:', supported);
+        console.log('🔔 [HOOK] Notification support result:', supported);
         setIsSupported(supported);
         
-        const currentPermission = await nativeNotificationService.getPermissionStatus();
-        console.log('Current notification permission:', currentPermission);
-        setPermission(currentPermission);
+        if (supported) {
+          const currentPermission = await nativeNotificationService.getPermissionStatus();
+          console.log('🔔 [HOOK] Current notification permission:', currentPermission);
+          setPermission(currentPermission);
+        } else {
+          console.log('🔔 [HOOK] Notifications not supported, setting permission to denied');
+          setPermission('denied');
+        }
       } catch (error) {
-        console.error('Error checking notification support:', error);
+        console.error('🔔 [HOOK] Error checking notification support:', error);
+        setIsSupported(false);
+        setPermission('denied');
       }
     };
 

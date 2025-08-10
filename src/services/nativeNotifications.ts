@@ -558,10 +558,18 @@ export class NativeNotificationService {
   }
 
   async checkNotificationSupport(): Promise<boolean> {
+    console.log('🔔 [SUPPORT CHECK] Platform check...');
+    console.log('🔔 [SUPPORT CHECK] Capacitor.isNativePlatform():', Capacitor.isNativePlatform());
+    console.log('🔔 [SUPPORT CHECK] Capacitor.getPlatform():', Capacitor.getPlatform());
+    
     if (Capacitor.isNativePlatform()) {
+      console.log('🔔 [SUPPORT CHECK] Native platform detected - returning true');
       return true;
     }
-    return 'Notification' in window && 'serviceWorker' in navigator;
+    
+    const webSupport = 'Notification' in window && 'serviceWorker' in navigator;
+    console.log('🔔 [SUPPORT CHECK] Web support:', webSupport);
+    return webSupport;
   }
 
   async getPermissionStatus(): Promise<string> {
