@@ -51,24 +51,42 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
 
   const scheduleNotifications = async (habitsList: Habit[]) => {
     try {
-      console.log('🔔 Scheduling notifications for habits:', habitsList.length);
-      console.log('🌍 User timezone info:', JSON.stringify(require('@/utils/timezoneUtils').getTimezoneInfo(), null, 2));
+      console.log('🔔 [SCHEDULE] Starting notification scheduling for', habitsList.length, 'habits');
+      console.log('🌍 [SCHEDULE] User timezone info:', JSON.stringify(require('@/utils/timezoneUtils').getTimezoneInfo(), null, 2));
       
       const { nativeNotificationService } = await import('@/services/nativeNotifications');
+      
+      // Request permissions first
+      console.log('🔔 [SCHEDULE] Requesting notification permissions...');
+      const hasPermission = await nativeNotificationService.requestPermission();
+      console.log('🔔 [SCHEDULE] Permission result:', hasPermission);
+      
+      if (!hasPermission) {
+        console.log('🔔 [SCHEDULE] Permission denied, showing toast');
+        toast({
+          title: "Notification Permission Needed",
+          description: "Enable notifications to get reminders for your habits.",
+          variant: "default",
+        });
+        return;
+      }
       
       for (const habit of habitsList) {
         if (habit.notification_time) {
           const timeString = convertTimeFormat(habit.notification_time);
-          console.log(`📅 Scheduling notification for ${habit.title} at ${timeString} (user local time)`);
+          console.log(`📅 [SCHEDULE] Scheduling notification for "${habit.title}" at ${timeString} (user local time)`);
           try {
             await nativeNotificationService.scheduleHabitOccurrenceNotification(habit, timeString);
+            console.log(`✅ [SCHEDULE] Successfully scheduled: ${habit.title}`);
           } catch (error) {
-            console.error(`❌ Failed to schedule notification for ${habit.title}:`, error);
+            console.error(`❌ [SCHEDULE] Failed to schedule ${habit.title}:`, error);
           }
+        } else {
+          console.log(`⏭️ [SCHEDULE] Skipping ${habit.title} - no notification time set`);
         }
       }
     } catch (error) {
-      console.error('❌ Error in scheduleNotifications:', error);
+      console.error('❌ [SCHEDULE] Error in scheduleNotifications:', error);
     }
   };
 
@@ -170,8 +188,10 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       const habitsList = data || [];
       setHabits(habitsList);
       
-      // Only schedule notifications on initial load, not on permission changes
-      if (retryCount === 0 && permission === 'granted') {
+      // Always try to schedule notifications on initial load - this will handle permission requests
+      if (retryCount === 0 && habitsList.length > 0) {
+        console.log('📱 Attempting to schedule notifications for', habitsList.length, 'habits');
+        console.log('📱 Current permission status:', permission);
         scheduleNotifications(habitsList);
       }
     } catch (error) {
