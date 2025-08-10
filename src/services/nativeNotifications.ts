@@ -291,17 +291,28 @@ export class NativeNotificationService {
     const { hour24, minutes } = this.parseNotificationTime(notificationTime);
     console.log(`Parsed time: ${hour24}:${minutes.toString().padStart(2, '0')}`);
 
-    // Create notification date - SIMPLE APPROACH LIKE HABITS
+    // Create notification date for today
+    const today = new Date();
     const notificationDate = new Date();
     notificationDate.setHours(hour24, minutes, 0, 0);
     
-    console.log(`Notification date created: ${notificationDate.toLocaleString()}`);
-    console.log(`Current time: ${new Date().toLocaleString()}`);
+    console.log(`Initial notification date: ${notificationDate.toLocaleString()}`);
+    console.log(`Current time: ${today.toLocaleString()}`);
     
-    // If time has passed today, schedule for next occurrence
-    if (notificationDate <= new Date()) {
-      console.log(`⚡ Time has passed, scheduling immediate test notification`);
-      notificationDate.setTime(Date.now() + 2000); // 2 seconds from now for testing
+    // If time has passed today, schedule for the next due date based on habit frequency
+    if (notificationDate <= today) {
+      console.log(`⏰ Time has passed today, scheduling for next occurrence based on frequency: ${habit.frequency}`);
+      
+      // Calculate next due date based on habit frequency
+      const nextDueDate = this.calculateNextDueDate(habit.next_due_date || new Date().toISOString().split('T')[0], habit.frequency);
+      console.log(`Next due date calculated: ${nextDueDate}`);
+      
+      // Set notification for the next due date
+      const nextNotificationDate = new Date(nextDueDate + 'T00:00:00');
+      nextNotificationDate.setHours(hour24, minutes, 0, 0);
+      notificationDate.setTime(nextNotificationDate.getTime());
+      
+      console.log(`Scheduled for next occurrence: ${notificationDate.toLocaleString()}`);
     }
 
     const notificationId = this.generateUniqueNotificationId(habit.title, 0);
@@ -520,6 +531,36 @@ export class NativeNotificationService {
     }
     
     return dates;
+  }
+
+  private calculateNextDueDate(currentDueDate: string, frequency: string): string {
+    // Parse the current due date in local timezone
+    const dateParts = currentDueDate.split('-');
+    const date = new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2]));
+    
+    // Calculate next date based on frequency
+    switch (frequency) {
+      case 'daily':
+        date.setDate(date.getDate() + 1);
+        break;
+      case 'weekly':
+        date.setDate(date.getDate() + 7);
+        break;
+      case 'monthly':
+        date.setMonth(date.getMonth() + 1);
+        break;
+      case 'quarterly':
+        date.setMonth(date.getMonth() + 3);
+        break;
+      default:
+        date.setDate(date.getDate() + 1); // Default to daily
+    }
+    
+    // Format as YYYY-MM-DD
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   private getMaxNotificationsAllowed(): number {

@@ -77,8 +77,9 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
           const timeString = convertTimeFormat(habit.notification_time);
           console.log(`📅 [SCHEDULE] Scheduling notification for "${habit.title}" at ${timeString} (user local time)`);
           try {
-            await nativeNotificationService.scheduleHabitOccurrenceNotification(habit, timeString);
-            console.log(`✅ [SCHEDULE] Successfully scheduled: ${habit.title}`);
+            // Use multiple future notifications for better reliability
+            await nativeNotificationService.scheduleMultipleFutureNotifications(habit, timeString);
+            console.log(`✅ [SCHEDULE] Successfully scheduled multiple notifications for: ${habit.title}`);
           } catch (error) {
             console.error(`❌ [SCHEDULE] Failed to schedule ${habit.title}:`, error);
           }
