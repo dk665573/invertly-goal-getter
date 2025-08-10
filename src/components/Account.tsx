@@ -26,10 +26,6 @@ const Account = () => {
   const { theme, toggleTheme } = useTheme();
   const { permission, requestPermission, isSupported } = useNotifications();
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
-  
-  // DEBUG: Log notification states
-  console.log('🔔 [ACCOUNT] Notification states:', { isSupported, permission });
-  console.log('🔔 [ACCOUNT] Should show notification section:', isSupported);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -102,11 +98,21 @@ const Account = () => {
 
   const handleNotificationToggle = async () => {
     if (permission === 'granted') {
-      // Show instructions for disabling notifications since web/Capacitor can't programmatically disable them
+      // Show platform-specific disable instructions
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const isAndroid = /Android/.test(navigator.userAgent);
+      
+      let instructions = "Go to your device settings to disable notifications.";
+      if (isIOS) {
+        instructions = "Go to Settings > Notifications > Inverso and turn off notifications.";
+      } else if (isAndroid) {
+        instructions = "Go to Settings > Apps > Inverso > Notifications and turn them off.";
+      }
+      
       toast({
         title: "To disable notifications",
-        description: "Go to Android Settings > Apps > Inverso > Notifications and turn them off.",
-        duration: 5000,
+        description: instructions,
+        duration: 6000,
       });
     } else {
       await requestPermission();
@@ -236,35 +242,26 @@ const Account = () => {
                 />
               </div>
 
-              {/* Notifications Toggle */}
-              {(() => {
-                console.log('🔔 [ACCOUNT] Rendering notification section check:', { isSupported, showSection: isSupported });
-                return isSupported ? (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    {permission === 'granted' ? <Bell className="w-5 h-5 text-muted-foreground flex-shrink-0" /> : <BellOff className="w-5 h-5 text-muted-foreground flex-shrink-0" />}
-                    <div className="min-w-0 flex-1">
-                      <Label className="text-sm sm:text-base font-medium text-foreground block">Push Notifications</Label>
-                      <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                        {permission === 'granted' ? 'Enabled' : 'Get reminders for your habits'}
-                      </p>
-                    </div>
+              {/* Notifications Toggle - Always show on mobile */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  {permission === 'granted' ? <Bell className="w-5 h-5 text-muted-foreground flex-shrink-0" /> : <BellOff className="w-5 h-5 text-muted-foreground flex-shrink-0" />}
+                  <div className="min-w-0 flex-1">
+                    <Label className="text-sm sm:text-base font-medium text-foreground block">Push Notifications</Label>
+                    <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                      {permission === 'granted' ? 'Enabled - Get habit reminders' : 'Get reminders for your habits'}
+                    </p>
                   </div>
-                  <Button
-                    variant={permission === 'granted' ? 'secondary' : 'outline'}
-                    size="sm"
-                    onClick={handleNotificationToggle}
-                    className="flex-shrink-0"
-                  >
-                    {permission === 'granted' ? 'Disable' : 'Enable'}
-                  </Button>
                 </div>
-                ) : (
-                  <div className="text-red-500 text-sm">
-                    🔔 DEBUG: Notifications not supported (isSupported: {String(isSupported)})
-                  </div>
-                );
-              })()}
+                <Button
+                  variant={permission === 'granted' ? 'secondary' : 'outline'}
+                  size="sm"
+                  onClick={handleNotificationToggle}
+                  className="flex-shrink-0"
+                >
+                  {permission === 'granted' ? 'Disable' : 'Enable'}
+                </Button>
+              </div>
 
               {/* Auto-generate Habits Toggle - TEMPORARILY HIDDEN */}
               {false && (

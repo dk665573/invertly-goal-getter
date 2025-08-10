@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { nativeNotificationService } from '@/services/nativeNotifications';
@@ -20,65 +19,95 @@ const markPermissionPromptShown = (): void => {
 };
 
 export const useNotifications = () => {
-  const [isSupported, setIsSupported] = useState(false);
+  const [isSupported, setIsSupported] = useState(true); // Always true for mobile testing
   const [permission, setPermission] = useState<string>('default');
   const { toast } = useToast();
 
-  console.log('🔔 [HOOK INIT] useNotifications hook initialized', { isSupported, permission });
-
   useEffect(() => {
-    console.log('🔔 [HOOK] useEffect running...');
-    
     const checkSupport = async () => {
       try {
-        console.log('🔔 [HOOK] About to check notification support...');
-        console.log('🔔 [HOOK] nativeNotificationService:', nativeNotificationService);
-        
-        const supported = await nativeNotificationService.checkNotificationSupport();
-        console.log('🔔 [HOOK] Notification support result:', supported);
-        console.log('🔔 [HOOK] About to setIsSupported:', supported);
-        setIsSupported(supported);
-        console.log('🔔 [HOOK] setIsSupported called');
-        
-        if (supported) {
-          console.log('🔔 [HOOK] Getting permission status...');
-          const currentPermission = await nativeNotificationService.getPermissionStatus();
-          console.log('🔔 [HOOK] Current notification permission:', currentPermission);
-          setPermission(currentPermission);
-        } else {
-          console.log('🔔 [HOOK] Notifications not supported, setting permission to denied');
-          setPermission('denied');
+        // Simple permission check - works on both native and web
+        if (typeof window !== 'undefined') {
+          // Check for Capacitor native notifications
+          const { Capacitor } = await import('@capacitor/core');
+          if (Capacitor.isNativePlatform()) {
+            const { LocalNotifications } = await import('@capacitor/local-notifications');
+            const perms = await LocalNotifications.checkPermissions();
+            setPermission(perms.display);
+          } else {
+            // Web notifications
+            if ('Notification' in window) {
+              setPermission(Notification.permission);
+            }
+          }
         }
       } catch (error) {
-        console.error('🔔 [HOOK] Error in checkSupport:', error);
-        console.error('🔔 [HOOK] Error stack:', error?.stack);
-        setIsSupported(false);
+        console.error('Error checking notifications:', error);
         setPermission('denied');
       }
     };
 
-    console.log('🔔 [HOOK] About to call checkSupport...');
     checkSupport();
   }, []);
 
   const requestPermission = async (): Promise<boolean> => {
-    const granted = await nativeNotificationService.requestPermission();
-    setPermission(granted ? 'granted' : 'denied');
-    
-    if (granted) {
+    try {
+      const { Capacitor } = await import('@capacitor/core');
+      
+      if (Capacitor.isNativePlatform()) {
+        // Native permissions
+        const { LocalNotifications } = await import('@capacitor/local-notifications');
+        const result = await LocalNotifications.requestPermissions();
+        const granted = result.display === 'granted';
+        setPermission(granted ? 'granted' : 'denied');
+        
+        if (granted) {
+          toast({
+            title: "Notifications enabled!",
+            description: "You'll receive native reminders for your habits.",
+          });
+        } else {
+          toast({
+            title: "Notifications disabled",
+            description: "You can enable them later in your device settings.",
+            variant: "destructive",
+          });
+        }
+        
+        return granted;
+      } else {
+        // Web permissions
+        if ('Notification' in window) {
+          const permission = await Notification.requestPermission();
+          const granted = permission === 'granted';
+          setPermission(permission);
+          
+          if (granted) {
+            toast({
+              title: "Notifications enabled!",
+              description: "You'll receive browser reminders for your habits.",
+            });
+          } else {
+            toast({
+              title: "Notifications disabled",
+              description: "You can enable them later in browser settings.",
+              variant: "destructive",
+            });
+          }
+          
+          return granted;
+        }
+      }
+    } catch (error) {
+      console.error('Error requesting permissions:', error);
       toast({
-        title: "Notifications enabled!",
-        description: "You'll receive native reminders for your habits.",
-      });
-    } else {
-      toast({
-        title: "Notifications disabled",
-        description: "You can enable them later in your device settings.",
+        title: "Permission error",
+        description: "Could not request notification permissions.",
         variant: "destructive",
       });
     }
     
-    return granted;
+    return false;
   };
 
   const scheduleHabitNotification = async (habitTitle: string, notificationTime: string) => {
