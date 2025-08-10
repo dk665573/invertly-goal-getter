@@ -286,7 +286,13 @@ export class NativeNotificationService {
     const dueDate = habit.next_due_date || habit.start_date;
     console.log(`Due date: ${dueDate}`);
     
-    const notificationDate = createLocalDateTime(dueDate, hour24, minutes);
+    // CRITICAL FIX: Ensure we're creating notification in user's local timezone
+    // The time string should be interpreted as LOCAL time, not UTC
+    const today = new Date();
+    const notificationDate = new Date();
+    notificationDate.setFullYear(today.getFullYear(), today.getMonth(), today.getDate());
+    notificationDate.setHours(hour24, minutes, 0, 0);
+    
     console.log(`Notification date created: ${notificationDate.toLocaleString()} (Local Time)`);
     console.log(`Current time: ${new Date().toLocaleString()} (Local Time)`);
     console.log(`Time difference: ${notificationDate.getTime() - Date.now()}ms`);
@@ -294,7 +300,7 @@ export class NativeNotificationService {
     
     // Schedule immediate notification if time is now or in the past
     if (notificationDate <= new Date()) {
-      console.log(`⚡ Scheduling immediate notification for ${habit.title}`);
+      console.log(`⚡ Time has passed, scheduling immediate notification for ${habit.title}`);
       notificationDate.setTime(Date.now() + 1000); // Schedule 1 second from now
       console.log(`Adjusted to: ${notificationDate.toLocaleString()}`);
     }
