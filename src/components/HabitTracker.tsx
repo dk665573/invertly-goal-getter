@@ -22,7 +22,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   const [completions, setCompletions] = useState<HabitCompletion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
-  const { scheduleHabitNotification, scheduleMultipleFutureNotifications, permission } = useNotifications();
+  const { scheduleHabitNotification, permission } = useNotifications();
   const { isSubscribed, isLoading: subscriptionLoading } = useSubscription();
   const { toast } = useToast();
 
@@ -94,22 +94,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     }
   };
 
-  // Function to check and reschedule notifications daily
-  const rescheduleNotificationsIfNeeded = async () => {
-    // Check if we need to reschedule (once per day)
-    const lastScheduleCheck = localStorage.getItem('lastNotificationScheduleCheck');
-    const today = new Date().toISOString().split('T')[0];
-    
-    if (lastScheduleCheck === today) {
-      return; // Already checked today
-    }
-    
-    console.log('Checking for habits that need notification rescheduling...');
-    localStorage.setItem('lastNotificationScheduleCheck', today);
-    
-    // Reload habits and reschedule notifications for newly due habits
-    await loadHabits();
-  };
+  // REMOVED: Legacy rescheduleNotificationsIfNeeded - no longer needed with simple approach
 
   // Listen for notification delivery messages from notification handler
   useEffect(() => {
@@ -279,15 +264,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   useEffect(() => {
     loadHabits();
     loadCompletions();
-    
-    // Set up daily reschedule check
-    rescheduleNotificationsIfNeeded();
-    
-    // Set up interval to check for rescheduling every hour
-    const interval = setInterval(rescheduleNotificationsIfNeeded, 60 * 60 * 1000); // Check every hour
-    
-    return () => clearInterval(interval);
-  }, []); // Remove permission dependency to prevent reload loops
+  }, []); // Simple - load data once when component mounts
 
   const {
     completingHabit,

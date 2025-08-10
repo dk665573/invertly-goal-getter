@@ -168,45 +168,7 @@ export const useNotifications = () => {
     }
   };
 
-  const scheduleMultipleFutureNotifications = async (habit: any, notificationTime: string) => {
-    try {
-      await nativeNotificationService.scheduleHabitNotification(habit, notificationTime);
-      
-      // Update permission status after successful scheduling
-      const currentPermission = await nativeNotificationService.getPermissionStatus();
-      setPermission(currentPermission);
-    } catch (error) {
-      console.error('Error scheduling multiple notifications:', error);
-      
-      // Handle errors similar to single notification
-      if (error.message?.includes('permission')) {
-        if (shouldShowPermissionPrompt()) {
-          const currentPromptKey = 'currentPermissionPrompt';
-          const currentPrompt = sessionStorage.getItem(currentPromptKey);
-          
-          if (!currentPrompt) {
-            sessionStorage.setItem(currentPromptKey, 'true');
-            toast({
-              title: "🔔 Enable notifications?",
-              description: "Get daily reminders for your habits to stay on track.",
-              className: "border-yellow-400 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100",
-            });
-            markPermissionPromptShown();
-            
-            setTimeout(() => {
-              sessionStorage.removeItem(currentPromptKey);
-            }, 30000);
-          }
-        }
-      } else {
-        toast({
-          title: "Notification error",
-          description: "Failed to schedule notifications. Please try again.",
-          variant: "destructive",
-        });
-      }
-    }
-  };
+  // REMOVED: Legacy scheduleMultipleFutureNotifications - now redirects to simple method
 
   const cancelHabitNotification = async (habitTitle: string) => {
     try {
@@ -227,7 +189,6 @@ export const useNotifications = () => {
     permission,
     requestPermission,
     scheduleHabitNotification,
-    scheduleMultipleFutureNotifications,
     cancelHabitNotification,
     debugNotifications,
   };

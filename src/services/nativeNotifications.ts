@@ -1,16 +1,13 @@
 
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
-import { createLocalDateTime, getTimezoneInfo } from '@/utils/timezoneUtils';
 import { convertTo24Hour } from '@/components/habit-tracker/utils';
 
 export class NativeNotificationService {
   private static instance: NativeNotificationService;
-  private notificationIds: Map<string, number[]> = new Map(); // Store multiple IDs per habit
+  private notificationIds: Map<string, number[]> = new Map();
   private nextId = 1;
   private isInitialized = false;
-  private readonly DAYS_TO_SCHEDULE = 30; // Schedule 30 days ahead
-  private readonly IOS_NOTIFICATION_LIMIT = 64; // iOS system limit
 
   static getInstance(): NativeNotificationService {
     if (!NativeNotificationService.instance) {
@@ -333,56 +330,7 @@ export class NativeNotificationService {
     return this.generateUniqueNotificationId(habitTitle, 0);
   }
 
-  private calculateFutureDueDates(habit: any, daysToSchedule: number): string[] {
-    const dates: string[] = [];
-    const now = new Date();
-    
-    // Parse start date in user's local timezone
-    let startDate: Date;
-    if (habit.next_due_date) {
-      // TIMEZONE FIX: Parse YYYY-MM-DD as local date, not UTC
-      const dateParts = habit.next_due_date.split('T')[0].split('-');
-      startDate = new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2]));
-    } else {
-      startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    }
-    
-    // Ensure we start from today or later (in local timezone)
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (startDate < today) {
-      startDate = today;
-    }
-
-    let currentDate = new Date(startDate);
-    
-    for (let i = 0; i < daysToSchedule; i++) {
-      // Format as YYYY-MM-DD in local timezone
-      const year = currentDate.getFullYear();
-      const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
-      const day = currentDate.getDate().toString().padStart(2, '0');
-      dates.push(`${year}-${month}-${day}`);
-      
-      // Calculate next date based on frequency (in local timezone)
-      switch (habit.frequency) {
-        case 'daily':
-          currentDate.setDate(currentDate.getDate() + 1);
-          break;
-        case 'weekly':
-          currentDate.setDate(currentDate.getDate() + 7);
-          break;
-        case 'monthly':
-          currentDate.setMonth(currentDate.getMonth() + 1);
-          break;
-        case 'quarterly':
-          currentDate.setMonth(currentDate.getMonth() + 3);
-          break;
-        default:
-          currentDate.setDate(currentDate.getDate() + 1);
-      }
-    }
-    
-    return dates;
-  }
+  // REMOVED: Legacy calculateFutureDueDates method - no longer needed
 
   private calculateNextDueDate(currentDueDate: string, frequency: string): string {
     // Parse the current due date in local timezone
@@ -414,12 +362,7 @@ export class NativeNotificationService {
     return `${year}-${month}-${day}`;
   }
 
-  private getMaxNotificationsAllowed(): number {
-    if (Capacitor.getPlatform() === 'ios') {
-      return this.IOS_NOTIFICATION_LIMIT;
-    }
-    return this.DAYS_TO_SCHEDULE; // Android has no hard limit
-  }
+  // REMOVED: Legacy getMaxNotificationsAllowed method - no longer needed
 
   async cleanupExpiredNotifications(): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;
