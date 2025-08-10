@@ -249,9 +249,11 @@ const Account = () => {
                   {permission === 'granted' ? <Bell className="w-5 h-5 text-muted-foreground flex-shrink-0" /> : <BellOff className="w-5 h-5 text-muted-foreground flex-shrink-0" />}
                   <div className="min-w-0 flex-1">
                     <Label className="text-sm sm:text-base font-medium text-foreground block">Push Notifications</Label>
-                    <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                      {permission === 'granted' ? 'Enabled - Get habit reminders' : 'Get reminders for your habits'}
-                    </p>
+                     <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                       {permission === 'granted' ? 'Enabled - Get habit reminders' : 'Get reminders for your habits'}
+                       <br />
+                       <span className="text-[10px] text-purple-600 font-mono">DEBUG: permission={permission}</span>
+                     </p>
                   </div>
                 </div>
                 <Button
@@ -262,8 +264,8 @@ const Account = () => {
                 >
                   {permission === 'granted' ? 'Disable' : 'Enable'}
                 </Button>
-                {/* Test notification button - works for both Android and Web */}
-                {permission === 'granted' && (
+                {/* Test notification button - ALWAYS VISIBLE FOR DEBUGGING */}
+                {true && (
                   <Button
                     variant="outline"
                     size="sm"
