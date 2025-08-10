@@ -13,6 +13,7 @@ import SubscriptionManager from './SubscriptionManager';
 import ContactSupportModal from './ContactSupportModal';
 import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff, Crown, CreditCard, HelpCircle, MessageSquare } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { Capacitor } from '@capacitor/core';
 
 const Account = () => {
   const [user, setUser] = useState<any>(null);
@@ -261,22 +262,48 @@ const Account = () => {
                 >
                   {permission === 'granted' ? 'Disable' : 'Enable'}
                 </Button>
-                {/* Test notification button */}
+                {/* Test notification button - works for both Android and Web */}
                 {permission === 'granted' && (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => {
+                    onClick={async () => {
                       console.log('🔔 TEST: Triggering test notification...');
-                      // Simple web notification test
-                      if ('Notification' in window && Notification.permission === 'granted') {
-                        new Notification('Test Notification', {
-                          body: 'This is a test notification from Inverso',
-                          icon: '/favicon.ico'
-                        });
-                        toast({ title: "Test notification sent!" });
-                      } else {
-                        toast({ title: "Notifications not available", variant: "destructive" });
+                      console.log('🔔 Platform:', Capacitor.getPlatform());
+                      console.log('🔔 Is Native:', Capacitor.isNativePlatform());
+                      
+                      try {
+                        if (Capacitor.isNativePlatform()) {
+                          // Android/iOS native notification
+                          const { LocalNotifications } = await import('@capacitor/local-notifications');
+                          await LocalNotifications.schedule({
+                            notifications: [{
+                              id: 999999,
+                              title: 'Test Notification',
+                              body: 'This is a test from Inverso - Android native!',
+                              schedule: {
+                                at: new Date(Date.now() + 2000) // 2 seconds from now
+                              },
+                              sound: 'default',
+                              channelId: 'habit-reminders'
+                            }]
+                          });
+                          toast({ title: "Native test notification scheduled for 2 seconds!" });
+                        } else {
+                          // Web notification
+                          if ('Notification' in window && Notification.permission === 'granted') {
+                            new Notification('Test Notification', {
+                              body: 'This is a test from Inverso - Web!',
+                              icon: '/favicon.ico'
+                            });
+                            toast({ title: "Web test notification sent!" });
+                          } else {
+                            toast({ title: "Web notifications not available", variant: "destructive" });
+                          }
+                        }
+                      } catch (error) {
+                        console.error('🔔 Test notification error:', error);
+                        toast({ title: "Test failed: " + error.message, variant: "destructive" });
                       }
                     }}
                     className="flex-shrink-0 ml-2"
