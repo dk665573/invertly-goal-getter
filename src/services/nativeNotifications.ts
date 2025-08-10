@@ -2,6 +2,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 import { createLocalDateTime, getTimezoneInfo } from '@/utils/timezoneUtils';
+import { convertTo24Hour } from '@/components/habit-tracker/utils';
 
 export class NativeNotificationService {
   private static instance: NativeNotificationService;
@@ -388,7 +389,6 @@ export class NativeNotificationService {
     let minutes: number;
     
     if (normalizedTime.includes('AM') || normalizedTime.includes('PM')) {
-      const { convertTo24Hour } = require('@/components/habit-tracker/utils');
       const time24 = convertTo24Hour(normalizedTime);
       const [hours, mins] = time24.split(':').map(Number);
       hour24 = hours;
