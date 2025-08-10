@@ -98,8 +98,12 @@ const Account = () => {
 
   const handleNotificationToggle = async () => {
     if (permission === 'granted') {
-      // Remove duplicate toast - notification status is already visible in UI
-      console.log('Notifications already enabled');
+      // Show instructions for disabling notifications since web/Capacitor can't programmatically disable them
+      toast({
+        title: "To disable notifications",
+        description: "Go to Android Settings > Apps > Inverso > Notifications and turn them off.",
+        duration: 5000,
+      });
     } else {
       await requestPermission();
     }
@@ -241,12 +245,12 @@ const Account = () => {
                     </div>
                   </div>
                   <Button
-                    variant={permission === 'granted' ? 'default' : 'outline'}
+                    variant={permission === 'granted' ? 'secondary' : 'outline'}
                     size="sm"
                     onClick={handleNotificationToggle}
                     className="flex-shrink-0"
                   >
-                    {permission === 'granted' ? 'Enabled' : 'Enable'}
+                    {permission === 'granted' ? 'Disable' : 'Enable'}
                   </Button>
                 </div>
               )}
