@@ -268,28 +268,32 @@ const Account = () => {
                     variant="outline"
                     size="sm"
                     onClick={async () => {
-                      console.log('🔔 TEST: Triggering test notification...');
+                      console.log('🔔 === TEST NOTIFICATION START ===');
                       console.log('🔔 Platform:', Capacitor.getPlatform());
                       console.log('🔔 Is Native:', Capacitor.isNativePlatform());
+                      console.log('🔔 Permission status:', permission);
+                      console.log('🔔 User Agent:', navigator.userAgent);
                       
                       try {
+                        // Force initialize the service first
+                        const { nativeNotificationService } = await import('@/services/nativeNotifications');
+                        
                         if (Capacitor.isNativePlatform()) {
-                          // Android/iOS native notification
-                          const { LocalNotifications } = await import('@capacitor/local-notifications');
-                          await LocalNotifications.schedule({
-                            notifications: [{
-                              id: 999999,
-                              title: 'Test Notification',
-                              body: 'This is a test from Inverso - Android native!',
-                              schedule: {
-                                at: new Date(Date.now() + 2000) // 2 seconds from now
-                              },
-                              sound: 'default',
-                              channelId: 'habit-reminders'
-                            }]
-                          });
-                          toast({ title: "Native test notification scheduled for 2 seconds!" });
+                          console.log('🤖 Testing NATIVE notification...');
+                          
+                          // Test with a simple habit-like object
+                          const testHabit = {
+                            id: 'test-habit',
+                            title: 'Test Notification',
+                            frequency: 'daily',
+                            next_due_date: new Date().toISOString().split('T')[0],
+                            start_date: new Date().toISOString().split('T')[0]
+                          };
+                          
+                          await nativeNotificationService.scheduleHabitOccurrenceNotification(testHabit, '12:00 PM');
+                          toast({ title: "Native test scheduled! Check in 2 seconds..." });
                         } else {
+                          console.log('🌐 Testing WEB notification...');
                           // Web notification
                           if ('Notification' in window && Notification.permission === 'granted') {
                             new Notification('Test Notification', {
@@ -305,6 +309,8 @@ const Account = () => {
                         console.error('🔔 Test notification error:', error);
                         toast({ title: "Test failed: " + error.message, variant: "destructive" });
                       }
+                      
+                      console.log('🔔 === TEST NOTIFICATION END ===');
                     }}
                     className="flex-shrink-0 ml-2"
                   >

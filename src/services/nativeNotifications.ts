@@ -19,13 +19,24 @@ export class NativeNotificationService {
   }
 
   private async initialize(): Promise<void> {
-    if (this.isInitialized || !Capacitor.isNativePlatform()) {
+    if (this.isInitialized) {
+      return;
+    }
+
+    console.log('🔔 [INIT] Starting notification service initialization...');
+    console.log('🔔 [INIT] Platform:', Capacitor.getPlatform());
+    console.log('🔔 [INIT] Is Native Platform:', Capacitor.isNativePlatform());
+
+    if (!Capacitor.isNativePlatform()) {
+      console.log('🔔 [INIT] Web platform detected - skipping native initialization');
+      this.isInitialized = true;
       return;
     }
 
     try {
       // ANDROID FIX: Create enhanced notification channel with high priority
       if (Capacitor.getPlatform() === 'android') {
+        console.log('🤖 [ANDROID] Creating notification channel...');
         await LocalNotifications.createChannel({
           id: 'habit-reminders',
           name: 'Habit Reminders',
@@ -56,6 +67,7 @@ export class NativeNotificationService {
       }
     } catch (error) {
       console.error('❌ Error initializing native notifications:', error);
+      throw error;
     }
   }
 
