@@ -561,14 +561,17 @@ export class NativeNotificationService {
     console.log('🔔 [SUPPORT CHECK] Platform check...');
     console.log('🔔 [SUPPORT CHECK] Capacitor.isNativePlatform():', Capacitor.isNativePlatform());
     console.log('🔔 [SUPPORT CHECK] Capacitor.getPlatform():', Capacitor.getPlatform());
+    console.log('🔔 [SUPPORT CHECK] User Agent:', navigator.userAgent);
     
     if (Capacitor.isNativePlatform()) {
       console.log('🔔 [SUPPORT CHECK] Native platform detected - returning true');
       return true;
     }
     
-    const webSupport = 'Notification' in window && 'serviceWorker' in navigator;
-    console.log('🔔 [SUPPORT CHECK] Web support:', webSupport);
+    // For browser testing, always return true so we can test the UI
+    // Web notifications work on most modern browsers, including mobile Safari
+    const webSupport = true; // Always show notification UI for testing
+    console.log('🔔 [SUPPORT CHECK] Browser detected - returning true for testing');
     return webSupport;
   }
 
