@@ -269,51 +269,63 @@ const Account = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={async () => {
-                      console.log('🚨 TEST BUTTON CLICKED!');
-                      console.log('🚨 This should appear in console immediately!');
-                      console.log('🔔 Is Native:', Capacitor.isNativePlatform());
-                      console.log('🔔 Permission status:', permission);
-                      console.log('🔔 User Agent:', navigator.userAgent);
-                      
-                      try {
-                        // Force initialize the service first
-                        const { nativeNotificationService } = await import('@/services/nativeNotifications');
-                        
-                        if (Capacitor.isNativePlatform()) {
-                          console.log('🤖 Testing NATIVE notification...');
-                          
-                          // Test with a simple habit-like object
-                          const testHabit = {
-                            id: 'test-habit',
-                            title: 'Test Notification',
-                            frequency: 'daily',
-                            next_due_date: new Date().toISOString().split('T')[0],
-                            start_date: new Date().toISOString().split('T')[0]
-                          };
-                          
-                          await nativeNotificationService.scheduleHabitNotification(testHabit, '12:00 PM');
-                          toast({ title: "Native test scheduled! Check in 2 seconds..." });
-                        } else {
-                          console.log('🌐 Testing WEB notification...');
-                          // Web notification
-                          if ('Notification' in window && Notification.permission === 'granted') {
-                            new Notification('Test Notification', {
-                              body: 'This is a test from Inverso - Web!',
-                              icon: '/favicon.ico'
-                            });
-                            toast({ title: "Web test notification sent!" });
-                          } else {
-                            toast({ title: "Web notifications not available", variant: "destructive" });
-                          }
-                        }
-                      } catch (error) {
-                        console.error('🔔 Test notification error:', error);
-                        toast({ title: "Test failed: " + error.message, variant: "destructive" });
-                      }
-                      
-                      console.log('🔔 === TEST NOTIFICATION END ===');
-                    }}
+                     onClick={async () => {
+                       console.log('🚨 [TEST] TEST BUTTON CLICKED!');
+                       console.log('🚨 [TEST] This should appear in console immediately!');
+                       console.log('🔔 [TEST] Platform:', Capacitor.getPlatform());
+                       console.log('🔔 [TEST] Is Native:', Capacitor.isNativePlatform());
+                       console.log('🔔 [TEST] Permission status:', permission);
+                       console.log('🔔 [TEST] User Agent:', navigator.userAgent);
+                       console.log('🔔 [TEST] Current time:', new Date().toLocaleString());
+                       
+                       try {
+                         // Force initialize the service first
+                         const { nativeNotificationService } = await import('@/services/nativeNotifications');
+                         
+                         if (Capacitor.isNativePlatform()) {
+                           console.log('🤖 [TEST] Testing NATIVE notification...');
+                           
+                           // Test with current time + 10 seconds for immediate testing
+                           const now = new Date();
+                           const testTime = new Date(now.getTime() + 10000); // 10 seconds from now
+                           const testTimeString = `${testTime.getHours() % 12 || 12}:${testTime.getMinutes().toString().padStart(2, '0')} ${testTime.getHours() >= 12 ? 'PM' : 'AM'}`;
+                           
+                           console.log('🔔 [TEST] Test notification will fire at:', testTimeString, '(', testTime.toLocaleString(), ')');
+                           
+                           // Test with a simple habit-like object
+                           const testHabit = {
+                             id: 'test-habit-' + Date.now(),
+                             title: 'TEST NOTIFICATION ' + Date.now(),
+                             frequency: 'daily',
+                             next_due_date: new Date().toISOString().split('T')[0],
+                             start_date: new Date().toISOString().split('T')[0]
+                           };
+                           
+                           console.log('🔔 [TEST] Scheduling test habit:', testHabit);
+                           await nativeNotificationService.scheduleHabitNotification(testHabit, testTimeString);
+                           console.log('✅ [TEST] Test notification scheduled successfully!');
+                           toast({ title: `Native test scheduled for ${testTimeString}! Should fire in 10 seconds...` });
+                         } else {
+                           console.log('🌐 [TEST] Testing WEB notification...');
+                           // Web notification
+                           if ('Notification' in window && Notification.permission === 'granted') {
+                             new Notification('Test Notification', {
+                               body: 'This is a test from Inverso - Web!',
+                               icon: '/favicon.ico'
+                             });
+                             toast({ title: "Web test notification sent!" });
+                           } else {
+                             console.log('🌐 [TEST] Web notifications not available');
+                             toast({ title: "Web notifications not available", variant: "destructive" });
+                           }
+                         }
+                       } catch (error) {
+                         console.error('❌ [TEST] Test notification error:', error);
+                         toast({ title: "Test failed: " + error.message, variant: "destructive" });
+                       }
+                       
+                       console.log('🔔 [TEST] === TEST NOTIFICATION END ===');
+                     }}
                     className="flex-shrink-0 ml-2"
                   >
                     Test

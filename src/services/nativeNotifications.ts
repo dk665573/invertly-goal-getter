@@ -150,12 +150,14 @@ export class NativeNotificationService {
 
   // SIMPLIFIED: Schedule single notification for habit's next occurrence
   async scheduleHabitNotification(habit: any, notificationTime: string): Promise<void> {
-    console.log(`🔔 Checking if notification already exists for "${habit.title}" at ${notificationTime}`);
+    console.log(`🔔 [SCHEDULE] Starting notification schedule for "${habit.title}" at ${notificationTime}`);
+    console.log(`🔔 [SCHEDULE] Habit ID: ${habit.id}, Frequency: ${habit.frequency}`);
     
     await this.initialize();
     
     // Generate notification ID first to check if it already exists
     const notificationId = this.generateUniqueNotificationId(habit.title, 0);
+    console.log(`🔔 [SCHEDULE] Generated notification ID: ${notificationId} for "${habit.title}"`);
     
     // Check if this notification is already scheduled
     if (Capacitor.isNativePlatform()) {
@@ -164,19 +166,20 @@ export class NativeNotificationService {
         const existingNotification = pendingNotifications.notifications.find(n => n.id === notificationId);
         
         if (existingNotification) {
-          console.log(`⏭️ Notification already exists for "${habit.title}" (ID: ${notificationId}), skipping`);
+          console.log(`⏭️ [SCHEDULE] Notification already exists for "${habit.title}" (ID: ${notificationId}), skipping`);
           return;
         }
+        console.log(`🔔 [SCHEDULE] No existing notification found for "${habit.title}" (ID: ${notificationId}), proceeding`);
       } catch (error) {
-        console.warn('Could not check pending notifications:', error);
+        console.warn('🔔 [SCHEDULE] Could not check pending notifications:', error);
       }
     }
     
     const hasPermission = await this.requestPermission();
-    console.log(`🔔 Permission status for "${habit.title}": ${hasPermission}`);
+    console.log(`🔔 [SCHEDULE] Permission status for "${habit.title}": ${hasPermission}`);
     
     if (!hasPermission) {
-      console.warn(`⚠️ No notification permission for: ${habit.title}, but continuing for debugging`);
+      console.warn(`⚠️ [SCHEDULE] No notification permission for: ${habit.title}, but continuing for debugging`);
       // Don't throw error - let's see if we can still schedule for debugging
     }
 
