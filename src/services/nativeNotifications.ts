@@ -2,6 +2,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 import { convertTo24Hour } from '@/components/habit-tracker/utils';
+import { Habit } from '@/components/habit-tracker/types';
 
 export class NativeNotificationService {
   private static instance: NativeNotificationService;
@@ -149,7 +150,7 @@ export class NativeNotificationService {
   }
 
   // Schedule notification for specific habit occurrence
-  async scheduleHabitNotification(habit: any, notificationTime: string, occurrenceId?: string): Promise<void> {
+  async scheduleHabitNotification(habit: Habit, notificationTime: string, occurrenceId?: string): Promise<void> {
     console.log(`🔔 [SCHEDULE] Starting notification schedule for "${habit.title}" at ${notificationTime}`);
     console.log(`🔔 [SCHEDULE] Habit ID: ${habit.id}, Occurrence ID: ${occurrenceId}, Frequency: ${habit.frequency}`);
     
@@ -272,7 +273,7 @@ export class NativeNotificationService {
   }
 
   // Reschedule notification when occurrence is rescheduled
-  async rescheduleHabitNotification(habit: any, oldOccurrenceId: string, newOccurrenceId: string, newNotificationTime: string): Promise<void> {
+  async rescheduleHabitNotification(habit: Habit, oldOccurrenceId: string, newOccurrenceId: string, newNotificationTime: string): Promise<void> {
     console.log(`🔄 [RESCHEDULE] Rescheduling notification from occurrence ${oldOccurrenceId} to ${newOccurrenceId}`);
     
     // Cancel old notification
@@ -466,14 +467,6 @@ export class NativeNotificationService {
     }
   }
 
-  // Backward compatibility methods
-  async scheduleHabitOccurrenceNotification(habit: any, notificationTime: string): Promise<void> {
-    return this.scheduleHabitNotification(habit, notificationTime);
-  }
-
-  async scheduleMultipleFutureNotifications(habit: any, notificationTime: string): Promise<void> {
-    return this.scheduleHabitNotification(habit, notificationTime);
-  }
 
   async checkNotificationSupport(): Promise<boolean> {
     console.log('🔔 [SUPPORT CHECK] Platform check...');

@@ -124,8 +124,24 @@ export const useNotifications = () => {
 
   const scheduleHabitNotification = async (habitTitle: string, notificationTime: string) => {
     try {
-      // Always try to schedule - the service will handle permission checks
-      await nativeNotificationService.scheduleHabitNotification(habitTitle, notificationTime);
+      // Create a minimal habit object for the notification service
+      const habitForNotification = {
+        id: 'temp-' + Date.now(),
+        title: habitTitle,
+        description: 'Habit notification',
+        frequency: 'daily',
+        notification_time: notificationTime,
+        is_active: true,
+        created_at: new Date().toISOString(),
+        next_due_date: new Date().toISOString().split('T')[0],
+        start_date: new Date().toISOString().split('T')[0],
+        generation_count: 1,
+        parent_habit_id: null,
+        streak_count: 0,
+        original_habit_id: null
+      };
+      
+      await nativeNotificationService.scheduleHabitNotification(habitForNotification, notificationTime);
       
       // Update permission status after successful scheduling
       const currentPermission = await nativeNotificationService.getPermissionStatus();

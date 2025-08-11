@@ -293,13 +293,21 @@ const Account = () => {
                            console.log('🔔 [TEST] Test notification will fire at:', testTimeString, '(', testTime.toLocaleString(), ')');
                            
                            // Test with a simple habit-like object
-                           const testHabit = {
-                             id: 'test-habit-' + Date.now(),
-                             title: 'TEST NOTIFICATION ' + Date.now(),
-                             frequency: 'daily',
-                             next_due_date: new Date().toISOString().split('T')[0],
-                             start_date: new Date().toISOString().split('T')[0]
-                           };
+                            const testHabit = {
+                              id: 'test-habit-' + Date.now(),
+                              title: 'TEST NOTIFICATION ' + Date.now(),
+                              description: 'Test notification for debugging',
+                              frequency: 'daily',
+                              notification_time: testTimeString + ':00',
+                              is_active: true,
+                              created_at: new Date().toISOString(),
+                              next_due_date: new Date().toISOString().split('T')[0],
+                              start_date: new Date().toISOString().split('T')[0],
+                              generation_count: 1,
+                              parent_habit_id: null,
+                              streak_count: 0,
+                              original_habit_id: null
+                            };
                            
                            console.log('🔔 [TEST] Scheduling test habit:', testHabit);
                            await nativeNotificationService.scheduleHabitNotification(testHabit, testTimeString);
