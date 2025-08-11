@@ -228,8 +228,8 @@ const Index = () => {
       console.log('🔔 [AUTH] Permission result:', hasPermission);
       
       if (!hasPermission) {
-        console.log('🔔 [AUTH] Permission denied, not scheduling notifications');
-        return;
+        console.log('🔔 [AUTH] Permission denied, but continuing to debug notification logic');
+        // Don't return early - let's see what would be scheduled
       }
       
       // Cancel all existing notifications first
