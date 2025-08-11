@@ -149,7 +149,8 @@ export const useHabitCompletion = (
                   const { nativeNotificationService } = await import('@/services/nativeNotifications');
                   await nativeNotificationService.scheduleHabitNotification(
                     newHabitData[0], 
-                    habit.notification_time
+                    habit.notification_time,
+                    newHabitData[0].id // Pass occurrence ID for 1-to-1 mapping
                   );
                   console.log('✅ Scheduled notification for new habit occurrence:', newHabitData[0].title);
                 } catch (notificationError) {

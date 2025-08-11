@@ -248,47 +248,40 @@ export class NativeNotificationService {
         },
         sound: 'default',
         actionTypeId: 'HABIT_REMINDER',
-        extra: {
-          habitTitle: habit.title,
+        data: {
           habitId: habit.id,
-          dueDate: notificationDate.toISOString().split('T')[0],
-          action: 'open_habits_page',
-        },
-        ongoing: false,
-        autoCancel: true,
-        priority: 'high'
+          occurrenceId: occurrenceId || notificationId.toString(),
+          scheduledFor: notificationDate.toISOString()
+        }
       };
 
-      if (Capacitor.getPlatform() === 'android') {
-        notificationConfig.channelId = 'habit-reminders';
-        notificationConfig.smallIcon = 'ic_stat_icon_config_sample';
-        notificationConfig.iconColor = '#3B82F6';
-        notificationConfig.schedule.exact = true;
-        notificationConfig.schedule.androidAllowWhileIdle = true;
-      }
-
       try {
-        console.log(`🔔 Attempting to schedule notification for "${habit.title}" with config:`, {
-          id: notificationId,
-          title: habit.title,
-          scheduledFor: notificationDate.toLocaleString(),
-          permission: hasPermission
+        await LocalNotifications.schedule({
+          notifications: [notificationConfig]
         });
         
-        if (hasPermission) {
-          await LocalNotifications.schedule({ notifications: [notificationConfig] });
-          console.log(`✅ Successfully scheduled notification for "${habit.title}" at ${notificationDate.toLocaleString()}`);
-        } else {
-          console.log(`🔍 SKIPPED scheduling "${habit.title}" - no permission, but would schedule at ${notificationDate.toLocaleString()}`);
-        }
+        console.log(`✅ [SCHEDULE] Successfully scheduled notification ${notificationId} for "${habit.title}" at ${notificationDate.toLocaleString()}`);
       } catch (error) {
-        console.error('❌ Failed to schedule notification:', error);
-        throw new Error(`Failed to schedule notification for ${habit.title}: ${error.message}`);
+        console.error(`❌ [SCHEDULE] Error scheduling notification for "${habit.title}":`, error);
+        throw error;
       }
     } else {
-      // For web, schedule timeout
-      this.scheduleWebNotification(habit.title, notificationDate);
+      // Web fallback
+      await this.scheduleWebNotification(habit.title, notificationDate);
     }
+  }
+
+  // Reschedule notification when occurrence is rescheduled
+  async rescheduleHabitNotification(habit: any, oldOccurrenceId: string, newOccurrenceId: string, newNotificationTime: string): Promise<void> {
+    console.log(`🔄 [RESCHEDULE] Rescheduling notification from occurrence ${oldOccurrenceId} to ${newOccurrenceId}`);
+    
+    // Cancel old notification
+    await this.cancelHabitNotificationByOccurrenceId(oldOccurrenceId);
+    
+    // Schedule new notification
+    await this.scheduleHabitNotification(habit, newNotificationTime, newOccurrenceId);
+    
+    console.log(`✅ [RESCHEDULE] Successfully rescheduled notification for ${habit.title}`);
   }
 
   // Helper method to parse notification time
