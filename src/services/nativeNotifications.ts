@@ -94,9 +94,11 @@ export class NativeNotificationService {
     try {
       // Check current permissions first
       const currentPermissions = await LocalNotifications.checkPermissions();
-      console.log('Current notification permissions:', currentPermissions);
+      console.log('🔔 Current notification permissions:', currentPermissions);
+      console.log('🔔 Permission display status:', currentPermissions.display);
       
       if (currentPermissions.display === 'granted') {
+        console.log('✅ Notification permissions already granted');
         // ANDROID FIX: Also request battery optimization bypass for reliable notifications
         if (Capacitor.getPlatform() === 'android') {
           await this.requestAndroidBatteryOptimizationBypass();
@@ -105,10 +107,13 @@ export class NativeNotificationService {
       }
 
       // Request permissions if not granted
+      console.log('🔔 Requesting notification permissions...');
       const permission = await LocalNotifications.requestPermissions();
-      console.log('Requested notification permissions:', permission);
+      console.log('🔔 Permission request result:', permission);
+      console.log('🔔 Display permission after request:', permission.display);
       
       const isGranted = permission.display === 'granted';
+      console.log('🔔 Final permission status:', isGranted ? 'GRANTED' : 'DENIED');
       
       // ANDROID FIX: Request battery optimization bypass after permission is granted
       if (isGranted && Capacitor.getPlatform() === 'android') {
@@ -117,7 +122,7 @@ export class NativeNotificationService {
       
       return isGranted;
     } catch (error) {
-      console.error('Error requesting notification permissions:', error);
+      console.error('❌ Error requesting notification permissions:', error);
       return false;
     }
   }
@@ -168,9 +173,11 @@ export class NativeNotificationService {
     }
     
     const hasPermission = await this.requestPermission();
+    console.log(`🔔 Permission status for "${habit.title}": ${hasPermission}`);
+    
     if (!hasPermission) {
-      console.error(`❌ Notification permission denied for: ${habit.title}`);
-      throw new Error(`Notification permission denied for: ${habit.title}`);
+      console.warn(`⚠️ No notification permission for: ${habit.title}, but continuing for debugging`);
+      // Don't throw error - let's see if we can still schedule for debugging
     }
 
     // Parse notification time
@@ -258,8 +265,19 @@ export class NativeNotificationService {
       }
 
       try {
-        await LocalNotifications.schedule({ notifications: [notificationConfig] });
-        console.log(`✅ Scheduled single notification for "${habit.title}" at ${notificationDate.toLocaleString()}`);
+        console.log(`🔔 Attempting to schedule notification for "${habit.title}" with config:`, {
+          id: notificationId,
+          title: habit.title,
+          scheduledFor: notificationDate.toLocaleString(),
+          permission: hasPermission
+        });
+        
+        if (hasPermission) {
+          await LocalNotifications.schedule({ notifications: [notificationConfig] });
+          console.log(`✅ Successfully scheduled notification for "${habit.title}" at ${notificationDate.toLocaleString()}`);
+        } else {
+          console.log(`🔍 SKIPPED scheduling "${habit.title}" - no permission, but would schedule at ${notificationDate.toLocaleString()}`);
+        }
       } catch (error) {
         console.error('❌ Failed to schedule notification:', error);
         throw new Error(`Failed to schedule notification for ${habit.title}: ${error.message}`);
