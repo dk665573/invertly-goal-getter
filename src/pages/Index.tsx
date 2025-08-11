@@ -93,6 +93,9 @@ const Index = () => {
           
           // Load data for authenticated user
           loadUserData(session.user.id);
+          
+          // Schedule notifications for authenticated user
+          scheduleNotificationsForUser(session.user.id);
         } else {
           console.log('No user found, showing auth view');
           setUser(null);
@@ -121,6 +124,7 @@ const Index = () => {
         setCurrentView('goals');
         setShowAuthModal(false);
         loadUserData(session.user.id);
+        scheduleNotificationsForUser(session.user.id);
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
         setCurrentView('auth');
@@ -171,6 +175,113 @@ const Index = () => {
       }
     } catch (error) {
       console.error('Error loading user data:', error);
+    }
+  };
+
+  const scheduleNotificationsForUser = async (userId: string) => {
+    try {
+      console.log('🔔 [AUTH] Starting notification scheduling for user:', userId);
+      
+      // Load habits for notification scheduling
+      const { data: habits, error } = await supabase
+        .from('habits')
+        .select(`
+          id,
+          title,
+          description,
+          frequency,
+          notification_time,
+          is_active,
+          created_at,
+          next_due_date,
+          start_date,
+          streak_count,
+          generation_count,
+          parent_habit_id,
+          original_habit_id
+        `)
+        .eq('user_id', userId)
+        .eq('is_active', true)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('🔔 [AUTH] Error loading habits for notifications:', error);
+        return;
+      }
+
+      const habitsList = habits || [];
+      console.log('🔔 [AUTH] Loaded', habitsList.length, 'habits for notification scheduling');
+
+      if (habitsList.length === 0) {
+        console.log('🔔 [AUTH] No habits to schedule notifications for');
+        return;
+      }
+
+      // Import notification service
+      const { nativeNotificationService } = await import('@/services/nativeNotifications');
+      
+      // Request permissions first
+      console.log('🔔 [AUTH] Requesting notification permissions...');
+      const hasPermission = await nativeNotificationService.requestPermission();
+      console.log('🔔 [AUTH] Permission result:', hasPermission);
+      
+      if (!hasPermission) {
+        console.log('🔔 [AUTH] Permission denied, not scheduling notifications');
+        return;
+      }
+      
+      // Cancel all existing notifications first
+      await nativeNotificationService.cancelAllNotifications();
+      console.log('🔔 [AUTH] Cancelled all existing notifications');
+      
+      let successCount = 0;
+      let errorCount = 0;
+      let skippedCount = 0;
+      let filteredOutCount = 0;
+      
+      // Calculate 7 days from now
+      const sevenDaysFromNow = new Date();
+      sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
+      
+      // Convert time format function
+      const convertTimeFormat = (time24: string): string => {
+        const time24Str = time24.slice(0, 5); // "HH:MM"
+        const [hours, minutes] = time24Str.split(':').map(Number);
+        const hour12 = hours % 12 || 12;
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        return `${hour12}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+      };
+      
+      for (const habit of habitsList) {
+        if (habit.notification_time) {
+          // Check if habit's next due date is within 7 days
+          const nextDueDate = new Date(habit.next_due_date);
+          if (nextDueDate > sevenDaysFromNow) {
+            console.log(`📅 [AUTH] Skipping ${habit.title} - due date ${habit.next_due_date} is beyond 7 days`);
+            filteredOutCount++;
+            continue;
+          }
+          
+          const timeString = convertTimeFormat(habit.notification_time);
+          console.log(`📅 [AUTH] Scheduling notification for "${habit.title}" at ${timeString} for due date ${habit.next_due_date}`);
+          try {
+            await nativeNotificationService.scheduleHabitNotification(habit, timeString);
+            console.log(`✅ [AUTH] Successfully scheduled: ${habit.title}`);
+            successCount++;
+          } catch (error) {
+            console.error(`❌ [AUTH] Failed to schedule ${habit.title}:`, error);
+            errorCount++;
+          }
+        } else {
+          console.log(`⏭️ [AUTH] Skipping ${habit.title} - no notification time set`);
+          skippedCount++;
+        }
+      }
+      
+      console.log(`🔔 [AUTH] Scheduling results: ${successCount} success, ${errorCount} errors, ${skippedCount} skipped (no time), ${filteredOutCount} filtered (>7 days) out of ${habitsList.length} total habits`);
+      
+    } catch (error) {
+      console.error('🔔 [AUTH] Error in notification scheduling:', error);
     }
   };
 
