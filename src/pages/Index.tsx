@@ -26,6 +26,7 @@ export interface GoalSession {
 }
 
 const Index = () => {
+  console.log('🔥 INDEX COMPONENT RENDERING - THIS ALWAYS SHOWS ON REFRESH');
   const [currentView, setCurrentView] = useState<'auth' | 'goals' | 'history' | 'habits' | 'account'>('auth');
   const [currentStep, setCurrentStep] = useState(1);
   const [goal, setGoal] = useState('');
@@ -75,6 +76,7 @@ const Index = () => {
 
   // Simple auth initialization - run once
   useEffect(() => {
+    console.log('🚀 [DEBUG] App useEffect triggered - this should always show');
     console.log('Initializing app...');
     
     let mounted = true;
