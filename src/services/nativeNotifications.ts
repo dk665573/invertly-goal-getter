@@ -145,9 +145,27 @@ export class NativeNotificationService {
 
   // SIMPLIFIED: Schedule single notification for habit's next occurrence
   async scheduleHabitNotification(habit: any, notificationTime: string): Promise<void> {
-    console.log(`🔔 Scheduling single notification for "${habit.title}" at ${notificationTime}`);
+    console.log(`🔔 Checking if notification already exists for "${habit.title}" at ${notificationTime}`);
     
     await this.initialize();
+    
+    // Generate notification ID first to check if it already exists
+    const notificationId = this.generateUniqueNotificationId(habit.title, 0);
+    
+    // Check if this notification is already scheduled
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const pendingNotifications = await LocalNotifications.getPending();
+        const existingNotification = pendingNotifications.notifications.find(n => n.id === notificationId);
+        
+        if (existingNotification) {
+          console.log(`⏭️ Notification already exists for "${habit.title}" (ID: ${notificationId}), skipping`);
+          return;
+        }
+      } catch (error) {
+        console.warn('Could not check pending notifications:', error);
+      }
+    }
     
     const hasPermission = await this.requestPermission();
     if (!hasPermission) {
@@ -191,7 +209,6 @@ export class NativeNotificationService {
       console.log(`Next occurrence scheduled for: ${notificationDate.toLocaleString()}`);
     }
 
-    const notificationId = this.generateUniqueNotificationId(habit.title, 0);
     this.notificationIds.set(habit.title, [notificationId]);
 
     if (Capacitor.isNativePlatform()) {
