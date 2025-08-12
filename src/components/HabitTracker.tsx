@@ -317,7 +317,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       loadCompletions();
       toast({
         title: "Success!",
-        description: "Created 10 dummy habits with 2-minute intervals",
+        description: "Created 10 dummy habits with 1-minute intervals",
       });
     } catch (error) {
       console.error('Error creating dummy habits:', error);
