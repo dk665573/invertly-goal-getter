@@ -437,9 +437,9 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         <Button
           onClick={handleCreateDummyHabits}
           variant="outline"
-          className="text-xs text-muted-foreground"
+          className="text-sm border-primary/20 text-primary hover:bg-primary/10"
         >
-          Add Test Habits
+          Add Test Habits (1min intervals)
         </Button>
       </div>
     </div>
