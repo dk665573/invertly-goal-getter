@@ -78,16 +78,42 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       let skippedCount = 0;
       let filteredOutCount = 0;
       
-      // Calculate 7 days from now
+      // Calculate dates for filtering
+      const today = new Date();
       const sevenDaysFromNow = new Date();
       sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
       
       for (const habit of habitsList) {
         if (habit.notification_time) {
-          // Check if habit's next due date is within 7 days
+          // Check if habit should be scheduled based on frequency and due date
           const nextDueDate = new Date(habit.next_due_date);
-          if (nextDueDate > sevenDaysFromNow) {
-            console.log(`📅 [FILTER] Skipping ${habit.title} - due date ${habit.next_due_date} is beyond 7 days`);
+          const daysDiff = Math.ceil((nextDueDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+          
+          // Schedule notifications for habits that:
+          // 1. Are due today or overdue (daysDiff <= 0)
+          // 2. Are due within appropriate frequency intervals
+          let shouldSchedule = false;
+          
+          if (daysDiff <= 0) {
+            // Habit is due today or overdue - always schedule
+            shouldSchedule = true;
+            console.log(`📅 [SCHEDULE] ${habit.title} is due today/overdue (${daysDiff} days), scheduling notification`);
+          } else if (daysDiff <= 7) {
+            // For habits due within 7 days, check frequency appropriateness
+            if (habit.frequency === 'daily' && daysDiff <= 1) {
+              shouldSchedule = true;
+            } else if (habit.frequency === 'weekly' && daysDiff <= 7) {
+              shouldSchedule = true;
+            } else if (habit.frequency === 'monthly' && daysDiff <= 30) {
+              shouldSchedule = true;
+            } else if (habit.frequency === 'quarterly' && daysDiff <= 90) {
+              shouldSchedule = true;
+            }
+            console.log(`📅 [SCHEDULE] ${habit.title} (${habit.frequency}) due in ${daysDiff} days - shouldSchedule: ${shouldSchedule}`);
+          }
+          
+          if (!shouldSchedule) {
+            console.log(`📅 [SKIP] Skipping ${habit.title} - no notifications due in next 7 days based on frequency ${habit.frequency}`);
             filteredOutCount++;
             continue;
           }
