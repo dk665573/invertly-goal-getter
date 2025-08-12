@@ -211,11 +211,12 @@ export class NativeNotificationService {
     console.log(`🔔 [SCHEDULE] Scheduling notification for due date: ${habit.next_due_date} at ${hour24}:${minutes.toString().padStart(2, '0')}`);
     console.log(`🔔 [SCHEDULE] Final notification time: ${notificationDate.toLocaleString()}`);
     
-    // Check if the notification date is in the past
+    // Check if the notification date is in the past and reschedule for next occurrence
     const now = new Date();
     if (notificationDate <= now) {
-      console.log(`⚠️ [SCHEDULE] Notification date ${notificationDate.toLocaleString()} is in the past, skipping`);
-      return;
+      console.log(`⚠️ [SCHEDULE] Notification date ${notificationDate.toLocaleString()} is in the past, rescheduling for tomorrow`);
+      notificationDate.setDate(notificationDate.getDate() + 1);
+      console.log(`🔔 [SCHEDULE] Rescheduled notification time: ${notificationDate.toLocaleString()}`);
     }
 
     this.notificationIds.set(habit.title, [notificationId]);
