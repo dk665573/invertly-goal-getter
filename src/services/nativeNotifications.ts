@@ -341,9 +341,12 @@ export class NativeNotificationService {
       return a & a;
     }, 0);
     const baseId = Math.abs(hashCode) % 1000 + 1000; // Base ID between 1000-1999
-    const id = baseId + (index * 1000); // Add index to make unique
     
-    console.log(`[NativeNotificationService] Generated ID ${id} for habit "${habitTitle}" (index: ${index})`);
+    // 🔥 CRITICAL FIX: Add current timestamp to ensure uniqueness for test habits
+    const timestamp = Date.now() % 10000; // Last 4 digits of timestamp
+    const id = baseId + (index * 1000) + timestamp; // Add timestamp for uniqueness
+    
+    console.log(`🆔 [ID GEN] Generated ID ${id} for habit "${habitTitle}" (index: ${index}, hash: ${hashCode}, base: ${baseId}, timestamp: ${timestamp})`);
     return id;
   }
 
