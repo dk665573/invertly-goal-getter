@@ -26,8 +26,6 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   const { isSubscribed, isLoading: subscriptionLoading } = useSubscription();
   const { toast } = useToast();
 
-  // Debug logging
-  console.log('HabitTracker render - isSubscribed:', isSubscribed, 'subscriptionLoading:', subscriptionLoading, 'habits.length:', habits.length);
 
   const handleAddHabitClick = () => {
     // Don't trigger paywall while subscription is still loading
@@ -380,28 +378,18 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
           </p>
         </div>
          {!showAddForm && (
-           <div className="flex gap-2">
-             <Button
-               onClick={handleCreateDummyHabits}
-               className="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm"
-             >
-               <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" />
-               <span className="hidden sm:inline whitespace-nowrap ml-1">10 Test Habits</span>
-               <span className="sm:hidden ml-1">Test</span>
-             </Button>
-             <Button
-               onClick={handleAddHabitClick}
-               disabled={subscriptionLoading}
-                className={`flex-shrink-0 ${(!isSubscribed && habits.length >= 5 && !subscriptionLoading)
-                  ? "bg-gradient-to-r from-muted to-muted hover:from-muted hover:to-muted text-foreground rounded-lg px-2.5 py-2 text-xs sm:text-sm" 
-                  : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm"
-                }`}
-              >
-                {(!isSubscribed && habits.length >= 5 && !subscriptionLoading) ? <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" /> : <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" />}
-                <span className="hidden sm:inline whitespace-nowrap ml-1">{(!isSubscribed && habits.length >= 5 && !subscriptionLoading) ? "Upgrade for More" : "Add Habit"}</span>
-                <span className="sm:hidden ml-1">{(!isSubscribed && habits.length >= 5 && !subscriptionLoading) ? "Upgrade" : "Add"}</span>
-              </Button>
-           </div>
+           <Button
+             onClick={handleAddHabitClick}
+             disabled={subscriptionLoading}
+              className={`flex-shrink-0 ${(!isSubscribed && habits.length >= 5 && !subscriptionLoading)
+                ? "bg-gradient-to-r from-muted to-muted hover:from-muted hover:to-muted text-foreground rounded-lg px-2.5 py-2 text-xs sm:text-sm" 
+                : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm"
+              }`}
+            >
+              {(!isSubscribed && habits.length >= 5 && !subscriptionLoading) ? <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" /> : <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" />}
+              <span className="hidden sm:inline whitespace-nowrap ml-1">{(!isSubscribed && habits.length >= 5 && !subscriptionLoading) ? "Upgrade for More" : "Add Habit"}</span>
+              <span className="sm:hidden ml-1">{(!isSubscribed && habits.length >= 5 && !subscriptionLoading) ? "Upgrade" : "Add"}</span>
+            </Button>
          )}
       </div>
 
