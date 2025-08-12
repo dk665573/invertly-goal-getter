@@ -12,8 +12,8 @@ export const useHabitOperations = (
     const processedUpdates = { ...updates };
     let shouldRescheduleNotifications = false;
     
-    // Check if we need to reschedule notifications
-    if (updates.notification_time || updates.next_due_date || updates.frequency) {
+    // 🔥 COMPREHENSIVE: Check if we need to reschedule notifications
+    if (updates.notification_time || updates.next_due_date || updates.frequency || updates.is_active !== undefined) {
       shouldRescheduleNotifications = true;
     }
     
@@ -52,18 +52,23 @@ export const useHabitOperations = (
           console.log(`🔄 [RESCHEDULE] Rescheduling notifications for habit: ${updatedHabit.title}`);
           const { nativeNotificationService } = await import('@/services/nativeNotifications');
           
-          // Cancel existing notifications first
-          await nativeNotificationService.cancelHabitNotification(updatedHabit.title);
-          console.log(`🗑️ [RESCHEDULE] Cancelled old notifications for: ${updatedHabit.title}`);
+          // 🔥 IMPROVED: Cancel using habit ID for reliability
+          await nativeNotificationService.cancelHabitNotification(updatedHabit.id);
+          console.log(`🗑️ [RESCHEDULE] Cancelled old notifications for habit ID: ${updatedHabit.id} (${updatedHabit.title})`);
           
-          // Schedule new notification with updated habit data
-          const timeString = updatedHabit.notification_time.substring(0, 5); // Remove seconds
-          await nativeNotificationService.scheduleHabitNotification(
-            updatedHabit, 
-            timeString,
-            updatedHabit.id
-          );
-          console.log(`✅ [RESCHEDULE] Scheduled new notification for: ${updatedHabit.title} at ${timeString}`);
+          // Only reschedule if habit is active and has notification time
+          if (updatedHabit.is_active && updatedHabit.notification_time) {
+            // Schedule new notification with updated habit data
+            const timeString = updatedHabit.notification_time.substring(0, 5); // Remove seconds
+            await nativeNotificationService.scheduleHabitNotification(
+              updatedHabit, 
+              timeString,
+              updatedHabit.id
+            );
+            console.log(`✅ [RESCHEDULE] Scheduled new notification for: ${updatedHabit.title} at ${timeString}`);
+          } else {
+            console.log(`⏭️ [RESCHEDULE] Skipping scheduling - habit inactive or no notification time`);
+          }
           
         } catch (notificationError) {
           console.error('❌ [RESCHEDULE] Error rescheduling notifications:', notificationError);

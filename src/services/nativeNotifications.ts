@@ -156,9 +156,17 @@ export class NativeNotificationService {
     
     await this.initialize();
     
-    // Generate unique notification ID based on occurrence ID for 1-to-1 mapping
+    // Generate unique notification ID based on habit ID for reliable tracking
     const notificationId = occurrenceId ? parseInt(occurrenceId) : this.generateUniqueNotificationId(habit.title, 0);
-    console.log(`🔔 [SCHEDULE] Generated notification ID: ${notificationId} for occurrence: ${occurrenceId || 'generated'}`);
+    console.log(`🔔 [SCHEDULE] Generated notification ID: ${notificationId} for habit ID: ${habit.id}`);
+    
+    // 🔥 CRITICAL FIX: Track notification ID by habit ID for reliable cancellation
+    const existingIds = this.notificationIds.get(habit.id) || [];
+    if (!existingIds.includes(notificationId)) {
+      existingIds.push(notificationId);
+      this.notificationIds.set(habit.id, existingIds);
+      console.log(`🔔 [SCHEDULE] Tracking notification ID ${notificationId} for habit ID: ${habit.id}`);
+    }
     
     // Check if this specific occurrence notification is already scheduled
     if (Capacitor.isNativePlatform()) {
@@ -167,10 +175,10 @@ export class NativeNotificationService {
         const existingNotification = pendingNotifications.notifications.find(n => n.id === notificationId);
         
         if (existingNotification) {
-          console.log(`⏭️ [SCHEDULE] Notification already exists for occurrence ID: ${notificationId}, skipping`);
+          console.log(`⏭️ [SCHEDULE] Notification already exists for ID: ${notificationId}, skipping`);
           return;
         }
-        console.log(`🔔 [SCHEDULE] No existing notification found for occurrence ID: ${notificationId}, proceeding`);
+        console.log(`🔔 [SCHEDULE] No existing notification found for ID: ${notificationId}, proceeding`);
       } catch (error) {
         console.warn('🔔 [SCHEDULE] Could not check pending notifications:', error);
       }
@@ -377,19 +385,34 @@ export class NativeNotificationService {
     }
   }
 
-  async cancelHabitNotification(habitTitle: string): Promise<void> {
+  // 🔥 IMPROVED: Cancel notifications by habit ID (more reliable)
+  async cancelHabitNotification(habitIdOrTitle: string): Promise<void> {
     if (Capacitor.isNativePlatform()) {
       try {
-        const scheduledIds = this.notificationIds.get(habitTitle) || [];
+        // Try both habit ID and title for backwards compatibility
+        let scheduledIds = this.notificationIds.get(habitIdOrTitle) || [];
+        
+        // If no IDs found by ID, try by title (fallback)
+        if (scheduledIds.length === 0) {
+          for (const [key, ids] of this.notificationIds.entries()) {
+            if (key.includes(habitIdOrTitle) || habitIdOrTitle.includes(key)) {
+              scheduledIds = ids;
+              break;
+            }
+          }
+        }
+        
         if (scheduledIds.length > 0) {
           await LocalNotifications.cancel({ 
             notifications: scheduledIds.map(id => ({ id })) 
           });
-          console.log(`Cancelled ${scheduledIds.length} notifications for "${habitTitle}"`);
-          this.notificationIds.delete(habitTitle);
+          console.log(`🗑️ [CANCEL] Cancelled ${scheduledIds.length} notifications for "${habitIdOrTitle}"`);
+          this.notificationIds.delete(habitIdOrTitle);
+        } else {
+          console.log(`⚠️ [CANCEL] No notifications found to cancel for "${habitIdOrTitle}"`);
         }
       } catch (error) {
-        console.error('Error cancelling native notifications:', error);
+        console.error('❌ [CANCEL] Error cancelling native notifications:', error);
       }
     }
   }
