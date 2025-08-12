@@ -351,16 +351,8 @@ export class NativeNotificationService {
     return numericId;
   }
 
-  private getNotificationId(habitTitle: string): number {
-    // Backward compatibility - use index 0
-    return this.generateUniqueNotificationId(habitTitle, 0);
-  }
 
-  // REMOVED: Legacy calculateFutureDueDates method - no longer needed
-
-  // REMOVED: Legacy calculateNextDueDate - frequency is no longer used
-
-  // REMOVED: Legacy getMaxNotificationsAllowed method - no longer needed
+  // Simplified ID generation - GUID-based, no legacy methods needed
 
   async cleanupExpiredNotifications(): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;

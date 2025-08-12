@@ -122,6 +122,7 @@ export const useNotifications = () => {
     return false;
   };
 
+  // Simplified notification scheduling - delegates to native service
   const scheduleHabitNotification = async (habitTitle: string, notificationTime: string) => {
     try {
       // Create a minimal habit object for the notification service
@@ -146,45 +147,30 @@ export const useNotifications = () => {
       // Update permission status after successful scheduling
       const currentPermission = await nativeNotificationService.getPermissionStatus();
       setPermission(currentPermission);
-      
-      // Remove automatic toast to prevent popup stacking
     } catch (error) {
       console.error('Error scheduling notification:', error);
       
-      // Check if it's a permission error
-      if (error.message?.includes('permission')) {
-        // Only show permission prompt once per day and prevent rapid re-prompting
-        if (shouldShowPermissionPrompt()) {
-          // Additional check to prevent showing multiple permission prompts in quick succession
-          const currentPromptKey = 'currentPermissionPrompt';
-          const currentPrompt = sessionStorage.getItem(currentPromptKey);
+      // Only show permission prompt if it's actually a permission error
+      if (error.message?.includes('permission') && shouldShowPermissionPrompt()) {
+        const currentPromptKey = 'currentPermissionPrompt';
+        const currentPrompt = sessionStorage.getItem(currentPromptKey);
+        
+        if (!currentPrompt) {
+          sessionStorage.setItem(currentPromptKey, 'true');
+          toast({
+            title: "🔔 Enable notifications?",
+            description: "Get daily reminders for your habits to stay on track.",
+            className: "border-yellow-400 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100",
+          });
+          markPermissionPromptShown();
           
-          if (!currentPrompt) {
-            sessionStorage.setItem(currentPromptKey, 'true');
-            toast({
-              title: "🔔 Enable notifications?",
-              description: "Get daily reminders for your habits to stay on track.",
-              className: "border-yellow-400 bg-yellow-50 text-yellow-900 dark:bg-yellow-950 dark:text-yellow-100",
-            });
-            markPermissionPromptShown();
-            
-            // Clear the session flag after 30 seconds
-            setTimeout(() => {
-              sessionStorage.removeItem(currentPromptKey);
-            }, 30000);
-          }
+          setTimeout(() => {
+            sessionStorage.removeItem(currentPromptKey);
+          }, 30000);
         }
-      } else {
-        toast({
-          title: "Notification error",
-          description: "Failed to schedule notification. Please try again.",
-          variant: "destructive",
-        });
       }
     }
   };
-
-  // REMOVED: Legacy scheduleMultipleFutureNotifications - now redirects to simple method
 
   const cancelHabitNotification = async (habitTitle: string) => {
     try {

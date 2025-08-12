@@ -119,7 +119,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     }
   };
 
-  // REMOVED: Legacy rescheduleNotificationsIfNeeded - no longer needed with simple approach
+  // Notifications are handled entirely by this component
 
   // Listen for notification delivery messages from notification handler
   useEffect(() => {
