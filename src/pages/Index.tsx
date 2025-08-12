@@ -96,7 +96,8 @@ const Index = () => {
           // Load data for authenticated user
           loadUserData(session.user.id);
           
-          // Note: Notifications are now handled by HabitTracker component
+          // 🔥 CRITICAL FIX: Schedule notifications on app startup
+          scheduleNotificationsOnStartup(session.user.id);
         } else {
           console.log('No user found, showing auth view');
           setUser(null);
@@ -125,7 +126,8 @@ const Index = () => {
         setCurrentView('goals');
         setShowAuthModal(false);
         loadUserData(session.user.id);
-        // Note: Notifications are now handled by HabitTracker component
+        // 🔥 CRITICAL FIX: Schedule notifications on auth
+        scheduleNotificationsOnStartup(session.user.id);
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
         setCurrentView('auth');
@@ -179,7 +181,92 @@ const Index = () => {
     }
   };
 
-  // Note: Legacy notification scheduling removed - now handled by HabitTracker component
+  // 🔥 CRITICAL FIX: Schedule notifications on app startup
+  const scheduleNotificationsOnStartup = async (userId: string) => {
+    try {
+      console.log('🚀 [STARTUP] Scheduling notifications on app startup for user:', userId);
+      
+      // Load active habits for this user
+      const { data: habits, error } = await supabase
+        .from('habits')
+        .select(`
+          id,
+          title,
+          description,
+          frequency,
+          notification_time,
+          next_due_date,
+          is_active,
+          created_at,
+          streak_count,
+          generation_count,
+          parent_habit_id,
+          original_habit_id,
+          start_date
+        `)
+        .eq('user_id', userId)
+        .eq('is_active', true)
+        .not('notification_time', 'is', null);
+
+      if (error) {
+        console.error('❌ [STARTUP] Error loading habits for notification scheduling:', error);
+        return;
+      }
+
+      if (!habits || habits.length === 0) {
+        console.log('📝 [STARTUP] No habits found for notification scheduling');
+        return;
+      }
+
+      console.log(`📱 [STARTUP] Found ${habits.length} habits with notification times, scheduling...`);
+
+      // Import and use the notification service
+      const { nativeNotificationService } = await import('@/services/nativeNotifications');
+      
+      // Request permissions
+      const hasPermission = await nativeNotificationService.requestPermission();
+      if (!hasPermission) {
+        console.log('🔐 [STARTUP] No notification permission, skipping scheduling');
+        return;
+      }
+
+      // Cancel all existing notifications first
+      await nativeNotificationService.cancelAllNotifications();
+      console.log('🗑️ [STARTUP] Cancelled all existing notifications');
+
+      // Filter and schedule notifications (within 7 days)
+      const today = new Date();
+      const sevenDaysFromNow = new Date();
+      sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
+
+      let scheduledCount = 0;
+      
+      for (const habit of habits) {
+        if (habit.notification_time && habit.next_due_date) {
+          const nextDueDate = new Date(habit.next_due_date);
+          
+          if (nextDueDate <= sevenDaysFromNow) {
+            try {
+              // Convert time format for scheduling
+              const timeString = habit.notification_time.substring(0, 5); // Remove seconds
+              await nativeNotificationService.scheduleHabitNotification(habit, timeString, habit.id);
+              scheduledCount++;
+              console.log(`✅ [STARTUP] Scheduled: ${habit.title} at ${timeString}`);
+            } catch (error) {
+              console.error(`❌ [STARTUP] Failed to schedule ${habit.title}:`, error);
+            }
+          }
+        }
+      }
+
+      console.log(`🎯 [STARTUP] Successfully scheduled ${scheduledCount} notifications out of ${habits.length} habits`);
+      
+    } catch (error) {
+      console.error('❌ [STARTUP] Critical error in notification scheduling:', error);
+    }
+  };
+
+  // Note: Legacy notification scheduling removed - now handled by startup and HabitTracker
 
   const loadLocalHistory = () => {
     const savedHistory = localStorage.getItem('inverso-history');
