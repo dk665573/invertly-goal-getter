@@ -141,6 +141,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   }, []);
 
   const loadHabits = async (retryCount = 0) => {
+    console.log('🔄 [HABIT TRACKER] loadHabits called with retryCount:', retryCount);
     try {
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
@@ -287,6 +288,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   };
 
   useEffect(() => {
+    console.log('🏠 [HABIT TRACKER] Component mounted, loading habits and completions');
     loadHabits();
     loadCompletions();
   }, []); // Simple - load data once when component mounts
