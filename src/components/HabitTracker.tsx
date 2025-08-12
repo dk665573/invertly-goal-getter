@@ -402,6 +402,17 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
               <span className="sm:hidden ml-1">{(!isSubscribed && habits.length >= 5 && !subscriptionLoading) ? "Upgrade" : "Add"}</span>
             </Button>
          )}
+       </div>
+
+      {/* TEST BUTTON - MOVED HERE FOR VISIBILITY */}
+      <div className="flex justify-center my-4">
+        <Button
+          onClick={handleCreateDummyHabits}
+          variant="default"
+          className="bg-red-500 hover:bg-red-600 text-white font-bold px-6 py-3"
+        >
+          🔥 ADD TEST HABITS (1min intervals) 🔥
+        </Button>
       </div>
 
       {showAddForm && (
@@ -431,16 +442,6 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
             />
           </div>
         ))}
-      </div>
-
-      <div className="flex justify-center mt-4">
-        <Button
-          onClick={handleCreateDummyHabits}
-          variant="outline"
-          className="text-sm border-primary/20 text-primary hover:bg-primary/10"
-        >
-          Add Test Habits (1min intervals)
-        </Button>
       </div>
     </div>
   );
