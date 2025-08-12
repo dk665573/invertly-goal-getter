@@ -421,6 +421,16 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
           </div>
         ))}
       </div>
+
+      <div className="flex justify-center mt-4">
+        <Button
+          onClick={handleCreateDummyHabits}
+          variant="outline"
+          className="text-xs text-muted-foreground"
+        >
+          Add Test Habits
+        </Button>
+      </div>
     </div>
   );
 };
