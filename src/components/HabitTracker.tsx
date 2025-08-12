@@ -355,13 +355,22 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
             <p className="text-slate-500 dark:text-slate-400 !text-xs">
               Create some goals first to generate personalized habits, or add custom habits below
             </p>
-            <Button
-              onClick={handleAddHabitClick}
-              className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-4 py-2 text-sm"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Custom Habit
-            </Button>
+            <div className="space-y-2">
+              <Button
+                onClick={handleAddHabitClick}
+                className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-4 py-2 text-sm"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Custom Habit
+              </Button>
+              <Button
+                onClick={handleCreateDummyHabits}
+                variant="outline"
+                className="text-xs text-muted-foreground block mx-auto"
+              >
+                Add Test Habits
+              </Button>
+            </div>
           </div>
         </div>
       </div>
