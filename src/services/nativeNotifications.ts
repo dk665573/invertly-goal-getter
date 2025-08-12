@@ -152,7 +152,7 @@ export class NativeNotificationService {
   // Schedule notification for specific habit occurrence
   async scheduleHabitNotification(habit: Habit, notificationTime: string, occurrenceId?: string): Promise<void> {
     console.log(`🔔 [SCHEDULE] Starting notification schedule for "${habit.title}" at ${notificationTime}`);
-    console.log(`🔔 [SCHEDULE] Habit ID: ${habit.id}, Occurrence ID: ${occurrenceId}, Frequency: ${habit.frequency}`);
+    console.log(`🔔 [SCHEDULE] Habit ID: ${habit.id}, Next due date: ${habit.next_due_date}`);
     
     await this.initialize();
     
@@ -188,36 +188,26 @@ export class NativeNotificationService {
     const { hour24, minutes } = this.parseNotificationTime(notificationTime);
     console.log(`Parsed time: ${hour24}:${minutes.toString().padStart(2, '0')}`);
 
-    // Create notification date for today first
-    const today = new Date();
-    const notificationDate = new Date();
-    notificationDate.setHours(hour24, minutes, 0, 0);
+    // Use the habit's next_due_date instead of frequency-based calculation
+    const dueDateParts = habit.next_due_date.split('-');
+    const notificationDate = new Date(
+      parseInt(dueDateParts[0]), 
+      parseInt(dueDateParts[1]) - 1, 
+      parseInt(dueDateParts[2]),
+      hour24,
+      minutes,
+      0,
+      0
+    );
     
-    console.log(`Today's notification time: ${notificationDate.toLocaleString()}`);
-    console.log(`Current time: ${today.toLocaleString()}`);
+    console.log(`🔔 [SCHEDULE] Scheduling notification for due date: ${habit.next_due_date} at ${hour24}:${minutes.toString().padStart(2, '0')}`);
+    console.log(`🔔 [SCHEDULE] Final notification time: ${notificationDate.toLocaleString()}`);
     
-    // If time has passed today, schedule for next occurrence based on frequency
-    if (notificationDate <= today) {
-      console.log(`⏰ Time passed today, calculating next occurrence for frequency: ${habit.frequency}`);
-      
-      switch (habit.frequency) {
-        case 'daily':
-          notificationDate.setDate(notificationDate.getDate() + 1);
-          break;
-        case 'weekly':
-          notificationDate.setDate(notificationDate.getDate() + 7);
-          break;
-        case 'monthly':
-          notificationDate.setMonth(notificationDate.getMonth() + 1);
-          break;
-        case 'quarterly':
-          notificationDate.setMonth(notificationDate.getMonth() + 3);
-          break;
-        default:
-          notificationDate.setDate(notificationDate.getDate() + 1);
-      }
-      
-      console.log(`Next occurrence scheduled for: ${notificationDate.toLocaleString()}`);
+    // Check if the notification date is in the past
+    const now = new Date();
+    if (notificationDate <= now) {
+      console.log(`⚠️ [SCHEDULE] Notification date ${notificationDate.toLocaleString()} is in the past, skipping`);
+      return;
     }
 
     this.notificationIds.set(habit.title, [notificationId]);
