@@ -525,15 +525,15 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                     value={email}
                     onChange={handleEmailChange}
                     className={`pl-10 rounded-xl bg-background border-border ${
-                      emailError ? 'border-red-500 dark:border-red-400' : ''
+                      emailError ? 'border-muted-foreground' : ''
                     }`}
                     required
                   />
                 </div>
                 {emailError && (
-                  <div className="flex items-center gap-1 text-sm text-red-600 dark:text-red-400">
-                    <AlertCircle className="w-4 h-4" />
-                    {emailError}
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground bg-muted p-2 rounded-lg">
+                    <AlertCircle className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">{emailError}</span>
                   </div>
                 )}
               </div>
@@ -603,15 +603,15 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                     value={email}
                     onChange={handleEmailChange}
                     className={`pl-10 rounded-xl bg-background border-border ${
-                      emailError ? 'border-red-500 dark:border-red-400' : ''
+                      emailError ? 'border-muted-foreground' : ''
                     }`}
                     required
                   />
                 </div>
                 {emailError && (
-                  <div className="flex items-center gap-1 text-sm text-red-600 dark:text-red-400">
-                    <AlertCircle className="w-4 h-4" />
-                    {emailError}
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground bg-muted p-2 rounded-lg">
+                    <AlertCircle className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-muted-foreground">{emailError}</span>
                   </div>
                 )}
               </div>
