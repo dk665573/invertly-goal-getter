@@ -196,7 +196,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         toast({
           title: "Sign in failed",
           description: error.message,
-          variant: "destructive",
+          variant: "default",
         });
         return;
       }
@@ -214,7 +214,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       toast({
         title: "Sign in failed",
         description: "An unexpected error occurred.",
-        variant: "destructive",
+        variant: "default",
       });
     } finally {
       setIsLoading(false);
@@ -253,7 +253,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         toast({
           title: "Sign up failed",
           description: error.message,
-          variant: "destructive",
+          variant: "default",
         });
         return;
       }
@@ -278,7 +278,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       toast({
         title: "Sign up failed",
         description: "An unexpected error occurred.",
-        variant: "destructive",
+        variant: "default",
       });
     } finally {
       setIsLoading(false);
@@ -292,7 +292,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       toast({
         title: "Email required",
         description: "Please enter your email address.",
-        variant: "destructive",
+        variant: "default",
       });
       return;
     }
@@ -301,7 +301,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       toast({
         title: "Invalid email",
         description: "Please enter a valid email address.",
-        variant: "destructive",
+        variant: "default",
       });
       return;
     }
@@ -318,7 +318,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         toast({
           title: "Password reset failed",
           description: error.message,
-          variant: "destructive",
+          variant: "default",
         });
         return;
       }
@@ -335,7 +335,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       toast({
         title: "Password reset failed",
         description: "An unexpected error occurred.",
-        variant: "destructive",
+        variant: "default",
       });
     } finally {
       setIsResetting(false);
