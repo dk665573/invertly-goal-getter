@@ -334,20 +334,13 @@ export class NativeNotificationService {
   }
 
   private generateUniqueNotificationId(habitTitle: string, index: number): number {
-    // Generate unique ID based on habit title hash and index
-    const titleHash = habitTitle.toLowerCase().replace(/\s+/g, '');
-    const hashCode = titleHash.split('').reduce((a, b) => {
-      a = ((a << 5) - a) + b.charCodeAt(0);
-      return a & a;
-    }, 0);
-    const baseId = Math.abs(hashCode) % 1000 + 1000; // Base ID between 1000-1999
+    // 🎯 MUCH BETTER: Use crypto.randomUUID() for true uniqueness
+    const guid = crypto.randomUUID();
+    // Convert GUID to numeric ID (take first 8 hex chars and convert to int)
+    const numericId = parseInt(guid.replace(/-/g, '').substring(0, 8), 16);
     
-    // 🔥 CRITICAL FIX: Add current timestamp to ensure uniqueness for test habits
-    const timestamp = Date.now() % 10000; // Last 4 digits of timestamp
-    const id = baseId + (index * 1000) + timestamp; // Add timestamp for uniqueness
-    
-    console.log(`🆔 [ID GEN] Generated ID ${id} for habit "${habitTitle}" (index: ${index}, hash: ${hashCode}, base: ${baseId}, timestamp: ${timestamp})`);
-    return id;
+    console.log(`🆔 [GUID] Generated unique ID ${numericId} from GUID ${guid} for habit "${habitTitle}"`);
+    return numericId;
   }
 
   private getNotificationId(habitTitle: string): number {
