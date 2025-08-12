@@ -354,35 +354,7 @@ export class NativeNotificationService {
 
   // REMOVED: Legacy calculateFutureDueDates method - no longer needed
 
-  private calculateNextDueDate(currentDueDate: string, frequency: string): string {
-    // Parse the current due date in local timezone
-    const dateParts = currentDueDate.split('-');
-    const date = new Date(parseInt(dateParts[0]), parseInt(dateParts[1]) - 1, parseInt(dateParts[2]));
-    
-    // Calculate next date based on frequency
-    switch (frequency) {
-      case 'daily':
-        date.setDate(date.getDate() + 1);
-        break;
-      case 'weekly':
-        date.setDate(date.getDate() + 7);
-        break;
-      case 'monthly':
-        date.setMonth(date.getMonth() + 1);
-        break;
-      case 'quarterly':
-        date.setMonth(date.getMonth() + 3);
-        break;
-      default:
-        date.setDate(date.getDate() + 1); // Default to daily
-    }
-    
-    // Format as YYYY-MM-DD
-    const year = date.getFullYear();
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const day = date.getDate().toString().padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
+  // REMOVED: Legacy calculateNextDueDate - frequency is no longer used
 
   // REMOVED: Legacy getMaxNotificationsAllowed method - no longer needed
 
