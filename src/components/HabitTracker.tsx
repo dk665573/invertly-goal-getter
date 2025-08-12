@@ -50,7 +50,18 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
 
   const scheduleNotifications = async (habitsList: Habit[]) => {
     try {
-      console.log('🔔 [SIMPLE] Starting simple notification scheduling for', habitsList.length, 'habits');
+      console.log('🔔 [DEBUG] ===== NOTIFICATION SCHEDULING DEBUG =====');
+      console.log('🔔 [DEBUG] Total habits received:', habitsList.length);
+      console.log('🔔 [DEBUG] Today is:', new Date().toISOString().split('T')[0]);
+      
+      // Log all habits with details
+      habitsList.forEach((habit, index) => {
+        console.log(`🔔 [DEBUG] Habit ${index + 1}: "${habit.title}"`);
+        console.log(`  - ID: ${habit.id}`);
+        console.log(`  - Due date: ${habit.next_due_date}`);
+        console.log(`  - Notification time: ${habit.notification_time || 'NONE'}`);
+        console.log(`  - Is active: ${habit.is_active}`);
+      });
       
       const { nativeNotificationService } = await import('@/services/nativeNotifications');
       
@@ -77,39 +88,65 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       let errorCount = 0;
       let skippedCount = 0;
       let filteredOutCount = 0;
+      let pastDueCount = 0;
       
       // Calculate dates for filtering
       const today = new Date();
+      const todayString = today.toISOString().split('T')[0];
       const sevenDaysFromNow = new Date();
       sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
       
+      console.log('🔔 [DEBUG] Date filtering:');
+      console.log(`  - Today: ${todayString}`);
+      console.log(`  - Seven days from now: ${sevenDaysFromNow.toISOString().split('T')[0]}`);
+      
       for (const habit of habitsList) {
-        if (habit.notification_time) {
-          // Simple logic: schedule notification if next_due_date is within 7 days
-          const nextDueDate = new Date(habit.next_due_date);
-          
-          if (nextDueDate <= sevenDaysFromNow) {
-            const timeString = convertTimeFormat(habit.notification_time);
-            console.log(`📅 [SCHEDULE] Scheduling notification for "${habit.title}" due on ${habit.next_due_date} at ${timeString}`);
-            try {
-              await nativeNotificationService.scheduleHabitNotification(habit, timeString, habit.id);
-              console.log(`✅ [SUCCESS] Scheduled: ${habit.title}`);
-              successCount++;
-            } catch (error) {
-              console.error(`❌ [ERROR] Failed to schedule ${habit.title}:`, error);
-              errorCount++;
-            }
-          } else {
-            console.log(`📅 [SKIP] Skipping ${habit.title} - due date ${habit.next_due_date} is beyond 7 days`);
-            filteredOutCount++;
-          }
-        } else {
-          console.log(`⏭️ [SIMPLE] Skipping ${habit.title} - no notification time set`);
+        console.log(`\n🔔 [PROCESS] Processing habit: "${habit.title}"`);
+        
+        if (!habit.notification_time) {
+          console.log(`⏭️ [SKIP] No notification time set`);
           skippedCount++;
+          continue;
+        }
+        
+        const nextDueDate = new Date(habit.next_due_date);
+        const nextDueDateString = habit.next_due_date;
+        
+        console.log(`📅 [CHECK] Due date: ${nextDueDateString}`);
+        console.log(`📅 [CHECK] Today: ${todayString}`);
+        console.log(`📅 [CHECK] Is due date >= today? ${nextDueDateString >= todayString}`);
+        console.log(`📅 [CHECK] Is due date <= 7 days? ${nextDueDate <= sevenDaysFromNow}`);
+        
+        // 🔥 CRITICAL FIX: Schedule for today and future dates (not past dates)
+        if (nextDueDateString >= todayString && nextDueDate <= sevenDaysFromNow) {
+          const timeString = convertTimeFormat(habit.notification_time);
+          console.log(`✅ [SCHEDULE] Will schedule notification for "${habit.title}" due on ${habit.next_due_date} at ${timeString}`);
+          
+          try {
+            await nativeNotificationService.scheduleHabitNotification(habit, timeString, habit.id);
+            console.log(`✅ [SUCCESS] Scheduled: ${habit.title}`);
+            successCount++;
+          } catch (error) {
+            console.error(`❌ [ERROR] Failed to schedule ${habit.title}:`, error);
+            errorCount++;
+          }
+        } else if (nextDueDateString < todayString) {
+          console.log(`📅 [SKIP] Past due date (${nextDueDateString} < ${todayString})`);
+          pastDueCount++;
+        } else {
+          console.log(`📅 [SKIP] Due date beyond 7 days (${nextDueDateString})`);
+          filteredOutCount++;
         }
       }
       
-      console.log(`🔔 [SUMMARY] Scheduling results: ${successCount} success, ${errorCount} errors, ${skippedCount} skipped (no time), ${filteredOutCount} filtered (>7 days) out of ${habitsList.length} total habits`);
+      console.log('\n🔔 [SUMMARY] ===== SCHEDULING SUMMARY =====');
+      console.log(`✅ Successfully scheduled: ${successCount}`);
+      console.log(`❌ Failed to schedule: ${errorCount}`);
+      console.log(`⏭️ Skipped (no time): ${skippedCount}`);
+      console.log(`📅 Skipped (past due): ${pastDueCount}`);
+      console.log(`📅 Skipped (>7 days): ${filteredOutCount}`);
+      console.log(`📊 Total habits processed: ${habitsList.length}`);
+      console.log('🔔 [SUMMARY] ===== END SUMMARY =====\n');
       
       if (errorCount > 0) {
         console.warn(`⚠️ [WARNING] ${errorCount} habits failed to schedule. Check individual error logs above.`);
