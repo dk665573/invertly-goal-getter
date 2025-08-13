@@ -151,10 +151,21 @@ export class NativeNotificationService {
 
   // Schedule notification for specific habit occurrence
   async scheduleHabitNotification(habit: Habit, notificationTime: string, occurrenceId?: string): Promise<void> {
-    console.log(`🔔 [SCHEDULE] Starting notification schedule for "${habit.title}" at ${notificationTime}`);
-    console.log(`🔔 [SCHEDULE] Habit ID: ${habit.id}, Next due date: ${habit.next_due_date}`);
+    console.log(`🔔 [SCHEDULE] ===== SCHEDULING NOTIFICATION =====`);
+    console.log(`🔔 [SCHEDULE] Habit title: "${habit.title}"`);
+    console.log(`🔔 [SCHEDULE] Habit ID: ${habit.id}`);
+    console.log(`🔔 [SCHEDULE] Notification time: ${notificationTime}`);
+    console.log(`🔔 [SCHEDULE] Next due date: ${habit.next_due_date}`);
+    console.log(`🔔 [SCHEDULE] Occurrence ID: ${occurrenceId || 'none'}`);
     
-    await this.initialize();
+    try {
+      console.log(`🔔 [SCHEDULE] Initializing service...`);
+      await this.initialize();
+      console.log(`🔔 [SCHEDULE] Service initialized successfully`);
+    } catch (initError) {
+      console.error(`❌ [SCHEDULE] Failed to initialize service:`, initError);
+      throw initError;
+    }
     
     // Generate unique notification ID - always use unique generation, never parseInt UUIDs
     const notificationId = this.generateUniqueNotificationId(habit.title, 0);
