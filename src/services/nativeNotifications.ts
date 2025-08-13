@@ -224,38 +224,43 @@ export class NativeNotificationService {
 
     // Parse notification time
     const { hour24, minutes } = this.parseNotificationTime(notificationTime);
-    console.log(`Parsed time: ${hour24}:${minutes.toString().padStart(2, '0')}`);
+    console.log(`🔔 [SCHEDULE] Parsed time: ${hour24}:${minutes.toString().padStart(2, '0')} (24-hour format)`);
 
-    // Use the habit's next_due_date instead of frequency-based calculation
+    // Use the habit's next_due_date to create the notification date in local timezone
     const dueDateParts = habit.next_due_date.split('-');
-    const notificationDate = new Date(
-      parseInt(dueDateParts[0]), 
-      parseInt(dueDateParts[1]) - 1, 
-      parseInt(dueDateParts[2]),
-      hour24,
-      minutes,
-      0,
-      0
-    );
+    const year = parseInt(dueDateParts[0]);
+    const month = parseInt(dueDateParts[1]) - 1; // JavaScript months are 0-indexed
+    const day = parseInt(dueDateParts[2]);
     
+    // Create date in local timezone
+    const notificationDate = new Date(year, month, day, hour24, minutes, 0, 0);
+    
+    console.log(`🔔 [SCHEDULE] Date components: year=${year}, month=${month+1}, day=${day}, hour=${hour24}, minutes=${minutes}`);
     console.log(`🔔 [SCHEDULE] Scheduling notification for due date: ${habit.next_due_date} at ${hour24}:${minutes.toString().padStart(2, '0')}`);
-    console.log(`🔔 [SCHEDULE] Final notification time: ${notificationDate.toLocaleString()}`);
+    console.log(`🔔 [SCHEDULE] Final notification time (local): ${notificationDate.toLocaleString()}`);
+    console.log(`🔔 [SCHEDULE] Final notification time (ISO): ${notificationDate.toISOString()}`);
     
     // Check if notification time is in the past
     const now = new Date();
     const timeDiff = notificationDate.getTime() - now.getTime();
     
-    console.log(`🔔 [SCHEDULE] Current time: ${now.toLocaleString()}`);
-    console.log(`🔔 [SCHEDULE] Scheduled time: ${notificationDate.toLocaleString()}`);
+    console.log(`🔔 [SCHEDULE] Current time (local): ${now.toLocaleString()}`);
+    console.log(`🔔 [SCHEDULE] Current time (ISO): ${now.toISOString()}`);
+    console.log(`🔔 [SCHEDULE] Scheduled time (local): ${notificationDate.toLocaleString()}`);
+    console.log(`🔔 [SCHEDULE] Scheduled time (ISO): ${notificationDate.toISOString()}`);
     console.log(`🔔 [SCHEDULE] Time difference: ${Math.round(timeDiff / (1000 * 60))} minutes`);
     
     // Log to Supabase for debugging
     await this.logToSupabase('debug', `Notification scheduling attempt`, habit.id, {
       habit_title: habit.title,
       notification_time: notificationTime,
+      parsed_hour: hour24,
+      parsed_minutes: minutes,
       next_due_date: habit.next_due_date,
-      current_time: now.toISOString(),
-      scheduled_time: notificationDate.toISOString(),
+      current_time_local: now.toLocaleString(),
+      current_time_iso: now.toISOString(),
+      scheduled_time_local: notificationDate.toLocaleString(),
+      scheduled_time_iso: notificationDate.toISOString(),
       time_diff_minutes: Math.round(timeDiff / (1000 * 60)),
       is_past: notificationDate <= now
     });
@@ -363,26 +368,36 @@ export class NativeNotificationService {
 
   // Helper method to parse notification time
   private parseNotificationTime(notificationTime: string): { hour24: number; minutes: number } {
+    console.log(`🕐 [PARSE] Input notification time: "${notificationTime}"`);
+    
     const normalizedTime = notificationTime.trim().toUpperCase();
+    console.log(`🕐 [PARSE] Normalized time: "${normalizedTime}"`);
     
     let hour24: number;
     let minutes: number;
     
     if (normalizedTime.includes('AM') || normalizedTime.includes('PM')) {
+      console.log(`🕐 [PARSE] Detected 12-hour format, converting to 24-hour`);
       const time24 = convertTo24Hour(normalizedTime);
+      console.log(`🕐 [PARSE] Converted to 24-hour: "${time24}"`);
       const [hours, mins] = time24.split(':').map(Number);
       hour24 = hours;
       minutes = mins;
+      console.log(`🕐 [PARSE] Parsed from 12-hour: hour=${hour24}, minutes=${minutes}`);
     } else {
+      console.log(`🕐 [PARSE] Detected 24-hour format, parsing directly`);
       const timeParts = normalizedTime.split(':');
       hour24 = parseInt(timeParts[0], 10);
       minutes = parseInt(timeParts[1], 10);
+      console.log(`🕐 [PARSE] Parsed from 24-hour: hour=${hour24}, minutes=${minutes}`);
     }
 
     if (isNaN(hour24) || isNaN(minutes) || hour24 < 0 || hour24 > 23 || minutes < 0 || minutes > 59) {
+      console.error(`🕐 [PARSE] Invalid time format: ${notificationTime}, parsed as hour=${hour24}, minutes=${minutes}`);
       throw new Error(`Invalid time format: ${notificationTime}`);
     }
 
+    console.log(`🕐 [PARSE] Final result: ${hour24}:${minutes.toString().padStart(2, '0')}`);
     return { hour24, minutes };
   }
 
