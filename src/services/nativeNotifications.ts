@@ -211,8 +211,20 @@ export class NativeNotificationService {
     console.log(`🔔 [SCHEDULE] Scheduling notification for due date: ${habit.next_due_date} at ${hour24}:${minutes.toString().padStart(2, '0')}`);
     console.log(`🔔 [SCHEDULE] Final notification time: ${notificationDate.toLocaleString()}`);
     
-    // Don't reschedule - user expects notifications at the specified time
-    // If it's in the past for today, it should have fired already
+    // For rescheduling: if notification time is in the past, schedule for next occurrence
+    const now = new Date();
+    if (notificationDate <= now) {
+      console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is in the past`);
+      
+      // For rescheduling scenarios, move to next occurrence based on habit frequency
+      if (habit.frequency === 'daily') {
+        notificationDate.setDate(notificationDate.getDate() + 1);
+        console.log(`🔄 [RESCHEDULE] Moved daily habit to tomorrow: ${notificationDate.toLocaleString()}`);
+      } else {
+        console.log(`⚠️ [SCHEDULE] Past time for non-daily habit, may have been missed`);
+        return; // Don't schedule past notifications for non-daily habits
+      }
+    }
 
     if (Capacitor.isNativePlatform()) {
       const motivationalMessages = [
