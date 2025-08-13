@@ -241,6 +241,13 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       setHabits(habitsList);
       
       // DEBUG: Always try to schedule notifications and log everything
+      console.log('🔥 [CRITICAL DEBUG] About to check scheduling conditions:');
+      console.log('🔥 [CRITICAL DEBUG] retryCount:', retryCount);
+      console.log('🔥 [CRITICAL DEBUG] habitsList.length:', habitsList.length);
+      console.log('🔥 [CRITICAL DEBUG] retryCount === 0:', retryCount === 0);
+      console.log('🔥 [CRITICAL DEBUG] habitsList.length > 0:', habitsList.length > 0);
+      console.log('🔥 [CRITICAL DEBUG] Will schedule?', retryCount === 0 && habitsList.length > 0);
+      
       if (retryCount === 0 && habitsList.length > 0) {
         console.log('📱 [HABIT TRACKER] Attempting to schedule notifications for', habitsList.length, 'habits');
         console.log('📱 [HABIT TRACKER] Habits with notification times:', habitsList.filter(h => h.notification_time));
