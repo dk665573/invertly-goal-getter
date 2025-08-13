@@ -358,12 +358,21 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
 
   const handleCreateDummyHabits = async () => {
     try {
+      console.log('🔥 [TEST] Creating dummy habits and scheduling notifications...');
+      
+      // Create dummy habits
       await createDummyHabits();
-      loadHabits();
-      loadCompletions();
+      
+      // Load the new habits
+      console.log('🔥 [TEST] Loading newly created habits...');
+      await loadHabits();
+      await loadCompletions();
+      
+      console.log('🔥 [TEST] Dummy habits created and notifications should be scheduled!');
+      
       toast({
         title: "Success!",
-        description: "Created 10 dummy habits with 1-minute intervals",
+        description: "Created 10 dummy habits with 1-minute intervals and scheduled notifications",
       });
     } catch (error) {
       console.error('Error creating dummy habits:', error);
