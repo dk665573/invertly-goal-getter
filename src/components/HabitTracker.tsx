@@ -462,14 +462,59 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
          )}
        </div>
 
-      {/* TEST BUTTON - MOVED HERE FOR VISIBILITY */}
-      <div className="flex justify-center my-4">
+      {/* TEST BUTTONS - MOVED HERE FOR VISIBILITY */}
+      <div className="flex justify-center gap-4 my-4">
         <Button
           onClick={handleCreateDummyHabits}
           variant="default"
           className="bg-red-500 hover:bg-red-600 text-white font-bold px-6 py-3"
         >
           🔥 ADD TEST HABITS (1min intervals) 🔥
+        </Button>
+        <Button
+          onClick={async () => {
+            try {
+              const { data: logs, error } = await supabase
+                .from('notification_logs')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(20);
+
+              if (error) throw error;
+
+              console.log('🗄️ [NOTIFICATION LOGS FROM SUPABASE]', {
+                count: logs?.length || 0,
+                logs: logs?.map(log => ({
+                  id: log.id,
+                  type: log.log_type,
+                  message: log.message,
+                  habit_id: log.habit_id,
+                  created_at: new Date(log.created_at).toLocaleString(),
+                  metadata: log.metadata
+                }))
+              });
+
+              if (!logs || logs.length === 0) {
+                console.log('🗄️ No notification logs found in database');
+              } else {
+                toast({
+                  title: "Notification Logs",
+                  description: `Found ${logs.length} logs. Check console for details.`,
+                });
+              }
+            } catch (error) {
+              console.error('❌ Error fetching notification logs:', error);
+              toast({
+                title: "Error",
+                description: "Failed to fetch notification logs",
+                variant: "destructive",
+              });
+            }
+          }}
+          variant="outline"
+          className="font-bold px-4 py-3"
+        >
+          📊 Show Notification Logs
         </Button>
       </div>
 

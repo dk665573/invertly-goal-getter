@@ -3,6 +3,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Capacitor } from '@capacitor/core';
 import { convertTo24Hour } from '@/components/habit-tracker/utils';
 import { Habit } from '@/components/habit-tracker/types';
+import { supabase } from '@/integrations/supabase/client';
 
 export class NativeNotificationService {
   private static instance: NativeNotificationService;
@@ -149,6 +150,24 @@ export class NativeNotificationService {
     }
   }
 
+  // Log notification events to Supabase for debugging
+  private async logToSupabase(logType: 'schedule' | 'cancel' | 'trigger' | 'error' | 'debug', message: string, habitId?: string, metadata?: any): Promise<void> {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) return;
+
+      await supabase.from('notification_logs').insert({
+        user_id: session.user.id,
+        habit_id: habitId || null,
+        log_type: logType,
+        message: message,
+        metadata: metadata || {}
+      });
+    } catch (error) {
+      console.error('Failed to log to Supabase:', error);
+    }
+  }
+
   // Schedule notification for specific habit occurrence
   async scheduleHabitNotification(habit: Habit, notificationTime: string, occurrenceId?: string): Promise<void> {
     console.log(`🔔 [SCHEDULE] ===== SCHEDULING NOTIFICATION =====`);
@@ -230,6 +249,17 @@ export class NativeNotificationService {
     console.log(`🔔 [SCHEDULE] Scheduled time: ${notificationDate.toLocaleString()}`);
     console.log(`🔔 [SCHEDULE] Time difference: ${Math.round(timeDiff / (1000 * 60))} minutes`);
     
+    // Log to Supabase for debugging
+    await this.logToSupabase('debug', `Notification scheduling attempt`, habit.id, {
+      habit_title: habit.title,
+      notification_time: notificationTime,
+      next_due_date: habit.next_due_date,
+      current_time: now.toISOString(),
+      scheduled_time: notificationDate.toISOString(),
+      time_diff_minutes: Math.round(timeDiff / (1000 * 60)),
+      is_past: notificationDate <= now
+    });
+    
     if (notificationDate <= now) {
       console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is in the past`);
       
@@ -237,8 +267,16 @@ export class NativeNotificationService {
       if (habit.frequency === 'daily') {
         notificationDate.setDate(notificationDate.getDate() + 1);
         console.log(`🔄 [RESCHEDULE] Moved daily habit to tomorrow: ${notificationDate.toLocaleString()}`);
+        await this.logToSupabase('schedule', `Rescheduled past notification to tomorrow`, habit.id, {
+          original_time: notificationDate.toISOString(),
+          new_time: notificationDate.toISOString()
+        });
       } else {
         console.log(`⚠️ [SCHEDULE] Past time for non-daily habit, may have been missed`);
+        await this.logToSupabase('error', `Past notification time for non-daily habit`, habit.id, {
+          scheduled_time: notificationDate.toISOString(),
+          frequency: habit.frequency
+        });
         return; // Don't schedule past notifications for non-daily habits
       }
     } else {
@@ -285,8 +323,23 @@ export class NativeNotificationService {
         });
         
         console.log(`✅ [SCHEDULE] Successfully scheduled notification ${notificationId} for "${habit.title}" at ${notificationDate.toLocaleString()}`);
+        
+        // Log successful scheduling to Supabase
+        await this.logToSupabase('schedule', `Successfully scheduled notification`, habit.id, {
+          notification_id: notificationId,
+          scheduled_for: notificationDate.toISOString(),
+          platform: 'native'
+        });
+        
       } catch (error) {
         console.error(`❌ [SCHEDULE] Error scheduling notification for "${habit.title}":`, error);
+        
+        // Log error to Supabase
+        await this.logToSupabase('error', `Failed to schedule notification: ${error.message}`, habit.id, {
+          error: error.message,
+          stack: error.stack
+        });
+        
         throw error;
       }
     } else {
