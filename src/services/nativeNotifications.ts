@@ -186,8 +186,8 @@ export class NativeNotificationService {
       throw initError;
     }
     
-    // Generate unique notification ID - always use unique generation, never parseInt UUIDs
-    const notificationId = this.generateUniqueNotificationId(habit.title, 0);
+    // Generate safe notification ID (max Java int is 2147483647)
+    const notificationId = Math.floor(Math.random() * 2147483647);
     console.log(`🔔 [SCHEDULE] Generated notification ID: ${notificationId} for habit ID: ${habit.id}`);
     
     // 🔥 CRITICAL FIX: Track notification ID by habit ID for reliable cancellation
@@ -268,22 +268,50 @@ export class NativeNotificationService {
     if (notificationDate <= now) {
       console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is in the past`);
       
-      // For rescheduling scenarios, move to next occurrence based on habit frequency
-      if (habit.frequency === 'daily') {
-        notificationDate.setDate(notificationDate.getDate() + 1);
-        console.log(`🔄 [RESCHEDULE] Moved daily habit to tomorrow: ${notificationDate.toLocaleString()}`);
-        await this.logToSupabase('schedule', `Rescheduled past notification to tomorrow`, habit.id, {
-          original_time: notificationDate.toISOString(),
-          new_time: notificationDate.toISOString()
-        });
-      } else {
-        console.log(`⚠️ [SCHEDULE] Past time for non-daily habit, may have been missed`);
-        await this.logToSupabase('error', `Past notification time for non-daily habit`, habit.id, {
-          scheduled_time: notificationDate.toISOString(),
-          frequency: habit.frequency
-        });
-        return; // Don't schedule past notifications for non-daily habits
+      // Calculate next occurrence based on frequency
+      let nextOccurrence = new Date(notificationDate);
+      const originalTime = nextOccurrence.toISOString();
+      
+      switch (habit.frequency) {
+        case 'daily':
+          nextOccurrence.setDate(nextOccurrence.getDate() + 1);
+          break;
+        case 'weekly':
+          nextOccurrence.setDate(nextOccurrence.getDate() + 7);
+          break;
+        case 'monthly':
+          nextOccurrence.setMonth(nextOccurrence.getMonth() + 1);
+          break;
+        case 'quarterly':
+          nextOccurrence.setMonth(nextOccurrence.getMonth() + 3);
+          break;
+        default:
+          nextOccurrence.setDate(nextOccurrence.getDate() + 1);
       }
+      
+      // Ensure we're not scheduling too far in the future (max 3 months)
+      const maxFutureTime = new Date();
+      maxFutureTime.setMonth(maxFutureTime.getMonth() + 3);
+      
+      if (nextOccurrence > maxFutureTime) {
+        await this.logToSupabase('error', 'Next occurrence too far in future', habit.id, {
+          frequency: habit.frequency,
+          next_occurrence: nextOccurrence.toISOString(),
+          max_allowed: maxFutureTime.toISOString()
+        });
+        console.log(`🔔 [SCHEDULE] Next occurrence too far in future, skipping`);
+        return;
+      }
+      
+      // Update the notification date to the next occurrence
+      notificationDate.setTime(nextOccurrence.getTime());
+      
+      console.log(`🔄 [RESCHEDULE] Moved ${habit.frequency} habit to next occurrence: ${notificationDate.toLocaleString()}`);
+      await this.logToSupabase('schedule', `Rescheduled past notification to next occurrence`, habit.id, {
+        original_time: originalTime,
+        new_time: notificationDate.toISOString(),
+        frequency: habit.frequency
+      });
     } else {
       console.log(`✅ [SCHEDULE] Notification time is in the future, proceeding with scheduling`);
     }
