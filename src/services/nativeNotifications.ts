@@ -469,18 +469,6 @@ export class NativeNotificationService {
     }
   }
 
-  private generateUniqueNotificationId(habitTitle: string, index: number): number {
-    // 🎯 MUCH BETTER: Use crypto.randomUUID() for true uniqueness
-    const guid = crypto.randomUUID();
-    // Convert GUID to numeric ID (take first 8 hex chars and convert to int)
-    const numericId = parseInt(guid.replace(/-/g, '').substring(0, 8), 16);
-    
-    console.log(`🆔 [GUID] Generated unique ID ${numericId} from GUID ${guid} for habit "${habitTitle}"`);
-    return numericId;
-  }
-
-
-  // Simplified ID generation - GUID-based, no legacy methods needed
 
   async cleanupExpiredNotifications(): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;
@@ -505,31 +493,20 @@ export class NativeNotificationService {
     }
   }
 
-  // 🔥 IMPROVED: Cancel notifications by habit ID (more reliable)
-  async cancelHabitNotification(habitIdOrTitle: string): Promise<void> {
+  // Cancel notifications by habit ID
+  async cancelHabitNotification(habitId: string): Promise<void> {
     if (Capacitor.isNativePlatform()) {
       try {
-        // Try both habit ID and title for backwards compatibility
-        let scheduledIds = this.notificationIds.get(habitIdOrTitle) || [];
-        
-        // If no IDs found by ID, try by title (fallback)
-        if (scheduledIds.length === 0) {
-          for (const [key, ids] of this.notificationIds.entries()) {
-            if (key.includes(habitIdOrTitle) || habitIdOrTitle.includes(key)) {
-              scheduledIds = ids;
-              break;
-            }
-          }
-        }
+        const scheduledIds = this.notificationIds.get(habitId) || [];
         
         if (scheduledIds.length > 0) {
           await LocalNotifications.cancel({ 
             notifications: scheduledIds.map(id => ({ id })) 
           });
-          console.log(`🗑️ [CANCEL] Cancelled ${scheduledIds.length} notifications for "${habitIdOrTitle}"`);
-          this.notificationIds.delete(habitIdOrTitle);
+          console.log(`🗑️ [CANCEL] Cancelled ${scheduledIds.length} notifications for habit ID: ${habitId}`);
+          this.notificationIds.delete(habitId);
         } else {
-          console.log(`⚠️ [CANCEL] No notifications found to cancel for "${habitIdOrTitle}"`);
+          console.log(`⚠️ [CANCEL] No notifications found for habit ID: ${habitId}`);
         }
       } catch (error) {
         console.error('❌ [CANCEL] Error cancelling native notifications:', error);
@@ -573,6 +550,7 @@ export class NativeNotificationService {
           });
           console.log(`Cancelled all ${pending.notifications.length} pending notifications`);
           this.notificationIds.clear();
+          this.occurrenceToNotificationMap.clear();
         }
       } catch (error) {
         console.error('Error cancelling all notifications:', error);
