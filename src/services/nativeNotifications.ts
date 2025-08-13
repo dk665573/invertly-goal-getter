@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 export class NativeNotificationService {
   private static instance: NativeNotificationService;
   private notificationIds: Map<string, number[]> = new Map();
+  private occurrenceToNotificationMap: Map<string, number> = new Map();
   private nextId = 1;
   private isInitialized = false;
 
@@ -186,16 +187,14 @@ export class NativeNotificationService {
       throw initError;
     }
     
-    // Generate notification ID based on occurrenceId if provided, otherwise use habit ID
-    let notificationId: number;
+    // Generate unique notification ID - use atomic counter for uniqueness
+    const notificationId = this.nextId++;
+    console.log(`🔔 [SCHEDULE] Generated unique notification ID: ${notificationId} for occurrence: ${occurrenceId || 'none'}`);
+    
+    // Store mapping between occurrence ID and notification ID for cancellation
     if (occurrenceId) {
-      // Use occurrence ID to generate consistent notification ID for this specific occurrence
-      notificationId = this.generateNotificationIdFromString(occurrenceId);
-      console.log(`🔔 [SCHEDULE] Generated notification ID from occurrence ID: ${notificationId} (from ${occurrenceId})`);
-    } else {
-      // Fallback to habit ID-based generation for backward compatibility
-      notificationId = this.generateNotificationIdFromString(habit.id);
-      console.log(`🔔 [SCHEDULE] Generated notification ID from habit ID: ${notificationId} (from ${habit.id})`);
+      this.occurrenceToNotificationMap.set(occurrenceId, notificationId);
+      console.log(`🔔 [SCHEDULE] Mapped occurrence ${occurrenceId} -> notification ${notificationId}`);
     }
     
     // 🔥 CRITICAL FIX: Track notification ID by habit ID for reliable cancellation
@@ -541,31 +540,27 @@ export class NativeNotificationService {
   async cancelHabitNotificationByOccurrenceId(occurrenceId: string): Promise<void> {
     if (Capacitor.isNativePlatform()) {
       try {
-        // Generate the same notification ID that was used when scheduling
-        const notificationId = this.generateNotificationIdFromString(occurrenceId);
+        // Look up the notification ID from our mapping
+        const notificationId = this.occurrenceToNotificationMap.get(occurrenceId);
+        
+        if (!notificationId) {
+          console.log(`🔔 [CANCEL] No notification ID found for occurrence: ${occurrenceId}`);
+          return;
+        }
+        
         console.log(`🔔 [CANCEL] Cancelling notification ID ${notificationId} for occurrence ID: ${occurrenceId}`);
         
         await LocalNotifications.cancel({ 
           notifications: [{ id: notificationId }] 
         });
+        
+        // Remove from mapping
+        this.occurrenceToNotificationMap.delete(occurrenceId);
         console.log(`✅ [CANCEL] Cancelled notification for occurrence ID: ${occurrenceId}`);
       } catch (error) {
         console.error('❌ [CANCEL] Error cancelling occurrence notification:', error);
       }
     }
-  }
-
-  // Helper method to generate consistent notification ID from string (UUID or habit ID)
-  private generateNotificationIdFromString(input: string): number {
-    // Create a simple hash of the string and ensure it fits in Java int range
-    let hash = 0;
-    for (let i = 0; i < input.length; i++) {
-      const char = input.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; // Convert to 32-bit integer
-    }
-    // Ensure positive number within Java int range (0 to 2147483647)
-    return Math.abs(hash) % 2147483647;
   }
 
   async cancelAllNotifications(): Promise<void> {
