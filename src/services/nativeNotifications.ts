@@ -251,11 +251,18 @@ export class NativeNotificationService {
     const now = new Date();
     const timeDiff = notificationDate.getTime() - now.getTime();
     
+    console.log(`🔔 [SCHEDULE] === DEBUGGING TIME COMPARISON ===`);
     console.log(`🔔 [SCHEDULE] Current time (local): ${now.toLocaleString()}`);
     console.log(`🔔 [SCHEDULE] Current time (ISO): ${now.toISOString()}`);
+    console.log(`🔔 [SCHEDULE] Current time (timestamp): ${now.getTime()}`);
     console.log(`🔔 [SCHEDULE] Scheduled time (local): ${notificationDate.toLocaleString()}`);
     console.log(`🔔 [SCHEDULE] Scheduled time (ISO): ${notificationDate.toISOString()}`);
+    console.log(`🔔 [SCHEDULE] Scheduled time (timestamp): ${notificationDate.getTime()}`);
     console.log(`🔔 [SCHEDULE] Time difference: ${Math.round(timeDiff / (1000 * 60))} minutes`);
+    console.log(`🔔 [SCHEDULE] Raw time diff (ms): ${timeDiff}`);
+    console.log(`🔔 [SCHEDULE] Is past? ${notificationDate <= now}`);
+    console.log(`🔔 [SCHEDULE] Timezone offset (now): ${now.getTimezoneOffset()} minutes`);
+    console.log(`🔔 [SCHEDULE] Timezone offset (scheduled): ${notificationDate.getTimezoneOffset()} minutes`);
     
     // Log to Supabase for debugging
     await this.logToSupabase('debug', `Notification scheduling attempt`, habit.id, {
