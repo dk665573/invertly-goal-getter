@@ -117,8 +117,10 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         console.log(`📅 [CHECK] Is due date >= today? ${nextDueDateString >= todayString}`);
         console.log(`📅 [CHECK] Is due date <= 7 days? ${nextDueDate <= sevenDaysFromNow}`);
         
-        // 🔥 CRITICAL FIX: Schedule for today and future dates (not past dates)
-        if (nextDueDateString >= todayString && nextDueDate <= sevenDaysFromNow) {
+        // 🔥 FIXED: Consistent date comparison - schedule for today and future dates within 7 days
+        const nextDueDateObj = new Date(habit.next_due_date);
+        const todayObj = new Date(todayString);
+        if (nextDueDateObj >= todayObj && nextDueDateObj <= sevenDaysFromNow) {
           const timeString = convertTimeFormat(habit.notification_time);
           console.log(`✅ [SCHEDULE] Will schedule notification for "${habit.title}" due on ${habit.next_due_date} at ${timeString}`);
           
