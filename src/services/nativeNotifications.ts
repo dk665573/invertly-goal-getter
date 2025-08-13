@@ -156,8 +156,8 @@ export class NativeNotificationService {
     
     await this.initialize();
     
-    // Generate unique notification ID based on habit ID for reliable tracking
-    const notificationId = occurrenceId ? parseInt(occurrenceId) : this.generateUniqueNotificationId(habit.title, 0);
+    // Generate unique notification ID - always use unique generation, never parseInt UUIDs
+    const notificationId = this.generateUniqueNotificationId(habit.title, 0);
     console.log(`🔔 [SCHEDULE] Generated notification ID: ${notificationId} for habit ID: ${habit.id}`);
     
     // 🔥 CRITICAL FIX: Track notification ID by habit ID for reliable cancellation
