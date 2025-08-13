@@ -222,8 +222,14 @@ export class NativeNotificationService {
     console.log(`🔔 [SCHEDULE] Scheduling notification for due date: ${habit.next_due_date} at ${hour24}:${minutes.toString().padStart(2, '0')}`);
     console.log(`🔔 [SCHEDULE] Final notification time: ${notificationDate.toLocaleString()}`);
     
-    // For rescheduling: if notification time is in the past, schedule for next occurrence
+    // Check if notification time is in the past
     const now = new Date();
+    const timeDiff = notificationDate.getTime() - now.getTime();
+    
+    console.log(`🔔 [SCHEDULE] Current time: ${now.toLocaleString()}`);
+    console.log(`🔔 [SCHEDULE] Scheduled time: ${notificationDate.toLocaleString()}`);
+    console.log(`🔔 [SCHEDULE] Time difference: ${Math.round(timeDiff / (1000 * 60))} minutes`);
+    
     if (notificationDate <= now) {
       console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is in the past`);
       
@@ -235,6 +241,8 @@ export class NativeNotificationService {
         console.log(`⚠️ [SCHEDULE] Past time for non-daily habit, may have been missed`);
         return; // Don't schedule past notifications for non-daily habits
       }
+    } else {
+      console.log(`✅ [SCHEDULE] Notification time is in the future, proceeding with scheduling`);
     }
 
     if (Capacitor.isNativePlatform()) {
