@@ -272,10 +272,8 @@ export class NativeNotificationService {
       is_past: notificationDate <= now
     });
     
-    // Add a 30-second buffer to avoid false positives due to timing precision
-    const bufferMs = 30 * 1000; // 30 seconds
-    if (notificationDate.getTime() <= now.getTime() - bufferMs) {
-      console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is in the past (with 30s buffer)`);
+    if (notificationDate <= now) {
+      console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is in the past`);
       
       // Calculate next occurrence based on frequency
       let nextOccurrence = new Date(notificationDate);
