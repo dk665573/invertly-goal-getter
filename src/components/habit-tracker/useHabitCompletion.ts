@@ -146,8 +146,9 @@ export const useHabitCompletion = (
                 
                 // Schedule notification for the new habit occurrence
                 try {
-                  const { nativeNotificationService } = await import('@/services/nativeNotifications');
-                  await nativeNotificationService.scheduleHabitNotification(
+                  const { useNativeNotifications } = await import('@/hooks/useNativeNotifications');
+                  const { scheduleHabitNotification } = useNativeNotifications();
+                  await scheduleHabitNotification(
                     newHabitData[0], 
                     habit.notification_time
                   );

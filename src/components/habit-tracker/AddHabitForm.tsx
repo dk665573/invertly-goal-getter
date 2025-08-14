@@ -12,6 +12,7 @@ import { format } from 'date-fns';
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { generateTimeOptions, convertTo24Hour } from './utils';
+import { useNativeNotifications } from '@/hooks/useNativeNotifications';
 
 interface AddHabitFormProps {
   onClose: () => void;
@@ -38,6 +39,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
     notificationTime: getCurrentTimeRoundedUp(),
     startDate: new Date()
   });
+  const { scheduleHabitNotification } = useNativeNotifications();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
@@ -104,8 +106,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
       // Schedule notification for the new habit
       if (newHabitData && newHabitData[0]) {
         try {
-          const { nativeNotificationService } = await import('@/services/nativeNotifications');
-          await nativeNotificationService.scheduleHabitNotification(
+          await scheduleHabitNotification(
             newHabitData[0], 
             habit.notificationTime
           );

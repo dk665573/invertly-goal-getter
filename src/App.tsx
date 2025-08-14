@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { SubscriptionProvider } from "@/contexts/SubscriptionContext";
+import { NotificationProvider } from "@/contexts/NotificationContext";
 import Index from "./pages/Index";
 import Success from "./pages/Success";
 import ResetPassword from "./pages/ResetPassword";
@@ -19,8 +20,9 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
       <SubscriptionProvider>
-        <TooltipProvider>
-          <Toaster />
+        <NotificationProvider>
+          <TooltipProvider>
+            <Toaster />
           {/* <Sonner /> */}
           <BrowserRouter>
             <Routes>
@@ -31,8 +33,9 @@ const App = () => (
               <Route path="/cancel" element={<Index />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </BrowserRouter>
-        </TooltipProvider>
+            </BrowserRouter>
+          </TooltipProvider>
+        </NotificationProvider>
       </SubscriptionProvider>
     </ThemeProvider>
   </QueryClientProvider>
