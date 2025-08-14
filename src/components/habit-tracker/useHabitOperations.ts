@@ -100,8 +100,7 @@ export const useHabitOperations = (
               
               await nativeNotificationService.scheduleHabitNotification(
                 updatedHabit, 
-                timeString,
-                updatedHabit.id
+                timeString
               );
               console.log(`✅ [RESCHEDULE] Scheduled new notification for: ${updatedHabit.title} at ${timeString}`);
             } else {

@@ -187,9 +187,15 @@ export class NativeNotificationService {
       throw initError;
     }
     
-    // Generate unique notification ID - use atomic counter for uniqueness
-    const notificationId = this.nextId++;
-    console.log(`🔔 [SCHEDULE] Generated unique notification ID: ${notificationId} for occurrence: ${occurrenceId || 'none'}`);
+    // Generate unique notification ID based on habit and current timestamp to avoid conflicts
+    const timestamp = Date.now();
+    // Create a hash from habit ID and use last 6 digits of timestamp for uniqueness
+    const habitIdHash = habit.id.split('').reduce((a, b) => {
+      a = ((a << 5) - a) + b.charCodeAt(0);
+      return a & a;
+    }, 0);
+    const notificationId = Math.abs(habitIdHash) % 100000 + Math.floor(timestamp / 1000) % 100000;
+    console.log(`🔔 [SCHEDULE] Generated unique notification ID: ${notificationId} for habit: ${habit.title} (${habit.id})`);
     
     // Store mapping between occurrence ID and notification ID for cancellation
     if (occurrenceId) {

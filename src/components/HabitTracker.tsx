@@ -125,7 +125,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
           console.log(`  - timeString: "${timeString}"`);
           console.log(`  - habitId: "${habit.id}"`);
           
-          const result = await nativeNotificationService.scheduleHabitNotification(habit, timeString, habit.id);
+          const result = await nativeNotificationService.scheduleHabitNotification(habit, timeString);
           console.log(`✅ [SUCCESS ${i+1}] Scheduled: ${habit.title}, result:`, result);
           successCount++;
         } catch (error) {
