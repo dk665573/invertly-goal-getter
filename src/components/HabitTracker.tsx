@@ -338,7 +338,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     getStreakCount
   } = useHabitCompletion(habits, completions, setCompletions, loadHabits);
 
-  const { updateHabit, deleteHabit } = useHabitOperations(setHabits, setCompletions);
+  const { updateHabit, deleteHabit } = useHabitOperations();
 
   const handleHabitAdded = () => {
     loadHabits();
