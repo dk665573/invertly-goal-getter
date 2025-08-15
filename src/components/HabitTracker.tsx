@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Habit, HabitCompletion } from './habit-tracker/types';
 import { useHabitCompletion } from './habit-tracker/useHabitCompletion';
 import { useHabitOperations } from './habit-tracker/useHabitOperations';
-import { useNativeNotifications } from '@/hooks/useNativeNotifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import HabitCard from './habit-tracker/HabitCard';
 import AddHabitForm from './habit-tracker/AddHabitForm';
@@ -22,7 +22,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   const [completions, setCompletions] = useState<HabitCompletion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
-  const { scheduleHabitNotification, requestPermission, cancelAllNotifications } = useNativeNotifications();
+  const { scheduleHabitNotification, permission } = useNotifications();
   const { isSubscribed, isLoading: subscriptionLoading } = useSubscription();
   const { toast } = useToast();
 
@@ -63,11 +63,15 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         console.log(`  - Is active: ${habit.is_active}`);
       });
       
+      const { nativeNotificationService } = await import('@/services/nativeNotifications');
       
       // Request permissions first
-      const hasPermission = await requestPermission();
+      console.log('🔔 [SIMPLE] Requesting notification permissions...');
+      const hasPermission = await nativeNotificationService.requestPermission();
+      console.log('🔔 [SIMPLE] Permission result:', hasPermission);
       
       if (!hasPermission) {
+        console.log('🔔 [SIMPLE] Permission denied, showing toast');
         toast({
           title: "Notification Permission Needed",
           description: "Enable notifications to get reminders for your habits.",
@@ -77,7 +81,8 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
       }
       
       // Cancel all existing notifications first
-      await cancelAllNotifications();
+      await nativeNotificationService.cancelAllNotifications();
+      console.log('🔔 [SIMPLE] Cancelled all existing notifications');
       
       let successCount = 0;
       let errorCount = 0;
@@ -112,10 +117,16 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         const timeString = convertTimeFormat(habit.notification_time);
         console.log(`🔥 [ATTEMPT ${i+1}] Converting time: ${habit.notification_time} -> ${timeString}`);
         console.log(`🔥 [ATTEMPT ${i+1}] About to call scheduleHabitNotification`);
-        console.log(`🔥 [ATTEMPT ${i+1}] Service available:`, !!scheduleHabitNotification);
+        console.log(`🔥 [ATTEMPT ${i+1}] Service available:`, !!nativeNotificationService);
         
         try {
-          await scheduleHabitNotification(habit, timeString);
+          console.log(`🔥 [CALLING ${i+1}] scheduleHabitNotification with:`);
+          console.log(`  - habit title: "${habit.title}"`);
+          console.log(`  - timeString: "${timeString}"`);
+          console.log(`  - habitId: "${habit.id}"`);
+          
+          const result = await nativeNotificationService.scheduleHabitNotification(habit, timeString);
+          console.log(`✅ [SUCCESS ${i+1}] Scheduled: ${habit.title}, result:`, result);
           successCount++;
         } catch (error) {
           console.error(`❌ [ERROR ${i+1}] Failed to schedule ${habit.title}:`);
@@ -338,7 +349,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     getStreakCount
   } = useHabitCompletion(habits, completions, setCompletions, loadHabits);
 
-  const { updateHabit, deleteHabit } = useHabitOperations();
+  const { updateHabit, deleteHabit } = useHabitOperations(setHabits, setCompletions);
 
   const handleHabitAdded = () => {
     loadHabits();
