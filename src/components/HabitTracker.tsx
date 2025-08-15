@@ -231,7 +231,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
           original_habit_id
         `)
         .eq('user_id', session.user.id)
-        .or(`and(is_active.eq.true,next_due_date.gte.${todayString}),and(is_active.eq.false,next_due_date.eq.${todayString})`) // Active habits due today+ OR completed habits from today
+        // Show all habits - both active and completed stay visible
         .order('created_at', { ascending: false }); // Single sort for better performance
 
       if (error) {
