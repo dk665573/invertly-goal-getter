@@ -146,14 +146,12 @@ export const useHabitOperations = (
       setCompletions(prev => prev.filter(c => c.habit_id !== habitId));
       
       // Cancel any scheduled notifications for this habit
-      if (habitToDelete.data?.title) {
-        try {
-          const { nativeNotificationService } = await import('@/services/nativeNotifications');
-          await nativeNotificationService.cancelHabitNotification(habitToDelete.data.title);
-          console.log(`Cancelled notifications for deleted habit: ${habitToDelete.data.title}`);
-        } catch (error) {
-          console.error('Error cancelling notifications for deleted habit:', error);
-        }
+      try {
+        const { nativeNotificationService } = await import('@/services/nativeNotifications');
+        await nativeNotificationService.cancelHabitNotification(habitId);
+        console.log(`Cancelled notifications for deleted habit ID: ${habitId}`);
+      } catch (error) {
+        console.error('Error cancelling notifications for deleted habit:', error);
       }
     }
   };

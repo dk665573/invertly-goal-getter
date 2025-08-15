@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { convertTo24Hour } from '@/components/habit-tracker/utils';
 import { Habit } from '@/components/habit-tracker/types';
 import { supabase } from '@/integrations/supabase/client';
+import { createLocalDateTime } from '@/utils/timezoneUtils';
 
 export class NativeNotificationService {
   private static instance: NativeNotificationService;
@@ -239,16 +240,10 @@ export class NativeNotificationService {
     const { hour24, minutes } = this.parseNotificationTime(notificationTime);
     console.log(`🔔 [SCHEDULE] Parsed time: ${hour24}:${minutes.toString().padStart(2, '0')} (24-hour format)`);
 
-    // Use the habit's next_due_date to create the notification date in local timezone
-    const dueDateParts = habit.next_due_date.split('-');
-    const year = parseInt(dueDateParts[0]);
-    const month = parseInt(dueDateParts[1]) - 1; // JavaScript months are 0-indexed
-    const day = parseInt(dueDateParts[2]);
+    // 🔥 TIMEZONE FIX: Use timezone utility to create proper local date/time
+    const notificationDate = createLocalDateTime(habit.next_due_date, hour24, minutes);
     
-    // Create date in local timezone
-    const notificationDate = new Date(year, month, day, hour24, minutes, 0, 0);
-    
-    console.log(`🔔 [SCHEDULE] Date components: year=${year}, month=${month+1}, day=${day}, hour=${hour24}, minutes=${minutes}`);
+    console.log(`🔔 [SCHEDULE] 🔥 TIMEZONE FIX: Using createLocalDateTime for proper timezone handling`);
     console.log(`🔔 [SCHEDULE] Scheduling notification for due date: ${habit.next_due_date} at ${hour24}:${minutes.toString().padStart(2, '0')}`);
     console.log(`🔔 [SCHEDULE] Final notification time (local): ${notificationDate.toLocaleString()}`);
     console.log(`🔔 [SCHEDULE] Final notification time (ISO): ${notificationDate.toISOString()}`);
