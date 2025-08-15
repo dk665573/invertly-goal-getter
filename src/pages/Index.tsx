@@ -489,36 +489,6 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-transparent dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700">
       
-      {/* GLOBAL TEST BUTTON - WORKS FROM ANY VIEW */}
-      {user && (
-        <div className="fixed top-4 right-4 z-50">
-          <Button
-            onClick={async () => {
-              try {
-                console.log('🔥 [GLOBAL TEST] Creating habits and scheduling notifications from any view...');
-                const { createDummyHabits } = await import('@/utils/createDummyHabits');
-                await createDummyHabits();
-                console.log('🔥 [GLOBAL TEST] Habits created, now navigating to habits view...');
-                setCurrentView('habits'); // Navigate to habits view to trigger scheduling
-                toast({
-                  title: "Test Complete!",
-                  description: "10 habits created, navigated to habits view for scheduling",
-                });
-              } catch (error) {
-                console.error('Global test error:', error);
-                toast({
-                  title: "Test Failed",
-                  description: "Failed to create test habits",
-                  variant: "destructive",
-                });
-              }
-            }}
-            className="bg-red-500 hover:bg-red-600 text-white font-bold px-4 py-2 rounded-lg shadow-lg"
-          >
-            🔥 GLOBAL TEST 🔥
-          </Button>
-        </div>
-      )}
       
       <div className="pb-20">
         {currentView === 'auth' && renderAuthView()}

@@ -11,7 +11,7 @@ import HabitCard from './habit-tracker/HabitCard';
 import AddHabitForm from './habit-tracker/AddHabitForm';
 import { Plus, Target, Lock } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { createDummyHabits } from "@/utils/createDummyHabits";
+
 
 interface HabitTrackerProps {
   onPaywallTrigger?: () => void;
@@ -372,34 +372,6 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
     });
   };
 
-  const handleCreateDummyHabits = async () => {
-    try {
-      console.log('🔥 [TEST] Creating dummy habits and scheduling notifications...');
-      
-      // Create dummy habits
-      await createDummyHabits();
-      
-      // Load the new habits
-      console.log('🔥 [TEST] Loading newly created habits...');
-      await loadHabits();
-      await loadCompletions();
-      
-      console.log('🔥 [TEST] Dummy habits created and notifications should be scheduled!');
-      
-      toast({
-        title: "Success!",
-        description: "Created 10 dummy habits with 1-minute intervals and scheduled notifications",
-      });
-    } catch (error) {
-      console.error('Error creating dummy habits:', error);
-      toast({
-        title: "Error",
-        description: "Failed to create dummy habits",
-        variant: "destructive",
-      });
-    }
-  };
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
@@ -431,13 +403,6 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add Custom Habit
-              </Button>
-              <Button
-                onClick={handleCreateDummyHabits}
-                variant="outline"
-                className="text-xs text-muted-foreground block mx-auto"
-              >
-                Add Test Habits
               </Button>
             </div>
           </div>
@@ -473,61 +438,6 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
          )}
        </div>
 
-      {/* TEST BUTTONS - MOVED HERE FOR VISIBILITY */}
-      <div className="flex justify-center gap-4 my-4">
-        <Button
-          onClick={handleCreateDummyHabits}
-          variant="default"
-          className="bg-red-500 hover:bg-red-600 text-white font-bold px-6 py-3"
-        >
-          🔥 ADD TEST HABITS (1min intervals) 🔥
-        </Button>
-        <Button
-          onClick={async () => {
-            try {
-              const { data: logs, error } = await supabase
-                .from('notification_logs')
-                .select('*')
-                .order('created_at', { ascending: false })
-                .limit(20);
-
-              if (error) throw error;
-
-              console.log('🗄️ [NOTIFICATION LOGS FROM SUPABASE]', {
-                count: logs?.length || 0,
-                logs: logs?.map(log => ({
-                  id: log.id,
-                  type: log.log_type,
-                  message: log.message,
-                  habit_id: log.habit_id,
-                  created_at: new Date(log.created_at).toLocaleString(),
-                  metadata: log.metadata
-                }))
-              });
-
-              if (!logs || logs.length === 0) {
-                console.log('🗄️ No notification logs found in database');
-              } else {
-                toast({
-                  title: "Notification Logs",
-                  description: `Found ${logs.length} logs. Check console for details.`,
-                });
-              }
-            } catch (error) {
-              console.error('❌ Error fetching notification logs:', error);
-              toast({
-                title: "Error",
-                description: "Failed to fetch notification logs",
-                variant: "destructive",
-              });
-            }
-          }}
-          variant="outline"
-          className="font-bold px-4 py-3"
-        >
-          📊 Show Notification Logs
-        </Button>
-      </div>
 
       {showAddForm && (
         <div>
