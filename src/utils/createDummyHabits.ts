@@ -10,7 +10,7 @@ export const createDummyHabits = async () => {
   const now = new Date();
   const habits = [];
   
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     const notificationTime = new Date(now.getTime() + (i * 1 * 60 * 1000));
     const hours = notificationTime.getHours().toString().padStart(2, '0');
     const minutes = notificationTime.getMinutes().toString().padStart(2, '0');
