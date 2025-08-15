@@ -108,6 +108,13 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
         console.log(`🔔 [PROCESS ${i+1}] Due date: ${habit.next_due_date}`);
         console.log(`🔔 [PROCESS ${i+1}] Is active: ${habit.is_active}`);
         
+        // Skip inactive habits (completed habits)
+        if (!habit.is_active) {
+          console.log(`⏭️ [SKIP ${i+1}] Habit is inactive (completed)`);
+          skippedCount++;
+          continue;
+        }
+        
         if (!habit.notification_time) {
           console.log(`⏭️ [SKIP ${i+1}] No notification time set`);
           skippedCount++;
@@ -202,6 +209,10 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
 
       console.log('Loading habits for user:', session.user.id);
 
+      // Calculate today's date string for filtering
+      const today = new Date();
+      const todayString = today.toISOString().split('T')[0];
+
       const { data, error } = await supabase
         .from('habits')
         .select(`
@@ -220,7 +231,7 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
           original_habit_id
         `)
         .eq('user_id', session.user.id)
-        .eq('is_active', true) // Only load active habits
+        .or(`and(is_active.eq.true,next_due_date.gte.${todayString}),and(is_active.eq.false,next_due_date.eq.${todayString})`) // Active habits due today+ OR completed habits from today
         .order('created_at', { ascending: false }); // Single sort for better performance
 
       if (error) {

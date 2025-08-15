@@ -108,11 +108,14 @@ export const useHabitCompletion = (
         
         const habit = habits.find(h => h.id === habitId);
         if (habit) {
-          // Update streak count for the current habit
+          // Update streak count and deactivate the completed habit
           const newStreakCount = (habit.streak_count || 0) + 1;
           await supabase
             .from('habits')
-            .update({ streak_count: newStreakCount })
+            .update({ 
+              streak_count: newStreakCount,
+              is_active: false // Deactivate the completed habit
+            })
             .eq('id', habitId);
 
           // Create new habit for the next occurrence
