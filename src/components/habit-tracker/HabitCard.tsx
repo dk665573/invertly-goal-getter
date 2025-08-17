@@ -239,10 +239,12 @@ const HabitCard = ({
     );
   }
 
+  const isHabitCompleted = isCompleted || !habit.is_active;
+
   return (
     <div className={cn(
       "border-b border-border py-3 hover:bg-muted transition-all",
-      isCompleted && "bg-green-50/30"
+      isHabitCompleted && "bg-green-50/30"
     )}>
       <div className="px-4 space-y-2">
         {/* Top row with icons */}
@@ -295,14 +297,14 @@ const HabitCard = ({
             disabled={isCompleting}
             className={cn(
               "w-6 h-6 p-0 rounded-full transition-all flex-shrink-0",
-              isCompleted 
+              isHabitCompleted 
                 ? "text-green-600 hover:text-green-700 hover:bg-green-100" 
                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
             )}
           >
             {isCompleting ? (
               <div className="w-4 h-4 border-2 border-border rounded-full animate-spin border-t-violet-500" />
-            ) : isCompleted ? (
+            ) : isHabitCompleted ? (
               <CheckCircle2 className="w-4 h-4" />
             ) : (
               <Circle className="w-4 h-4" />
@@ -312,7 +314,7 @@ const HabitCard = ({
           <div className="flex-1 min-w-0">
             <h3 className={cn(
               "font-medium text-foreground !text-base leading-relaxed text-justify",
-              isCompleted && "line-through text-muted-foreground"
+              isHabitCompleted && "line-through text-muted-foreground"
             )}>
               {habit.title}
             </h3>
