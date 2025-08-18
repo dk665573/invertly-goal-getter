@@ -166,7 +166,18 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
             </p>
             {subscription && (
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                {subscription.cancel_at_period_end ? 'Canceling' : 'Renews'} on {new Date(subscription.current_period_end).toLocaleDateString()}
+                {subscription.cancel_at_period_end || nativePurchaseService.isCanceled() 
+                  ? 'Expires' 
+                  : 'Renews'} on {
+                  nativePurchaseService.isCanceled() && nativePurchaseService.getCancellationEndDate()
+                    ? nativePurchaseService.getCancellationEndDate()?.toLocaleDateString()
+                    : new Date(subscription.current_period_end).toLocaleDateString()
+                }
+                {(subscription.cancel_at_period_end || nativePurchaseService.isCanceled()) && (
+                  <span className="text-orange-600 dark:text-orange-400 ml-2 font-medium">
+                    (Canceled)
+                  </span>
+                )}
               </p>
             )}
           </div>

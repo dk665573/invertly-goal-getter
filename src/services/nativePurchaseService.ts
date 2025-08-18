@@ -180,6 +180,18 @@ class NativePurchaseService {
           ...parsed,
           lastChecked: new Date(parsed.lastChecked)
         };
+        
+        // Check if subscription should expire due to cancellation
+        if (this.isCanceled()) {
+          const endDate = this.getCancellationEndDate();
+          if (endDate && new Date() > endDate) {
+            // Subscription period has ended, downgrade to free
+            this.updateEntitlement(false);
+            // Clear cancellation flags
+            localStorage.removeItem('subscription_canceled');
+            localStorage.removeItem('subscription_end_date');
+          }
+        }
       }
     } catch (error) {
       console.warn('Failed to load persisted entitlement:', error);
@@ -202,12 +214,31 @@ class NativePurchaseService {
       });
 
       if (testConfig.isTestMode) {
-        // Test mode: immediately cancel subscription
-        this.updateEntitlement(false);
-        console.log('✅ Subscription canceled in test mode');
+        // Test mode: mark as canceled but keep active until end of period
+        const endOfPeriod = new Date();
+        endOfPeriod.setDate(endOfPeriod.getDate() + 30); // Simulate 30 days remaining
+        
+        // Update entitlement to show canceled but still active
+        this.entitlement = {
+          ...this.entitlement,
+          // Keep isPro true until end of period
+          isPro: true,
+          lastChecked: new Date()
+        };
+        
+        // Store cancellation info in localStorage
+        try {
+          localStorage.setItem('subscription_canceled', 'true');
+          localStorage.setItem('subscription_end_date', endOfPeriod.toISOString());
+          localStorage.setItem('entitlement', JSON.stringify(this.entitlement));
+        } catch (error) {
+          console.warn('Failed to persist cancellation state:', error);
+        }
+        
+        console.log('✅ Subscription marked as canceled but remains active until end of period');
         return {
           success: true,
-          message: 'Subscription canceled successfully (test mode)'
+          message: 'Subscription canceled. You\'ll keep access until the end of your billing period.'
         };
       } else {
         // Native mode: provide instructions for platform-specific cancellation
@@ -224,6 +255,23 @@ class NativePurchaseService {
     } catch (error) {
       console.error('Failed to cancel subscription:', error);
       throw error;
+    }
+  }
+
+  isCanceled(): boolean {
+    try {
+      return localStorage.getItem('subscription_canceled') === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  getCancellationEndDate(): Date | null {
+    try {
+      const endDate = localStorage.getItem('subscription_end_date');
+      return endDate ? new Date(endDate) : null;
+    } catch {
+      return null;
     }
   }
 
