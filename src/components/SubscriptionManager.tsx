@@ -146,20 +146,20 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md w-full max-h-[85vh] sm:max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6 mx-auto">
-        <DialogHeader className="text-center space-y-2 mb-4 sm:mb-6">
+      <DialogContent className="max-w-sm w-full max-h-[80vh] sm:max-h-[85vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 sm:p-4 mx-auto">
+        <DialogHeader className="text-center space-y-1 mb-3 sm:mb-4">
           <div className="flex justify-center">
-            <Crown className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500" />
+            <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500" />
           </div>
-          <DialogTitle className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100 text-center">
+          <DialogTitle className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100 text-center">
             Manage Subscription
           </DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-4 sm:space-y-6 max-w-sm mx-auto">
+        <div className="space-y-3 sm:space-y-4 max-w-sm mx-auto">
           {/* Current Subscription Status */}
-          <div className="text-center mb-4 sm:mb-6">
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+          <div className="text-center mb-3 sm:mb-4">
+            <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
               Current plan: <span className="font-medium text-blue-600 dark:text-blue-400 capitalize">
                 {isSubscribed ? (planType === 'month' ? 'Monthly Pro' : planType === 'year' ? 'Annual Pro' : planType) : 'Free'}
               </span>
@@ -183,7 +183,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
           </div>
 
           {isSubscribed && subscription && (
-            <div className="p-3 sm:p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-700 mb-4 sm:mb-6">
+            <div className="p-2 sm:p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700 mb-3 sm:mb-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Smartphone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -267,7 +267,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                               : 'border-green-500'
                         }`}
                       >
-                        <CardContent className="p-4">
+                        <CardContent className="p-3 sm:p-4">
                           <div className="text-center">
                             <div className="flex items-center justify-center gap-2 mb-2">
                               <h3 className="font-semibold text-gray-900 dark:text-gray-100">
