@@ -22,18 +22,30 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
   const { toast } = useToast();
   const isNative = isNativePlatform();
 
+  // Debug logging
+  useEffect(() => {
+    if (isOpen) {
+      console.log('🔍 PAYWALL DEBUG: Modal opened');
+      console.log('Platform detected:', isNative ? 'Native' : 'Web');
+      console.log('Loading prices:', loadingPrices);
+      console.log('Current prices:', prices);
+      console.log('Current native products:', nativeProducts);
+    }
+  }, [isOpen, isNative, loadingPrices, prices, nativeProducts]);
+
   // Fetch available prices/products based on platform
   useEffect(() => {
     const fetchPrices = async () => {
+      console.log('🔍 PAYWALL: Starting to fetch prices/products...');
       try {
         if (isNative) {
-          console.log('Fetching native RevenueCat products...');
+          console.log('🔍 PAYWALL: Fetching native RevenueCat products...');
           await revenueCatService.initialize();
           const products = await revenueCatService.getOfferings();
           setNativeProducts(products);
-          console.log('Native products loaded:', products);
+          console.log('🔍 PAYWALL: Native products loaded:', products);
         } else {
-          console.log('Fetching web Stripe prices...');
+          console.log('🔍 PAYWALL: Fetching web Stripe prices...');
           const { data, error } = await supabase
             .from('prices')
             .select(`
@@ -48,20 +60,22 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
             .order('unit_amount', { ascending: true });
 
           if (error) {
-            console.error('Error fetching prices:', error);
+            console.error('🔍 PAYWALL ERROR: Error fetching prices:', error);
           } else {
             setPrices(data || []);
-            console.log('Web prices loaded:', data);
+            console.log('🔍 PAYWALL: Web prices loaded:', data);
           }
         }
       } catch (error) {
-        console.error('Error fetching prices/products:', error);
+        console.error('🔍 PAYWALL ERROR: Error fetching prices/products:', error);
       } finally {
+        console.log('🔍 PAYWALL: Finished loading, setting loadingPrices to false');
         setLoadingPrices(false);
       }
     };
 
     if (isOpen) {
+      console.log('🔍 PAYWALL: Modal is open, starting fetch process');
       fetchPrices();
     }
   }, [isOpen, isNative]);
