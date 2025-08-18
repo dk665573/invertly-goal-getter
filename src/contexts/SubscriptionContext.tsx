@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { isNativePlatform } from "@/services/platformDetection";
+import { revenueCatService } from "@/services/revenueCatService";
 
 interface Subscription {
   id: string;
@@ -56,31 +58,65 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         return;
       }
 
-      console.log('CALLING get-subscription function...');
-      const { data, error } = await supabase.functions.invoke('get-subscription', {
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-      });
+      // Check platform and use appropriate subscription service
+      if (isNativePlatform()) {
+        console.log('Native platform detected, using RevenueCat...');
+        try {
+          await revenueCatService.initialize();
+          const customerInfo = await revenueCatService.getCustomerInfo();
+          const isActive = revenueCatService.isSubscriptionActive(customerInfo);
+          
+          setIsSubscribed(isActive);
+          setSubscription(isActive ? { 
+            id: 'native',
+            status: 'active',
+            price_id: 'native',
+            current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), // Mock data
+            interval: 'month',
+            unit_amount: 999,
+            currency: 'usd',
+            product_name: 'Pro Plan',
+            cancel_at_period_end: false
+          } : null);
+          setPlanType(isActive ? 'month' : 'none');
+          
+          console.log('Native subscription state updated:', { 
+            isSubscribed: isActive 
+          });
+        } catch (error) {
+          console.error('RevenueCat error:', error);
+          // Fallback to free plan if RevenueCat fails
+          setIsSubscribed(false);
+          setSubscription(null);
+          setPlanType('none');
+        }
+      } else {
+        console.log('Web platform detected, using Stripe...');
+        const { data, error } = await supabase.functions.invoke('get-subscription', {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+        });
 
-      if (error) {
-        console.error('Error checking subscription:', error);
-        setIsSubscribed(false);
-        setSubscription(null);
-        setPlanType('none');
-        return;
+        if (error) {
+          console.error('Error checking subscription:', error);
+          setIsSubscribed(false);
+          setSubscription(null);
+          setPlanType('none');
+          return;
+        }
+
+        console.log('RAW SUBSCRIPTION DATA from get-subscription:', data);
+        
+        setIsSubscribed(data.isSubscribed || false);
+        setSubscription(data.subscription);
+        setPlanType(data.planType || 'none');
+        
+        console.log('Subscription state updated:', { 
+          isSubscribed: data.isSubscribed, 
+          planType: data.planType 
+        });
       }
-
-      console.log('RAW SUBSCRIPTION DATA from get-subscription:', data);
-      
-      setIsSubscribed(data.isSubscribed || false);
-      setSubscription(data.subscription);
-      setPlanType(data.planType || 'none');
-      
-      console.log('Subscription state updated:', { 
-        isSubscribed: data.isSubscribed, 
-        planType: data.planType 
-      });
       
     } catch (error) {
       console.error('Error in refreshSubscription:', error);

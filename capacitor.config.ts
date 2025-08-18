@@ -7,6 +7,11 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   // Remove server.url to use bundled build instead of remote server
   plugins: {
+    Purchases: {
+      // RevenueCat configuration - update with your actual API keys
+      ios: "YOUR_IOS_API_KEY_HERE",
+      android: "YOUR_ANDROID_API_KEY_HERE",
+    },
     GoogleAuth: {
       scopes: ['profile', 'email'],
       serverClientId: 'YOUR_GOOGLE_CLIENT_ID_HERE',
