@@ -151,39 +151,36 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
           <div className="flex justify-center">
             <Crown className="w-8 h-8 text-yellow-500" />
           </div>
-          <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <DialogTitle className="text-xl font-bold text-gray-900 dark:text-gray-100">
             Manage Subscription
           </DialogTitle>
-          <p className="text-sm text-primary font-medium">
-            Upgrade to Pro
-          </p>
         </DialogHeader>
         
         <div className="space-y-6 max-w-sm mx-auto">
           {/* Current Subscription Status */}
           <div className="text-center mb-6">
-            <p className="text-gray-600 dark:text-gray-400">
-              Current plan: <span className="font-semibold text-blue-600 dark:text-blue-400 capitalize">
-                {isSubscribed ? (planType === 'month' ? 'Monthly' : planType === 'year' ? 'Annual' : planType) : 'Free'}
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Current plan: <span className="font-medium text-blue-600 dark:text-blue-400 capitalize">
+                {isSubscribed ? (planType === 'month' ? 'Monthly Pro' : planType === 'year' ? 'Annual Pro' : planType) : 'Free'}
               </span>
             </p>
             {subscription && (
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {subscription.cancel_at_period_end ? 'Canceling' : 'Renews'} on {new Date(subscription.current_period_end).toLocaleDateString()}
               </p>
             )}
           </div>
 
           {isSubscribed && subscription && (
-            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-700 mb-4">
+            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-700 mb-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <Smartphone className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <Smartphone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                   <div>
-                    <h3 className="font-semibold text-blue-800 dark:text-blue-200">
-                      Current Plan: {subscription.interval === 'month' ? 'Monthly' : 'Annual'}
+                    <h3 className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                      {subscription.interval === 'month' ? 'Monthly Pro' : 'Annual Pro'}
                     </h3>
-                    <p className="text-sm text-blue-600 dark:text-blue-300">
+                    <p className="text-xs text-blue-600 dark:text-blue-300">
                       ${(subscription.unit_amount / 100).toFixed(2)}/{subscription.interval}
                     </p>
                   </div>
@@ -193,17 +190,17 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                   disabled={isProcessing}
                   variant="outline"
                   size="sm"
-                  className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                  className="text-xs px-3 py-1 h-7"
                 >
                   {isProcessing ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-3 h-3 animate-spin" />
                   ) : (
-                    'Restore'
+                    'Restore Purchases'
                   )}
-                 </Button>
-               </div>
-             </div>
-           )}
+                </Button>
+              </div>
+            </div>
+          )}
 
 
           {/* Available Plans */}
@@ -215,23 +212,23 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
           ) : (
             <>
               {!isSubscribed && (
-                <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-700 mb-4">
+                <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-700 mb-6">
                   <div className="flex items-start gap-2">
                     <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-                    <p className="text-sm text-amber-700 dark:text-amber-300">
-                      You're currently on the free plan. Subscribe to unlock unlimited habits and premium features.
+                    <p className="text-xs text-amber-700 dark:text-amber-300">
+                      You're on the free plan. Subscribe to unlock unlimited habits and premium features.
                     </p>
                   </div>
                 </div>
               )}
               
               {isSubscribed && (
-                <div className="mb-4">
-                  <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                <div className="mb-6">
+                  <h3 className="text-sm font-medium text-gray-800 dark:text-gray-200 mb-2">
                     Switch Plans
                   </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Change your subscription plan below. Your new billing cycle will start immediately.
+                  <p className="text-xs text-gray-600 dark:text-gray-400">
+                    Change your subscription plan below.
                   </p>
                 </div>
               )}
@@ -271,7 +268,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                                 </span>
                               )}
                             </div>
-                            <p className={`text-2xl font-bold mb-2 ${
+                            <p className={`text-xl font-bold mb-2 ${
                               isCurrentPlan
                                 ? 'text-indigo-600 dark:text-indigo-400'
                                 : product.duration === 'month'
@@ -281,46 +278,46 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                               {product.priceString}
                             </p>
                             {product.duration === 'year' && (
-                              <p className="text-xs text-green-600 dark:text-green-400 font-semibold mb-4">
+                              <p className="text-xs text-green-600 dark:text-green-400 font-medium mb-3">
                                 Save 70% • Best Value
                               </p>
-                             )}
-                             
-                             {/* Subscription Terms */}
-                             {!isCurrentPlan && (
-                               <div className="text-xs text-gray-500 dark:text-gray-400 mt-3 space-y-1">
-                                 <p>• Subscription auto-renews {product.duration === 'month' ? 'monthly' : 'annually'}</p>
-                                 <p>• Cancel anytime before renewal</p>
-                                 <p>• Manage via Google Play Store</p>
-                               </div>
-                             )}
-                             
-                             {isCurrentPlan ? (
-                               <div className="text-center">
-                                 <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
-                                   Active Plan
-                                 </div>
-                               </div>
-                             ) : (
-                               <Button
-                                 onClick={() => handlePurchase(product.identifier)}
-                                 disabled={isProcessing}
-                                 className={`w-full h-10 font-semibold ${
-                                   product.duration === 'month'
-                                     ? 'bg-blue-600 hover:bg-blue-700' 
-                                     : 'bg-green-600 hover:bg-green-700'
-                                 } text-white`}
-                               >
-                                 {isProcessing ? (
-                                   <>
-                                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                     Processing...
-                                   </>
-                                 ) : (
-                                   isSubscribed ? 'Switch Plan' : 'Subscribe'
-                                 )}
-                               </Button>
-                             )}
+                            )}
+                            
+                            {/* Subscription Terms */}
+                            {!isCurrentPlan && (
+                              <div className="text-xs text-gray-500 dark:text-gray-400 mb-3 space-y-1">
+                                <p>• Auto-renews {product.duration === 'month' ? 'monthly' : 'annually'}</p>
+                                <p>• Cancel anytime</p>
+                              </div>
+                            )}
+                            
+                            {isCurrentPlan ? (
+                              <div className="text-center">
+                                <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium bg-indigo-100 dark:bg-indigo-900/30 px-2 py-1 rounded">
+                                  Active Plan
+                                </div>
+                              </div>
+                            ) : (
+                              <Button
+                                onClick={() => handlePurchase(product.identifier)}
+                                disabled={isProcessing}
+                                size="sm"
+                                className={`w-full font-medium ${
+                                  product.duration === 'month'
+                                    ? 'bg-blue-600 hover:bg-blue-700' 
+                                    : 'bg-green-600 hover:bg-green-700'
+                                } text-white`}
+                              >
+                                {isProcessing ? (
+                                  <>
+                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                    Processing...
+                                  </>
+                                ) : (
+                                  isSubscribed ? 'Switch Plan' : 'Subscribe'
+                                )}
+                              </Button>
+                            )}
                           </div>
                         </CardContent>
                       </Card>
@@ -331,20 +328,37 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
             </>
           )}
 
-          {/* Subscription Management Links */}
-          <div className="space-y-3 mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+          {/* Bottom Links */}
+          <div className="space-y-3 mt-8 pt-4 border-t border-gray-200 dark:border-gray-700">
+            {!isSubscribed && (
+              <div className="text-center">
+                <Button
+                  onClick={handleRestorePurchases}
+                  disabled={isProcessing}
+                  variant="outline"
+                  size="sm"
+                  className="text-xs px-4 py-2"
+                >
+                  {isProcessing ? (
+                    <Loader2 className="w-3 h-3 mr-2 animate-spin" />
+                  ) : null}
+                  Restore Purchases
+                </Button>
+              </div>
+            )}
+            
             {isSubscribed && (
-              <div className="flex justify-center space-x-4">
+              <div className="text-center">
                 <button 
                   onClick={() => window.open('https://play.google.com/store/account/subscriptions', '_blank')}
-                  className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline transition-colors"
+                  className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
                 >
-                  Manage Subscription
+                  Manage in Google Play
                 </button>
               </div>
             )}
             
-            <div className="flex justify-center space-x-4 text-xs text-gray-500 dark:text-gray-400">
+            <div className="flex justify-center space-x-3 text-xs text-gray-500 dark:text-gray-400">
               <a 
                 href="https://www.notion.so/Privacy-Policy-Inverso-24fb622ddbf6800c8eedd1e015b3745c" 
                 target="_blank" 
@@ -353,8 +367,6 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
               >
                 Privacy Policy
               </a>
-              <span>•</span>
-              <span>Powered by Google Play</span>
             </div>
             
             {/* Subtle Cancel Option */}
