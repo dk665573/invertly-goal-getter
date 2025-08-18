@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Crown, Check, Sparkles, Loader2, Smartphone } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { revenueCatService, RevenueCatProduct } from "@/services/revenueCatService";
+import { nativePurchaseService, NativeProduct } from '../services/nativePurchaseService';
 
 interface PaywallModalProps {
   isOpen: boolean;
@@ -14,18 +14,18 @@ interface PaywallModalProps {
 
 const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
   const [isProcessing, setIsProcessing] = useState(false);
-  const [nativeProducts, setNativeProducts] = useState<RevenueCatProduct[]>([]);
+  const [nativeProducts, setNativeProducts] = useState<NativeProduct[]>([]);
   const [loadingPrices, setLoadingPrices] = useState(true);
   const { toast } = useToast();
 
-  // Fetch RevenueCat products
+  // Fetch native products
   useEffect(() => {
     const fetchProducts = async () => {
-      console.log('🔍 PAYWALL: Fetching RevenueCat products...');
+      console.log('🔍 PAYWALL: Fetching native products...');
       setLoadingPrices(true);
       try {
-        await revenueCatService.initialize();
-        const products = await revenueCatService.getOfferings();
+        await nativePurchaseService.initialize();
+        const products = await nativePurchaseService.getProducts();
         console.log('🔍 PAYWALL: Products loaded:', products);
         setNativeProducts(products);
       } catch (error) {
@@ -51,10 +51,9 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
     
     setIsProcessing(true);
     try {
-      const customerInfo = await revenueCatService.purchaseProduct(productId);
-      const isActive = revenueCatService.isSubscriptionActive(customerInfo);
+      const result = await nativePurchaseService.purchaseProduct(productId);
       
-      if (isActive) {
+      if (result.receipt) {
         toast({
           title: "Subscription activated!",
           description: "Welcome to Pro! Your subscription is now active.",
@@ -99,7 +98,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
         <div className="text-center py-8 space-y-4">
           <p className="text-muted-foreground">No subscription options available.</p>
           <p className="text-xs text-red-500">
-            RevenueCat products not configured. Please check your app settings.
+            Native purchases not configured. Please check your app settings.
           </p>
           <Button onClick={handleSkip} variant="outline">
             Continue with Free Version

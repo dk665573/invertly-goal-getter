@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Crown, Check, X, Loader2, AlertCircle, Smartphone } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { useSubscription } from "@/contexts/SubscriptionContext";
-import { revenueCatService, RevenueCatProduct } from "@/services/revenueCatService";
+import { nativePurchaseService, NativeProduct } from '../services/nativePurchaseService';
 
 interface SubscriptionManagerProps {
   isOpen: boolean;
@@ -14,7 +14,7 @@ interface SubscriptionManagerProps {
 
 const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const [isProcessing, setIsProcessing] = useState(false);
-  const [nativeProducts, setNativeProducts] = useState<RevenueCatProduct[]>([]);
+  const [nativeProducts, setNativeProducts] = useState<NativeProduct[]>([]);
   const [loadingPrices, setLoadingPrices] = useState(true);
   const { toast } = useToast();
   const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
@@ -23,10 +23,10 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        console.log('Fetching RevenueCat products for subscription management...');
+        console.log('Fetching native products for subscription management...');
         setLoadingPrices(true);
-        await revenueCatService.initialize();
-        const products = await revenueCatService.getOfferings();
+        await nativePurchaseService.initialize();
+        const products = await nativePurchaseService.getProducts();
         setNativeProducts(products);
         console.log('Products loaded:', products);
       } catch (error) {
@@ -52,10 +52,9 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
       console.log('=== NATIVE SUBSCRIPTION CHANGE ===');
       console.log('Product ID:', productId);
       
-      const customerInfo = await revenueCatService.purchaseProduct(productId);
-      const isActive = revenueCatService.isSubscriptionActive(customerInfo);
+      const result = await nativePurchaseService.purchaseProduct(productId);
       
-      if (isActive) {
+      if (result.receipt) {
         toast({
           title: "Subscription updated!",
           description: "Your subscription plan has been updated successfully.",
@@ -85,10 +84,9 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const handleRestorePurchases = async () => {
     setIsProcessing(true);
     try {
-      const customerInfo = await revenueCatService.restorePurchases();
-      const isActive = revenueCatService.isSubscriptionActive(customerInfo);
+      const hasActivePurchase = await nativePurchaseService.restorePurchases();
       
-      if (isActive) {
+      if (hasActivePurchase) {
         toast({
           title: "Purchases restored!",
           description: "Your subscription has been restored successfully.",
@@ -205,11 +203,11 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                 </div>
               )}
 
-              {nativeProducts.length === 0 ? (
+                  {nativeProducts.length === 0 ? (
                 <div className="text-center py-8 space-y-4">
                   <p className="text-muted-foreground">No subscription options available.</p>
                   <p className="text-xs text-red-500">
-                    RevenueCat products not configured. Please check your app settings.
+                    Native purchases not configured. Please check your app settings.
                   </p>
                 </div>
               ) : (

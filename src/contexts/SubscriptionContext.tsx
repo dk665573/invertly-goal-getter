@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { revenueCatService } from "@/services/revenueCatService";
+import { nativePurchaseService } from '../services/nativePurchaseService';
+import { isNativePlatform } from '../services/platformDetection';
 
 interface Subscription {
   id: string;
@@ -57,70 +58,52 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         return;
       }
 
-      console.log('Native mobile app detected, using RevenueCat...');
-      try {
-        await revenueCatService.initialize();
-        const customerInfo = await revenueCatService.getCustomerInfo();
-        const isActive = revenueCatService.isSubscriptionActive(customerInfo);
-        
-        // Extract subscription details from RevenueCat customerInfo
-        let subscriptionData: Subscription | null = null;
-        let planInterval = 'none';
-        
-        if (isActive && customerInfo.entitlements.active) {
-          // Get the first active entitlement
-          const activeEntitlements = Object.values(customerInfo.entitlements.active);
-          if (activeEntitlements.length > 0) {
-            const entitlement = activeEntitlements[0];
-            const productId = entitlement.productIdentifier;
-            
-            // Determine interval from product ID
-            if (productId.includes('month')) {
-              planInterval = 'month';
-            } else if (productId.includes('year') || productId.includes('annual')) {
-              planInterval = 'year';
-            } else {
-              planInterval = 'month'; // Default
-            }
+      if (isNativePlatform()) {
+        console.log('Native mobile app detected, using native purchases...');
+        try {
+          await nativePurchaseService.initialize();
+          const entitlement = nativePurchaseService.getEntitlement();
+          const isActive = nativePurchaseService.isSubscriptionActive();
+          
+          let subscriptionData: Subscription | null = null;
+          let planInterval = 'none';
+          
+          if (isActive) {
+            planInterval = 'month'; // Default for now
             
             subscriptionData = {
-              id: entitlement.identifier,
+              id: 'native-subscription',
               status: 'active',
-              price_id: productId,
-              current_period_end: entitlement.expirationDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+              price_id: 'native-pro',
+              current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
               interval: planInterval,
-              unit_amount: planInterval === 'year' ? 999 : 299, // Mock pricing
+              unit_amount: 999,
               currency: 'usd',
               product_name: 'Pro Plan',
               cancel_at_period_end: false
             };
           }
+          
+          setIsSubscribed(isActive);
+          setSubscription(subscriptionData);
+          setPlanType(isActive ? planInterval : 'none');
+          
+          console.log('🔄 Native subscription state updated:', { 
+            isSubscribed: isActive,
+            planType: planInterval,
+            subscription: subscriptionData
+          });
+        } catch (error) {
+          console.error('❌ Native purchase error:', error);
+          setIsSubscribed(false);
+          setSubscription(null);
+          setPlanType('none');
         }
-        
-        setIsSubscribed(isActive);
-        setSubscription(subscriptionData);
-        setPlanType(isActive ? planInterval : 'none');
-        
-        console.log('🔄 RevenueCat subscription state updated:', { 
-          isSubscribed: isActive,
-          planType: planInterval,
-          subscription: subscriptionData
-        });
-      } catch (error) {
-        console.error('❌ RevenueCat error:', error);
-        // Fallback to free plan if RevenueCat fails
+      } else {
+        console.log('Web platform - no subscriptions available');
         setIsSubscribed(false);
         setSubscription(null);
         setPlanType('none');
-        
-        // Show error toast for initialization failures
-        if (error.message?.includes('API key')) {
-          toast({
-            title: "Subscription Service Error",
-            description: "Please check your RevenueCat configuration.",
-            variant: "destructive",
-          });
-        }
       }
       
     } catch (error) {
@@ -136,7 +119,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   useEffect(() => {
     const initializeSubscription = async () => {
       // Force immediate subscription check
-      console.log('🔄 FORCING IMMEDIATE REVENUECAT CHECK');
+      console.log('🔄 FORCING IMMEDIATE NATIVE PURCHASE CHECK');
       await refreshSubscription();
     };
     
