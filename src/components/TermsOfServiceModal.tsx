@@ -62,47 +62,43 @@ const TermsOfServiceModal: React.FC<TermsOfServiceModalProps> = ({ isOpen, onClo
               </ul>
 
               <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">4.2 Prohibited Activities</h3>
-              <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-700 mb-4">
-                <ul className="list-disc pl-5 space-y-1 text-red-700 dark:text-red-300">
-                  <li>Using the Service for any unlawful purpose</li>
-                  <li>Attempting to reverse engineer or hack the application</li>
-                  <li>Sharing account credentials with others</li>
-                  <li>Uploading malicious content or spam</li>
-                  <li>Violating intellectual property rights</li>
-                </ul>
-              </div>
+              <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+                <li>Using the Service for any unlawful purpose</li>
+                <li>Attempting to reverse engineer or hack the application</li>
+                <li>Sharing account credentials with others</li>
+                <li>Uploading malicious content or spam</li>
+                <li>Violating intellectual property rights</li>
+              </ul>
             </section>
 
             <section>
               <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">5. Subscription Services</h2>
-              <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-700 mb-4">
-                <h3 className="text-base font-medium text-green-800 dark:text-green-200 mb-2">5.1 Pro Subscription Features</h3>
-                <ul className="list-disc pl-5 space-y-1 text-green-700 dark:text-green-300 mb-4">
-                  <li>Enhanced goal tracking capabilities</li>
-                  <li>Advanced analytics and insights</li>
-                  <li>Priority customer support</li>
-                  <li>Additional customization options</li>
-                </ul>
+              <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">5.1 Pro Subscription Features</h3>
+              <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+                <li>Enhanced goal tracking capabilities</li>
+                <li>Advanced analytics and insights</li>
+                <li>Priority customer support</li>
+                <li>Additional customization options</li>
+              </ul>
 
-                <h3 className="text-base font-medium text-green-800 dark:text-green-200 mb-2">5.2 Billing and Payments</h3>
-                <ul className="list-disc pl-5 space-y-1 text-green-700 dark:text-green-300 mb-4">
-                  <li>Subscriptions are billed through your mobile platform (iOS App Store or Google Play)</li>
-                  <li>Prices and billing cycles are displayed before purchase</li>
-                  <li>All sales are final; refunds are subject to platform policies</li>
-                </ul>
+              <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">5.2 Billing and Payments</h3>
+              <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+                <li>Subscriptions are billed through your mobile platform (iOS App Store or Google Play)</li>
+                <li>Prices and billing cycles are displayed before purchase</li>
+                <li>All sales are final; refunds are subject to platform policies</li>
+              </ul>
 
-                <h3 className="text-base font-medium text-green-800 dark:text-green-200 mb-2">5.3 Cancellation</h3>
-                <p className="text-green-700 dark:text-green-300 mb-2">
-                  You may cancel your subscription through your platform&apos;s subscription management:
-                </p>
-                <ul className="list-disc pl-5 space-y-1 text-green-700 dark:text-green-300">
-                  <li><strong>iOS:</strong> Settings {`>`} [Your Name] {`>`} Subscriptions</li>
-                  <li><strong>Android:</strong> Google Play Store {`>`} Menu {`>`} Subscriptions</li>
-                </ul>
-                <p className="text-green-700 dark:text-green-300 mt-2">
-                  Cancellation takes effect at the end of the current billing period.
-                </p>
-              </div>
+              <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">5.3 Cancellation</h3>
+              <p className="text-gray-700 dark:text-gray-300 mb-2">
+                You may cancel your subscription through your platform&apos;s subscription management:
+              </p>
+              <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+                <li><strong>iOS:</strong> Settings {`>`} [Your Name] {`>`} Subscriptions</li>
+                <li><strong>Android:</strong> Google Play Store {`>`} Menu {`>`} Subscriptions</li>
+              </ul>
+              <p className="text-gray-700 dark:text-gray-300">
+                Cancellation takes effect at the end of the current billing period.
+              </p>
             </section>
 
             <section>
@@ -114,20 +110,18 @@ const TermsOfServiceModal: React.FC<TermsOfServiceModalProps> = ({ isOpen, onClo
 
             <section>
               <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">7. Limitation of Liability</h2>
-              <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-700">
-                <h3 className="text-base font-medium text-red-800 dark:text-red-200 mb-2">7.1 Service Disclaimers</h3>
-                <ul className="list-disc pl-5 space-y-1 text-red-700 dark:text-red-300 mb-4">
-                  <li>The Service is provided "as is" without warranties of any kind</li>
-                  <li>We do not guarantee that the Service will meet your specific requirements</li>
-                  <li>We are not liable for data loss due to device issues or user error</li>
-                </ul>
+              <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">7.1 Service Disclaimers</h3>
+              <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+                <li>The Service is provided "as is" without warranties of any kind</li>
+                <li>We do not guarantee that the Service will meet your specific requirements</li>
+                <li>We are not liable for data loss due to device issues or user error</li>
+              </ul>
 
-                <h3 className="text-base font-medium text-red-800 dark:text-red-200 mb-2">7.2 Liability Limits</h3>
-                <ul className="list-disc pl-5 space-y-1 text-red-700 dark:text-red-300">
-                  <li>Our total liability is limited to the amount you paid for the Service in the past 12 months</li>
-                  <li>We are not liable for indirect, incidental, or consequential damages</li>
-                </ul>
-              </div>
+              <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">7.2 Liability Limits</h3>
+              <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
+                <li>Our total liability is limited to the amount you paid for the Service in the past 12 months</li>
+                <li>We are not liable for indirect, incidental, or consequential damages</li>
+              </ul>
             </section>
 
             <section>
@@ -144,9 +138,9 @@ const TermsOfServiceModal: React.FC<TermsOfServiceModalProps> = ({ isOpen, onClo
               </p>
             </section>
 
-            <section className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-700">
-              <h2 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-3">10. Contact Information</h2>
-              <p className="text-blue-700 dark:text-blue-300">
+            <section>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">10. Contact Information</h2>
+              <p className="text-gray-700 dark:text-gray-300">
                 <strong>General Inquiries:</strong> dianalyse­nko111@gmail.com<br />
                 <strong>Subject:</strong> "Terms of Service Inquiry"<br />
                 <strong>Customer Support:</strong> Use the support feature within the app<br />
