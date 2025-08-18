@@ -73,13 +73,15 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
           let planInterval = 'none';
           
           if (isActive) {
-            planInterval = 'month'; // Default for now
+            // Use the stored plan or default to monthly
+            const currentPlan = entitlement.currentPlan;
+            planInterval = currentPlan === 'pro_annual' ? 'year' : 'month';
             
             subscriptionData = {
               id: 'native-subscription',
               status: 'active',
-              price_id: 'native-pro',
-              current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+              price_id: currentPlan || 'pro_monthly',
+              current_period_end: new Date(Date.now() + (planInterval === 'year' ? 365 : 30) * 24 * 60 * 60 * 1000).toISOString(),
               interval: planInterval,
               unit_amount: planInterval === 'month' ? 299 : 999, // $2.99 or $9.99 in cents
               currency: 'usd',
@@ -95,6 +97,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
           console.log('🔄 Subscription state updated:', { 
             isSubscribed: isActive,
             planType: planInterval,
+            currentPlan: entitlement.currentPlan,
             subscription: subscriptionData,
             platform: testConfig.platform
           });

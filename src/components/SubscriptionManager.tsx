@@ -114,8 +114,8 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-[90vw] w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4">
-        <DialogHeader className="text-center space-y-2">
+      <DialogContent className="max-w-md w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mx-auto">
+        <DialogHeader className="text-center space-y-3 mb-6">
           <div className="flex justify-center">
             <Crown className="w-8 h-8 text-yellow-500" />
           </div>
@@ -127,9 +127,9 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
           </p>
         </DialogHeader>
         
-        <div className="space-y-4">
+        <div className="space-y-6 max-w-sm mx-auto">
           {/* Current Subscription Status */}
-          <div className="text-center mb-4">
+          <div className="text-center mb-6">
             <p className="text-gray-600 dark:text-gray-400">
               Current plan: <span className="font-semibold text-blue-600 dark:text-blue-400 capitalize">
                 {isSubscribed ? (planType === 'month' ? 'Monthly' : planType === 'year' ? 'Annual' : planType) : 'Free'}
@@ -211,7 +211,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                   </p>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {nativeProducts.map((product) => {
                     const isCurrentPlan = isSubscribed && subscription && subscription.price_id === product.identifier;
                     
@@ -227,84 +227,58 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                         }`}
                       >
                         <CardContent className="p-4">
-                          <div className="flex items-center justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2 mb-2">
-                                <Smartphone className="w-4 h-4 text-primary" />
-                                <h3 className="font-semibold text-gray-900 dark:text-gray-100">
-                                  {product.title}
-                                </h3>
-                                {isCurrentPlan && (
-                                  <span className="text-xs bg-indigo-600 text-white px-2 py-1 rounded-full">
-                                    Current
-                                  </span>
-                                )}
-                              </div>
-                              <p className={`text-2xl font-bold ${
-                                isCurrentPlan
-                                  ? 'text-indigo-600 dark:text-indigo-400'
-                                  : product.duration === 'month'
-                                    ? 'text-blue-600 dark:text-blue-400'
-                                    : 'text-green-600 dark:text-green-400'
-                              }`}>
-                                {product.priceString}
+                          <div className="text-center">
+                            <div className="flex items-center justify-center gap-2 mb-2">
+                              <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+                                {product.title}
+                              </h3>
+                              {isCurrentPlan && (
+                                <span className="text-xs bg-indigo-600 text-white px-2 py-1 rounded-full">
+                                  Current
+                                </span>
+                              )}
+                            </div>
+                            <p className={`text-2xl font-bold mb-2 ${
+                              isCurrentPlan
+                                ? 'text-indigo-600 dark:text-indigo-400'
+                                : product.duration === 'month'
+                                  ? 'text-blue-600 dark:text-blue-400'
+                                  : 'text-green-600 dark:text-green-400'
+                            }`}>
+                              {product.priceString}
+                            </p>
+                            {product.duration === 'year' && (
+                              <p className="text-xs text-green-600 dark:text-green-400 font-semibold mb-4">
+                                Save 70% • Best Value
                               </p>
-                              {product.duration === 'year' && (
-                                 <p className="text-xs text-green-600 dark:text-green-400 font-semibold">
-                                   Save 72% • Best Value
-                                 </p>
-                              )}
-                            </div>
-                            <div className="ml-4">
-                              {isCurrentPlan ? (
-                                <div className="text-center">
-                                  <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
-                                    Active Plan
-                                  </div>
+                            )}
+                            
+                            {isCurrentPlan ? (
+                              <div className="text-center">
+                                <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                                  Active Plan
                                 </div>
-                              ) : (
-                                <Button
-                                  onClick={() => handlePurchase(product.identifier)}
-                                  disabled={isProcessing}
-                                  className={`h-12 px-6 font-semibold ${
-                                    product.duration === 'month'
-                                      ? 'bg-blue-600 hover:bg-blue-700' 
-                                      : 'bg-green-600 hover:bg-green-700'
-                                  } text-white`}
-                                >
-                                  {isProcessing ? (
-                                    <>
-                                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                      Processing...
-                                    </>
-                                  ) : (
-                                    isSubscribed ? 'Switch Plan' : 'Subscribe'
-                                  )}
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                          
-                          {/* Features list */}
-                          <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                            <div className="grid grid-cols-2 gap-2">
-                              <div className="flex items-center gap-2">
-                                <Check className="w-3 h-3 text-green-500" />
-                                <span className="text-xs text-gray-600 dark:text-gray-400">Unlimited habits</span>
                               </div>
-                              <div className="flex items-center gap-2">
-                                <Check className="w-3 h-3 text-green-500" />
-                                <span className="text-xs text-gray-600 dark:text-gray-400">Smart notifications</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Check className="w-3 h-3 text-green-500" />
-                                <span className="text-xs text-gray-600 dark:text-gray-400">Analytics</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Check className="w-3 h-3 text-green-500" />
-                                <span className="text-xs text-gray-600 dark:text-gray-400">Priority support</span>
-                              </div>
-                            </div>
+                            ) : (
+                              <Button
+                                onClick={() => handlePurchase(product.identifier)}
+                                disabled={isProcessing}
+                                className={`w-full h-10 font-semibold ${
+                                  product.duration === 'month'
+                                    ? 'bg-blue-600 hover:bg-blue-700' 
+                                    : 'bg-green-600 hover:bg-green-700'
+                                } text-white`}
+                              >
+                                {isProcessing ? (
+                                  <>
+                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                    Processing...
+                                  </>
+                                ) : (
+                                  isSubscribed ? 'Switch Plan' : 'Subscribe'
+                                )}
+                              </Button>
+                            )}
                           </div>
                         </CardContent>
                       </Card>
@@ -315,7 +289,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
             </>
           )}
 
-          <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
+          <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-4">
             Manage your subscription through your device's app store settings
           </p>
         </div>

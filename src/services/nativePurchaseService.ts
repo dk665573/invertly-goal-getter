@@ -14,6 +14,7 @@ export interface Entitlement {
   isPro: boolean;
   source: 'ios' | 'android' | 'web';
   lastChecked: Date;
+  currentPlan?: 'pro_monthly' | 'pro_annual'; // Track which plan user has
 }
 
 class NativePurchaseService {
@@ -21,7 +22,8 @@ class NativePurchaseService {
   private entitlement: Entitlement = {
     isPro: false,
     source: 'web',
-    lastChecked: new Date()
+    lastChecked: new Date(),
+    currentPlan: undefined
   };
 
   // Product IDs - these need to match your App Store Connect / Google Play Console
@@ -98,13 +100,19 @@ class NativePurchaseService {
     }
 
     try {
+      console.log('🛒 PURCHASE FLOW:', {
+        productId: productIdentifier,
+        testMode: testConfig.isTestMode,
+        platform: testConfig.platform
+      });
+      
       // Mock purchase result for testing
       const result = { receipt: 'mock_receipt_' + Date.now() };
 
       if (result.receipt) {
-        // Purchase successful - update entitlement
-        this.updateEntitlement(true);
-        console.log('Purchase successful:', productIdentifier, testConfig.isTestMode ? '(TEST MODE)' : '(NATIVE)');
+        // Purchase successful - update entitlement with specific plan
+        this.updateEntitlement(true, productIdentifier as 'pro_monthly' | 'pro_annual');
+        console.log('✅ Purchase successful:', productIdentifier, testConfig.isTestMode ? '(TEST MODE)' : '(NATIVE)');
       }
 
       return result;
@@ -127,7 +135,7 @@ class NativePurchaseService {
       // Mock restore for testing - in real implementation this would restore actual purchases
       const hasActivePurchase = this.entitlement.isPro; // Use current cached entitlement
 
-      this.updateEntitlement(hasActivePurchase);
+      this.updateEntitlement(hasActivePurchase, this.entitlement.currentPlan);
       console.log('Purchases restored, isPro:', hasActivePurchase, testConfig.isTestMode ? '(TEST MODE)' : '(NATIVE)');
       
       return hasActivePurchase;
@@ -146,16 +154,18 @@ class NativePurchaseService {
     return this.entitlement.isPro;
   }
 
-  private updateEntitlement(isPro: boolean): void {
+  private updateEntitlement(isPro: boolean, currentPlan?: 'pro_monthly' | 'pro_annual'): void {
     this.entitlement = {
       isPro,
       source: getPlatform(),
-      lastChecked: new Date()
+      lastChecked: new Date(),
+      currentPlan: isPro ? currentPlan : undefined
     };
     
     // Persist to localStorage for web compatibility and quick access
     try {
       localStorage.setItem('entitlement', JSON.stringify(this.entitlement));
+      console.log('🔄 Entitlement updated:', this.entitlement);
     } catch (error) {
       console.warn('Failed to persist entitlement to localStorage:', error);
     }
