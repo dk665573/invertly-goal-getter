@@ -205,43 +205,6 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
              </div>
            )}
 
-           {/* Cancel Subscription Option */}
-           {isSubscribed && (
-             <div className="text-center mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-               <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-                 <AlertDialogTrigger asChild>
-                   <button className="text-sm text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline transition-colors">
-                     Cancel Subscription
-                   </button>
-                 </AlertDialogTrigger>
-                 <AlertDialogContent>
-                   <AlertDialogHeader>
-                     <AlertDialogTitle>Cancel Subscription?</AlertDialogTitle>
-                     <AlertDialogDescription>
-                       Are you sure you want to cancel your subscription? You'll lose access to premium features at the end of your current billing period.
-                     </AlertDialogDescription>
-                   </AlertDialogHeader>
-                   <AlertDialogFooter>
-                     <AlertDialogCancel>Keep Subscription</AlertDialogCancel>
-                     <AlertDialogAction
-                       onClick={handleCancelSubscription}
-                       disabled={isProcessing}
-                       className="bg-red-600 hover:bg-red-700"
-                     >
-                       {isProcessing ? (
-                         <>
-                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                           Canceling...
-                         </>
-                       ) : (
-                         'Yes, Cancel'
-                       )}
-                     </AlertDialogAction>
-                   </AlertDialogFooter>
-                 </AlertDialogContent>
-               </AlertDialog>
-             </div>
-           )}
 
           {/* Available Plans */}
           {loadingPrices ? (
@@ -321,34 +284,43 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                               <p className="text-xs text-green-600 dark:text-green-400 font-semibold mb-4">
                                 Save 70% • Best Value
                               </p>
-                            )}
-                            
-                            {isCurrentPlan ? (
-                              <div className="text-center">
-                                <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
-                                  Active Plan
-                                </div>
-                              </div>
-                            ) : (
-                              <Button
-                                onClick={() => handlePurchase(product.identifier)}
-                                disabled={isProcessing}
-                                className={`w-full h-10 font-semibold ${
-                                  product.duration === 'month'
-                                    ? 'bg-blue-600 hover:bg-blue-700' 
-                                    : 'bg-green-600 hover:bg-green-700'
-                                } text-white`}
-                              >
-                                {isProcessing ? (
-                                  <>
-                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                    Processing...
-                                  </>
-                                ) : (
-                                  isSubscribed ? 'Switch Plan' : 'Subscribe'
-                                )}
-                              </Button>
-                            )}
+                             )}
+                             
+                             {/* Subscription Terms */}
+                             {!isCurrentPlan && (
+                               <div className="text-xs text-gray-500 dark:text-gray-400 mt-3 space-y-1">
+                                 <p>• Subscription auto-renews {product.duration === 'month' ? 'monthly' : 'annually'}</p>
+                                 <p>• Cancel anytime before renewal</p>
+                                 <p>• Manage via Google Play Store</p>
+                               </div>
+                             )}
+                             
+                             {isCurrentPlan ? (
+                               <div className="text-center">
+                                 <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                                   Active Plan
+                                 </div>
+                               </div>
+                             ) : (
+                               <Button
+                                 onClick={() => handlePurchase(product.identifier)}
+                                 disabled={isProcessing}
+                                 className={`w-full h-10 font-semibold ${
+                                   product.duration === 'month'
+                                     ? 'bg-blue-600 hover:bg-blue-700' 
+                                     : 'bg-green-600 hover:bg-green-700'
+                                 } text-white`}
+                               >
+                                 {isProcessing ? (
+                                   <>
+                                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                     Processing...
+                                   </>
+                                 ) : (
+                                   isSubscribed ? 'Switch Plan' : 'Subscribe'
+                                 )}
+                               </Button>
+                             )}
                           </div>
                         </CardContent>
                       </Card>
@@ -359,9 +331,72 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
             </>
           )}
 
-          <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-4">
-            Manage your subscription through your device's app store settings
-          </p>
+          {/* Subscription Management Links */}
+          <div className="space-y-3 mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+            {isSubscribed && (
+              <div className="flex justify-center space-x-4">
+                <button 
+                  onClick={() => window.open('https://play.google.com/store/account/subscriptions', '_blank')}
+                  className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline transition-colors"
+                >
+                  Manage Subscription
+                </button>
+              </div>
+            )}
+            
+            <div className="flex justify-center space-x-4 text-xs text-gray-500 dark:text-gray-400">
+              <a 
+                href="https://www.notion.so/Privacy-Policy-Inverso-24fb622ddbf6800c8eedd1e015b3745c" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="hover:text-gray-700 dark:hover:text-gray-300 underline"
+              >
+                Privacy Policy
+              </a>
+              <span>•</span>
+              <span>Powered by Google Play</span>
+            </div>
+            
+            {/* Subtle Cancel Option */}
+            {isSubscribed && (
+              <div className="text-center">
+                <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+                  <AlertDialogTrigger asChild>
+                    <button className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors">
+                      Cancel Subscription
+                    </button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Cancel Subscription?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Are you sure you want to cancel your subscription? You'll lose access to premium features at the end of your current billing period.
+                        <br /><br />
+                        <strong>Note:</strong> For Google Play subscriptions, you can also cancel directly in the Google Play Store.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Keep Subscription</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={handleCancelSubscription}
+                        disabled={isProcessing}
+                        className="bg-red-600 hover:bg-red-700"
+                      >
+                        {isProcessing ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Canceling...
+                          </>
+                        ) : (
+                          'Yes, Cancel'
+                        )}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>
