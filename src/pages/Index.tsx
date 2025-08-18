@@ -522,23 +522,6 @@ const Index = () => {
         />
       )}
 
-      {/* DEBUG: Temporary test button for paywall */}
-      {user && (
-        <div className="fixed top-4 left-4 z-50">
-          <Button
-            onClick={() => {
-              console.log('🔍 DEBUG: Opening paywall for testing');
-              setShowPaywall(true);
-            }}
-            size="sm"
-            variant="outline"
-            className="bg-red-50 border-red-200 text-red-800 hover:bg-red-100"
-          >
-            Test Paywall
-          </Button>
-        </div>
-      )}
-
       {showAuthModal && !showPaywall && (
         <AuthModal
           isOpen={showAuthModal}
