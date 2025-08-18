@@ -3,7 +3,7 @@
  * 
  * MOBILE (Native Purchases):
  * - Test mode allows testing subscription UI on web
- * - Native purchases work on iOS/Android with real app stores
+ * - Native purchases work on iOS/Android with native platform APIs
  * - Mock purchases in development for testing
  */
 

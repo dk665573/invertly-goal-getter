@@ -1,4 +1,3 @@
-import { CapacitorPurchases } from '@capgo/capacitor-purchases';
 import { isNativePlatform, getPlatform } from './platformDetection';
 import { getTestModeConfig } from './testModeConfig';
 
@@ -43,11 +42,7 @@ class NativePurchaseService {
     }
 
     try {
-      if (isNativePlatform()) {
-        await CapacitorPurchases.setup({ 
-          apiKey: "dummy-key" // Not needed for native purchases
-        });
-      }
+      // Native purchase service now uses direct platform APIs
       this.isInitialized = true;
       console.log('Native purchases initialized successfully');
       

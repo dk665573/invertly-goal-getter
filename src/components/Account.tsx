@@ -145,7 +145,7 @@ const Account = () => {
 
   const handlePaywallUpgrade = async () => {
     setShowPaywall(false);
-    // Refresh subscription after a delay to allow RevenueCat to process
+    // Refresh subscription after native purchase processing
     setTimeout(() => {
       refreshSubscription();
     }, 2000);

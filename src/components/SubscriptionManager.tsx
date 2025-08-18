@@ -21,7 +21,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const { toast } = useToast();
   const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
 
-  // Fetch RevenueCat products
+  // Fetch native purchase products
   useEffect(() => {
     const fetchProducts = async () => {
       try {
