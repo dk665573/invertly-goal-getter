@@ -1,16 +1,16 @@
 /**
- * Test Mode Configuration for RevenueCat Payments
+ * Test Mode Configuration for Native In-App Purchases
  * 
- * MOBILE (RevenueCat):
- * - Test mode is controlled by Sandbox environment
- * - Use RevenueCat API keys for testing
- * - Switch to production keys for live app
+ * MOBILE (Native Purchases):
+ * - Test mode allows testing subscription UI on web
+ * - Native purchases work on iOS/Android with real app stores
+ * - Mock purchases in development for testing
  */
 
 interface TestModeConfig {
   isTestMode: boolean;
-  platform: 'ios' | 'android';
-  paymentProvider: 'revenuecat';
+  platform: 'ios' | 'android' | 'web';
+  paymentProvider: 'native';
 }
 
 export const getTestModeConfig = (): TestModeConfig => {
@@ -20,19 +20,19 @@ export const getTestModeConfig = (): TestModeConfig => {
   
   return {
     isTestMode: isDevelopment,
-    platform: 'ios', // Default to iOS for development
-    paymentProvider: 'revenuecat'
+    platform: isDevelopment ? 'web' : 'ios', // Allow web testing in development
+    paymentProvider: 'native'
   };
 };
 
 export const getTestModeInstructions = () => {
   const instructions = {
-    title: "RevenueCat Test Mode",
+    title: "Native Purchases Test Mode",
     steps: [
-      "1. Use RevenueCat Sandbox API keys for testing",
-      "2. Create test products in RevenueCat dashboard",
-      "3. Use iOS Simulator or Android Emulator for testing",
-      "4. Switch to production keys for app store release"
+      "1. Mock purchases work in web browser for UI testing",
+      "2. Real purchases require native iOS/Android app",
+      "3. Configure product IDs in App Store Connect / Google Play Console", 
+      "4. Test with TestFlight (iOS) or Internal Testing (Android)"
     ]
   };
   

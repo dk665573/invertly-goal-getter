@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { nativePurchaseService } from '../services/nativePurchaseService';
 import { isNativePlatform } from '../services/platformDetection';
+import { getTestModeConfig } from '../services/testModeConfig';
 
 interface Subscription {
   id: string;
@@ -58,8 +59,11 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         return;
       }
 
-      if (isNativePlatform()) {
-        console.log('Native mobile app detected, using native purchases...');
+      const testConfig = getTestModeConfig();
+      const shouldShowSubscriptions = isNativePlatform() || testConfig.isTestMode;
+
+      if (shouldShowSubscriptions) {
+        console.log('Showing subscriptions - Native:', isNativePlatform(), 'Test Mode:', testConfig.isTestMode);
         try {
           await nativePurchaseService.initialize();
           const entitlement = nativePurchaseService.getEntitlement();
@@ -88,19 +92,20 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
           setSubscription(subscriptionData);
           setPlanType(isActive ? planInterval : 'none');
           
-          console.log('🔄 Native subscription state updated:', { 
+          console.log('🔄 Subscription state updated:', { 
             isSubscribed: isActive,
             planType: planInterval,
-            subscription: subscriptionData
+            subscription: subscriptionData,
+            platform: testConfig.platform
           });
         } catch (error) {
-          console.error('❌ Native purchase error:', error);
+          console.error('❌ Subscription error:', error);
           setIsSubscribed(false);
           setSubscription(null);
           setPlanType('none');
         }
       } else {
-        console.log('Web platform - no subscriptions available');
+        console.log('Web platform without test mode - no subscriptions available');
         setIsSubscribed(false);
         setSubscription(null);
         setPlanType('none');

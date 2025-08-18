@@ -1,5 +1,6 @@
 import { CapacitorPurchases } from '@capgo/capacitor-purchases';
 import { isNativePlatform, getPlatform } from './platformDetection';
+import { getTestModeConfig } from './testModeConfig';
 
 export interface NativeProduct {
   identifier: string;
@@ -28,14 +29,23 @@ class NativePurchaseService {
   private readonly ANNUAL_PRODUCT_ID = 'pro_annual';
 
   async initialize(): Promise<void> {
-    if (!isNativePlatform() || this.isInitialized) {
+    const testConfig = getTestModeConfig();
+    const shouldInitialize = isNativePlatform() || testConfig.isTestMode;
+    
+    if (!shouldInitialize || this.isInitialized) {
+      if (testConfig.isTestMode) {
+        console.log('Test mode - using mock native purchases');
+        this.isInitialized = true;
+      }
       return;
     }
 
     try {
-      await CapacitorPurchases.setup({ 
-        apiKey: "dummy-key" // Not needed for native purchases
-      });
+      if (isNativePlatform()) {
+        await CapacitorPurchases.setup({ 
+          apiKey: "dummy-key" // Not needed for native purchases
+        });
+      }
       this.isInitialized = true;
       console.log('Native purchases initialized successfully');
       
@@ -48,12 +58,15 @@ class NativePurchaseService {
   }
 
   async getProducts(): Promise<NativeProduct[]> {
-    if (!isNativePlatform()) {
+    const testConfig = getTestModeConfig();
+    const shouldShowProducts = isNativePlatform() || testConfig.isTestMode;
+    
+    if (!shouldShowProducts) {
       throw new Error('Native purchases are only available on native platforms');
     }
 
     try {
-      // Simple mock implementation for now since exact API varies
+      // Return mock products for testing (both web test mode and native)
       return [
         {
           identifier: this.MONTHLY_PRODUCT_ID,
@@ -77,18 +90,21 @@ class NativePurchaseService {
   }
 
   async purchaseProduct(productIdentifier: string): Promise<any> {
-    if (!isNativePlatform()) {
+    const testConfig = getTestModeConfig();
+    const shouldAllowPurchase = isNativePlatform() || testConfig.isTestMode;
+    
+    if (!shouldAllowPurchase) {
       throw new Error('Native purchases are only available on native platforms');
     }
 
     try {
-      // Mock purchase result for now
+      // Mock purchase result for testing
       const result = { receipt: 'mock_receipt_' + Date.now() };
 
       if (result.receipt) {
         // Purchase successful - update entitlement
         this.updateEntitlement(true);
-        console.log('Purchase successful:', productIdentifier);
+        console.log('Purchase successful:', productIdentifier, testConfig.isTestMode ? '(TEST MODE)' : '(NATIVE)');
       }
 
       return result;
@@ -99,17 +115,20 @@ class NativePurchaseService {
   }
 
   async restorePurchases(): Promise<boolean> {
-    if (!isNativePlatform()) {
-      console.log('Not on native platform, skipping restore');
+    const testConfig = getTestModeConfig();
+    const shouldAllowRestore = isNativePlatform() || testConfig.isTestMode;
+    
+    if (!shouldAllowRestore) {
+      console.log('Not on native platform and not in test mode, skipping restore');
       return false;
     }
 
     try {
-      // Mock restore for now - in real implementation this would restore actual purchases
+      // Mock restore for testing - in real implementation this would restore actual purchases
       const hasActivePurchase = this.entitlement.isPro; // Use current cached entitlement
 
       this.updateEntitlement(hasActivePurchase);
-      console.log('Purchases restored, isPro:', hasActivePurchase);
+      console.log('Purchases restored, isPro:', hasActivePurchase, testConfig.isTestMode ? '(TEST MODE)' : '(NATIVE)');
       
       return hasActivePurchase;
     } catch (error) {
