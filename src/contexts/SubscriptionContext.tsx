@@ -81,7 +81,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
               price_id: 'native-pro',
               current_period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
               interval: planInterval,
-              unit_amount: 999,
+              unit_amount: planInterval === 'month' ? 299 : 999, // $2.99 or $9.99 in cents
               currency: 'usd',
               product_name: 'Pro Plan',
               cancel_at_period_end: false

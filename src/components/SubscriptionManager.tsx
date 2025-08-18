@@ -123,7 +123,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
             Manage Subscription
           </DialogTitle>
           <p className="text-sm text-primary font-medium">
-            Native mobile subscription
+            Upgrade to Pro
           </p>
         </DialogHeader>
         
@@ -250,9 +250,9 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                                 {product.priceString}
                               </p>
                               {product.duration === 'year' && (
-                                <p className="text-xs text-green-600 dark:text-green-400 font-semibold">
-                                  Save 72% • Best Value
-                                </p>
+                                 <p className="text-xs text-green-600 dark:text-green-400 font-semibold">
+                                   Save 72% • Best Value
+                                 </p>
                               )}
                             </div>
                             <div className="ml-4">

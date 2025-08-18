@@ -118,10 +118,6 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
       >
         <CardContent className="p-4">
           <div className="text-center mb-3">
-            <div className="flex items-center justify-center gap-1 mb-2">
-              <Smartphone className="w-4 h-4 text-primary" />
-              <span className="text-xs text-primary font-medium">Native Mobile Subscription</span>
-            </div>
             <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">
               {product.title}
             </h3>
@@ -134,7 +130,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
             </div>
             {product.duration === 'year' && (
               <div className="text-xs text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-3 py-1 rounded-full mt-2 inline-block">
-                Save 72% • Best Value
+                Save 70% • Best Value
               </div>
             )}
           </div>
@@ -182,16 +178,13 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={handleSkip}>
       <DialogContent className="max-w-[90vw] w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4">
-        <DialogHeader className="text-center space-y-2">
+        <DialogHeader className="text-center space-y-3">
           <div className="flex justify-center">
             <Crown className="w-8 h-8 text-yellow-500" />
           </div>
           <DialogTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
             Upgrade to Pro
           </DialogTitle>
-          <p className="text-sm text-primary font-medium">
-            Native mobile subscription
-          </p>
         </DialogHeader>
         
         <div className="space-y-4">
