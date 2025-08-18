@@ -186,6 +186,47 @@ class NativePurchaseService {
     }
   }
 
+  async cancelSubscription(): Promise<{ success: boolean; message: string }> {
+    const testConfig = getTestModeConfig();
+    const shouldAllowCancel = isNativePlatform() || testConfig.isTestMode;
+    
+    if (!shouldAllowCancel) {
+      throw new Error('Subscription management is only available on native platforms');
+    }
+
+    try {
+      console.log('🚫 CANCEL SUBSCRIPTION:', {
+        testMode: testConfig.isTestMode,
+        platform: testConfig.platform,
+        currentPlan: this.entitlement.currentPlan
+      });
+
+      if (testConfig.isTestMode) {
+        // Test mode: immediately cancel subscription
+        this.updateEntitlement(false);
+        console.log('✅ Subscription canceled in test mode');
+        return {
+          success: true,
+          message: 'Subscription canceled successfully (test mode)'
+        };
+      } else {
+        // Native mode: provide instructions for platform-specific cancellation
+        const platform = getPlatform();
+        const instructions = platform === 'ios' 
+          ? 'Go to Settings > [Your Name] > Subscriptions on your iOS device to cancel'
+          : 'Go to Google Play Store > Menu > Subscriptions on your Android device to cancel';
+        
+        return {
+          success: true,
+          message: instructions
+        };
+      }
+    } catch (error) {
+      console.error('Failed to cancel subscription:', error);
+      throw error;
+    }
+  }
+
   private mapDurationFromIdentifier(identifier: string): string {
     if (identifier.toLowerCase().includes('monthly') || identifier.toLowerCase().includes('month')) {
       return 'month';

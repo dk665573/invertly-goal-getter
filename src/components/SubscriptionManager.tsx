@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Crown, Check, X, Loader2, AlertCircle, Smartphone } from 'lucide-react';
@@ -16,6 +17,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [nativeProducts, setNativeProducts] = useState<NativeProduct[]>([]);
   const [loadingPrices, setLoadingPrices] = useState(true);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
   const { toast } = useToast();
   const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
 
@@ -112,6 +114,36 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
     }
   };
 
+  const handleCancelSubscription = async () => {
+    setIsProcessing(true);
+    try {
+      const result = await nativePurchaseService.cancelSubscription();
+      
+      toast({
+        title: result.success ? "Subscription canceled" : "Action required",
+        description: result.message,
+        variant: result.success ? "default" : "destructive",
+      });
+      
+      if (result.success) {
+        setTimeout(() => {
+          refreshSubscription();
+        }, 1000);
+        onClose();
+      }
+    } catch (error: any) {
+      console.error('Cancel subscription error:', error);
+      toast({
+        title: "Cancel failed",
+        description: error.message || "Failed to cancel subscription. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
+      setShowCancelDialog(false);
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mx-auto">
@@ -168,10 +200,48 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                   ) : (
                     'Restore'
                   )}
-                </Button>
-              </div>
-            </div>
-          )}
+                 </Button>
+               </div>
+             </div>
+           )}
+
+           {/* Cancel Subscription Option */}
+           {isSubscribed && (
+             <div className="text-center mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+               <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+                 <AlertDialogTrigger asChild>
+                   <button className="text-sm text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 underline transition-colors">
+                     Cancel Subscription
+                   </button>
+                 </AlertDialogTrigger>
+                 <AlertDialogContent>
+                   <AlertDialogHeader>
+                     <AlertDialogTitle>Cancel Subscription?</AlertDialogTitle>
+                     <AlertDialogDescription>
+                       Are you sure you want to cancel your subscription? You'll lose access to premium features at the end of your current billing period.
+                     </AlertDialogDescription>
+                   </AlertDialogHeader>
+                   <AlertDialogFooter>
+                     <AlertDialogCancel>Keep Subscription</AlertDialogCancel>
+                     <AlertDialogAction
+                       onClick={handleCancelSubscription}
+                       disabled={isProcessing}
+                       className="bg-red-600 hover:bg-red-700"
+                     >
+                       {isProcessing ? (
+                         <>
+                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                           Canceling...
+                         </>
+                       ) : (
+                         'Yes, Cancel'
+                       )}
+                     </AlertDialogAction>
+                   </AlertDialogFooter>
+                 </AlertDialogContent>
+               </AlertDialog>
+             </div>
+           )}
 
           {/* Available Plans */}
           {loadingPrices ? (
