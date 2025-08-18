@@ -151,7 +151,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
           <div className="flex justify-center">
             <Crown className="w-8 h-8 text-yellow-500" />
           </div>
-          <DialogTitle className="text-xl font-bold text-gray-900 dark:text-gray-100">
+          <DialogTitle className="text-xl font-bold text-gray-900 dark:text-gray-100 text-center">
             Manage Subscription
           </DialogTitle>
         </DialogHeader>
