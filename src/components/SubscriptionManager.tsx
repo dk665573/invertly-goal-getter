@@ -146,19 +146,19 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mx-auto">
-        <DialogHeader className="text-center space-y-3 mb-6">
+      <DialogContent className="max-w-md w-full max-h-[85vh] sm:max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6 mx-auto">
+        <DialogHeader className="text-center space-y-2 mb-4 sm:mb-6">
           <div className="flex justify-center">
-            <Crown className="w-8 h-8 text-yellow-500" />
+            <Crown className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-500" />
           </div>
-          <DialogTitle className="text-xl font-bold text-gray-900 dark:text-gray-100 text-center">
+          <DialogTitle className="text-lg sm:text-xl font-bold text-gray-900 dark:text-gray-100 text-center">
             Manage Subscription
           </DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-6 max-w-sm mx-auto">
+        <div className="space-y-4 sm:space-y-6 max-w-sm mx-auto">
           {/* Current Subscription Status */}
-          <div className="text-center mb-6">
+          <div className="text-center mb-4 sm:mb-6">
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Current plan: <span className="font-medium text-blue-600 dark:text-blue-400 capitalize">
                 {isSubscribed ? (planType === 'month' ? 'Monthly Pro' : planType === 'year' ? 'Annual Pro' : planType) : 'Free'}
@@ -183,7 +183,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
           </div>
 
           {isSubscribed && subscription && (
-            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-700 mb-6">
+            <div className="p-3 sm:p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-700 mb-4 sm:mb-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <Smartphone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
