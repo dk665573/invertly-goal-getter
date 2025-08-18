@@ -1,35 +1,198 @@
-Privacy Policy
-Last updated: August 3, 2025
+# Privacy Policy for Inverso Goal Tracker
 
-This Privacy Policy describes how your information is handled when you use the Inverso web application.
+**Last updated:** August 18, 2025
 
-1. Information We Collect
-We only collect the minimum information required to authenticate users via Google OAuth:
+## 1. Introduction
 
-Your email address
+This Privacy Policy describes how Inverso ("we," "our," or "us") collects, uses, and protects your information when you use our goal tracking and habit formation mobile application (the "Service").
 
-Your Google profile name and profile picture (if available)
+## 2. Information We Collect
 
-We do not store passwords.
+### 2.1 Personal Information
+- **Email address** (required for account creation and authentication)
+- **Profile name** (from Google OAuth, if provided)
+- **Profile picture** (from Google OAuth, if available)
 
-2. How We Use Information
-The information is used solely for:
+### 2.2 App Activity Data
+- **Goal and habit data** (goals you set, habits you track, completion status)
+- **Usage analytics** (features used, session duration, app interactions)
+- **Device information** (device type, operating system version, app version)
+- **Crash and performance data** (for app stability and improvement)
 
-Authenticating you into the application
+### 2.3 Automatically Collected Information
+- **Device identifiers** (for analytics and app functionality)
+- **Log data** (IP address, access times, app usage patterns)
+- **Notification preferences** (to deliver habit reminders)
 
-Personalizing your experience
+## 3. How We Use Your Information
 
-We do not share or sell your data.
+We use the collected information for:
 
-3. Data Storage
-Your data is stored securely using Supabase. OAuth credentials or tokens are not stored beyond active session needs.
+### 3.1 Core Functionality
+- Creating and maintaining your user account
+- Syncing your goals and habits across devices
+- Providing personalized habit recommendations
+- Sending scheduled notifications and reminders
 
-4. Data Sharing
-We do not share your information with any third parties.
+### 3.2 Service Improvement
+- Analyzing app usage to improve user experience
+- Identifying and fixing technical issues
+- Developing new features based on user behavior
+- Ensuring app security and preventing abuse
 
-5. Security
-We use HTTPS and Supabase security features to protect your data.
+### 3.3 Communication
+- Sending important service updates
+- Responding to support requests
+- Providing account-related notifications
 
-6. Contact
-For questions, contact:
-dianalyse­nko111@gmail.com
+## 4. Data Sharing and Disclosure
+
+### 4.1 Third-Party Service Providers
+We share limited data with trusted service providers:
+
+- **Supabase** (database and authentication services)
+  - Stores: user accounts, goals, habits, app data
+  - Purpose: Core app functionality and data synchronization
+  - Location: Servers in various regions globally
+
+- **Google Authentication** (OAuth login service)
+  - Receives: email address, profile name, profile picture
+  - Purpose: Secure account creation and login
+  - Privacy Policy: https://policies.google.com/privacy
+
+### 4.2 Analytics Services
+- **Anonymous usage analytics** to understand app performance
+- **Crash reporting** to identify and fix technical issues
+- No personally identifiable information is shared with analytics providers
+
+### 4.3 Legal Requirements
+We may disclose your information if required by law or to:
+- Comply with legal obligations
+- Protect our rights and property
+- Ensure user safety
+- Investigate potential violations of our Terms of Service
+
+## 5. Data Security
+
+### 5.1 Protection Measures
+- **Encryption in transit** using HTTPS/TLS protocols
+- **Secure authentication** via Google OAuth 2.0
+- **Database security** through Supabase's enterprise-grade infrastructure
+- **Regular security audits** and updates
+
+### 5.2 Access Controls
+- User data is accessible only to authorized personnel
+- Role-based access controls limit data exposure
+- Regular monitoring for unauthorized access attempts
+
+## 6. Data Retention
+
+### 6.1 Account Data
+- User accounts and associated data are retained while your account is active
+- Goal and habit data is preserved to maintain your progress history
+- Authentication data is managed by Google OAuth services
+
+### 6.2 Analytics Data
+- Anonymous analytics data may be retained for up to 2 years
+- Crash reports and performance data are retained for 1 year
+- Log data is automatically deleted after 90 days
+
+## 7. Your Privacy Rights
+
+### 7.1 Access and Control
+- **View your data**: Access all stored information through the app
+- **Update information**: Modify your profile and preferences
+- **Export data**: Request a copy of your stored information
+- **Delete account**: Permanently remove your account and associated data
+
+### 7.2 Communication Preferences
+- **Notification settings**: Control app notifications and reminders
+- **Email preferences**: Manage service-related communications
+
+### 7.3 Data Portability
+- You can export your goals and habits data
+- Data is provided in a machine-readable format
+- Transfer capabilities may be limited by technical constraints
+
+## 8. Children's Privacy
+
+Our Service is not intended for users under 13 years of age. We do not knowingly collect personal information from children under 13. If we become aware that we have collected such information, we will take steps to delete it immediately.
+
+## 9. International Data Transfers
+
+Your information may be transferred to and processed in countries other than your country of residence. We ensure appropriate safeguards are in place to protect your data in accordance with this Privacy Policy.
+
+## 10. Cookies and Similar Technologies
+
+### 10.1 Local Storage
+- **App preferences** stored locally on your device
+- **Authentication tokens** for secure session management
+- **Offline data** to ensure app functionality without internet
+
+### 10.2 Analytics Cookies
+- **Performance tracking** for app optimization
+- **Usage patterns** to understand feature adoption
+- No third-party advertising cookies are used
+
+## 11. Changes to This Privacy Policy
+
+We may update this Privacy Policy from time to time. We will notify you of any material changes by:
+- Posting the new Privacy Policy in the app
+- Sending an email notification (if significant changes)
+- Updating the "Last updated" date at the top of this policy
+
+Continued use of the Service after changes constitutes acceptance of the updated policy.
+
+## 12. Contact Information
+
+### 12.1 Data Protection Inquiries
+For questions about this Privacy Policy or your personal data:
+- **Email**: dianalyse­nko111@gmail.com
+- **Subject Line**: "Privacy Policy Inquiry - Inverso App"
+
+### 12.2 Data Subject Requests
+To exercise your privacy rights or request data deletion:
+- **Email**: dianalyse­nko111@gmail.com
+- **Subject Line**: "Data Subject Request - [Your Request Type]"
+- **Response Time**: We aim to respond within 30 days
+
+### 12.3 Technical Support
+For app-related issues:
+- **In-App Support**: Use the support feature within the app
+- **Email**: dianalyse­nko111@gmail.com
+
+## 13. Legal Basis for Processing (GDPR)
+
+For users in the European Union, our legal basis for processing your personal data includes:
+- **Consent**: For optional features like analytics (where required)
+- **Contract Performance**: For core app functionality and account management
+- **Legitimate Interest**: For app improvement and security purposes
+
+## 14. California Privacy Rights (CCPA)
+
+California residents have additional rights under the CCPA, including:
+- Right to know what personal information is collected
+- Right to delete personal information
+- Right to opt-out of sale (we do not sell personal information)
+- Right to non-discrimination for exercising privacy rights
+
+## 15. Data Processing Activities
+
+### 15.1 Categories of Personal Data
+- **Identifiers**: Email address, profile name, device IDs
+- **Commercial Information**: Subscription status and preferences
+- **Internet Activity**: App usage patterns, feature interactions
+- **Geolocation**: General location (country/region) for service optimization
+
+### 15.2 Purposes of Processing
+- Providing and maintaining the Service
+- Personalizing user experience
+- Communicating with users
+- Ensuring security and preventing fraud
+- Complying with legal obligations
+
+---
+
+**Effective Date**: August 18, 2025
+
+This Privacy Policy is designed to be transparent and comprehensive while ensuring compliance with major privacy regulations including GDPR, CCPA, and Google Play Store requirements.

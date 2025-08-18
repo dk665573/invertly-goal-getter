@@ -49,8 +49,8 @@ const config: CapacitorConfig = {
   },
   android: {
     minSdkVersion: 24,
-    compileSdkVersion: 34,
-    targetSdkVersion: 34,
+    compileSdkVersion: 35,
+    targetSdkVersion: 35,
     buildOptions: {
       keystorePath: undefined,
       keystorePassword: undefined,
@@ -64,9 +64,6 @@ const config: CapacitorConfig = {
       'android.permission.SCHEDULE_EXACT_ALARM',
       'android.permission.USE_EXACT_ALARM',
       'android.permission.VIBRATE',
-      'android.permission.WAKE_LOCK',
-      'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
-      'android.permission.DISABLE_KEYGUARD',
       'android.permission.RECEIVE_BOOT_COMPLETED'
     ]
   }
