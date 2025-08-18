@@ -11,6 +11,7 @@ import Success from "./pages/Success";
 import ResetPassword from "./pages/ResetPassword";
 import EmailConfirmed from "./pages/EmailConfirmed";
 import NotFound from "./pages/NotFound";
+import TestModeIndicator from "./components/TestModeIndicator";
 import "./App.css";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           {/* <Sonner /> */}
+          <TestModeIndicator />
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />

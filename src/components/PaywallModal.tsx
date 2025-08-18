@@ -159,6 +159,14 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
     onClose();
   };
 
+  const handlePurchase = async (id: string) => {
+    if (isNative) {
+      return handleNativePurchase(id);
+    } else {
+      return handleStripeCheckout(id);
+    }
+  };
+
   const renderProducts = () => {
     if (isNative) {
       return nativeProducts.map((product) => (
@@ -207,7 +215,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
               </li>
             </ul>
             <Button
-              onClick={() => handleNativePurchase(product.identifier)}
+              onClick={() => handlePurchase(product.identifier)}
               disabled={isProcessing}
               className={`w-full py-2 text-sm ${
                 product.duration === 'month'
@@ -273,7 +281,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
               </li>
             </ul>
             <Button
-              onClick={() => handleStripeCheckout(price.id)}
+              onClick={() => handlePurchase(price.id)}
               disabled={isProcessing}
               className={`w-full py-2 text-sm ${
                 price.interval === 'month'
