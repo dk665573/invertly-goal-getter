@@ -369,26 +369,6 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
               </div>
             )}
             
-            <div className="flex justify-center space-x-3 text-xs text-gray-500 dark:text-gray-400">
-              <a 
-                href="/privacy-policy.html" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="hover:text-gray-700 dark:hover:text-gray-300 underline"
-              >
-                Privacy Policy
-              </a>
-              <span>•</span>
-              <a 
-                href="/terms-of-service.html" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="hover:text-gray-700 dark:hover:text-gray-300 underline"
-              >
-                Terms of Service
-              </a>
-            </div>
-            
             {/* Subtle Cancel Option */}
             {isSubscribed && (
               <div className="text-center">

@@ -11,7 +11,9 @@ import AuthModal from './AuthModal';
 import PaywallModal from './PaywallModal';
 import SubscriptionManager from './SubscriptionManager';
 import ContactSupportModal from './ContactSupportModal';
-import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff, Crown, CreditCard, HelpCircle, MessageSquare } from 'lucide-react';
+import PrivacyPolicyModal from './PrivacyPolicyModal';
+import TermsOfServiceModal from './TermsOfServiceModal';
+import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff, Crown, CreditCard, HelpCircle } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Capacitor } from '@capacitor/core';
 
@@ -24,6 +26,8 @@ const Account = () => {
   const [showPaywall, setShowPaywall] = useState(false);
   const [showSubscriptionManager, setShowSubscriptionManager] = useState(false);
   const [showContactSupport, setShowContactSupport] = useState(false);
+  const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
+  const [showTermsOfService, setShowTermsOfService] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { permission, requestPermission, isSupported } = useNotifications();
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
@@ -309,38 +313,21 @@ const Account = () => {
                 </div>
               </div>
 
-              {/* Legal Documents Section */}
-              <div className="p-3 sm:p-4 bg-gradient-to-r from-gray-50 to-slate-50 dark:from-gray-900/20 dark:to-slate-900/20 rounded-xl border border-gray-200 dark:border-gray-700">
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <MessageSquare className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                    <Label className="text-sm font-medium text-gray-800 dark:text-gray-200">
-                      Legal Information
-                    </Label>
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-2 text-xs">
-                    <a 
-                      href="/privacy-policy.html" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline text-center sm:text-left"
-                    >
-                      Privacy Policy
-                    </a>
-                    <span className="hidden sm:inline text-gray-400">•</span>
-                    <a 
-                      href="/terms-of-service.html" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline text-center sm:text-left"
-                    >
-                      Terms of Service
-                    </a>
-                  </div>
-                </div>
-              </div>
-
               <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="flex justify-center space-x-4 mb-4">
+                  <button 
+                    onClick={() => setShowPrivacyPolicy(true)}
+                    className="text-xs text-gray-400 dark:text-gray-500 hover:text-blue-500 transition-colors"
+                  >
+                    Privacy Policy
+                  </button>
+                  <button 
+                    onClick={() => setShowTermsOfService(true)}
+                    className="text-xs text-gray-400 dark:text-gray-500 hover:text-blue-500 transition-colors"
+                  >
+                    Terms of Service
+                  </button>
+                </div>
                 <Button
                   onClick={handleSignOut}
                   disabled={signingOut}
@@ -412,10 +399,26 @@ const Account = () => {
       )}
 
       {/* Only render ContactSupportModal if no other modals are showing */}
-      {showContactSupport && !showPaywall && !showAuthModal && !showSubscriptionManager && (
+      {showContactSupport && !showPaywall && !showAuthModal && !showSubscriptionManager && !showPrivacyPolicy && !showTermsOfService && (
         <ContactSupportModal
           isOpen={showContactSupport}
           onClose={() => setShowContactSupport(false)}
+        />
+      )}
+
+      {/* Privacy Policy Modal */}
+      {showPrivacyPolicy && (
+        <PrivacyPolicyModal
+          isOpen={showPrivacyPolicy}
+          onClose={() => setShowPrivacyPolicy(false)}
+        />
+      )}
+
+      {/* Terms of Service Modal */}
+      {showTermsOfService && (
+        <TermsOfServiceModal
+          isOpen={showTermsOfService}
+          onClose={() => setShowTermsOfService(false)}
         />
       )}
     </div>
