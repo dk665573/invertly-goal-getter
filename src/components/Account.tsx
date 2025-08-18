@@ -309,6 +309,37 @@ const Account = () => {
                 </div>
               </div>
 
+              {/* Legal Documents Section */}
+              <div className="p-3 sm:p-4 bg-gradient-to-r from-gray-50 to-slate-50 dark:from-gray-900/20 dark:to-slate-900/20 rounded-xl border border-gray-200 dark:border-gray-700">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <MessageSquare className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                    <Label className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                      Legal Information
+                    </Label>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2 text-xs">
+                    <a 
+                      href="/privacy-policy.html" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline text-center sm:text-left"
+                    >
+                      Privacy Policy
+                    </a>
+                    <span className="hidden sm:inline text-gray-400">•</span>
+                    <a 
+                      href="/terms-of-service.html" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline text-center sm:text-left"
+                    >
+                      Terms of Service
+                    </a>
+                  </div>
+                </div>
+              </div>
+
               <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
                 <Button
                   onClick={handleSignOut}

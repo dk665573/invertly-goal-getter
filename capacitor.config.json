@@ -1,7 +1,7 @@
 
 {
-  "appId": "app.lovable.420f29af785743c182302994f86646b7",
-  "appName": "inverso-goal-getter",
+  "appId": "com.invertly.goaltracker",
+  "appName": "Inverso",
   "webDir": "dist",
   "plugins": {
     "SplashScreen": {
@@ -30,6 +30,8 @@
     "minVersion": "13.0"
   },
   "android": {
-    "minSdkVersion": 22
+    "minSdkVersion": 24,
+    "compileSdkVersion": 35,
+    "targetSdkVersion": 35
   }
 }
