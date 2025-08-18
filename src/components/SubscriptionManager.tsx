@@ -378,7 +378,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                       Cancel Subscription
                     </button>
                   </AlertDialogTrigger>
-                  <AlertDialogContent className="z-[60]">
+                  <AlertDialogContent className="z-[100] fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
                     <AlertDialogHeader>
                       <AlertDialogTitle>Cancel Subscription?</AlertDialogTitle>
                       <AlertDialogDescription>
