@@ -51,6 +51,7 @@ const config: CapacitorConfig = {
     minSdkVersion: 24,
     compileSdkVersion: 35,
     targetSdkVersion: 35,
+    versionCode: 2,
     buildOptions: {
       keystorePath: undefined,
       keystorePassword: undefined,
