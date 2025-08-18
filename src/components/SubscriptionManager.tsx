@@ -146,17 +146,17 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-sm w-full max-h-[80vh] sm:max-h-[85vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-3 sm:p-4 mx-auto">
-        <DialogHeader className="text-center space-y-1 mb-3 sm:mb-4">
+      <DialogContent className="max-w-xs sm:max-w-sm w-full max-h-[80vh] sm:max-h-[85vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-2 sm:p-4 mx-auto">
+        <DialogHeader className="text-center space-y-1 mb-2 sm:mb-4">
           <div className="flex justify-center">
-            <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500" />
+            <Crown className="w-4 h-4 sm:w-6 sm:h-6 text-yellow-500" />
           </div>
-          <DialogTitle className="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100 text-center">
+          <DialogTitle className="text-sm sm:text-lg font-bold text-gray-900 dark:text-gray-100 text-center">
             Manage Subscription
           </DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-3 sm:space-y-4 max-w-sm mx-auto">
+        <div className="space-y-2 sm:space-y-4">
           {/* Current Subscription Status */}
           <div className="text-center mb-3 sm:mb-4">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
@@ -267,19 +267,19 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                               : 'border-green-500'
                         }`}
                       >
-                        <CardContent className="p-3 sm:p-4">
+                        <CardContent className="p-2 sm:p-3">
                           <div className="text-center">
-                            <div className="flex items-center justify-center gap-2 mb-2">
-                              <h3 className="font-semibold text-gray-900 dark:text-gray-100">
+                            <div className="flex items-center justify-center gap-1 mb-1">
+                              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                                 {product.title}
                               </h3>
                               {isCurrentPlan && (
-                                <span className="text-xs bg-indigo-600 text-white px-2 py-1 rounded-full">
+                                <span className="text-xs bg-indigo-600 text-white px-1.5 py-0.5 rounded-full">
                                   Current
                                 </span>
                               )}
                             </div>
-                            <p className={`text-xl font-bold mb-2 ${
+                            <p className={`text-lg sm:text-xl font-bold mb-1 ${
                               isCurrentPlan
                                 ? 'text-indigo-600 dark:text-indigo-400'
                                 : product.duration === 'month'
