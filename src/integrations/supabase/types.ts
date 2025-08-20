@@ -7,7 +7,7 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "12.2.12 (cd3cf9e)"
@@ -562,35 +562,35 @@ export type Database = {
     }
     Functions: {
       calculate_next_due_date: {
-        Args: { input_date: string; frequency: string }
+        Args: { frequency: string; input_date: string }
         Returns: string
       }
       get_active_subscriptions: {
         Args: Record<PropertyKey, never>
         Returns: {
-          id: string
-          user_id: string
-          quantity: number
-          cancel_at_period_end: boolean
-          created: string
-          current_period_start: string
-          current_period_end: string
-          ended_at: string
           cancel_at: string
+          cancel_at_period_end: boolean
           canceled_at: string
-          trial_start: string
-          trial_end: string
-          metadata: Json
+          created: string
           created_at: string
-          updated_at: string
-          unit_amount: number
           currency: string
+          current_period_end: string
+          current_period_start: string
+          ended_at: string
+          id: string
+          metadata: Json
+          price_id: string
           price_interval: string
           product_name: string
-          stripe_subscription_id: string
-          stripe_customer_id: string
+          quantity: number
           status: string
-          price_id: string
+          stripe_customer_id: string
+          stripe_subscription_id: string
+          trial_end: string
+          trial_start: string
+          unit_amount: number
+          updated_at: string
+          user_id: string
         }[]
       }
     }
