@@ -53,11 +53,22 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   const { toast } = useToast();
 
   const refreshSubscription = async () => {
+    const startTime = Date.now();
     setIsLoading(true);
+    
+    console.log('🔄 === SUBSCRIPTION REFRESH STARTED ===');
+    
     try {
       const { data: { session } } = await supabase.auth.getSession();
+      
+      console.log('🔍 Session Check:', {
+        hasSession: !!session,
+        userId: session?.user?.id,
+        email: session?.user?.email
+      });
+      
       if (!session) {
-        console.log('No session found, setting to free plan');
+        console.log('❌ No session found, setting to free plan');
         setIsSubscribed(false);
         setSubscription(null);
         setPlanType('none');

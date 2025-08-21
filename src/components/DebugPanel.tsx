@@ -1,0 +1,199 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { useSubscription } from '@/contexts/SubscriptionContext';
+import { nativePurchaseService } from '@/services/nativePurchaseService';
+import { getTestModeConfig, logTestModeStatus } from '@/services/testModeConfig';
+import { isNativePlatform, getPlatform } from '@/services/platformDetection';
+
+interface DebugPanelProps {
+  isVisible: boolean;
+  onClose: () => void;
+}
+
+export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) => {
+  const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
+  const [entitlement, setEntitlement] = useState(nativePurchaseService.getEntitlement());
+  const [debugInfo, setDebugInfo] = useState<any>({});
+
+  useEffect(() => {
+    if (isVisible) {
+      updateDebugInfo();
+      const interval = setInterval(updateDebugInfo, 2000);
+      return () => clearInterval(interval);
+    }
+  }, [isVisible]);
+
+  const updateDebugInfo = () => {
+    const testConfig = getTestModeConfig();
+    const currentEntitlement = nativePurchaseService.getEntitlement();
+    
+    setEntitlement(currentEntitlement);
+    setDebugInfo({
+      testConfig,
+      platform: getPlatform(),
+      isNative: isNativePlatform(),
+      localStorage: {
+        entitlement: localStorage.getItem('entitlement'),
+        backup: localStorage.getItem('entitlement_backup'),
+        canceled: localStorage.getItem('subscription_canceled'),
+        lastPurchase: localStorage.getItem('last_mock_purchase')
+      },
+      timestamp: new Date().toLocaleTimeString()
+    });
+  };
+
+  const handleMockPurchase = async (productId: string) => {
+    console.log('🧪 Debug: Triggering mock purchase for', productId);
+    try {
+      await nativePurchaseService.purchaseProduct(productId);
+      await refreshSubscription();
+      updateDebugInfo();
+    } catch (error) {
+      console.error('Debug purchase failed:', error);
+    }
+  };
+
+  const handleClearData = () => {
+    console.log('🧹 Debug: Clearing all subscription data');
+    localStorage.removeItem('entitlement');
+    localStorage.removeItem('entitlement_backup');
+    localStorage.removeItem('subscription_canceled');
+    localStorage.removeItem('subscription_end_date');
+    localStorage.removeItem('last_mock_purchase');
+    refreshSubscription();
+    updateDebugInfo();
+  };
+
+  const handleLogStatus = () => {
+    logTestModeStatus();
+    console.log('Current Entitlement:', entitlement);
+    console.log('Subscription Context:', { isSubscribed, subscription, planType });
+    console.log('Debug Info:', debugInfo);
+  };
+
+  if (!isVisible) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle>🧪 Subscription Debug Panel</CardTitle>
+            <Button variant="outline" size="sm" onClick={onClose}>Close</Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Current Status */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">Subscription Status</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Badge variant={isSubscribed ? "default" : "secondary"}>
+                  {isSubscribed ? "✅ SUBSCRIBED" : "❌ FREE"}
+                </Badge>
+                <p className="text-xs">Plan: {planType}</p>
+                <p className="text-xs">Native: {debugInfo.isNative ? "Yes" : "No"}</p>
+                <p className="text-xs">Platform: {debugInfo.platform}</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">Test Mode</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Badge variant={debugInfo.testConfig?.isTestMode ? "default" : "secondary"}>
+                  {debugInfo.testConfig?.isTestMode ? "🧪 ENABLED" : "🚫 DISABLED"}
+                </Badge>
+                <p className="text-xs">Environment: {process.env.NODE_ENV}</p>
+                <p className="text-xs">Hostname: {window.location.hostname}</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">Entitlement</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Badge variant={entitlement.isPro ? "default" : "secondary"}>
+                  {entitlement.isPro ? "✅ PRO" : "❌ FREE"}
+                </Badge>
+                <p className="text-xs">Plan: {entitlement.currentPlan || "none"}</p>
+                <p className="text-xs">Source: {entitlement.source}</p>
+                <p className="text-xs">Last Check: {entitlement.lastChecked.toLocaleTimeString()}</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Actions */}
+          <div className="space-y-2">
+            <h3 className="font-semibold">Test Actions</h3>
+            <div className="flex flex-wrap gap-2">
+              <Button 
+                size="sm" 
+                onClick={() => handleMockPurchase('pro_monthly')}
+                disabled={!debugInfo.testConfig?.isTestMode}
+              >
+                Mock Monthly Purchase
+              </Button>
+              <Button 
+                size="sm" 
+                onClick={() => handleMockPurchase('pro_annual')}
+                disabled={!debugInfo.testConfig?.isTestMode}
+              >
+                Mock Annual Purchase
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={refreshSubscription}
+              >
+                Refresh Subscription
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={handleLogStatus}
+              >
+                Log to Console
+              </Button>
+              <Button 
+                size="sm" 
+                variant="destructive" 
+                onClick={handleClearData}
+              >
+                Clear All Data
+              </Button>
+            </div>
+          </div>
+
+          {/* localStorage Data */}
+          <div className="space-y-2">
+            <h3 className="font-semibold">localStorage Data</h3>
+            <div className="bg-muted p-3 rounded text-xs font-mono overflow-x-auto">
+              <pre>{JSON.stringify(debugInfo.localStorage, null, 2)}</pre>
+            </div>
+          </div>
+
+          {/* Subscription Object */}
+          {subscription && (
+            <div className="space-y-2">
+              <h3 className="font-semibold">Subscription Object</h3>
+              <div className="bg-muted p-3 rounded text-xs font-mono overflow-x-auto">
+                <pre>{JSON.stringify(subscription, null, 2)}</pre>
+              </div>
+            </div>
+          )}
+
+          <p className="text-xs text-muted-foreground">
+            Last updated: {debugInfo.timestamp} | Access via ?debug=true URL parameter
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};

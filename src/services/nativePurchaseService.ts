@@ -253,15 +253,45 @@ class NativePurchaseService {
   async purchaseProduct(productIdentifier: string): Promise<any> {
     const testConfig = getTestModeConfig();
     
+    console.log('🛒 Purchase Request:', {
+      productId: productIdentifier,
+      testMode: testConfig.isTestMode,
+      isNative: isNativePlatform(),
+      hasInAppPurchase2: !!InAppPurchase2,
+      platform: testConfig.platform
+    });
+    
     if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
-      // Mock purchase for testing
-      console.log('🛒 MOCK PURCHASE:', productIdentifier);
-      const result = { receipt: 'mock_receipt_' + Date.now() };
+      // Mock purchase for testing with enhanced persistence
+      console.log('🧪 EXECUTING MOCK PURCHASE:', productIdentifier);
+      
+      // Simulate purchase delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      const result = { 
+        receipt: 'mock_receipt_' + Date.now(),
+        productId: productIdentifier,
+        purchaseTime: new Date().toISOString(),
+        testMode: true
+      };
       
       if (result.receipt) {
         const planType = productIdentifier === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
         this.updateEntitlement(true, planType);
-        console.log('✅ Mock purchase successful:', productIdentifier);
+        
+        // Store additional test purchase info
+        try {
+          localStorage.setItem('last_mock_purchase', JSON.stringify(result));
+        } catch (error) {
+          console.warn('Failed to store mock purchase info:', error);
+        }
+        
+        console.log('✅ Mock purchase successful:', {
+          productId: productIdentifier,
+          planType,
+          result,
+          entitlement: this.entitlement
+        });
       }
       
       return result;
@@ -412,6 +442,8 @@ class NativePurchaseService {
   }
 
   private updateEntitlement(isPro: boolean, currentPlan?: 'pro_monthly' | 'pro_annual'): void {
+    const previousState = { ...this.entitlement };
+    
     this.entitlement = {
       isPro,
       source: getPlatform(),
@@ -420,34 +452,96 @@ class NativePurchaseService {
     };
     
     try {
-      localStorage.setItem('entitlement', JSON.stringify(this.entitlement));
-      console.log('🔄 Entitlement updated:', this.entitlement);
+      // Enhanced persistence - store with timestamp and expiration
+      const persistenceData = {
+        ...this.entitlement,
+        persistedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 24 hours
+      };
+      
+      localStorage.setItem('entitlement', JSON.stringify(persistenceData));
+      localStorage.setItem('entitlement_backup', JSON.stringify(this.entitlement));
+      
+      console.log('💾 Entitlement Persistence:', {
+        previous: previousState,
+        new: this.entitlement,
+        persisted: persistenceData,
+        localStorage: !!window.localStorage,
+        testMode: getTestModeConfig().isTestMode
+      });
     } catch (error) {
-      console.warn('Failed to persist entitlement to localStorage:', error);
+      console.warn('❌ Failed to persist entitlement:', error);
     }
   }
 
   private loadPersistedEntitlement(): void {
+    const testConfig = getTestModeConfig();
+    
     try {
       const stored = localStorage.getItem('entitlement');
+      const backup = localStorage.getItem('entitlement_backup');
+      
+      console.log('🔍 Loading Persisted Entitlement:', {
+        hasStored: !!stored,
+        hasBackup: !!backup,
+        testMode: testConfig.isTestMode,
+        platform: testConfig.platform
+      });
+      
       if (stored) {
         const parsed = JSON.parse(stored);
+        
+        // Check expiration for non-native platforms
+        if (parsed.expiresAt && !isNativePlatform()) {
+          const expiration = new Date(parsed.expiresAt);
+          if (new Date() > expiration) {
+            console.log('⚠️ Stored entitlement expired, clearing...');
+            localStorage.removeItem('entitlement');
+            localStorage.removeItem('entitlement_backup');
+            return;
+          }
+        }
+        
         this.entitlement = {
-          ...parsed,
-          lastChecked: new Date(parsed.lastChecked)
+          isPro: parsed.isPro || false,
+          source: parsed.source || getPlatform(),
+          lastChecked: new Date(parsed.lastChecked || Date.now()),
+          currentPlan: parsed.currentPlan
         };
         
+        console.log('✅ Loaded persisted entitlement:', this.entitlement);
+        
+        // Handle canceled subscriptions
         if (this.isCanceled()) {
           const endDate = this.getCancellationEndDate();
           if (endDate && new Date() > endDate) {
+            console.log('🔄 Canceled subscription expired, resetting...');
             this.updateEntitlement(false);
             localStorage.removeItem('subscription_canceled');
             localStorage.removeItem('subscription_end_date');
           }
         }
+      } else if (backup) {
+        console.log('🔄 Restoring from backup entitlement...');
+        const parsed = JSON.parse(backup);
+        this.entitlement = {
+          ...parsed,
+          lastChecked: new Date(parsed.lastChecked || Date.now())
+        };
       }
     } catch (error) {
-      console.warn('Failed to load persisted entitlement:', error);
+      console.warn('❌ Failed to load persisted entitlement:', error);
+      // Try to recover from backup
+      try {
+        const backup = localStorage.getItem('entitlement_backup');
+        if (backup) {
+          const parsed = JSON.parse(backup);
+          this.entitlement = { ...parsed, lastChecked: new Date() };
+          console.log('🔄 Recovered from backup entitlement');
+        }
+      } catch (backupError) {
+        console.warn('❌ Backup recovery also failed:', backupError);
+      }
     }
   }
 
