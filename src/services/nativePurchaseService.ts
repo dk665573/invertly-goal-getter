@@ -1,6 +1,20 @@
-import { InAppPurchase2 } from '@awesome-cordova-plugins/in-app-purchase-2';
 import { isNativePlatform, getPlatform } from './platformDetection';
 import { getTestModeConfig } from './testModeConfig';
+
+// Conditionally import Cordova plugins only when available
+let InAppPurchase2: any = null;
+
+// Dynamically import Cordova plugins only in native environment
+const importCordovaPlugins = async () => {
+  try {
+    if (isNativePlatform()) {
+      const cordovaModule = await import('@awesome-cordova-plugins/in-app-purchase-2');
+      InAppPurchase2 = cordovaModule.InAppPurchase2;
+    }
+  } catch (error) {
+    console.log('Cordova plugins not available, using mock implementation');
+  }
+};
 
 export interface NativeProduct {
   identifier: string;
@@ -38,9 +52,12 @@ class NativePurchaseService {
       return;
     }
 
-    if (testConfig.isTestMode || !isNativePlatform()) {
-      // Test mode - use mock implementation
-      console.log('Test mode - using mock native purchases');
+    // Try to import Cordova plugins
+    await importCordovaPlugins();
+
+    if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
+      // Test mode or web environment - use mock implementation
+      console.log('Using mock native purchases (test mode or web environment)');
       this.isInitialized = true;
       return;
     }
@@ -81,6 +98,8 @@ class NativePurchaseService {
   }
 
   private setupEventHandlers(): void {
+    if (!InAppPurchase2) return;
+    
     // Handle successful purchases
     InAppPurchase2.when('product').approved((product: any) => {
       console.log('Purchase approved:', product);
@@ -116,6 +135,27 @@ class NativePurchaseService {
   }
 
   private async loadProducts(): Promise<void> {
+    if (!InAppPurchase2) {
+      // Fallback to mock products when Cordova is not available
+      this.products = [
+        {
+          identifier: this.MONTHLY_PRODUCT_ID,
+          title: 'Monthly Pro Plan',
+          price: 2.99,
+          priceString: '$2.99',
+          duration: 'month'
+        },
+        {
+          identifier: this.ANNUAL_PRODUCT_ID,
+          title: 'Annual Pro Plan',
+          price: 9.99,
+          priceString: '$9.99',
+          duration: 'year'
+        }
+      ];
+      return;
+    }
+
     try {
       // Request products from the store
       const monthlyProduct = InAppPurchase2.get(this.MONTHLY_PRODUCT_ID);
@@ -164,7 +204,7 @@ class NativePurchaseService {
   async getProducts(): Promise<NativeProduct[]> {
     const testConfig = getTestModeConfig();
     
-    if (testConfig.isTestMode || !isNativePlatform()) {
+    if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
       // Return mock products for testing
       return [
         {
@@ -194,7 +234,7 @@ class NativePurchaseService {
   async purchaseProduct(productIdentifier: string): Promise<any> {
     const testConfig = getTestModeConfig();
     
-    if (testConfig.isTestMode || !isNativePlatform()) {
+    if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
       // Mock purchase for testing
       console.log('🛒 MOCK PURCHASE:', productIdentifier);
       const result = { receipt: 'mock_receipt_' + Date.now() };
@@ -239,7 +279,7 @@ class NativePurchaseService {
   async restorePurchases(): Promise<boolean> {
     const testConfig = getTestModeConfig();
     
-    if (testConfig.isTestMode || !isNativePlatform()) {
+    if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
       // Mock restore for testing
       const hasActivePurchase = this.entitlement.isPro;
       this.updateEntitlement(hasActivePurchase, this.entitlement.currentPlan);
@@ -292,7 +332,7 @@ class NativePurchaseService {
   async cancelSubscription(): Promise<{ success: boolean; message: string }> {
     const testConfig = getTestModeConfig();
     
-    if (testConfig.isTestMode || !isNativePlatform()) {
+    if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
       // Test mode cancellation
       console.log('🚫 MOCK CANCEL SUBSCRIPTION');
       
