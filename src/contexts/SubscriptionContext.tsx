@@ -28,8 +28,12 @@ interface SubscriptionContextType {
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
 
 export const useSubscription = () => {
+  console.log('🔄 useSubscription hook called...');
   const context = useContext(SubscriptionContext);
+  console.log('🔄 useSubscription context:', context);
+  
   if (context === undefined) {
+    console.error('❌ useSubscription called outside of SubscriptionProvider!');
     throw new Error('useSubscription must be used within a SubscriptionProvider');
   }
   return context;
@@ -40,6 +44,8 @@ interface SubscriptionProviderProps {
 }
 
 export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ children }) => {
+  console.log('🔄 SubscriptionProvider rendering...');
+  
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [planType, setPlanType] = useState('none');
@@ -178,6 +184,8 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
     isLoading,
     refreshSubscription,
   };
+
+  console.log('🔄 SubscriptionProvider providing value:', value);
 
   return (
     <SubscriptionContext.Provider value={value}>
