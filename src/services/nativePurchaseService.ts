@@ -10,9 +10,12 @@ const importCordovaPlugins = async () => {
     if (isNativePlatform()) {
       const cordovaModule = await import('@awesome-cordova-plugins/in-app-purchase-2');
       InAppPurchase2 = cordovaModule.InAppPurchase2;
+      console.log('✅ Cordova IAP2 loaded successfully');
+    } else {
+      console.log('🌐 Web platform detected - Cordova plugins not loaded');
     }
   } catch (error) {
-    console.log('Cordova plugins not available, using mock implementation');
+    console.log('❌ Cordova plugins not available:', error);
   }
 };
 
@@ -47,22 +50,38 @@ class NativePurchaseService {
 
   async initialize(): Promise<void> {
     const testConfig = getTestModeConfig();
+    const isNative = isNativePlatform();
+    
+    console.log('🔄 Initializing Purchase Service:', {
+      isTestMode: testConfig.isTestMode,
+      isNativePlatform: isNative,
+      platform: getPlatform()
+    });
     
     if (this.isInitialized) {
+      console.log('✅ Purchase service already initialized');
       return;
     }
 
     // Try to import Cordova plugins
     await importCordovaPlugins();
 
-    if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
+    if (testConfig.isTestMode || !isNative) {
       // Test mode or web environment - use mock implementation
-      console.log('Using mock native purchases (test mode or web environment)');
+      console.log('🧪 Using mock native purchases (test mode or web environment)');
+      this.isInitialized = true;
+      return;
+    }
+
+    if (!InAppPurchase2) {
+      console.log('❌ Cordova IAP2 not available, falling back to mock');
       this.isInitialized = true;
       return;
     }
 
     try {
+      console.log('🚀 Initializing real Cordova IAP2...');
+      
       // Register products with Cordova IAP2
       InAppPurchase2.register([
         { 
@@ -77,7 +96,7 @@ class NativePurchaseService {
 
       // Ready the store
       InAppPurchase2.ready(() => {
-        console.log('Store is ready');
+        console.log('✅ Cordova IAP2 Store is ready');
       });
 
       // Set up event handlers

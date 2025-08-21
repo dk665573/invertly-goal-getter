@@ -14,13 +14,13 @@ interface TestModeConfig {
 }
 
 export const getTestModeConfig = (): TestModeConfig => {
-  const isDevelopment = process.env.NODE_ENV === 'development' || 
-                       window.location.hostname === 'localhost' ||
-                       window.location.hostname.includes('lovableproject.com');
+  // Only use test mode in localhost development, not in Lovable preview
+  const isDevelopment = process.env.NODE_ENV === 'development' && 
+                       window.location.hostname === 'localhost';
   
   return {
     isTestMode: isDevelopment,
-    platform: isDevelopment ? 'web' : 'ios', // Allow web testing in development
+    platform: isDevelopment ? 'web' : 'ios',
     paymentProvider: 'native'
   };
 };
