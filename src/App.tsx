@@ -19,34 +19,40 @@ import "./App.css";
 const queryClient = new QueryClient();
 
 const App = () => {
-  const debugPanel = useDebugPanel();
-
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <SubscriptionProvider>
-          <TooltipProvider>
-            <Toaster />
-            {/* <Sonner /> */}
-            {/* <TestModeIndicator /> */}
-            <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/success" element={<Success />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/email-confirmed" element={<EmailConfirmed />} />
-                <Route path="/cancel" element={<Index />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </BrowserRouter>
-            <DebugPanel 
-              isVisible={debugPanel.isVisible} 
-              onClose={debugPanel.hide} 
-            />
-          </TooltipProvider>
+          <AppContent />
         </SubscriptionProvider>
       </ThemeProvider>
     </QueryClientProvider>
+  );
+};
+
+const AppContent = () => {
+  const debugPanel = useDebugPanel();
+
+  return (
+    <TooltipProvider>
+      <Toaster />
+      {/* <Sonner /> */}
+      {/* <TestModeIndicator /> */}
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/success" element={<Success />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/email-confirmed" element={<EmailConfirmed />} />
+          <Route path="/cancel" element={<Index />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+      <DebugPanel 
+        isVisible={debugPanel.isVisible} 
+        onClose={debugPanel.hide} 
+      />
+    </TooltipProvider>
   );
 };
 
