@@ -6,6 +6,18 @@ const config: CapacitorConfig = {
   appName: 'Inverso',
   webDir: 'dist',
   // Remove server.url to use bundled build instead of remote server
+  cordova: {
+    preferences: {
+      ScrollEnabled: 'false',
+      'android-minSdkVersion': '24',
+      BackupWebStorage: 'none',
+      SplashMaintainAspectRatio: 'true',
+      FadeSplashScreenDuration: '300',
+      SplashShowOnlyFirstTime: 'false',
+      SplashScreen: 'screen',
+      SplashScreenDelay: '3000'
+    }
+  },
   plugins: {
     GoogleAuth: {
       scopes: ['profile', 'email'],

@@ -1,3 +1,4 @@
+import { InAppPurchase2 } from '@awesome-cordova-plugins/in-app-purchase-2';
 import { isNativePlatform, getPlatform } from './platformDetection';
 import { getTestModeConfig } from './testModeConfig';
 
@@ -13,7 +14,7 @@ export interface Entitlement {
   isPro: boolean;
   source: 'ios' | 'android' | 'web';
   lastChecked: Date;
-  currentPlan?: 'pro_monthly' | 'pro_annual'; // Track which plan user has
+  currentPlan?: 'pro_monthly' | 'pro_annual';
 }
 
 class NativePurchaseService {
@@ -28,42 +29,143 @@ class NativePurchaseService {
   // Product IDs - these need to match your App Store Connect / Google Play Console
   private readonly MONTHLY_PRODUCT_ID = 'pro_monthly';
   private readonly ANNUAL_PRODUCT_ID = 'pro_annual';
+  private products: NativeProduct[] = [];
 
   async initialize(): Promise<void> {
     const testConfig = getTestModeConfig();
-    const shouldInitialize = isNativePlatform() || testConfig.isTestMode;
     
-    if (!shouldInitialize || this.isInitialized) {
-      if (testConfig.isTestMode) {
-        console.log('Test mode - using mock native purchases');
-        this.isInitialized = true;
-      }
+    if (this.isInitialized) {
+      return;
+    }
+
+    if (testConfig.isTestMode || !isNativePlatform()) {
+      // Test mode - use mock implementation
+      console.log('Test mode - using mock native purchases');
+      this.isInitialized = true;
       return;
     }
 
     try {
-      // Native purchase service now uses direct platform APIs
+      // Register products with Cordova IAP2
+      InAppPurchase2.register([
+        { 
+          id: this.MONTHLY_PRODUCT_ID, 
+          type: InAppPurchase2.PAID_SUBSCRIPTION 
+        },
+        { 
+          id: this.ANNUAL_PRODUCT_ID, 
+          type: InAppPurchase2.PAID_SUBSCRIPTION 
+        }
+      ]);
+
+      // Ready the store
+      InAppPurchase2.ready(() => {
+        console.log('Store is ready');
+      });
+
+      // Set up event handlers
+      this.setupEventHandlers();
+
+      // Load product information
+      await this.loadProducts();
+
       this.isInitialized = true;
-      console.log('Native purchases initialized successfully');
+      console.log('Cordova IAP2 initialized successfully');
       
       // Check existing entitlements on startup
       await this.restorePurchases();
     } catch (error) {
-      console.error('Failed to initialize native purchases:', error);
+      console.error('Failed to initialize Cordova IAP2:', error);
       throw error;
+    }
+  }
+
+  private setupEventHandlers(): void {
+    // Handle successful purchases
+    InAppPurchase2.when('product').approved((product: any) => {
+      console.log('Purchase approved:', product);
+      
+      // Verify the purchase on your server if needed
+      // For now, we'll just finish the transaction
+      product.finish();
+      
+      // Update entitlement
+      const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
+      this.updateEntitlement(true, planType);
+    });
+
+    // Handle purchase updates (renewals, etc.)
+    InAppPurchase2.when('product').updated((product: any) => {
+      console.log('Purchase updated:', product);
+      
+      if (product.owned && product.valid) {
+        const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
+        this.updateEntitlement(true, planType);
+      }
+    });
+
+    // Handle purchase errors
+    InAppPurchase2.when('product').error((error: any) => {
+      console.error('Purchase error:', error);
+    });
+
+    // Handle cancelled purchases
+    InAppPurchase2.when('product').cancelled((product: any) => {
+      console.log('Purchase cancelled:', product);
+    });
+  }
+
+  private async loadProducts(): Promise<void> {
+    try {
+      // Request products from the store
+      const monthlyProduct = InAppPurchase2.get(this.MONTHLY_PRODUCT_ID);
+      const annualProduct = InAppPurchase2.get(this.ANNUAL_PRODUCT_ID);
+
+      this.products = [
+        {
+          identifier: this.MONTHLY_PRODUCT_ID,
+          title: monthlyProduct?.title || 'Monthly Pro Plan',
+          price: typeof monthlyProduct?.price === 'number' ? monthlyProduct.price : parseFloat(monthlyProduct?.price as string) || 2.99,
+          priceString: monthlyProduct?.priceMicros ? this.formatPrice(monthlyProduct.priceMicros, monthlyProduct.currency) : '$2.99',
+          duration: 'month'
+        },
+        {
+          identifier: this.ANNUAL_PRODUCT_ID,
+          title: annualProduct?.title || 'Annual Pro Plan',
+          price: typeof annualProduct?.price === 'number' ? annualProduct.price : parseFloat(annualProduct?.price as string) || 9.99,
+          priceString: annualProduct?.priceMicros ? this.formatPrice(annualProduct.priceMicros, annualProduct.currency) : '$9.99',
+          duration: 'year'
+        }
+      ];
+
+      console.log('Products loaded:', this.products);
+    } catch (error) {
+      console.error('Failed to load products:', error);
+      // Fallback to mock products
+      this.products = [
+        {
+          identifier: this.MONTHLY_PRODUCT_ID,
+          title: 'Monthly Pro Plan',
+          price: 2.99,
+          priceString: '$2.99',
+          duration: 'month'
+        },
+        {
+          identifier: this.ANNUAL_PRODUCT_ID,
+          title: 'Annual Pro Plan',
+          price: 9.99,
+          priceString: '$9.99',
+          duration: 'year'
+        }
+      ];
     }
   }
 
   async getProducts(): Promise<NativeProduct[]> {
     const testConfig = getTestModeConfig();
-    const shouldShowProducts = isNativePlatform() || testConfig.isTestMode;
     
-    if (!shouldShowProducts) {
-      throw new Error('Native purchases are only available on native platforms');
-    }
-
-    try {
-      // Return mock products for testing (both web test mode and native)
+    if (testConfig.isTestMode || !isNativePlatform()) {
+      // Return mock products for testing
       return [
         {
           identifier: this.MONTHLY_PRODUCT_ID,
@@ -80,36 +182,53 @@ class NativePurchaseService {
           duration: 'year'
         }
       ];
-    } catch (error) {
-      console.error('Failed to get products:', error);
-      throw error;
     }
+
+    if (!this.isInitialized) {
+      await this.initialize();
+    }
+
+    return this.products;
   }
 
   async purchaseProduct(productIdentifier: string): Promise<any> {
     const testConfig = getTestModeConfig();
-    const shouldAllowPurchase = isNativePlatform() || testConfig.isTestMode;
     
-    if (!shouldAllowPurchase) {
-      throw new Error('Native purchases are only available on native platforms');
+    if (testConfig.isTestMode || !isNativePlatform()) {
+      // Mock purchase for testing
+      console.log('🛒 MOCK PURCHASE:', productIdentifier);
+      const result = { receipt: 'mock_receipt_' + Date.now() };
+      
+      if (result.receipt) {
+        const planType = productIdentifier === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
+        this.updateEntitlement(true, planType);
+        console.log('✅ Mock purchase successful:', productIdentifier);
+      }
+      
+      return result;
+    }
+
+    if (!this.isInitialized) {
+      await this.initialize();
     }
 
     try {
-      console.log('🛒 PURCHASE FLOW:', {
-        productId: productIdentifier,
-        testMode: testConfig.isTestMode,
-        platform: testConfig.platform
-      });
+      console.log('🛒 STARTING PURCHASE:', productIdentifier);
       
-      // Mock purchase result for testing
-      const result = { receipt: 'mock_receipt_' + Date.now() };
-
-      if (result.receipt) {
-        // Purchase successful - update entitlement with specific plan
-        this.updateEntitlement(true, productIdentifier as 'pro_monthly' | 'pro_annual');
-        console.log('✅ Purchase successful:', productIdentifier, testConfig.isTestMode ? '(TEST MODE)' : '(NATIVE)');
+      // Get the product
+      const product = InAppPurchase2.get(productIdentifier);
+      
+      if (!product) {
+        throw new Error(`Product not found: ${productIdentifier}`);
       }
 
+      // Start the purchase
+      InAppPurchase2.order(productIdentifier);
+      
+      // Return a promise that resolves when purchase completes
+      const result = { productId: productIdentifier, status: 'initiated' };
+      
+      console.log('Purchase initiated:', result);
       return result;
     } catch (error) {
       console.error('Failed to purchase product:', error);
@@ -119,19 +238,40 @@ class NativePurchaseService {
 
   async restorePurchases(): Promise<boolean> {
     const testConfig = getTestModeConfig();
-    const shouldAllowRestore = isNativePlatform() || testConfig.isTestMode;
     
-    if (!shouldAllowRestore) {
-      console.log('Not on native platform and not in test mode, skipping restore');
-      return false;
+    if (testConfig.isTestMode || !isNativePlatform()) {
+      // Mock restore for testing
+      const hasActivePurchase = this.entitlement.isPro;
+      this.updateEntitlement(hasActivePurchase, this.entitlement.currentPlan);
+      console.log('Mock purchases restored, isPro:', hasActivePurchase);
+      return hasActivePurchase;
+    }
+
+    if (!this.isInitialized) {
+      await this.initialize();
     }
 
     try {
-      // Mock restore for testing - in real implementation this would restore actual purchases
-      const hasActivePurchase = this.entitlement.isPro; // Use current cached entitlement
+      // Refresh purchases from the store
+      InAppPurchase2.refresh();
+      
+      // Check for owned products
+      let hasActivePurchase = false;
+      let activePlan: 'pro_monthly' | 'pro_annual' | undefined;
 
-      this.updateEntitlement(hasActivePurchase, this.entitlement.currentPlan);
-      console.log('Purchases restored, isPro:', hasActivePurchase, testConfig.isTestMode ? '(TEST MODE)' : '(NATIVE)');
+      const monthlyProduct = InAppPurchase2.get(this.MONTHLY_PRODUCT_ID);
+      const annualProduct = InAppPurchase2.get(this.ANNUAL_PRODUCT_ID);
+
+      if (monthlyProduct?.owned && monthlyProduct?.valid) {
+        hasActivePurchase = true;
+        activePlan = 'pro_monthly';
+      } else if (annualProduct?.owned && annualProduct?.valid) {
+        hasActivePurchase = true;
+        activePlan = 'pro_annual';
+      }
+
+      this.updateEntitlement(hasActivePurchase, activePlan);
+      console.log('Purchases restored, isPro:', hasActivePurchase, 'Plan:', activePlan);
       
       return hasActivePurchase;
     } catch (error) {
@@ -149,104 +289,46 @@ class NativePurchaseService {
     return this.entitlement.isPro;
   }
 
-  private updateEntitlement(isPro: boolean, currentPlan?: 'pro_monthly' | 'pro_annual'): void {
-    this.entitlement = {
-      isPro,
-      source: getPlatform(),
-      lastChecked: new Date(),
-      currentPlan: isPro ? currentPlan : undefined
-    };
-    
-    // Persist to localStorage for web compatibility and quick access
-    try {
-      localStorage.setItem('entitlement', JSON.stringify(this.entitlement));
-      console.log('🔄 Entitlement updated:', this.entitlement);
-    } catch (error) {
-      console.warn('Failed to persist entitlement to localStorage:', error);
-    }
-  }
-
-  private loadPersistedEntitlement(): void {
-    try {
-      const stored = localStorage.getItem('entitlement');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        this.entitlement = {
-          ...parsed,
-          lastChecked: new Date(parsed.lastChecked)
-        };
-        
-        // Check if subscription should expire due to cancellation
-        if (this.isCanceled()) {
-          const endDate = this.getCancellationEndDate();
-          if (endDate && new Date() > endDate) {
-            // Subscription period has ended, downgrade to free
-            this.updateEntitlement(false);
-            // Clear cancellation flags
-            localStorage.removeItem('subscription_canceled');
-            localStorage.removeItem('subscription_end_date');
-          }
-        }
-      }
-    } catch (error) {
-      console.warn('Failed to load persisted entitlement:', error);
-    }
-  }
-
   async cancelSubscription(): Promise<{ success: boolean; message: string }> {
     const testConfig = getTestModeConfig();
-    const shouldAllowCancel = isNativePlatform() || testConfig.isTestMode;
     
-    if (!shouldAllowCancel) {
-      throw new Error('Subscription management is only available on native platforms');
+    if (testConfig.isTestMode || !isNativePlatform()) {
+      // Test mode cancellation
+      console.log('🚫 MOCK CANCEL SUBSCRIPTION');
+      
+      const endOfPeriod = new Date();
+      endOfPeriod.setDate(endOfPeriod.getDate() + 30);
+      
+      this.entitlement = {
+        ...this.entitlement,
+        isPro: true,
+        lastChecked: new Date()
+      };
+      
+      try {
+        localStorage.setItem('subscription_canceled', 'true');
+        localStorage.setItem('subscription_end_date', endOfPeriod.toISOString());
+        localStorage.setItem('entitlement', JSON.stringify(this.entitlement));
+      } catch (error) {
+        console.warn('Failed to persist cancellation state:', error);
+      }
+      
+      return {
+        success: true,
+        message: 'Subscription canceled. You\'ll keep access until the end of your billing period.'
+      };
     }
 
     try {
-      console.log('🚫 CANCEL SUBSCRIPTION:', {
-        testMode: testConfig.isTestMode,
-        platform: testConfig.platform,
-        currentPlan: this.entitlement.currentPlan
-      });
-
-      if (testConfig.isTestMode) {
-        // Test mode: mark as canceled but keep active until end of period
-        const endOfPeriod = new Date();
-        endOfPeriod.setDate(endOfPeriod.getDate() + 30); // Simulate 30 days remaining
-        
-        // Update entitlement to show canceled but still active
-        this.entitlement = {
-          ...this.entitlement,
-          // Keep isPro true until end of period
-          isPro: true,
-          lastChecked: new Date()
-        };
-        
-        // Store cancellation info in localStorage
-        try {
-          localStorage.setItem('subscription_canceled', 'true');
-          localStorage.setItem('subscription_end_date', endOfPeriod.toISOString());
-          localStorage.setItem('entitlement', JSON.stringify(this.entitlement));
-        } catch (error) {
-          console.warn('Failed to persist cancellation state:', error);
-        }
-        
-        console.log('✅ Subscription marked as canceled but remains active until end of period');
-        return {
-          success: true,
-          message: 'Subscription canceled. You\'ll keep access until the end of your billing period.'
-        };
-      } else {
-        // Native mode: provide instructions for platform-specific cancellation
-        const platform = getPlatform();
-        const instructions = platform === 'ios' 
-          ? 'Go to Settings > [Your Name] > Subscriptions on your iOS device to cancel'
-          : 'Go to Google Play Store > Menu > Subscriptions on your Android device to cancel';
-        
-        return {
-          success: true,
-          message: instructions
-        };
-      }
+      const platform = getPlatform();
+      const instructions = platform === 'ios' 
+        ? 'Go to Settings > [Your Name] > Subscriptions on your iOS device to cancel'
+        : 'Go to Google Play Store > Menu > Subscriptions on your Android device to cancel';
+      
+      return {
+        success: true,
+        message: instructions
+      };
     } catch (error) {
       console.error('Failed to cancel subscription:', error);
       throw error;
@@ -270,17 +352,54 @@ class NativePurchaseService {
     }
   }
 
-  private mapDurationFromIdentifier(identifier: string): string {
-    if (identifier.toLowerCase().includes('monthly') || identifier.toLowerCase().includes('month')) {
-      return 'month';
+  private updateEntitlement(isPro: boolean, currentPlan?: 'pro_monthly' | 'pro_annual'): void {
+    this.entitlement = {
+      isPro,
+      source: getPlatform(),
+      lastChecked: new Date(),
+      currentPlan: isPro ? currentPlan : undefined
+    };
+    
+    try {
+      localStorage.setItem('entitlement', JSON.stringify(this.entitlement));
+      console.log('🔄 Entitlement updated:', this.entitlement);
+    } catch (error) {
+      console.warn('Failed to persist entitlement to localStorage:', error);
     }
-    if (identifier.toLowerCase().includes('annual') || identifier.toLowerCase().includes('year')) {
-      return 'year';
-    }
-    return 'month'; // Default fallback
   }
 
-  // Initialize persisted entitlement on service creation
+  private loadPersistedEntitlement(): void {
+    try {
+      const stored = localStorage.getItem('entitlement');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        this.entitlement = {
+          ...parsed,
+          lastChecked: new Date(parsed.lastChecked)
+        };
+        
+        if (this.isCanceled()) {
+          const endDate = this.getCancellationEndDate();
+          if (endDate && new Date() > endDate) {
+            this.updateEntitlement(false);
+            localStorage.removeItem('subscription_canceled');
+            localStorage.removeItem('subscription_end_date');
+          }
+        }
+      }
+    } catch (error) {
+      console.warn('Failed to load persisted entitlement:', error);
+    }
+  }
+
+  private formatPrice(priceMicros: number, currency: string): string {
+    const price = priceMicros / 1000000;
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency || 'USD'
+    }).format(price);
+  }
+
   constructor() {
     this.loadPersistedEntitlement();
   }
