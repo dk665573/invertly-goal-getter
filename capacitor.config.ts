@@ -19,11 +19,6 @@ const config: CapacitorConfig = {
     }
   },
   plugins: {
-    GoogleAuth: {
-      scopes: ['profile', 'email'],
-      serverClientId: 'YOUR_GOOGLE_CLIENT_ID_HERE',
-      forceCodeForRefreshToken: true,
-    },
     SplashScreen: {
       launchShowDuration: 2000,
       launchAutoHide: true,

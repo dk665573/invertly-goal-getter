@@ -3,10 +3,6 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
-import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
-
-// Google Auth initialization only needed for native platforms
-// Web authentication uses Supabase's built-in OAuth flow
 
 // Register service worker for PWA functionality
 if ('serviceWorker' in navigator) {
