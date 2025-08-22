@@ -46,7 +46,7 @@ const TermsOfServiceModal: React.FC<TermsOfServiceModalProps> = ({ isOpen, onClo
               <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">3. User Accounts</h2>
               <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">3.1 Account Creation</h3>
               <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
-                <li>You must create an account using Google OAuth authentication</li>
+                <li>You must create an account using email and password authentication</li>
                 <li>You are responsible for maintaining the confidentiality of your account</li>
                 <li>You agree to provide accurate and current information</li>
                 <li>One account per user; shared accounts are prohibited</li>

@@ -34,8 +34,6 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose
               <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">2.1 Personal Information</h3>
               <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
                 <li><span className="bg-yellow-100 dark:bg-yellow-900/30 px-1 rounded">Email address</span> (required for account creation and authentication)</li>
-                <li><span className="bg-yellow-100 dark:bg-yellow-900/30 px-1 rounded">Profile name</span> (from Google OAuth, if provided)</li>
-                <li><span className="bg-yellow-100 dark:bg-yellow-900/30 px-1 rounded">Profile picture</span> (from Google OAuth, if available)</li>
               </ul>
 
               <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">2.2 App Activity Data</h3>
@@ -72,7 +70,6 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose
               <p className="text-gray-700 dark:text-gray-300 mb-2">We share limited data with trusted service providers:</p>
               <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
                 <li><strong>Supabase</strong> (database and authentication services) - Stores: user accounts, goals, habits, app data</li>
-                <li><strong>Google Authentication</strong> (OAuth login service) - Receives: email address, profile name, profile picture</li>
               </ul>
 
               <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">4.2 Legal Requirements</h3>
@@ -85,7 +82,7 @@ const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose
               <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">5. Data Security</h2>
               <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
                 <li><span className="bg-yellow-100 dark:bg-yellow-900/30 px-1 rounded">Encryption in transit</span> using HTTPS/TLS protocols</li>
-                <li><span className="bg-yellow-100 dark:bg-yellow-900/30 px-1 rounded">Secure authentication</span> via Google OAuth 2.0</li>
+                <li><span className="bg-yellow-100 dark:bg-yellow-900/30 px-1 rounded">Secure authentication</span> via email and password</li>
                 <li><span className="bg-yellow-100 dark:bg-yellow-900/30 px-1 rounded">Database security</span> through Supabase's enterprise-grade infrastructure</li>
               </ul>
             </section>
