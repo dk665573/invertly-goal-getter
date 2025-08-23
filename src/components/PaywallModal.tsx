@@ -121,12 +121,17 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
             <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">
               {product.title}
             </h3>
-            <div className={`text-2xl font-bold mt-2 ${
-              product.duration === 'month' 
-                ? 'text-blue-600 dark:text-blue-400' 
-                : 'text-green-600 dark:text-green-400'
-            }`}>
-              {product.priceString}
+            <div className="mt-2">
+              <div className="text-lg font-bold text-green-600 dark:text-green-400">
+                FREE for 3 days
+              </div>
+              <div className={`text-sm ${
+                product.duration === 'month' 
+                  ? 'text-blue-600 dark:text-blue-400' 
+                  : 'text-green-600 dark:text-green-400'
+              }`}>
+                Then {product.priceString}/{product.duration}
+              </div>
             </div>
             {product.duration === 'year' && (
               <div className="text-xs text-green-600 dark:text-green-400 font-semibold bg-green-50 dark:bg-green-900/20 px-3 py-1 rounded-full mt-2 inline-block">
@@ -167,7 +172,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                 Processing...
               </>
             ) : (
-              `Subscribe ${product.duration === 'month' ? 'Monthly' : 'Annually'}`
+              `Start 3-Day Free Trial`
             )}
           </Button>
         </CardContent>
@@ -193,10 +198,10 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
               <Sparkles className="w-6 h-6 text-white" />
             </div>
             <h3 className="text-lg font-semibold mb-2">
-              Unlock unlimited habits and premium features!
+              Start your 3-day FREE trial!
             </h3>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Transform your goal achievement with our premium mobile experience
+              Unlock unlimited habits and premium features. Cancel anytime during trial.
             </p>
           </div>
 
@@ -205,7 +210,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
           </div>
 
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Cancel anytime • No hidden fees • Secure mobile payments
+            Free trial auto-renews to paid subscription unless canceled • No hidden fees • Secure mobile payments
           </p>
         </div>
       </DialogContent>
