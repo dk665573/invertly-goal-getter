@@ -315,24 +315,24 @@ const Account = () => {
 
               <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
                 {/* Account Deletion Section */}
-                <div className="p-3 sm:p-4 bg-gradient-to-r from-red-50 to-pink-50 dark:from-red-900/20 dark:to-pink-900/20 rounded-xl border border-red-200 dark:border-red-700 mb-4">
+                <div className="p-3 sm:p-4 bg-muted/30 rounded-xl border border-muted mb-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <User className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" />
+                      <User className="w-5 h-5 text-muted-foreground flex-shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <Label className="text-sm sm:text-base font-medium text-red-800 dark:text-red-200 block">
+                        <Label className="text-sm sm:text-base font-medium text-foreground block">
                           Delete Account
                         </Label>
-                        <p className="text-xs sm:text-sm text-red-600 dark:text-red-300 mt-1">
+                        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                           Permanently remove your account and all associated data
                         </p>
                       </div>
                     </div>
                     <Button
-                      onClick={() => window.open('https://notion.so/inverso/Account-Deletion-Request-1521f7d4c8d7808297b2e37c5b23eaa1', '_blank')}
+                      onClick={() => window.open('https://www.notion.so/Request-Account-Data-Deletion-Inverso-24fb622ddbf680499f62db59d9c1a7ba', '_blank')}
                       size="sm"
-                      variant="outline"
-                      className="border-red-300 dark:border-red-600 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 flex-shrink-0"
+                      variant="ghost"
+                      className="text-muted-foreground hover:text-foreground flex-shrink-0"
                     >
                       Delete Account
                     </Button>
