@@ -14,26 +14,36 @@ interface TestModeConfig {
 }
 
 export const getTestModeConfig = (): TestModeConfig => {
-  // Enable test mode in development, localhost, AND Lovable preview
+  // More precise test mode detection
   const isDevelopment = process.env.NODE_ENV === 'development';
   const isLocalhost = window.location.hostname === 'localhost';
   const isLovablePreview = window.location.hostname.includes('lovable.app') || 
                           window.location.hostname.includes('lovable.dev') ||
                           window.location.hostname.includes('netlify.app');
   
-  const shouldEnableTestMode = isDevelopment || isLocalhost || isLovablePreview;
+  // Allow manual test mode override via URL param for debugging
+  const urlParams = new URLSearchParams(window.location.search);
+  const forceTestMode = urlParams.get('testMode') === 'true';
+  
+  // Test mode: development environment OR explicitly enabled
+  const shouldEnableTestMode = isDevelopment || isLocalhost || forceTestMode;
+  
+  // For preview environments, show subscriptions but don't enable full test mode
+  const isPreviewEnvironment = isLovablePreview && !isDevelopment && !isLocalhost;
   
   console.log('🧪 Test Mode Detection:', {
     isDevelopment,
     isLocalhost, 
     isLovablePreview,
+    forceTestMode,
+    isPreviewEnvironment,
     hostname: window.location.hostname,
     shouldEnableTestMode
   });
   
   return {
     isTestMode: shouldEnableTestMode,
-    platform: shouldEnableTestMode ? 'web' : 'ios',
+    platform: shouldEnableTestMode || isPreviewEnvironment ? 'web' : 'ios',
     paymentProvider: 'native'
   };
 };

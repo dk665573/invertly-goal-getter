@@ -82,13 +82,14 @@ serve(async (req) => {
       const subscription = subscriptions.data[0];
       subscriptionEnd = new Date(subscription.current_period_end * 1000).toISOString();
       logStep("Active subscription found", { subscriptionId: subscription.id, endDate: subscriptionEnd });
+      
       // Determine subscription tier from price and period length
       const priceId = subscription.items.data[0].price.id;
       const price = await stripe.prices.retrieve(priceId);
       const amount = price.unit_amount || 0;
       const interval = price.recurring?.interval;
       
-      // Check both interval and amount to determine tier
+      // Unified tier determination - consistent with native purchases
       if (interval === 'year' || amount >= 999) {
         subscriptionTier = "annual";
       } else {
@@ -108,7 +109,8 @@ serve(async (req) => {
         amount, 
         interval, 
         periodLength: daysInPeriod, 
-        subscriptionTier 
+        subscriptionTier,
+        unified: true // Mark as unified system compatible
       });
     } else {
       logStep("No active subscription found");

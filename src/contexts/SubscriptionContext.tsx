@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { nativePurchaseService } from '../services/nativePurchaseService';
-import { isNativePlatform } from '../services/platformDetection';
+import { unifiedSubscriptionService, UnifiedSubscription } from '../services/unifiedSubscriptionService';
 import { getTestModeConfig } from '../services/testModeConfig';
 
 interface Subscription {
@@ -53,10 +52,9 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   const { toast } = useToast();
 
   const refreshSubscription = async () => {
-    const startTime = Date.now();
     setIsLoading(true);
     
-    console.log('🔄 === SUBSCRIPTION REFRESH STARTED ===');
+    console.log('🔄 === UNIFIED SUBSCRIPTION REFRESH STARTED ===');
     
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -76,70 +74,37 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         return;
       }
 
-      const testConfig = getTestModeConfig();
-      const shouldShowSubscriptions = isNativePlatform() || testConfig.isTestMode;
-
-      if (shouldShowSubscriptions) {
-        console.log('Showing subscriptions - Native:', isNativePlatform(), 'Test Mode:', testConfig.isTestMode);
-        try {
-          await nativePurchaseService.initialize();
-          const entitlement = nativePurchaseService.getEntitlement();
-          const isActive = nativePurchaseService.isSubscriptionActive();
-          
-          let subscriptionData: Subscription | null = null;
-          let planInterval = 'none';
-          
-          if (isActive) {
-            // Use the stored plan or default to monthly
-            const currentPlan = entitlement.currentPlan;
-            planInterval = currentPlan === 'pro_annual' ? 'year' : 'month';
-            
-            // Check if subscription is canceled
-            const isCanceled = nativePurchaseService.isCanceled();
-            const cancelEndDate = nativePurchaseService.getCancellationEndDate();
-            
-            subscriptionData = {
-              id: 'native-subscription',
-              status: 'active',
-              price_id: currentPlan || 'pro_monthly',
-              current_period_end: cancelEndDate ? cancelEndDate.toISOString() : new Date(Date.now() + (planInterval === 'year' ? 365 : 30) * 24 * 60 * 60 * 1000).toISOString(),
-              interval: planInterval,
-              unit_amount: planInterval === 'month' ? 299 : 999, // $2.99 or $9.99 in cents
-              currency: 'usd',
-              product_name: 'Pro Plan',
-              cancel_at_period_end: isCanceled
-            };
-          }
-          
-          setIsSubscribed(isActive);
-          setSubscription(subscriptionData);
-          setPlanType(isActive ? planInterval : 'none');
-          
-          console.log('🔄 Subscription state updated:', { 
-            isSubscribed: isActive,
-            planType: planInterval,
-            currentPlan: entitlement.currentPlan,
-            subscription: subscriptionData,
-            platform: testConfig.platform
-          });
-        } catch (error) {
-          console.error('❌ Subscription error:', error);
-          setIsSubscribed(false);
-          setSubscription(null);
-          setPlanType('none');
-        }
-      } else {
-        console.log('Web platform without test mode - no subscriptions available');
-        setIsSubscribed(false);
-        setSubscription(null);
-        setPlanType('none');
-      }
+      // Initialize and check unified subscription service
+      await unifiedSubscriptionService.initialize();
+      const unifiedSub = await unifiedSubscriptionService.checkSubscriptionStatus();
+      
+      // Convert unified subscription to legacy format for compatibility
+      const legacySubscription = unifiedSubscriptionService.getSubscriptionStatus();
+      
+      setIsSubscribed(unifiedSub.isActive);
+      setSubscription(legacySubscription);
+      setPlanType(unifiedSub.isActive ? (unifiedSub.tier === 'annual' ? 'year' : 'month') : 'none');
+      
+      console.log('🔄 Unified subscription state updated:', { 
+        isSubscribed: unifiedSub.isActive,
+        type: unifiedSub.type,
+        tier: unifiedSub.tier,
+        planType: unifiedSub.isActive ? (unifiedSub.tier === 'annual' ? 'year' : 'month') : 'none',
+        subscription: legacySubscription,
+        source: unifiedSub.source
+      });
       
     } catch (error) {
-      console.error('Error in refreshSubscription:', error);
+      console.error('❌ Error in unified subscription refresh:', error);
       setIsSubscribed(false);
       setSubscription(null);
       setPlanType('none');
+      
+      toast({
+        title: "Subscription Check Failed",
+        description: "Unable to verify subscription status. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -172,7 +137,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
     return () => authSubscription.unsubscribe();
   }, []);
 
-  // Periodic refresh every 30 seconds when user is logged in
+  // Periodic refresh every 5 minutes when user is logged in (optimized)
   useEffect(() => {
     const checkAndRefresh = async () => {
       const { data: { session } } = await supabase.auth.getSession();
@@ -180,7 +145,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
 
       const interval = setInterval(() => {
         refreshSubscription();
-      }, 30000);
+      }, 5 * 60 * 1000); // 5 minutes instead of 30 seconds
 
       return () => clearInterval(interval);
     };
