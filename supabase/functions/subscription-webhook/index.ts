@@ -17,6 +17,15 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // STRIPE FUNCTIONALITY DISABLED - Return early to prevent processing
+  return new Response(JSON.stringify({ 
+    message: "Subscription webhook functionality has been disabled",
+    received: false 
+  }), {
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    status: 200,
+  });
+
   try {
     logStep("Webhook received", { 
       method: req.method,
