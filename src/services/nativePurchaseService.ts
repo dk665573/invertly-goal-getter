@@ -1,5 +1,6 @@
 import { isNativePlatform, getPlatform } from './platformDetection';
 import { getTestModeConfig } from './testModeConfig';
+import { supabase } from '@/integrations/supabase/client';
 
 // Conditionally import Cordova plugins only when available
 let InAppPurchase2: any = null;
@@ -279,7 +280,10 @@ class NativePurchaseService {
         const planType = productIdentifier === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
         this.updateEntitlement(true, planType);
         
-        // Store additional test purchase info
+        // Store to database for persistence across sessions
+        await this.storePurchaseToDatabase(result, planType);
+        
+        // Store additional test purchase info in localStorage
         try {
           localStorage.setItem('last_mock_purchase', JSON.stringify(result));
         } catch (error) {
@@ -328,11 +332,20 @@ class NativePurchaseService {
   async restorePurchases(): Promise<boolean> {
     const testConfig = getTestModeConfig();
     
+    console.log('🔄 === RESTORE PURCHASES STARTED ===', {
+      testMode: testConfig.isTestMode,
+      isNative: isNativePlatform(),
+      platform: testConfig.platform,
+      currentEntitlement: this.entitlement
+    });
+    
+    // Check database first for any stored purchases
+    await this.loadFromDatabase();
+    
     if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
-      // Mock restore for testing
+      // Mock restore for testing - use current entitlement state
       const hasActivePurchase = this.entitlement.isPro;
-      this.updateEntitlement(hasActivePurchase, this.entitlement.currentPlan);
-      console.log('Mock purchases restored, isPro:', hasActivePurchase);
+      console.log('🧪 Mock purchases restored from storage, isPro:', hasActivePurchase);
       return hasActivePurchase;
     }
 
@@ -452,11 +465,11 @@ class NativePurchaseService {
     };
     
     try {
-      // Enhanced persistence - store with timestamp and expiration
+      // Enhanced persistence - store with timestamp but NO artificial expiration
       const persistenceData = {
         ...this.entitlement,
         persistedAt: new Date().toISOString(),
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() // 24 hours
+        // REMOVED: expiresAt - subscriptions should persist until platform says otherwise
       };
       
       localStorage.setItem('entitlement', JSON.stringify(persistenceData));
@@ -491,16 +504,9 @@ class NativePurchaseService {
       if (stored) {
         const parsed = JSON.parse(stored);
         
-        // Check expiration for non-native platforms
-        if (parsed.expiresAt && !isNativePlatform()) {
-          const expiration = new Date(parsed.expiresAt);
-          if (new Date() > expiration) {
-            console.log('⚠️ Stored entitlement expired, clearing...');
-            localStorage.removeItem('entitlement');
-            localStorage.removeItem('entitlement_backup');
-            return;
-          }
-        }
+        // REMOVED 24-hour expiration bug - subscriptions should persist indefinitely
+        // Only clear if explicitly canceled or expired by platform APIs
+        console.log('✅ Loading stored entitlement without artificial expiration');
         
         this.entitlement = {
           isPro: parsed.isPro || false,
@@ -551,6 +557,109 @@ class NativePurchaseService {
       style: 'currency',
       currency: currency || 'USD'
     }).format(price);
+  }
+
+  // Add database methods for subscription persistence
+  private async storePurchaseToDatabase(purchaseData: any, planType: 'pro_monthly' | 'pro_annual'): Promise<void> {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        console.warn('No authenticated user for database storage');
+        return;
+      }
+
+      const testConfig = getTestModeConfig();
+      
+      console.log('💾 Storing purchase to database:', {
+        userId: session.user.id,
+        planType,
+        platform: testConfig.platform,
+        isTest: testConfig.isTestMode
+      });
+
+      const { error } = await supabase
+        .from('native_purchases')
+        .insert({
+          user_id: session.user.id,
+          platform: testConfig.platform,
+          product_id: planType,
+          receipt_data: JSON.stringify(purchaseData),
+          purchase_date: new Date().toISOString(),
+          expiration_date: planType === 'pro_annual' 
+            ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() 
+            : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          is_active: true,
+          is_test: testConfig.isTestMode
+        });
+
+      if (error) {
+        console.error('❌ Failed to store purchase to database:', error);
+      } else {
+        console.log('✅ Purchase stored to database successfully');
+      }
+    } catch (error) {
+      console.error('❌ Database storage error:', error);
+    }
+  }
+
+  private async loadFromDatabase(): Promise<void> {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        console.log('🔍 No authenticated user for database lookup');
+        return;
+      }
+
+      console.log('🔍 Loading purchases from database for user:', session.user.id);
+
+      const { data: purchases, error } = await supabase
+        .from('native_purchases')
+        .select('*')
+        .eq('user_id', session.user.id)
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error) {
+        console.error('❌ Failed to load purchases from database:', error);
+        return;
+      }
+
+      if (purchases && purchases.length > 0) {
+        const latestPurchase = purchases[0];
+        
+        // Check if purchase is still valid (not expired)
+        const now = new Date();
+        const expiration = new Date(latestPurchase.expiration_date);
+        
+        if (expiration > now) {
+          console.log('✅ Found active subscription in database:', {
+            productId: latestPurchase.product_id,
+            purchaseDate: latestPurchase.purchase_date,
+            expirationDate: latestPurchase.expiration_date,
+            platform: latestPurchase.platform
+          });
+
+          const planType = latestPurchase.product_id as 'pro_monthly' | 'pro_annual';
+          this.updateEntitlement(true, planType);
+        } else {
+          console.log('⚠️ Database subscription expired:', {
+            expiration: expiration.toISOString(),
+            now: now.toISOString()
+          });
+          
+          // Mark as inactive in database
+          await supabase
+            .from('native_purchases')
+            .update({ is_active: false })
+            .eq('id', latestPurchase.id);
+        }
+      } else {
+        console.log('📭 No active purchases found in database');
+      }
+    } catch (error) {
+      console.error('❌ Database lookup error:', error);
+    }
   }
 
   constructor() {
