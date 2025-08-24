@@ -137,20 +137,24 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
     return () => authSubscription.unsubscribe();
   }, []);
 
-  // Periodic refresh every 5 minutes when user is logged in (optimized)
+  // Listen for purchase completion events (native and web)
   useEffect(() => {
-    const checkAndRefresh = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
-
-      const interval = setInterval(() => {
-        refreshSubscription();
-      }, 5 * 60 * 1000); // 5 minutes instead of 30 seconds
-
-      return () => clearInterval(interval);
+    const handlePurchaseCompleted = async () => {
+      console.log('🛒 Purchase completed event detected');
+      await refreshSubscription();
     };
 
-    checkAndRefresh();
+    // Listen for Stripe checkout success (if using URL parameters)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('checkout_success')) {
+      handlePurchaseCompleted();
+    }
+
+    // Listen for native purchase events (if available)
+    if (window.addEventListener) {
+      window.addEventListener('purchase-completed', handlePurchaseCompleted);
+      return () => window.removeEventListener('purchase-completed', handlePurchaseCompleted);
+    }
   }, []);
 
   const value = {

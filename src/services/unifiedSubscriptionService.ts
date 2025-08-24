@@ -35,10 +35,9 @@ class UnifiedSubscriptionService {
     metadata: null
   };
 
-  private refreshInterval: NodeJS.Timeout | null = null;
   private lastRefresh = 0;
   private readonly REFRESH_DEBOUNCE_MS = 5000; // 5 seconds
-  private readonly AUTO_REFRESH_INTERVAL = 5 * 60 * 1000; // 5 minutes
+  private readonly CACHE_EXPIRY_MS = 30 * 60 * 1000; // 30 minutes
 
   async initialize(): Promise<void> {
     if (this.isInitialized) return;
@@ -48,7 +47,6 @@ class UnifiedSubscriptionService {
     try {
       await nativePurchaseService.initialize();
       await this.checkSubscriptionStatus();
-      this.setupAutoRefresh();
       this.isInitialized = true;
       console.log('✅ Unified Subscription Service initialized');
     } catch (error) {
@@ -56,7 +54,13 @@ class UnifiedSubscriptionService {
     }
   }
 
-  async checkSubscriptionStatus(): Promise<UnifiedSubscription> {
+  async checkSubscriptionStatus(forceRefresh = false): Promise<UnifiedSubscription> {
+    // Check cache first unless forced refresh
+    if (!forceRefresh && this.isCacheValid()) {
+      console.log('📱 Using cached subscription status');
+      return this.currentSubscription;
+    }
+
     // Debounce rapid calls
     const now = Date.now();
     if (now - this.lastRefresh < this.REFRESH_DEBOUNCE_MS) {
@@ -248,8 +252,8 @@ class UnifiedSubscriptionService {
         const now = new Date();
         const ageMs = now.getTime() - lastUpdated.getTime();
         
-        // Use cached data if less than 5 minutes old
-        if (ageMs < 5 * 60 * 1000) {
+        // Use cached data if less than 30 minutes old
+        if (ageMs < this.CACHE_EXPIRY_MS) {
           this.currentSubscription = {
             isActive: parsed.isActive || false,
             type: parsed.type || 'none',
@@ -266,20 +270,21 @@ class UnifiedSubscriptionService {
     }
   }
 
-  private setupAutoRefresh(): void {
-    // Clear existing interval
-    if (this.refreshInterval) {
-      clearInterval(this.refreshInterval);
-    }
+  private isCacheValid(): boolean {
+    try {
+      const stored = localStorage.getItem('unified_subscription');
+      if (!stored) return false;
 
-    // Set up periodic refresh
-    this.refreshInterval = setInterval(async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        console.log('🔄 Auto-refreshing subscription status...');
-        await this.checkSubscriptionStatus();
-      }
-    }, this.AUTO_REFRESH_INTERVAL);
+      const parsed = JSON.parse(stored);
+      const lastUpdated = new Date(parsed.lastUpdated || 0);
+      const now = new Date();
+      const ageMs = now.getTime() - lastUpdated.getTime();
+
+      return ageMs < this.CACHE_EXPIRY_MS;
+    } catch (error) {
+      console.warn('❌ Failed to check cache validity:', error);
+      return false;
+    }
   }
 
   // Public API
@@ -317,13 +322,23 @@ class UnifiedSubscriptionService {
   }
 
   async refreshSubscription(): Promise<UnifiedSubscription> {
-    return await this.checkSubscriptionStatus();
+    return await this.checkSubscriptionStatus(true);
+  }
+
+  // Event-driven subscription check after purchase
+  async onPurchaseCompleted(): Promise<UnifiedSubscription> {
+    console.log('🛒 Purchase completed, checking subscription...');
+    return await this.checkSubscriptionStatus(true);
+  }
+
+  // Check subscription when accessing premium features
+  async validatePremiumAccess(): Promise<boolean> {
+    const subscription = await this.checkSubscriptionStatus();
+    return subscription.isActive;
   }
 
   destructor(): void {
-    if (this.refreshInterval) {
-      clearInterval(this.refreshInterval);
-    }
+    // No intervals to clear anymore
   }
 
   constructor() {
