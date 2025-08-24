@@ -129,65 +129,10 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
           setPlanType('none');
         }
       } else {
-        console.log('Web platform - checking Stripe subscriptions from database');
-        try {
-          // Check for Stripe subscriptions in database
-          const { data: subscriptions, error } = await supabase
-            .from('subscriptions')
-            .select('*, prices(unit_amount, currency, interval), products(name)')
-            .eq('user_id', session.user.id)
-            .eq('status', 'active')
-            .gt('current_period_end', new Date().toISOString())
-            .order('created_at', { ascending: false })
-            .limit(1);
-
-          if (error) {
-            console.error('Error fetching subscriptions:', error);
-            setIsSubscribed(false);
-            setSubscription(null);
-            setPlanType('none');
-            return;
-          }
-
-          if (subscriptions && subscriptions.length > 0) {
-            const sub = subscriptions[0];
-            console.log('Found active Stripe subscription:', sub);
-            
-            const subscriptionData: Subscription = {
-              id: sub.stripe_subscription_id,
-              status: sub.status,
-              price_id: sub.price_id || '',
-              current_period_end: sub.current_period_end,
-              interval: (sub.prices as any)?.interval || 'month',
-              unit_amount: (sub.prices as any)?.unit_amount || 0,
-              currency: (sub.prices as any)?.currency || 'usd',
-              product_name: (sub.products as any)?.name || 'Pro Plan',
-              cancel_at_period_end: sub.cancel_at_period_end || false
-            };
-
-            const planInterval = (sub.prices as any)?.interval === 'year' ? 'year' : 'month';
-            
-            setIsSubscribed(true);
-            setSubscription(subscriptionData);
-            setPlanType(planInterval);
-            
-            console.log('🔄 Stripe subscription state updated:', { 
-              isSubscribed: true,
-              planType: planInterval,
-              subscription: subscriptionData
-            });
-          } else {
-            console.log('No active Stripe subscriptions found');
-            setIsSubscribed(false);
-            setSubscription(null);
-            setPlanType('none');
-          }
-        } catch (error) {
-          console.error('Error checking Stripe subscriptions:', error);
-          setIsSubscribed(false);
-          setSubscription(null);
-          setPlanType('none');
-        }
+        console.log('Web platform without test mode - no subscriptions available');
+        setIsSubscribed(false);
+        setSubscription(null);
+        setPlanType('none');
       }
       
     } catch (error) {
