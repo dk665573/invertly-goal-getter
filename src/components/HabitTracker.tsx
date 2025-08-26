@@ -27,13 +27,18 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
   const { toast } = useToast();
 
 
-  const handleAddHabitClick = () => {
+  const handleAddHabitClick = async () => {
     // Don't trigger paywall while subscription is still loading
     if (subscriptionLoading) {
       return;
     }
     
-    if (!isSubscribed && habits.length >= 5) {
+    // Force check subscription status before validating premium access
+    console.log('🔄 HabitTracker: Checking premium access with fresh data');
+    const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
+    const hasAccess = await unifiedSubscriptionService.validatePremiumAccess();
+    
+    if (!hasAccess && habits.length >= 5) {
       onPaywallTrigger?.();
       return;
     }

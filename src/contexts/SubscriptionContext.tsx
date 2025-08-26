@@ -21,7 +21,7 @@ interface SubscriptionContextType {
   subscription: Subscription | null;
   planType: string;
   isLoading: boolean;
-  refreshSubscription: () => Promise<void>;
+  refreshSubscription: (forceRefresh?: boolean) => Promise<void>;
 }
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
@@ -51,10 +51,10 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const refreshSubscription = async () => {
+  const refreshSubscription = async (forceRefresh = false) => {
     setIsLoading(true);
     
-    console.log('🔄 === UNIFIED SUBSCRIPTION REFRESH STARTED ===');
+    console.log('🔄 === UNIFIED SUBSCRIPTION REFRESH STARTED ===', { forceRefresh });
     
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -76,7 +76,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
 
       // Initialize and check unified subscription service
       await unifiedSubscriptionService.initialize();
-      const unifiedSub = await unifiedSubscriptionService.checkSubscriptionStatus();
+      const unifiedSub = await unifiedSubscriptionService.checkSubscriptionStatus(forceRefresh);
       
       // Convert unified subscription to legacy format for compatibility
       const legacySubscription = unifiedSubscriptionService.getSubscriptionStatus();

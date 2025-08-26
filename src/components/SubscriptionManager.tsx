@@ -21,12 +21,17 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const { toast } = useToast();
   const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
 
-  // Fetch native purchase products
+  // Fetch native purchase products and force refresh subscription
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         console.log('Fetching native products for subscription management...');
         setLoadingPrices(true);
+        
+        // Force refresh subscription status when subscription manager opens
+        console.log('🔄 SubscriptionManager: Forcing subscription refresh');
+        await refreshSubscription(true);
+        
         await nativePurchaseService.initialize();
         const products = await nativePurchaseService.getProducts();
         setNativeProducts(products);
@@ -46,7 +51,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
     if (isOpen) {
       fetchProducts();
     }
-  }, [isOpen, toast]);
+  }, [isOpen, toast, refreshSubscription]);
 
   const handlePurchase = async (productId: string) => {
     setIsProcessing(true);

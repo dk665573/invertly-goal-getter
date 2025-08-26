@@ -38,6 +38,12 @@ const Account = () => {
       const { data: { session } } = await supabase.auth.getSession();
       setUser(session?.user ?? null);
       setLoading(false);
+      
+      // Force refresh subscription status when account page loads
+      if (session?.user) {
+        console.log('🔄 Account page: Forcing subscription refresh');
+        await refreshSubscription(true);
+      }
     };
 
     getUser();

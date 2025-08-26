@@ -150,7 +150,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
               <Button 
                 size="sm" 
                 variant="outline" 
-                onClick={refreshSubscription}
+                onClick={() => refreshSubscription(true)}
               >
                 Refresh Subscription
               </Button>

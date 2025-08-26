@@ -333,7 +333,7 @@ class UnifiedSubscriptionService {
 
   // Check subscription when accessing premium features
   async validatePremiumAccess(): Promise<boolean> {
-    const subscription = await this.checkSubscriptionStatus();
+    const subscription = await this.checkSubscriptionStatus(true); // Always force refresh for premium access
     return subscription.isActive;
   }
 

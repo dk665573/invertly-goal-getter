@@ -18,12 +18,17 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
   const [loadingPrices, setLoadingPrices] = useState(true);
   const { toast } = useToast();
 
-  // Fetch native products
+  // Fetch native products and force refresh subscription
   useEffect(() => {
     const fetchProducts = async () => {
       console.log('🔍 PAYWALL: Fetching native products...');
       setLoadingPrices(true);
       try {
+        // Force refresh subscription status when paywall opens
+        console.log('🔄 Paywall: Forcing subscription refresh');
+        const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
+        await unifiedSubscriptionService.refreshSubscription();
+        
         await nativePurchaseService.initialize();
         const products = await nativePurchaseService.getProducts();
         console.log('🔍 PAYWALL: Products loaded:', products);
