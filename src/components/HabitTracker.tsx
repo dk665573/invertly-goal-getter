@@ -121,6 +121,20 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
           continue;
         }
         
+        // Check if habit is due in the future or today
+        if (habit.next_due_date < todayString) {
+          console.log(`📅 [SKIP ${i+1}] Habit is past due: ${habit.next_due_date} < ${todayString}`);
+          pastDueCount++;
+          continue;
+        }
+        
+        // Optional: Skip habits more than 7 days in future to avoid excessive scheduling
+        if (habit.next_due_date > sevenDaysFromNow.toISOString().split('T')[0]) {
+          console.log(`📅 [SKIP ${i+1}] Habit is too far in future: ${habit.next_due_date}`);
+          filteredOutCount++;
+          continue;
+        }
+        
         const timeString = convertTimeFormat(habit.notification_time);
         console.log(`🔥 [ATTEMPT ${i+1}] Converting time: ${habit.notification_time} -> ${timeString}`);
         console.log(`🔥 [ATTEMPT ${i+1}] About to call scheduleHabitNotification`);
