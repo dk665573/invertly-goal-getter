@@ -49,12 +49,21 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [planType, setPlanType] = useState('none');
   const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
+  
+  // Use a safer toast approach
+  let toast: any;
+  try {
+    toast = useToast().toast;
+  } catch (error) {
+    console.warn('Toast not available, using fallback');
+    toast = () => {};
+  }
+
+  console.log('🔄 SubscriptionProvider state initialized:', { isSubscribed, planType, isLoading });
 
   const refreshSubscription = async (forceRefresh = false) => {
+    console.log('🔄 refreshSubscription called with forceRefresh:', forceRefresh);
     setIsLoading(true);
-    
-    console.log('🔄 === UNIFIED SUBSCRIPTION REFRESH STARTED ===', { forceRefresh });
     
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -70,7 +79,6 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         setIsSubscribed(false);
         setSubscription(null);
         setPlanType('none');
-        setIsLoading(false);
         return;
       }
 
@@ -100,21 +108,29 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
       setSubscription(null);
       setPlanType('none');
       
-      toast({
-        title: "Subscription Check Failed",
-        description: "Unable to verify subscription status. Please try again.",
-        variant: "destructive",
-      });
+      if (toast) {
+        toast({
+          title: "Subscription Check Failed",
+          description: "Unable to verify subscription status. Please try again.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
+    console.log('🔄 SubscriptionProvider useEffect running...');
+    
     const initializeSubscription = async () => {
-      // Force immediate subscription check
-      console.log('🔄 FORCING IMMEDIATE NATIVE PURCHASE CHECK');
-      await refreshSubscription();
+      try {
+        console.log('🔄 FORCING IMMEDIATE NATIVE PURCHASE CHECK');
+        await refreshSubscription();
+      } catch (error) {
+        console.error('❌ Failed to initialize subscription:', error);
+        setIsLoading(false);
+      }
     };
     
     initializeSubscription();
@@ -134,7 +150,9 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
       }
     });
 
-    return () => authSubscription.unsubscribe();
+    return () => {
+      authSubscription.unsubscribe();
+    };
   }, []);
 
   // Listen for purchase completion events (native and web)
