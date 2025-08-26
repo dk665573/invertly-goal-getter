@@ -212,17 +212,31 @@ export class NativeNotificationService {
       console.log(`🔔 [SCHEDULE] Tracking notification ID ${notificationId} for habit ID: ${habit.id}`);
     }
     
-    // Check if this specific occurrence notification is already scheduled
+    // ENHANCED: Check for existing notifications more thoroughly
     if (Capacitor.isNativePlatform()) {
       try {
         const pendingNotifications = await LocalNotifications.getPending();
-        const existingNotification = pendingNotifications.notifications.find(n => n.id === notificationId);
         
-        if (existingNotification) {
+        // Check by exact notification ID
+        const existingById = pendingNotifications.notifications.find(n => n.id === notificationId);
+        if (existingById) {
           console.log(`⏭️ [SCHEDULE] Notification already exists for ID: ${notificationId}, skipping`);
           return;
         }
-        console.log(`🔔 [SCHEDULE] No existing notification found for ID: ${notificationId}, proceeding`);
+        
+        // Check by habit ID and date to prevent duplicates across app sessions
+        const habitDateKey = `${habit.id}-${habit.next_due_date}`;
+        const existingByHabitDate = pendingNotifications.notifications.find(n => 
+          n.extra?.habitId === habit.id && 
+          n.extra?.scheduledFor?.startsWith(habit.next_due_date)
+        );
+        
+        if (existingByHabitDate) {
+          console.log(`⏭️ [SCHEDULE] Notification already scheduled for habit ${habit.id} on ${habit.next_due_date}, skipping`);
+          return;
+        }
+        
+        console.log(`🔔 [SCHEDULE] No existing notification found, proceeding with scheduling`);
       } catch (error) {
         console.warn('🔔 [SCHEDULE] Could not check pending notifications:', error);
       }
@@ -280,56 +294,22 @@ export class NativeNotificationService {
       is_past: notificationDate <= now
     });
     
+    // CRITICAL FIX: Don't reschedule past notifications - only schedule future ones
     if (notificationDate <= now) {
-      console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is in the past`);
+      console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is in the past - SKIPPING (no auto-reschedule)`);
       
-      // Calculate next occurrence based on frequency
-      let nextOccurrence = new Date(notificationDate);
-      const originalTime = nextOccurrence.toISOString();
-      
-      switch (habit.frequency) {
-        case 'daily':
-          nextOccurrence.setDate(nextOccurrence.getDate() + 1);
-          break;
-        case 'weekly':
-          nextOccurrence.setDate(nextOccurrence.getDate() + 7);
-          break;
-        case 'monthly':
-          nextOccurrence.setMonth(nextOccurrence.getMonth() + 1);
-          break;
-        case 'quarterly':
-          nextOccurrence.setMonth(nextOccurrence.getMonth() + 3);
-          break;
-        default:
-          nextOccurrence.setDate(nextOccurrence.getDate() + 1);
-      }
-      
-      // Ensure we're not scheduling too far in the future (max 3 months)
-      const maxFutureTime = new Date();
-      maxFutureTime.setMonth(maxFutureTime.getMonth() + 3);
-      
-      if (nextOccurrence > maxFutureTime) {
-        await this.logToSupabase('error', 'Next occurrence too far in future', habit.id, {
-          frequency: habit.frequency,
-          next_occurrence: nextOccurrence.toISOString(),
-          max_allowed: maxFutureTime.toISOString()
-        });
-        console.log(`🔔 [SCHEDULE] Next occurrence too far in future, skipping`);
-        return;
-      }
-      
-      // Update the notification date to the next occurrence
-      notificationDate.setTime(nextOccurrence.getTime());
-      
-      console.log(`🔄 [RESCHEDULE] Moved ${habit.frequency} habit to next occurrence: ${notificationDate.toLocaleString()}`);
-      await this.logToSupabase('schedule', `Rescheduled past notification to next occurrence`, habit.id, {
-        original_time: originalTime,
-        new_time: notificationDate.toISOString(),
+      await this.logToSupabase('error', 'Skipped past notification - should only schedule future habits', habit.id, {
+        scheduled_time: notificationDate.toISOString(),
+        current_time: now.toISOString(),
+        next_due_date: habit.next_due_date,
         frequency: habit.frequency
       });
-    } else {
-      console.log(`✅ [SCHEDULE] Notification time is in the future, proceeding with scheduling`);
+      
+      // Don't schedule past notifications - they should be filtered out at the caller level
+      return;
     }
+    
+    console.log(`✅ [SCHEDULE] Notification time is in the future, proceeding with scheduling`);
 
     if (Capacitor.isNativePlatform()) {
       const motivationalMessages = [
@@ -362,6 +342,12 @@ export class NativeNotificationService {
           habitId: habit.id,
           occurrenceId: occurrenceId || notificationId.toString(),
           scheduledFor: notificationDate.toISOString()
+        },
+        extra: {
+          habitId: habit.id,
+          scheduledFor: notificationDate.toISOString(),
+          habitTitle: habit.title,
+          dueDate: habit.next_due_date
         }
       };
 
