@@ -379,31 +379,6 @@ const Account = () => {
               </div>
 
               <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-                {/* Account Deletion Section */}
-                <div className="p-3 sm:p-4 bg-muted/30 rounded-xl border border-muted mb-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <User className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <Label className="text-sm sm:text-base font-medium text-foreground block">
-                          Delete Account
-                        </Label>
-                        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                          Permanently remove your account and all associated data
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      onClick={() => window.open('https://www.notion.so/Request-Account-Data-Deletion-Inverso-24fb622ddbf680499f62db59d9c1a7ba', '_blank')}
-                      size="sm"
-                      variant="ghost"
-                      className="text-muted-foreground hover:text-foreground flex-shrink-0"
-                    >
-                      Delete Account
-                    </Button>
-                  </div>
-                </div>
-                
                 <div className="flex justify-center space-x-4 mb-4">
                   <button 
                     onClick={() => setShowPrivacyPolicy(true)}
@@ -416,6 +391,12 @@ const Account = () => {
                     className="text-xs text-gray-400 dark:text-gray-500 hover:text-blue-500 transition-colors"
                   >
                     Terms of Service
+                  </button>
+                  <button 
+                    onClick={() => window.open('https://www.notion.so/Request-Account-Data-Deletion-Inverso-24fb622ddbf680499f62db59d9c1a7ba', '_blank')}
+                    className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors"
+                  >
+                    Delete Account
                   </button>
                 </div>
                 <Button
