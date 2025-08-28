@@ -13,6 +13,7 @@ import SubscriptionManager from './SubscriptionManager';
 import ContactSupportModal from './ContactSupportModal';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 import TermsOfServiceModal from './TermsOfServiceModal';
+import DeleteAccountModal from './DeleteAccountModal';
 import { User, LogOut, Moon, Sun, Bell, BellOff, Bot, BotOff, Crown, CreditCard, HelpCircle, RotateCcw } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { Capacitor } from '@capacitor/core';
@@ -28,6 +29,7 @@ const Account = () => {
   const [showContactSupport, setShowContactSupport] = useState(false);
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
   const [showTermsOfService, setShowTermsOfService] = useState(false);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { permission, requestPermission, isSupported } = useNotifications();
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
@@ -393,7 +395,7 @@ const Account = () => {
                     Terms of Service
                   </button>
                   <button 
-                    onClick={() => window.open('https://www.notion.so/Request-Account-Data-Deletion-Inverso-24fb622ddbf680499f62db59d9c1a7ba', '_blank')}
+                    onClick={() => setShowDeleteAccount(true)}
                     className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors"
                   >
                     Delete Account
@@ -490,6 +492,14 @@ const Account = () => {
         <TermsOfServiceModal
           isOpen={showTermsOfService}
           onClose={() => setShowTermsOfService(false)}
+        />
+      )}
+
+      {/* Delete Account Modal */}
+      {showDeleteAccount && (
+        <DeleteAccountModal
+          isOpen={showDeleteAccount}
+          onClose={() => setShowDeleteAccount(false)}
         />
       )}
     </div>
