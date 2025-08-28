@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Crown, Check, X, Loader2, AlertCircle, Smartphone } from 'lucide-react';
+import { Crown, Check, X, Loader2, AlertCircle, Smartphone, RotateCcw } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { nativePurchaseService, NativeProduct } from '../services/nativePurchaseService';
@@ -104,15 +104,17 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
       } else {
         toast({
           title: "No purchases found",
-          description: "No active subscriptions were found to restore.",
+          description: "No active subscriptions were found to restore. If you previously purchased a subscription on this device or Apple ID/Google account, please contact support.",
+          duration: 8000,
         });
       }
     } catch (error: any) {
       console.error('Restore purchases error:', error);
       toast({
         title: "Restore failed",
-        description: error.message || "Failed to restore purchases. Please try again.",
+        description: "Failed to restore purchases. Please check your internet connection and try again. If the problem persists, contact support.",
         variant: "destructive",
+        duration: 6000,
       });
     } finally {
       setIsProcessing(false);
@@ -344,24 +346,32 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
             </>
           )}
 
-          {/* Bottom Links */}
-          <div className="space-y-3 mt-8 pt-4 border-t border-gray-200 dark:border-gray-700">
-            {!isSubscribed && (
-              <div className="text-center">
-                <Button
-                  onClick={handleRestorePurchases}
-                  disabled={isProcessing}
-                  variant="outline"
-                  size="sm"
-                  className="text-xs px-4 py-2"
-                >
-                  {isProcessing ? (
-                    <Loader2 className="w-3 h-3 mr-2 animate-spin" />
-                  ) : null}
-                  Restore Purchases
-                </Button>
+          {/* Restore Purchases - Always Visible for App Store Compliance */}
+          <div className="space-y-3 mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+            <div className="text-center">
+              <div className="mb-2">
+                <h4 className="text-sm font-medium text-gray-800 dark:text-gray-200 mb-1">
+                  Having trouble with your subscription?
+                </h4>
+                <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
+                  If you purchased a subscription but don't see it active, use restore purchases to recover it.
+                </p>
               </div>
-            )}
+              <Button
+                onClick={handleRestorePurchases}
+                disabled={isProcessing}
+                variant="outline"
+                size="sm"
+                className="text-xs px-4 py-2 w-full"
+              >
+                {isProcessing ? (
+                  <Loader2 className="w-3 h-3 mr-2 animate-spin" />
+                ) : (
+                  <RotateCcw className="w-3 h-3 mr-2" />
+                )}
+                Restore Purchases
+              </Button>
+            </div>
             
             {isSubscribed && (
               <div className="text-center">
