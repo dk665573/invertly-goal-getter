@@ -124,6 +124,13 @@ export const useHabitCompletion = (
             const { data: { session } } = await supabase.auth.getSession();
             if (session?.user) {
               console.log('Creating new habit for:', habit.title, 'with next due date:', nextDueDate);
+              
+              // Calculate UTC timestamp for the new habit's notification
+              const [hours, minutes] = habit.notification_time.split(':').map(Number);
+              const nextDueDateObj = new Date(nextDueDate + 'T00:00:00');
+              nextDueDateObj.setHours(hours, minutes, 0, 0);
+              const utcTimestamp = nextDueDateObj.toISOString();
+              
               const { data: newHabitData, error: newHabitError } = await supabase
                 .from('habits')
                 .insert({
@@ -132,6 +139,7 @@ export const useHabitCompletion = (
                   description: habit.description,
                   frequency: habit.frequency,
                   notification_time: habit.notification_time,
+                  notification_timestamp: utcTimestamp, // Store UTC timestamp
                   start_date: nextDueDate,
                   next_due_date: nextDueDate,
                   parent_habit_id: habit.parent_habit_id || habit.id,
@@ -147,13 +155,10 @@ export const useHabitCompletion = (
               } else if (newHabitData && newHabitData[0]) {
                 console.log('Successfully created new habit:', newHabitData[0]);
                 
-                // Schedule notification for the new habit occurrence
+                // Schedule notification for the new habit occurrence using UTC timestamp
                 try {
                   const { nativeNotificationService } = await import('@/services/nativeNotifications');
-                  await nativeNotificationService.scheduleHabitNotification(
-                    newHabitData[0], 
-                    habit.notification_time
-                  );
+                  await nativeNotificationService.scheduleHabitNotification(newHabitData[0]);
                   console.log('✅ Scheduled notification for new habit occurrence:', newHabitData[0].title);
                 } catch (notificationError) {
                   console.error('❌ Error scheduling notification for new habit occurrence:', notificationError);

@@ -5,6 +5,7 @@ export interface Habit {
   description: string;
   frequency: string;
   notification_time: string;
+  notification_timestamp?: string; // New UTC timestamp field
   is_active: boolean;
   created_at: string;
   next_due_date: string;

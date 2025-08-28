@@ -170,13 +170,13 @@ export class NativeNotificationService {
     }
   }
 
-  // Schedule notification for specific habit occurrence
-  async scheduleHabitNotification(habit: Habit, notificationTime: string, occurrenceId?: string): Promise<void> {
-    console.log(`🔔 [SCHEDULE] ===== SCHEDULING NOTIFICATION =====`);
+  // Schedule notification for specific habit occurrence - now uses UTC timestamps
+  async scheduleHabitNotification(habit: Habit, notificationTime?: string, occurrenceId?: string): Promise<void> {
+    console.log(`🔔 [SCHEDULE] ===== SCHEDULING UTC NOTIFICATION =====`);
     console.log(`🔔 [SCHEDULE] Habit title: "${habit.title}"`);
     console.log(`🔔 [SCHEDULE] Habit ID: ${habit.id}`);
-    console.log(`🔔 [SCHEDULE] Notification time: ${notificationTime}`);
-    console.log(`🔔 [SCHEDULE] Next due date: ${habit.next_due_date}`);
+    console.log(`🔔 [SCHEDULE] Legacy notification time: ${notificationTime || 'not provided'}`);
+    console.log(`🔔 [SCHEDULE] UTC notification timestamp: ${(habit as any).notification_timestamp || 'not set'}`);
     console.log(`🔔 [SCHEDULE] Occurrence ID: ${occurrenceId || 'none'}`);
     
     try {
@@ -250,17 +250,26 @@ export class NativeNotificationService {
       // Don't throw error - let's see if we can still schedule for debugging
     }
 
-    // Parse notification time
-    const { hour24, minutes } = this.parseNotificationTime(notificationTime);
-    console.log(`🔔 [SCHEDULE] Parsed time: ${hour24}:${minutes.toString().padStart(2, '0')} (24-hour format)`);
-
-    // 🔥 TIMEZONE FIX: Use timezone utility to create proper local date/time
-    const notificationDate = createLocalDateTime(habit.next_due_date, hour24, minutes);
+    // 🔥 UTC FIX: Use stored UTC timestamp directly
+    const habitWithTimestamp = habit as any;
+    let notificationDate: Date;
     
-    console.log(`🔔 [SCHEDULE] 🔥 TIMEZONE FIX: Using createLocalDateTime for proper timezone handling`);
-    console.log(`🔔 [SCHEDULE] Scheduling notification for due date: ${habit.next_due_date} at ${hour24}:${minutes.toString().padStart(2, '0')}`);
+    if (habitWithTimestamp.notification_timestamp) {
+      // Use the stored UTC timestamp directly
+      notificationDate = new Date(habitWithTimestamp.notification_timestamp);
+      console.log(`🔔 [SCHEDULE] ✅ Using UTC timestamp: ${habitWithTimestamp.notification_timestamp}`);
+    } else {
+      // Fallback to legacy time conversion (for backward compatibility)
+      console.log(`🔔 [SCHEDULE] ⚠️ Fallback: No UTC timestamp found, using legacy time conversion`);
+      if (!notificationTime) {
+        throw new Error('No notification time provided and no UTC timestamp available');
+      }
+      const { hour24, minutes } = this.parseNotificationTime(notificationTime);
+      notificationDate = createLocalDateTime(habit.next_due_date, hour24, minutes);
+    }
+    
     console.log(`🔔 [SCHEDULE] Final notification time (local): ${notificationDate.toLocaleString()}`);
-    console.log(`🔔 [SCHEDULE] Final notification time (ISO): ${notificationDate.toISOString()}`);
+    console.log(`🔔 [SCHEDULE] Final notification time (UTC): ${notificationDate.toISOString()}`);
     
     // Check if notification time is in the past
     const now = new Date();
@@ -282,9 +291,8 @@ export class NativeNotificationService {
     // Log to Supabase for debugging
     await this.logToSupabase('debug', `Notification scheduling attempt`, habit.id, {
       habit_title: habit.title,
-      notification_time: notificationTime,
-      parsed_hour: hour24,
-      parsed_minutes: minutes,
+      notification_time: notificationTime || 'N/A',
+      notification_timestamp: habitWithTimestamp.notification_timestamp || 'N/A',
       next_due_date: habit.next_due_date,
       current_time_local: now.toLocaleString(),
       current_time_iso: now.toISOString(),

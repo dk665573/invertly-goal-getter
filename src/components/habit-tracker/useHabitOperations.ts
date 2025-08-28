@@ -25,16 +25,33 @@ export const useHabitOperations = (
         frequency: !!updates.frequency,
         is_active_changed: updates.is_active !== undefined
       });
-    }
-    
-    if (updates.notification_time) {
-      console.log(`🔄 [RESCHEDULE] Converting notification time: ${updates.notification_time}`);
-      if (updates.notification_time.includes(' ')) {
-        const converted = convertTo24Hour(updates.notification_time) + ':00';
-        processedUpdates.notification_time = converted;
-        console.log(`🔄 [RESCHEDULE] Converted to: ${processedUpdates.notification_time}`);
-      } else {
-        console.log(`🔄 [RESCHEDULE] Time already in correct format: ${updates.notification_time}`);
+      
+      // If notification time is being updated, calculate new UTC timestamp
+      if (updates.notification_time) {
+        console.log(`🔄 [RESCHEDULE] Converting notification time: ${updates.notification_time}`);
+        if (updates.notification_time.includes(' ')) {
+          const converted = convertTo24Hour(updates.notification_time) + ':00';
+          processedUpdates.notification_time = converted;
+          console.log(`🔄 [RESCHEDULE] Converted to: ${processedUpdates.notification_time}`);
+        } else {
+          console.log(`🔄 [RESCHEDULE] Time already in correct format: ${updates.notification_time}`);
+        }
+        
+        // Calculate new UTC timestamp if we can get the habit data
+        const currentHabits = await supabase
+          .from('habits')
+          .select('*')
+          .eq('id', habitId)
+          .single();
+          
+        if (currentHabits.data) {
+          const habit = currentHabits.data;
+          const [hours, minutes] = processedUpdates.notification_time.split(':').map(Number);
+          const dueDateObj = new Date((updates.next_due_date || habit.next_due_date) + 'T00:00:00');
+          dueDateObj.setHours(hours, minutes, 0, 0);
+          (processedUpdates as any).notification_timestamp = dueDateObj.toISOString();
+          console.log(`🔄 [RESCHEDULE] Updated notification timestamp: ${(processedUpdates as any).notification_timestamp}`);
+        }
       }
     }
 
@@ -98,10 +115,7 @@ export const useHabitOperations = (
               console.log(`  - timeString: ${timeString}`);
               console.log(`  - habitId: ${updatedHabit.id}`);
               
-              await nativeNotificationService.scheduleHabitNotification(
-                updatedHabit, 
-                timeString
-              );
+              await nativeNotificationService.scheduleHabitNotification(updatedHabit);
               console.log(`✅ [RESCHEDULE] Scheduled new notification for: ${updatedHabit.title} at ${timeString}`);
             } else {
               console.log(`⏭️ [RESCHEDULE] Skipping scheduling - habit inactive or no notification time`);

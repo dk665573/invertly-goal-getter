@@ -125,13 +125,18 @@ export const useNotifications = () => {
   // Simplified notification scheduling - delegates to native service
   const scheduleHabitNotification = async (habitTitle: string, notificationTime: string) => {
     try {
-      // Create a minimal habit object for the notification service
+      // Parse the time and create a UTC timestamp for 1 minute from now (for testing)
+      const testNotificationDate = new Date();
+      testNotificationDate.setMinutes(testNotificationDate.getMinutes() + 1);
+      
+      // Create a minimal habit object for the notification service with UTC timestamp
       const habitForNotification = {
         id: 'temp-' + Date.now(),
         title: habitTitle,
         description: 'Habit notification',
         frequency: 'daily',
         notification_time: notificationTime,
+        notification_timestamp: testNotificationDate.toISOString(), // UTC timestamp
         is_active: true,
         created_at: new Date().toISOString(),
         next_due_date: new Date().toISOString().split('T')[0],
@@ -142,7 +147,7 @@ export const useNotifications = () => {
         original_habit_id: null
       };
       
-      await nativeNotificationService.scheduleHabitNotification(habitForNotification, notificationTime);
+      await nativeNotificationService.scheduleHabitNotification(habitForNotification);
       
       // Update permission status after successful scheduling
       const currentPermission = await nativeNotificationService.getPermissionStatus();
