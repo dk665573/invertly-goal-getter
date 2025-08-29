@@ -302,19 +302,35 @@ export class NativeNotificationService {
       is_past: notificationDate <= now
     });
     
-    // CRITICAL FIX: Don't reschedule past notifications - only schedule future ones
+    // CRITICAL FIX: Handle past notifications intelligently
     if (notificationDate <= now) {
-      console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is in the past - SKIPPING (no auto-reschedule)`);
+      const timeDiff = now.getTime() - notificationDate.getTime();
+      const minutesDiff = Math.round(timeDiff / (1000 * 60));
       
-      await this.logToSupabase('error', 'Skipped past notification - should only schedule future habits', habit.id, {
-        scheduled_time: notificationDate.toISOString(),
-        current_time: now.toISOString(),
-        next_due_date: habit.next_due_date,
-        frequency: habit.frequency
-      });
+      console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is ${minutesDiff} minutes in the past`);
       
-      // Don't schedule past notifications - they should be filtered out at the caller level
-      return;
+      // If less than 5 minutes past, schedule for 1 minute from now for immediate testing
+      if (minutesDiff <= 5) {
+        console.log(`🔄 [SCHEDULE] Rescheduling to 1 minute from now for immediate testing`);
+        notificationDate = new Date(now.getTime() + 60000); // 1 minute from now
+        
+        await this.logToSupabase('schedule', 'Rescheduled past notification to immediate future for testing', habit.id, {
+          original_time: habitWithTimestamp.notification_timestamp,
+          new_time: notificationDate.toISOString(),
+          minutes_past: minutesDiff
+        });
+      } else {
+        // If significantly past, skip scheduling
+        console.log(`⏭️ [SCHEDULE] Notification too far in past (${minutesDiff} min), skipping`);
+        
+        await this.logToSupabase('error', 'Skipped notification - too far in past', habit.id, {
+          scheduled_time: notificationDate.toISOString(),
+          current_time: now.toISOString(),
+          minutes_past: minutesDiff
+        });
+        
+        return;
+      }
     }
     
     console.log(`✅ [SCHEDULE] Notification time is in the future, proceeding with scheduling`);
