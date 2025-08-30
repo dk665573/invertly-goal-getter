@@ -1,0 +1,71 @@
+{
+	"appId": "com.invertly.goaltracker",
+	"appName": "Inverso",
+	"webDir": "dist",
+	"cordova": {
+		"preferences": {
+			"ScrollEnabled": "false",
+			"android-minSdkVersion": "24",
+			"BackupWebStorage": "none",
+			"SplashMaintainAspectRatio": "true",
+			"FadeSplashScreenDuration": "300",
+			"SplashShowOnlyFirstTime": "false",
+			"SplashScreen": "screen",
+			"SplashScreenDelay": "3000"
+		}
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 2000,
+			"launchAutoHide": true,
+			"backgroundColor": "#ffffff",
+			"androidSplashResourceName": "splash",
+			"androidScaleType": "CENTER_CROP",
+			"showSpinner": false,
+			"splashFullScreen": true,
+			"splashImmersive": true
+		},
+		"StatusBar": {
+			"style": "LIGHT",
+			"backgroundColor": "#ffffff"
+		},
+		"Keyboard": {
+			"resize": "body",
+			"style": "dark",
+			"resizeOnFullScreen": true
+		},
+		"PushNotifications": {
+			"presentationOptions": [
+				"badge",
+				"sound",
+				"alert"
+			]
+		},
+		"LocalNotifications": {
+			"smallIcon": "ic_stat_icon_config_sample",
+			"iconColor": "#3B82F6",
+			"sound": "default",
+			"requestPermissions": true,
+			"scheduleOn": "trigger",
+			"androidChannel": "habit-reminders"
+		}
+	},
+	"ios": {
+		"minVersion": "13.0",
+		"contentInset": "automatic"
+	},
+	"android": {
+		"minSdkVersion": 24,
+		"compileSdkVersion": 35,
+		"targetSdkVersion": 35,
+		"versionCode": 2,
+		"allowMixedContent": true,
+		"permissions": [
+			"android.permission.POST_NOTIFICATIONS",
+			"android.permission.SCHEDULE_EXACT_ALARM",
+			"android.permission.USE_EXACT_ALARM",
+			"android.permission.VIBRATE",
+			"android.permission.RECEIVE_BOOT_COMPLETED"
+		]
+	}
+}

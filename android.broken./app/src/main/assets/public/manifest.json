@@ -1,0 +1,23 @@
+
+{
+  "name": "Inverso - Goal Achievement Through Inversion",
+  "short_name": "Inverso",
+  "description": "Transform ways to fail into habits using Charlie Munger's inversion method",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3B82F6",
+  "orientation": "portrait-primary",
+  "icons": [],
+  "categories": ["productivity", "lifestyle", "health"],
+  "lang": "en-US",
+  "dir": "ltr",
+  "scope": "/",
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "com.invertly.goaltracker"
+    }
+  ]
+}

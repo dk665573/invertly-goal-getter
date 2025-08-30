@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Inverso</string>
+    <string name="title_activity_main">Inverso</string>
+    <string name="package_name">com.invertly.goaltracker</string>
+    <string name="custom_url_scheme">com.invertly.goaltracker</string>
+</resources>

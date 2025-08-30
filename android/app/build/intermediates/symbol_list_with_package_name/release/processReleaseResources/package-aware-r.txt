@@ -1036,7 +1036,6 @@ string custom_url_scheme
 string no_webview_text
 string package_name
 string search_menu_title
-string server_client_id
 string status_bar_notification_info_overflow
 string title_activity_main
 style AlertDialog_AppCompat
@@ -1220,7 +1219,6 @@ style Platform_V21_AppCompat_Light
 style Platform_V25_AppCompat
 style Platform_V25_AppCompat_Light
 style Platform_Widget_AppCompat_Spinner
-style ProxyAmazonBillingActivityTheme
 style RtlOverlay_DialogWindowTitle_AppCompat
 style RtlOverlay_Widget_AppCompat_ActionBar_TitleItem
 style RtlOverlay_Widget_AppCompat_DialogTitle_Icon

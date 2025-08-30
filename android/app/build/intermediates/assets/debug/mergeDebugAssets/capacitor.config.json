@@ -2,15 +2,19 @@
 	"appId": "com.invertly.goaltracker",
 	"appName": "Inverso",
 	"webDir": "dist",
+	"cordova": {
+		"preferences": {
+			"ScrollEnabled": "false",
+			"android-minSdkVersion": "24",
+			"BackupWebStorage": "none",
+			"SplashMaintainAspectRatio": "true",
+			"FadeSplashScreenDuration": "300",
+			"SplashShowOnlyFirstTime": "false",
+			"SplashScreen": "screen",
+			"SplashScreenDelay": "3000"
+		}
+	},
 	"plugins": {
-		"GoogleAuth": {
-			"scopes": [
-				"profile",
-				"email"
-			],
-			"serverClientId": "YOUR_GOOGLE_CLIENT_ID_HERE",
-			"forceCodeForRefreshToken": true
-		},
 		"SplashScreen": {
 			"launchShowDuration": 2000,
 			"launchAutoHide": true,

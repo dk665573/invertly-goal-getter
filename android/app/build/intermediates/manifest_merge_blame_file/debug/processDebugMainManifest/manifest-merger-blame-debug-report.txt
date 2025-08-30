@@ -1,8 +1,8 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="com.invertly.goaltracker"
-4    android:versionCode="2"
-5    android:versionName="1.2" >
+4    android:versionCode="1"
+5    android:versionName="1.0" >
 6
 7    <uses-sdk
 8        android:minSdkVersion="23"
@@ -22,322 +22,269 @@
 16    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 16-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:9:5-77
 16-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:9:22-74
-17    <uses-permission android:name="android.permission.USE_CREDENTIALS" />
-17-->[:codetrix-studio-capacitor-google-auth] /Users/dianakravtsova/invertly-goal-getter/node_modules/@codetrix-studio/capacitor-google-auth/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:7:5-74
-17-->[:codetrix-studio-capacitor-google-auth] /Users/dianakravtsova/invertly-goal-getter/node_modules/@codetrix-studio/capacitor-google-auth/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:7:22-71
-18    <uses-permission android:name="com.android.vending.BILLING" />
-18-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:10:5-67
-18-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:10:22-64
-19
-20    <queries>
-20-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:12:5-19:15
-21        <intent>
-21-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:13:9-15:18
-22            <action android:name="com.android.vending.billing.InAppBillingService.BIND" />
-22-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:14:13-91
-22-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:14:21-88
-23        </intent>
-24        <intent>
-24-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:16:9-18:18
-25            <action android:name="com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND" />
-25-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:17:13-116
-25-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:17:21-113
-26        </intent>
-27    </queries>
-28
-29    <permission
-29-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/b2f1ebf2ceab73ed863e67c4c2762e32/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
-30        android:name="com.invertly.goaltracker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-30-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/b2f1ebf2ceab73ed863e67c4c2762e32/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
-31        android:protectionLevel="signature" />
-31-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/b2f1ebf2ceab73ed863e67c4c2762e32/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
-32
-33    <uses-permission android:name="com.invertly.goaltracker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" /> <!-- Although the *SdkVersion is captured in gradle build files, this is required for non gradle builds -->
-33-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/b2f1ebf2ceab73ed863e67c4c2762e32/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
-33-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/b2f1ebf2ceab73ed863e67c4c2762e32/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
-34    <!-- <uses-sdk android:minSdkVersion="14"/> -->
-35    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-35-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/479c78536b2f09aa0c33c4faa2150d05/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:24:5-79
-35-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/479c78536b2f09aa0c33c4faa2150d05/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:24:22-76
-36
-37    <application
-37-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:4:5-36:19
-38        android:allowBackup="true"
-38-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:5:9-35
-39        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-39-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/b2f1ebf2ceab73ed863e67c4c2762e32/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
-40        android:debuggable="true"
-41        android:extractNativeLibs="false"
-42        android:icon="@mipmap/ic_launcher"
-42-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:6:9-43
-43        android:label="@string/app_name"
-43-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:7:9-41
-44        android:roundIcon="@mipmap/ic_launcher_round"
-44-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:8:9-54
-45        android:supportsRtl="true"
-45-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:9:9-35
-46        android:testOnly="true"
-47        android:theme="@style/AppTheme" >
-47-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:10:9-40
-48        <activity
-48-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:12:9-25:20
-49            android:name="com.invertly.goaltracker.MainActivity"
-49-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:14:13-41
-50            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
-50-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:13:13-140
-51            android:exported="true"
-51-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:18:13-36
-52            android:label="@string/title_activity_main"
-52-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:15:13-56
-53            android:launchMode="singleTask"
-53-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:17:13-44
-54            android:theme="@style/AppTheme.NoActionBarLaunch" >
-54-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:16:13-62
-55            <intent-filter>
-55-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:20:13-23:29
-56                <action android:name="android.intent.action.MAIN" />
-56-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:21:17-69
-56-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:21:25-66
-57
-58                <category android:name="android.intent.category.LAUNCHER" />
-58-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:22:17-77
-58-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:22:27-74
-59            </intent-filter>
-60        </activity>
-61
-62        <provider
-63            android:name="androidx.core.content.FileProvider"
-63-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:28:13-62
-64            android:authorities="com.invertly.goaltracker.fileprovider"
-64-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:29:13-64
-65            android:exported="false"
-65-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:30:13-37
-66            android:grantUriPermissions="true" >
-66-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:31:13-47
-67            <meta-data
-67-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:32:13-34:64
-68                android:name="android.support.FILE_PROVIDER_PATHS"
-68-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:33:17-67
-69                android:resource="@xml/file_paths" />
-69-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:34:17-51
-70        </provider>
-71
-72        <receiver android:name="com.capacitorjs.plugins.localnotifications.TimedNotificationPublisher" />
-72-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:12:9-106
-72-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:12:19-103
-73        <receiver android:name="com.capacitorjs.plugins.localnotifications.NotificationDismissReceiver" />
-73-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:13:9-107
-73-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:13:19-104
-74        <receiver
-74-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:14:9-23:20
-75            android:name="com.capacitorjs.plugins.localnotifications.LocalNotificationRestoreReceiver"
-75-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:15:13-103
-76            android:directBootAware="true"
-76-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:16:13-43
-77            android:exported="false" >
-77-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:17:13-37
-78            <intent-filter>
-78-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:18:13-22:29
-79                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
-79-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:19:17-86
-79-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:19:25-83
-80                <action android:name="android.intent.action.BOOT_COMPLETED" />
-80-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:20:17-79
-80-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:20:25-76
-81                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-81-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:21:17-82
-81-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:21:25-79
-82            </intent-filter>
-83        </receiver>
-84
-85        <activity
-85-->[com.google.android.gms:play-services-auth:18.1.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e9d6df10afeb602039793e844b381c5d/transformed/play-services-auth-18.1.0/AndroidManifest.xml:23:9-27:75
-86            android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity"
-86-->[com.google.android.gms:play-services-auth:18.1.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e9d6df10afeb602039793e844b381c5d/transformed/play-services-auth-18.1.0/AndroidManifest.xml:24:13-93
-87            android:excludeFromRecents="true"
-87-->[com.google.android.gms:play-services-auth:18.1.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e9d6df10afeb602039793e844b381c5d/transformed/play-services-auth-18.1.0/AndroidManifest.xml:25:13-46
-88            android:exported="false"
-88-->[com.google.android.gms:play-services-auth:18.1.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e9d6df10afeb602039793e844b381c5d/transformed/play-services-auth-18.1.0/AndroidManifest.xml:26:13-37
-89            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-89-->[com.google.android.gms:play-services-auth:18.1.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e9d6df10afeb602039793e844b381c5d/transformed/play-services-auth-18.1.0/AndroidManifest.xml:27:13-72
-90        <!--
-91            Service handling Google Sign-In user revocation. For apps that do not integrate with
-92            Google Sign-In, this service will never be started.
-93        -->
-94        <service
-94-->[com.google.android.gms:play-services-auth:18.1.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e9d6df10afeb602039793e844b381c5d/transformed/play-services-auth-18.1.0/AndroidManifest.xml:33:9-37:51
-95            android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
-95-->[com.google.android.gms:play-services-auth:18.1.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e9d6df10afeb602039793e844b381c5d/transformed/play-services-auth-18.1.0/AndroidManifest.xml:34:13-89
-96            android:exported="true"
-96-->[com.google.android.gms:play-services-auth:18.1.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e9d6df10afeb602039793e844b381c5d/transformed/play-services-auth-18.1.0/AndroidManifest.xml:35:13-36
-97            android:permission="com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION"
-97-->[com.google.android.gms:play-services-auth:18.1.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e9d6df10afeb602039793e844b381c5d/transformed/play-services-auth-18.1.0/AndroidManifest.xml:36:13-107
-98            android:visibleToInstantApps="true" />
-98-->[com.google.android.gms:play-services-auth:18.1.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e9d6df10afeb602039793e844b381c5d/transformed/play-services-auth-18.1.0/AndroidManifest.xml:37:13-48
-99
-100        <receiver
-100-->[com.revenuecat.purchases:purchases-store-amazon:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/92eedb6339b203134b25a2dcd261735f/transformed/purchases-store-amazon-9.2.0/AndroidManifest.xml:8:9-15:20
-101            android:name="com.amazon.device.iap.ResponseReceiver"
-101-->[com.revenuecat.purchases:purchases-store-amazon:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/92eedb6339b203134b25a2dcd261735f/transformed/purchases-store-amazon-9.2.0/AndroidManifest.xml:9:13-66
-102            android:exported="true"
-102-->[com.revenuecat.purchases:purchases-store-amazon:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/92eedb6339b203134b25a2dcd261735f/transformed/purchases-store-amazon-9.2.0/AndroidManifest.xml:10:13-36
-103            android:permission="com.amazon.inapp.purchasing.Permission.NOTIFY" >
-103-->[com.revenuecat.purchases:purchases-store-amazon:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/92eedb6339b203134b25a2dcd261735f/transformed/purchases-store-amazon-9.2.0/AndroidManifest.xml:11:13-79
-104            <intent-filter>
-104-->[com.revenuecat.purchases:purchases-store-amazon:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/92eedb6339b203134b25a2dcd261735f/transformed/purchases-store-amazon-9.2.0/AndroidManifest.xml:12:13-14:29
-105                <action android:name="com.amazon.inapp.purchasing.NOTIFY" />
-105-->[com.revenuecat.purchases:purchases-store-amazon:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/92eedb6339b203134b25a2dcd261735f/transformed/purchases-store-amazon-9.2.0/AndroidManifest.xml:13:17-77
-105-->[com.revenuecat.purchases:purchases-store-amazon:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/92eedb6339b203134b25a2dcd261735f/transformed/purchases-store-amazon-9.2.0/AndroidManifest.xml:13:25-74
-106            </intent-filter>
-107        </receiver>
-108
-109        <activity
-109-->[com.revenuecat.purchases:purchases:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/cdbd710b493d7d2a9d3eaeafa3561529/transformed/purchases-9.2.0/AndroidManifest.xml:10:9-13:75
-110            android:name="com.revenuecat.purchases.amazon.purchasing.ProxyAmazonBillingActivity"
-110-->[com.revenuecat.purchases:purchases:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/cdbd710b493d7d2a9d3eaeafa3561529/transformed/purchases-9.2.0/AndroidManifest.xml:11:13-97
-111            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
-111-->[com.revenuecat.purchases:purchases:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/cdbd710b493d7d2a9d3eaeafa3561529/transformed/purchases-9.2.0/AndroidManifest.xml:12:13-96
-112            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-112-->[com.revenuecat.purchases:purchases:9.2.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/cdbd710b493d7d2a9d3eaeafa3561529/transformed/purchases-9.2.0/AndroidManifest.xml:13:13-72
-113
-114        <meta-data
-114-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:22:9-24:37
-115            android:name="com.google.android.play.billingclient.version"
-115-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:23:13-73
-116            android:value="8.0.0" />
-116-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:24:13-34
-117
-118        <activity
-118-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:26:9-30:75
-119            android:name="com.android.billingclient.api.ProxyBillingActivity"
-119-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:27:13-78
-120            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
-120-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:28:13-96
-121            android:exported="false"
-121-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:29:13-37
-122            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-122-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:30:13-72
-123        <activity
-123-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:31:9-35:75
-124            android:name="com.android.billingclient.api.ProxyBillingActivityV2"
-124-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:32:13-80
-125            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
-125-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:33:13-96
-126            android:exported="false"
-126-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:34:13-37
-127            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-127-->[com.android.billingclient:billing:8.0.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5f9d3931921936ea3d692b2aac4eb573/transformed/billing-8.0.0/AndroidManifest.xml:35:13-72
-128        <activity
-128-->[com.google.android.gms:play-services-base:18.5.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/d5ba4d810dceffb7c683e6aecdfcad03/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
-129            android:name="com.google.android.gms.common.api.GoogleApiActivity"
-129-->[com.google.android.gms:play-services-base:18.5.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/d5ba4d810dceffb7c683e6aecdfcad03/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
-130            android:exported="false"
-130-->[com.google.android.gms:play-services-base:18.5.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/d5ba4d810dceffb7c683e6aecdfcad03/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
-131            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-131-->[com.google.android.gms:play-services-base:18.5.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/d5ba4d810dceffb7c683e6aecdfcad03/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
-132
-133        <meta-data
-133-->[com.google.android.gms:play-services-basement:18.4.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5c24a62d82fcb7eb4c2846983c40de53/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:9-122
-134            android:name="com.google.android.gms.version"
-134-->[com.google.android.gms:play-services-basement:18.4.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5c24a62d82fcb7eb4c2846983c40de53/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:20-65
-135            android:value="@integer/google_play_services_version" />
-135-->[com.google.android.gms:play-services-basement:18.4.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/5c24a62d82fcb7eb4c2846983c40de53/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:66-119
-136
-137        <provider
-137-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/f37f6fbf2cd943a4a005ac720cd00e36/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
-138            android:name="androidx.startup.InitializationProvider"
-138-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/f37f6fbf2cd943a4a005ac720cd00e36/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
-139            android:authorities="com.invertly.goaltracker.androidx-startup"
-139-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/f37f6fbf2cd943a4a005ac720cd00e36/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
-140            android:exported="false" >
-140-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/f37f6fbf2cd943a4a005ac720cd00e36/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
-141            <meta-data
-141-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/f37f6fbf2cd943a4a005ac720cd00e36/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
-142                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-142-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/f37f6fbf2cd943a4a005ac720cd00e36/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
-143                android:value="androidx.startup" />
-143-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/f37f6fbf2cd943a4a005ac720cd00e36/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
-144            <meta-data
-144-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/dianakravtsova/.gradle/caches/8.13/transforms/a17d11486c515d40bd25296c5b1b61d2/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:29:13-31:52
-145                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-145-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/dianakravtsova/.gradle/caches/8.13/transforms/a17d11486c515d40bd25296c5b1b61d2/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:30:17-78
-146                android:value="androidx.startup" />
-146-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/dianakravtsova/.gradle/caches/8.13/transforms/a17d11486c515d40bd25296c5b1b61d2/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:31:17-49
-147            <meta-data
-147-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
-148                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-148-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
-149                android:value="androidx.startup" />
-149-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
-150        </provider>
-151
-152        <receiver
-152-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
-153            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-153-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
-154            android:directBootAware="false"
-154-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
-155            android:enabled="true"
-155-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
-156            android:exported="true"
-156-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
-157            android:permission="android.permission.DUMP" >
-157-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
-158            <intent-filter>
-158-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
-159                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-159-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
-159-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
-160            </intent-filter>
-161            <intent-filter>
-161-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
-162                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-162-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
-162-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
-163            </intent-filter>
-164            <intent-filter>
-164-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
-165                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-165-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
-165-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
-166            </intent-filter>
-167            <intent-filter>
-167-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
-168                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-168-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
-168-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/48e3ca6e8d031eb7050a189d05383906/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
-169            </intent-filter>
-170        </receiver>
-171
-172        <service
-172-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/479c78536b2f09aa0c33c4faa2150d05/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:28:9-34:19
-173            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
-173-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/479c78536b2f09aa0c33c4faa2150d05/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:29:13-103
-174            android:exported="false" >
-174-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/479c78536b2f09aa0c33c4faa2150d05/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:30:13-37
-175            <meta-data
-175-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/479c78536b2f09aa0c33c4faa2150d05/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:31:13-33:39
-176                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
-176-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/479c78536b2f09aa0c33c4faa2150d05/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:32:17-94
-177                android:value="cct" />
-177-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/479c78536b2f09aa0c33c4faa2150d05/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:33:17-36
-178        </service>
-179        <service
-179-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c65c48479833345f73115c6dc0dc31ce/transformed/transport-runtime-3.1.8/AndroidManifest.xml:26:9-30:19
-180            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
-180-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c65c48479833345f73115c6dc0dc31ce/transformed/transport-runtime-3.1.8/AndroidManifest.xml:27:13-117
-181            android:exported="false"
-181-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c65c48479833345f73115c6dc0dc31ce/transformed/transport-runtime-3.1.8/AndroidManifest.xml:28:13-37
-182            android:permission="android.permission.BIND_JOB_SERVICE" >
-182-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c65c48479833345f73115c6dc0dc31ce/transformed/transport-runtime-3.1.8/AndroidManifest.xml:29:13-69
-183        </service>
-184
-185        <receiver
-185-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c65c48479833345f73115c6dc0dc31ce/transformed/transport-runtime-3.1.8/AndroidManifest.xml:32:9-34:40
-186            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
-186-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c65c48479833345f73115c6dc0dc31ce/transformed/transport-runtime-3.1.8/AndroidManifest.xml:33:13-132
-187            android:exported="false" />
-187-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c65c48479833345f73115c6dc0dc31ce/transformed/transport-runtime-3.1.8/AndroidManifest.xml:34:13-37
-188    </application>
-189
-190</manifest>
+17    <uses-permission android:name="com.android.vending.BILLING" />
+17-->[:capacitor-cordova-android-plugins] /Users/dianakravtsova/invertly-goal-getter/android/capacitor-cordova-android-plugins/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:8:5-67
+17-->[:capacitor-cordova-android-plugins] /Users/dianakravtsova/invertly-goal-getter/android/capacitor-cordova-android-plugins/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:8:22-64
+18
+19    <queries>
+19-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:12:5-19:15
+20        <intent>
+20-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:13:9-15:18
+21            <action android:name="com.android.vending.billing.InAppBillingService.BIND" />
+21-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:14:13-91
+21-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:14:21-88
+22        </intent>
+23        <intent>
+23-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:16:9-18:18
+24            <action android:name="com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND" />
+24-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:17:13-116
+24-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:17:21-113
+25        </intent>
+26    </queries>
+27
+28    <permission
+28-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/2205c1cd9e1107523c169e56e1402f57/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
+29        android:name="com.invertly.goaltracker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+29-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/2205c1cd9e1107523c169e56e1402f57/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
+30        android:protectionLevel="signature" />
+30-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/2205c1cd9e1107523c169e56e1402f57/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
+31
+32    <uses-permission android:name="com.invertly.goaltracker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" /> <!-- Although the *SdkVersion is captured in gradle build files, this is required for non gradle builds -->
+32-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/2205c1cd9e1107523c169e56e1402f57/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
+32-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/2205c1cd9e1107523c169e56e1402f57/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
+33    <!-- <uses-sdk android:minSdkVersion="14"/> -->
+34    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+34-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/09cf8fc781d0b144badf7ee76c5826dd/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:24:5-79
+34-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/09cf8fc781d0b144badf7ee76c5826dd/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:24:22-76
+35
+36    <application
+36-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:4:5-36:19
+37        android:allowBackup="true"
+37-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:5:9-35
+38        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+38-->[androidx.core:core:1.15.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/2205c1cd9e1107523c169e56e1402f57/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
+39        android:debuggable="true"
+40        android:extractNativeLibs="false"
+41        android:icon="@mipmap/ic_launcher"
+41-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:6:9-43
+42        android:label="@string/app_name"
+42-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:7:9-41
+43        android:roundIcon="@mipmap/ic_launcher_round"
+43-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:8:9-54
+44        android:supportsRtl="true"
+44-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:9:9-35
+45        android:testOnly="true"
+46        android:theme="@style/AppTheme" >
+46-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:10:9-40
+47        <activity
+47-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:12:9-25:20
+48            android:name="com.invertly.goaltracker.MainActivity"
+48-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:14:13-41
+49            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
+49-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:13:13-140
+50            android:exported="true"
+50-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:18:13-36
+51            android:label="@string/title_activity_main"
+51-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:15:13-56
+52            android:launchMode="singleTask"
+52-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:17:13-44
+53            android:theme="@style/AppTheme.NoActionBarLaunch" >
+53-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:16:13-62
+54            <intent-filter>
+54-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:20:13-23:29
+55                <action android:name="android.intent.action.MAIN" />
+55-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:21:17-69
+55-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:21:25-66
+56
+57                <category android:name="android.intent.category.LAUNCHER" />
+57-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:22:17-77
+57-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:22:27-74
+58            </intent-filter>
+59        </activity>
+60
+61        <provider
+62            android:name="androidx.core.content.FileProvider"
+62-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:28:13-62
+63            android:authorities="com.invertly.goaltracker.fileprovider"
+63-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:29:13-64
+64            android:exported="false"
+64-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:30:13-37
+65            android:grantUriPermissions="true" >
+65-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:31:13-47
+66            <meta-data
+66-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:32:13-34:64
+67                android:name="android.support.FILE_PROVIDER_PATHS"
+67-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:33:17-67
+68                android:resource="@xml/file_paths" />
+68-->/Users/dianakravtsova/invertly-goal-getter/android/app/src/main/AndroidManifest.xml:34:17-51
+69        </provider>
+70
+71        <receiver android:name="com.capacitorjs.plugins.localnotifications.TimedNotificationPublisher" />
+71-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:12:9-106
+71-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:12:19-103
+72        <receiver android:name="com.capacitorjs.plugins.localnotifications.NotificationDismissReceiver" />
+72-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:13:9-107
+72-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:13:19-104
+73        <receiver
+73-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:14:9-23:20
+74            android:name="com.capacitorjs.plugins.localnotifications.LocalNotificationRestoreReceiver"
+74-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:15:13-103
+75            android:directBootAware="true"
+75-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:16:13-43
+76            android:exported="false" >
+76-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:17:13-37
+77            <intent-filter>
+77-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:18:13-22:29
+78                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+78-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:19:17-86
+78-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:19:25-83
+79                <action android:name="android.intent.action.BOOT_COMPLETED" />
+79-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:20:17-79
+79-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:20:25-76
+80                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+80-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:21:17-82
+80-->[:capacitor-local-notifications] /Users/dianakravtsova/invertly-goal-getter/node_modules/@capacitor/local-notifications/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml:21:25-79
+81            </intent-filter>
+82        </receiver>
+83
+84        <meta-data
+84-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:22:9-24:37
+85            android:name="com.google.android.play.billingclient.version"
+85-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:23:13-73
+86            android:value="7.1.1" />
+86-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:24:13-34
+87
+88        <activity
+88-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:26:9-30:75
+89            android:name="com.android.billingclient.api.ProxyBillingActivity"
+89-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:27:13-78
+90            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+90-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:28:13-96
+91            android:exported="false"
+91-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:29:13-37
+92            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+92-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:30:13-72
+93        <activity
+93-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:31:9-35:75
+94            android:name="com.android.billingclient.api.ProxyBillingActivityV2"
+94-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:32:13-80
+95            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+95-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:33:13-96
+96            android:exported="false"
+96-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:34:13-37
+97            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+97-->[com.android.billingclient:billing:7.1.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/0def57f5e34dc04d63d50d7694a21368/transformed/billing-7.1.1/AndroidManifest.xml:35:13-72
+98        <activity
+98-->[com.google.android.gms:play-services-base:18.5.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/8b137ec704de94909f5bd359b7d4c232/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+99            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+99-->[com.google.android.gms:play-services-base:18.5.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/8b137ec704de94909f5bd359b7d4c232/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+100            android:exported="false"
+100-->[com.google.android.gms:play-services-base:18.5.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/8b137ec704de94909f5bd359b7d4c232/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+101            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+101-->[com.google.android.gms:play-services-base:18.5.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/8b137ec704de94909f5bd359b7d4c232/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
+102
+103        <meta-data
+103-->[com.google.android.gms:play-services-basement:18.4.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/4cef68109167fcd36e35a2ed5e18c19c/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:9-122
+104            android:name="com.google.android.gms.version"
+104-->[com.google.android.gms:play-services-basement:18.4.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/4cef68109167fcd36e35a2ed5e18c19c/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:20-65
+105            android:value="@integer/google_play_services_version" />
+105-->[com.google.android.gms:play-services-basement:18.4.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/4cef68109167fcd36e35a2ed5e18c19c/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:66-119
+106
+107        <provider
+107-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e3be835defab59ca96c1f9aab595c03c/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+108            android:name="androidx.startup.InitializationProvider"
+108-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e3be835defab59ca96c1f9aab595c03c/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+109            android:authorities="com.invertly.goaltracker.androidx-startup"
+109-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e3be835defab59ca96c1f9aab595c03c/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+110            android:exported="false" >
+110-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e3be835defab59ca96c1f9aab595c03c/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+111            <meta-data
+111-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e3be835defab59ca96c1f9aab595c03c/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+112                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+112-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e3be835defab59ca96c1f9aab595c03c/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+113                android:value="androidx.startup" />
+113-->[androidx.emoji2:emoji2:1.3.0] /Users/dianakravtsova/.gradle/caches/8.13/transforms/e3be835defab59ca96c1f9aab595c03c/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+114            <meta-data
+114-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/dianakravtsova/.gradle/caches/8.13/transforms/de1836066960763d8fb3e6ea20cb73f0/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:29:13-31:52
+115                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+115-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/dianakravtsova/.gradle/caches/8.13/transforms/de1836066960763d8fb3e6ea20cb73f0/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:30:17-78
+116                android:value="androidx.startup" />
+116-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/dianakravtsova/.gradle/caches/8.13/transforms/de1836066960763d8fb3e6ea20cb73f0/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:31:17-49
+117            <meta-data
+117-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+118                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+118-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+119                android:value="androidx.startup" />
+119-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+120        </provider>
+121
+122        <receiver
+122-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+123            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+123-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+124            android:directBootAware="false"
+124-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+125            android:enabled="true"
+125-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+126            android:exported="true"
+126-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+127            android:permission="android.permission.DUMP" >
+127-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+128            <intent-filter>
+128-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+129                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+129-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+129-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+130            </intent-filter>
+131            <intent-filter>
+131-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+132                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+132-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+132-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+133            </intent-filter>
+134            <intent-filter>
+134-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+135                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+135-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+135-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+136            </intent-filter>
+137            <intent-filter>
+137-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+138                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+138-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+138-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c00d4bfdf36263ec4d0820dfad4ec2b8/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+139            </intent-filter>
+140        </receiver>
+141
+142        <service
+142-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/09cf8fc781d0b144badf7ee76c5826dd/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:28:9-34:19
+143            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+143-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/09cf8fc781d0b144badf7ee76c5826dd/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:29:13-103
+144            android:exported="false" >
+144-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/09cf8fc781d0b144badf7ee76c5826dd/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:30:13-37
+145            <meta-data
+145-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/09cf8fc781d0b144badf7ee76c5826dd/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:31:13-33:39
+146                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+146-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/09cf8fc781d0b144badf7ee76c5826dd/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:32:17-94
+147                android:value="cct" />
+147-->[com.google.android.datatransport:transport-backend-cct:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/09cf8fc781d0b144badf7ee76c5826dd/transformed/transport-backend-cct-3.1.8/AndroidManifest.xml:33:17-36
+148        </service>
+149        <service
+149-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c9d59dfdb4c0a1819fd938f2fafb684c/transformed/transport-runtime-3.1.8/AndroidManifest.xml:26:9-30:19
+150            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+150-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c9d59dfdb4c0a1819fd938f2fafb684c/transformed/transport-runtime-3.1.8/AndroidManifest.xml:27:13-117
+151            android:exported="false"
+151-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c9d59dfdb4c0a1819fd938f2fafb684c/transformed/transport-runtime-3.1.8/AndroidManifest.xml:28:13-37
+152            android:permission="android.permission.BIND_JOB_SERVICE" >
+152-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c9d59dfdb4c0a1819fd938f2fafb684c/transformed/transport-runtime-3.1.8/AndroidManifest.xml:29:13-69
+153        </service>
+154
+155        <receiver
+155-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c9d59dfdb4c0a1819fd938f2fafb684c/transformed/transport-runtime-3.1.8/AndroidManifest.xml:32:9-34:40
+156            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+156-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c9d59dfdb4c0a1819fd938f2fafb684c/transformed/transport-runtime-3.1.8/AndroidManifest.xml:33:13-132
+157            android:exported="false" />
+157-->[com.google.android.datatransport:transport-runtime:3.1.8] /Users/dianakravtsova/.gradle/caches/8.13/transforms/c9d59dfdb4c0a1819fd938f2fafb684c/transformed/transport-runtime-3.1.8/AndroidManifest.xml:34:13-37
+158    </application>
+159
+160</manifest>

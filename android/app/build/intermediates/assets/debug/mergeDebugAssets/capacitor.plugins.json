@@ -2,17 +2,5 @@
 	{
 		"pkg": "@capacitor/local-notifications",
 		"classpath": "com.capacitorjs.plugins.localnotifications.LocalNotificationsPlugin"
-	},
-	{
-		"pkg": "@capgo/capacitor-purchases",
-		"classpath": "ee.forgr.plugin.capacitor_purchases.CapacitorPurchasesPlugin"
-	},
-	{
-		"pkg": "@codetrix-studio/capacitor-google-auth",
-		"classpath": "com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth"
-	},
-	{
-		"pkg": "@revenuecat/purchases-capacitor",
-		"classpath": "com.revenuecat.purchases.capacitor.PurchasesPlugin"
 	}
 ]

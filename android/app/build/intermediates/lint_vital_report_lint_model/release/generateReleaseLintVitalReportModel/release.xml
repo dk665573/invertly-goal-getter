@@ -5,7 +5,7 @@
     targetSdkVersion="35"
     mergedManifest="build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml"
     manifestMergeReport="build/outputs/logs/manifest-merger-release-report.txt"
-    proguardFiles="build/intermediates/default_proguard_files/global/proguard-android.txt-8.12.0:proguard-rules.pro"
+    proguardFiles="build/intermediates/default_proguard_files/global/proguard-android.txt-8.12.1:proguard-rules.pro"
     partialResultsDir="build/intermediates/lint_vital_partial_results/release/lintVitalAnalyzeRelease/out">
   <buildFeatures
       namespacing="REQUIRED"/>
@@ -26,6 +26,6 @@
       applicationId="com.invertly.goaltracker"
       generatedSourceFolders="build/generated/ap_generated_sources/release/out"
       generatedResourceFolders="build/generated/res/resValues/release"
-      desugaredMethodsFiles="/Users/dianakravtsova/.gradle/caches/8.13/transforms/610ab7edd13840a68448f80cdc76b291/transformed/D8BackportedDesugaredMethods.txt">
+      desugaredMethodsFiles="/Users/dianakravtsova/.gradle/caches/8.13/transforms/ef011dbfb59a1181dd6d37552b9f89c8/transformed/D8BackportedDesugaredMethods.txt">
   </artifact>
 </variant>

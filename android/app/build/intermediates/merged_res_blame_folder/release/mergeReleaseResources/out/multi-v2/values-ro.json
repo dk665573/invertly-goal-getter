@@ -1,27 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.invertly.goaltracker.app-mergeReleaseResources-30:/values-ro/values-ro.xml",
+            "outputFile": "com.invertly.goaltracker.app-mergeReleaseResources-28:/values-ro/values-ro.xml",
             "map": [
                 {
-                    "source": "/Users/dianakravtsova/.gradle/caches/8.13/transforms/b2f1ebf2ceab73ed863e67c4c2762e32/transformed/core-1.15.0/res/values-ro/values-ro.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,153,255,355,454,556,665,782",
-                        "endColumns": "97,101,99,98,101,108,116,100",
-                        "endOffsets": "148,250,350,449,551,660,777,878"
-                    },
-                    "to": {
-                        "startLines": "29,30,31,32,33,34,35,55",
-                        "startColumns": "4,4,4,4,4,4,4,4",
-                        "startOffsets": "2840,2938,3040,3140,3239,3341,3450,5911",
-                        "endColumns": "97,101,99,98,101,108,116,100",
-                        "endOffsets": "2933,3035,3135,3234,3336,3445,3562,6007"
-                    }
-                },
-                {
-                    "source": "/Users/dianakravtsova/.gradle/caches/8.13/transforms/5c24a62d82fcb7eb4c2846983c40de53/transformed/play-services-basement-18.4.0/res/values-ro/values.xml",
+                    "source": "/Users/dianakravtsova/.gradle/caches/8.13/transforms/4cef68109167fcd36e35a2ed5e18c19c/transformed/play-services-basement-18.4.0/res/values-ro/values.xml",
                     "from": {
                         "startLines": "4",
                         "startColumns": "0",
@@ -38,7 +21,24 @@
                     }
                 },
                 {
-                    "source": "/Users/dianakravtsova/.gradle/caches/8.13/transforms/f5c373eb2fbf7adbf337fcbc45aaa527/transformed/appcompat-1.7.0/res/values-ro/values-ro.xml",
+                    "source": "/Users/dianakravtsova/.gradle/caches/8.13/transforms/2205c1cd9e1107523c169e56e1402f57/transformed/core-1.15.0/res/values-ro/values-ro.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,153,255,355,454,556,665,782",
+                        "endColumns": "97,101,99,98,101,108,116,100",
+                        "endOffsets": "148,250,350,449,551,660,777,878"
+                    },
+                    "to": {
+                        "startLines": "29,30,31,32,33,34,35,55",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "2840,2938,3040,3140,3239,3341,3450,5911",
+                        "endColumns": "97,101,99,98,101,108,116,100",
+                        "endOffsets": "2933,3035,3135,3234,3336,3445,3562,6007"
+                    }
+                },
+                {
+                    "source": "/Users/dianakravtsova/.gradle/caches/8.13/transforms/eeee7f7cb7cae8f8b0be1d969c3a4dd1/transformed/appcompat-1.7.0/res/values-ro/values-ro.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -55,7 +55,7 @@
                     }
                 },
                 {
-                    "source": "/Users/dianakravtsova/.gradle/caches/8.13/transforms/d5ba4d810dceffb7c683e6aecdfcad03/transformed/play-services-base-18.5.0/res/values-ro/values.xml",
+                    "source": "/Users/dianakravtsova/.gradle/caches/8.13/transforms/8b137ec704de94909f5bd359b7d4c232/transformed/play-services-base-18.5.0/res/values-ro/values.xml",
                     "from": {
                         "startLines": "4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20",
                         "startColumns": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
