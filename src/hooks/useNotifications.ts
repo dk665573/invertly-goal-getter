@@ -185,10 +185,65 @@ export const useNotifications = () => {
     }
   };
 
-  const debugNotifications = () => {
+  const debugNotifications = async () => {
     console.log('=== NOTIFICATION DEBUG ===');
     console.log('Supported:', isSupported);
     console.log('Permission:', permission);
+    
+    // Run comprehensive debug from native service
+    try {
+      await nativeNotificationService.runComprehensiveDebug();
+      
+      toast({
+        title: "Debug Complete",
+        description: "Check console logs and database for detailed results.",
+      });
+    } catch (error) {
+      console.error('Debug error:', error);
+      toast({
+        title: "Debug Error",
+        description: "Failed to run comprehensive debug. Check console.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const scheduleTestNotification = async () => {
+    try {
+      const testId = await nativeNotificationService.scheduleImmediateTestNotification();
+      
+      toast({
+        title: "Test Notification Scheduled",
+        description: `Test notification #${testId} will appear in 30 seconds.`,
+      });
+      
+      return testId;
+    } catch (error) {
+      console.error('Test notification error:', error);
+      toast({
+        title: "Test Failed",
+        description: "Could not schedule test notification.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const checkPendingNotifications = async () => {
+    try {
+      await nativeNotificationService.debugPendingNotifications();
+      
+      toast({
+        title: "Pending Check Complete",
+        description: "Check console for pending notification details.",
+      });
+    } catch (error) {
+      console.error('Pending check error:', error);
+      toast({
+        title: "Check Failed", 
+        description: "Could not check pending notifications.",
+        variant: "destructive",
+      });
+    }
   };
 
   return {
@@ -198,5 +253,7 @@ export const useNotifications = () => {
     scheduleHabitNotification,
     cancelHabitNotification,
     debugNotifications,
+    scheduleTestNotification,
+    checkPendingNotifications,
   };
 };

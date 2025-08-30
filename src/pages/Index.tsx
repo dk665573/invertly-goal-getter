@@ -491,7 +491,10 @@ const Index = () => {
         )}
         {currentView === 'habits' && (
           <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
-            <HabitTracker onPaywallTrigger={() => setShowPaywall(true)} />
+            <HabitTracker 
+              onPaywallTrigger={() => setShowPaywall(true)} 
+              showNotificationDebug={true}
+            />
           </div>
         )}
         {currentView === 'account' && (

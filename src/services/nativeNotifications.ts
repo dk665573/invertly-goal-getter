@@ -152,6 +152,211 @@ export class NativeNotificationService {
     }
   }
 
+  // DEBUGGING METHODS - NEW
+  async debugPendingNotifications(): Promise<void> {
+    console.log('🔍 [DEBUG] === CHECKING PENDING NOTIFICATIONS ===');
+    
+    if (!Capacitor.isNativePlatform()) {
+      console.log('🔍 [DEBUG] Web platform - no pending notifications API');
+      return;
+    }
+
+    try {
+      const pending = await LocalNotifications.getPending();
+      console.log(`🔍 [DEBUG] Total pending notifications: ${pending.notifications.length}`);
+      
+      pending.notifications.forEach((notif, index) => {
+        console.log(`🔍 [DEBUG] Notification ${index + 1}:`, {
+          id: notif.id,
+          title: notif.title,
+          body: notif.body,
+          schedule: notif.schedule,
+          extra: notif.extra
+        });
+      });
+
+      await this.logToSupabase('debug', 'Checked pending notifications', undefined, {
+        pending_count: pending.notifications.length,
+        notifications: pending.notifications.map(n => ({
+          id: n.id,
+          title: n.title,
+          scheduled_at: n.schedule?.at
+        }))
+      });
+    } catch (error) {
+      console.error('🔍 [DEBUG] Error getting pending notifications:', error);
+      await this.logToSupabase('error', 'Failed to get pending notifications', undefined, { error: error.message });
+    }
+  }
+
+  async scheduleImmediateTestNotification(): Promise<number> {
+    console.log('⚡ [TEST] === SCHEDULING IMMEDIATE TEST NOTIFICATION ===');
+    
+    await this.initialize();
+    
+    const testId = Date.now() % 100000; // Unique test ID
+    const scheduleTime = new Date(Date.now() + 30000); // 30 seconds from now
+    
+    console.log(`⚡ [TEST] Test notification ID: ${testId}`);
+    console.log(`⚡ [TEST] Scheduled for: ${scheduleTime.toISOString()}`);
+    
+    if (!Capacitor.isNativePlatform()) {
+      console.log('⚡ [TEST] Web platform - scheduling web notification');
+      setTimeout(() => {
+        if (Notification.permission === 'granted') {
+          new Notification('🧪 Test Notification', {
+            body: 'This is an immediate test notification - delivery successful!',
+            icon: '/favicon.ico'
+          });
+        }
+      }, 30000);
+      return testId;
+    }
+
+    try {
+      const notificationConfig = {
+        title: '🧪 Test Notification',
+        body: 'This is an immediate test - delivery successful!',
+        id: testId,
+        schedule: {
+          at: scheduleTime,
+          repeats: false,
+          allowWhileIdle: true,
+        },
+        sound: 'default',
+        actionTypeId: 'TEST_NOTIFICATION',
+        data: {
+          testId: testId.toString(),
+          scheduledFor: scheduleTime.toISOString()
+        },
+        extra: {
+          isTest: true,
+          scheduledFor: scheduleTime.toISOString()
+        }
+      };
+
+      await LocalNotifications.schedule({
+        notifications: [notificationConfig]
+      });
+
+      console.log(`⚡ [TEST] ✅ Test notification ${testId} scheduled successfully!`);
+      
+      await this.logToSupabase('schedule', 'Scheduled immediate test notification', undefined, {
+        test_id: testId,
+        scheduled_for: scheduleTime.toISOString(),
+        platform: 'native'
+      });
+
+      return testId;
+    } catch (error) {
+      console.error('⚡ [TEST] ❌ Failed to schedule test notification:', error);
+      await this.logToSupabase('error', 'Failed to schedule test notification', undefined, { error: error.message });
+      throw error;
+    }
+  }
+
+  async debugNotificationChannels(): Promise<void> {
+    console.log('📱 [DEBUG] === CHECKING NOTIFICATION CHANNELS ===');
+    
+    if (Capacitor.getPlatform() !== 'android') {
+      console.log('📱 [DEBUG] iOS platform - no channels API');
+      return;
+    }
+
+    try {
+      const channels = await LocalNotifications.listChannels();
+      console.log(`📱 [DEBUG] Total channels: ${channels.channels.length}`);
+      
+      channels.channels.forEach((channel, index) => {
+        console.log(`📱 [DEBUG] Channel ${index + 1}:`, {
+          id: channel.id,
+          name: channel.name,
+          description: channel.description,
+          importance: channel.importance
+        });
+      });
+
+      await this.logToSupabase('debug', 'Checked notification channels', undefined, {
+        platform: 'android',
+        channels: channels.channels
+      });
+    } catch (error) {
+      console.error('📱 [DEBUG] Error getting channels:', error);
+      await this.logToSupabase('error', 'Failed to get notification channels', undefined, { error: error.message });
+    }
+  }
+
+  async debugDeviceSettings(): Promise<void> {
+    console.log('🔧 [DEBUG] === DEVICE SETTINGS DIAGNOSTIC ===');
+    
+    const diagnostic: any = {
+      platform: Capacitor.getPlatform(),
+      isNative: Capacitor.isNativePlatform(),
+      userAgent: navigator.userAgent,
+      timestamp: new Date().toISOString(),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      timezoneOffset: new Date().getTimezoneOffset()
+    };
+
+    console.log('🔧 [DEBUG] Device Info:', diagnostic);
+
+    // Check permissions thoroughly
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const permissions = await LocalNotifications.checkPermissions();
+        console.log('🔧 [DEBUG] Current permissions:', permissions);
+        
+        diagnostic.permissions = permissions;
+      } catch (error) {
+        console.error('🔧 [DEBUG] Error checking permissions:', error);
+        diagnostic.permissionError = error.message;
+      }
+    }
+
+    await this.logToSupabase('debug', 'Device settings diagnostic', undefined, diagnostic);
+
+    // Android-specific diagnostics
+    if (Capacitor.getPlatform() === 'android') {
+      console.log('🤖 [ANDROID DEBUG] Battery optimization suggestions:');
+      console.log('🤖 Settings → Battery → Battery Optimization → Find App → Don\'t Optimize');
+      console.log('🤖 Settings → Apps → [App] → Battery → Unrestricted');
+      console.log('🤖 Check if Do Not Disturb is disabled');
+      console.log('🤖 Verify app has "Display over other apps" permission if needed');
+    }
+  }
+
+  async runComprehensiveDebug(): Promise<void> {
+    console.log('🚀 [COMPREHENSIVE DEBUG] === STARTING FULL DIAGNOSTIC ===');
+    
+    try {
+      // 1. Device and permission check
+      await this.debugDeviceSettings();
+      
+      // 2. Check existing pending notifications
+      await this.debugPendingNotifications();
+      
+      // 3. Check notification channels (Android)
+      await this.debugNotificationChannels();
+      
+      // 4. Schedule immediate test notification
+      const testId = await this.scheduleImmediateTestNotification();
+      console.log(`🚀 [COMPREHENSIVE DEBUG] Test notification scheduled with ID: ${testId}`);
+      
+      // 5. Wait a moment and check pending again
+      setTimeout(async () => {
+        console.log('🚀 [COMPREHENSIVE DEBUG] Rechecking pending notifications after test...');
+        await this.debugPendingNotifications();
+      }, 5000);
+      
+      console.log('🚀 [COMPREHENSIVE DEBUG] === DIAGNOSTIC COMPLETE ===');
+      console.log('🚀 Check console logs and Supabase notification_logs for detailed results');
+      
+    } catch (error) {
+      console.error('🚀 [COMPREHENSIVE DEBUG] Error during diagnostic:', error);
+      await this.logToSupabase('error', 'Comprehensive debug failed', undefined, { error: error.message });
+    }
+  }
+
   // Log notification events to Supabase for debugging
   private async logToSupabase(logType: 'schedule' | 'cancel' | 'trigger' | 'error' | 'debug', message: string, habitId?: string, metadata?: any): Promise<void> {
     try {
@@ -608,45 +813,90 @@ export class NativeNotificationService {
     return Notification.permission;
   }
 
-  async setupNotificationHandlers(): Promise<void> {
-    if (!Capacitor.isNativePlatform()) return;
-    
+  private async setupNotificationHandlers(): Promise<void> {
     try {
-      // Listen for notification actions (tap/dismiss)
-      await LocalNotifications.addListener('localNotificationActionPerformed', (notification) => {
-        console.log('Notification tapped:', notification);
+      // Set up action types for habit reminders and test notifications
+      await LocalNotifications.registerActionTypes({
+        types: [
+          {
+            id: 'HABIT_REMINDER',
+            actions: [
+              {
+                id: 'mark_complete',
+                title: 'Mark Complete',
+                requiresAuthentication: false,
+                foreground: true
+              },
+              {
+                id: 'snooze',
+                title: 'Remind Later',
+                requiresAuthentication: false,
+                foreground: false
+              }
+            ]
+          },
+          {
+            id: 'TEST_NOTIFICATION',
+            actions: [
+              {
+                id: 'test_received',
+                title: 'Test Received',
+                requiresAuthentication: false,
+                foreground: true
+              }
+            ]
+          }
+        ]
+      });
+
+      // Handle notification tap/action with enhanced logging
+      LocalNotifications.addListener('localNotificationActionPerformed', async (notification) => {
+        console.log('🔔 [TAP] ✅ Notification action performed:', notification);
+        console.log('🔔 [TAP] Action ID:', notification.actionId);
+        console.log('🔔 [TAP] Notification ID:', notification.notification.id);
+        console.log('🔔 [TAP] Extra data:', notification.notification.extra);
         
-        if (notification.notification.extra?.action === 'open_habits_page') {
-          window.postMessage({ type: 'NAVIGATE_TO_HABITS' }, '*');
+        // Log successful delivery to Supabase
+        await this.logToSupabase('trigger', 'Notification action performed (user tapped)', 
+          notification.notification.extra?.habitId, {
+            action_id: notification.actionId,
+            notification_id: notification.notification.id,
+            title: notification.notification.title,
+            extra: notification.notification.extra
+          });
+        
+        // Handle test notifications
+        if (notification.notification.extra?.isTest) {
+          console.log('🧪 [TEST] ✅ TEST NOTIFICATION DELIVERED AND TAPPED!');
         }
       });
 
-      // Listen for notification delivery/trigger
-      await LocalNotifications.addListener('localNotificationReceived', async (notification) => {
-        console.log('Notification delivered:', notification.title);
+      // Handle notification received (when app is in foreground) with enhanced logging  
+      LocalNotifications.addListener('localNotificationReceived', async (notification) => {
+        console.log('🔔 [RECEIVED] ✅ Notification received in foreground:', notification);
+        console.log('🔔 [RECEIVED] Title:', notification.title);
+        console.log('🔔 [RECEIVED] Body:', notification.body);
+        console.log('🔔 [RECEIVED] ID:', notification.id);
+        console.log('🔔 [RECEIVED] Extra:', notification.extra);
         
-        // Handle automatic rescheduling for delivered notification
-        const habitTitle = notification.extra?.habitTitle;
-        const habitId = notification.extra?.habitId;
-        const dueDate = notification.extra?.dueDate;
+        // Log successful delivery to Supabase
+        await this.logToSupabase('trigger', 'Notification received in foreground', 
+          notification.extra?.habitId, {
+            notification_id: notification.id,
+            title: notification.title,
+            extra: notification.extra
+          });
         
-        if (habitTitle && habitId) {
-          // Post message to app for potential habit refresh
-          window.postMessage({ 
-            type: 'NOTIFICATION_DELIVERED', 
-            habitTitle: habitTitle,
-            habitId: habitId,
-            dueDate: dueDate
-          }, '*');
-          
-          // Clean up expired notifications
-          await this.cleanupExpiredNotifications();
+        // Handle test notifications
+        if (notification.extra?.isTest) {
+          console.log('🧪 [TEST] ✅ TEST NOTIFICATION DELIVERED IN FOREGROUND!');
         }
       });
       
-      console.log('Notification handlers set up successfully');
+      console.log('✅ Enhanced notification handlers set up successfully');
     } catch (error) {
-      console.error('Error setting up notification handlers:', error);
+      console.error('❌ Error setting up notification handlers:', error);
+      throw error;
     }
   }
 }

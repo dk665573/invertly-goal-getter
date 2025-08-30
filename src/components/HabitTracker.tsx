@@ -9,15 +9,17 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import HabitCard from './habit-tracker/HabitCard';
 import AddHabitForm from './habit-tracker/AddHabitForm';
+import { NotificationDebugPanel } from './NotificationDebugPanel';
 import { Plus, Target, Lock } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 
 interface HabitTrackerProps {
   onPaywallTrigger?: () => void;
+  showNotificationDebug?: boolean;
 }
 
-const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
+const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: HabitTrackerProps = {}) => {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [completions, setCompletions] = useState<HabitCompletion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -488,6 +490,13 @@ const HabitTracker = ({ onPaywallTrigger }: HabitTrackerProps = {}) => {
           </div>
         ))}
       </div>
+
+      {/* Notification Debug Panel */}
+      {showNotificationDebug && (
+        <div className="mt-6">
+          <NotificationDebugPanel />
+        </div>
+      )}
     </div>
   );
 };
