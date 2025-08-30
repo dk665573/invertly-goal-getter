@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Lock, Loader2 } from 'lucide-react';
+import { PasswordInput } from '@/components/ui/password-input';
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();
@@ -177,13 +178,12 @@ const ResetPassword = () => {
               </Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   placeholder="Enter new password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                  className="pl-10 pr-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                   required
                   minLength={6}
                 />
@@ -196,13 +196,12 @@ const ResetPassword = () => {
               </Label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <Input
+                <PasswordInput
                   id="confirmPassword"
-                  type="password"
                   placeholder="Confirm new password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="pl-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+                  className="pl-10 pr-10 rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
                   required
                   minLength={6}
                 />

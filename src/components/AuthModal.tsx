@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { PasswordInput } from "@/components/ui/password-input";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -435,13 +436,12 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 </Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                  <Input
+                  <PasswordInput
                     id="signin-password"
-                    type="password"
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 rounded-xl bg-background border-border"
+                    className="pl-10 pr-10 rounded-xl bg-background border-border"
                     required
                   />
                 </div>
@@ -513,13 +513,12 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 </Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                  <Input
+                  <PasswordInput
                     id="signup-password"
-                    type="password"
                     placeholder="Create a password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 rounded-xl bg-background border-border"
+                    className="pl-10 pr-10 rounded-xl bg-background border-border"
                     required
                     minLength={6}
                   />
