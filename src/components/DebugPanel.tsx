@@ -103,13 +103,13 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
 
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Test Mode</CardTitle>
+                <CardTitle className="text-sm">Environment</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Badge variant={debugInfo.testConfig?.isTestMode ? "default" : "secondary"}>
-                  {debugInfo.testConfig?.isTestMode ? "🧪 ENABLED" : "🚫 DISABLED"}
+                <Badge variant="secondary">
+                  {process.env.NODE_ENV?.toUpperCase()}
                 </Badge>
-                <p className="text-xs">Environment: {process.env.NODE_ENV}</p>
+                <p className="text-xs">Platform: {debugInfo.platform}</p>
                 <p className="text-xs">Hostname: {window.location.hostname}</p>
               </CardContent>
             </Card>
