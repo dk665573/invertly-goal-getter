@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Inverso</string>
+	<string>Inverso</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -20,30 +20,32 @@
 	<string>1.0.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
-	<key>NSCameraUsageDescription</key>
-	<string>This app may use camera functionality for future features like goal visualization or habit tracking photos.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app may access your photo library for future features like goal visualization or habit tracking photos.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app may use location services for future features like location-based habit reminders or goal tracking.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>This app may use microphone functionality for future voice-based goal setting or habit tracking features.</string>
-	<key>NSContactsUsageDescription</key>
-	<string>This app may access contacts for future social features like sharing goals or habits with friends.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
 	<key>NSCalendarsUsageDescription</key>
 	<string>This app may access your calendar for future features like scheduling habit reminders or goal deadlines.</string>
-	<key>NSRemindersUsageDescription</key>
-	<string>This app may access reminders for future features like integrating with system reminders for habit tracking.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>This app may use camera functionality for future features like goal visualization or habit tracking photos.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>This app may access contacts for future social features like sharing goals or habits with friends.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>This app may use Face ID for secure authentication and account access.</string>
-	<key>NSMotionUsageDescription</key>
-	<string>This app may access motion data for future fitness-related habit tracking features.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>This app may access health data for future health and wellness habit tracking features.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>This app may update health data for future health and wellness habit tracking features.</string>
-	<key>LSRequiresIPhoneOS</key>
-	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app may use location services for future features like location-based habit reminders or goal tracking.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app may use microphone functionality for future voice-based goal setting or habit tracking features.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>This app may access motion data for future fitness-related habit tracking features.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app may access your photo library for future features like goal visualization or habit tracking photos.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>This app may access reminders for future features like integrating with system reminders for habit tracking.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
