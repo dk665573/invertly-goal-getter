@@ -29,22 +29,41 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
   const { toast } = useToast();
 
 
+  const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
+
   const handleAddHabitClick = async () => {
     // Don't trigger paywall while subscription is still loading
-    if (subscriptionLoading) {
+    if (subscriptionLoading || isCheckingSubscription) {
+      console.log('⏳ HabitTracker: Waiting for subscription check to complete');
       return;
     }
     
-    // Force check subscription status before validating premium access
-    console.log('🔄 HabitTracker: Checking premium access with fresh data');
-    const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
-    const hasAccess = await unifiedSubscriptionService.validatePremiumAccess();
-    
-    if (!hasAccess && habits.length >= 5) {
-      onPaywallTrigger?.();
-      return;
+    setIsCheckingSubscription(true);
+    try {
+      // Force check subscription status before validating premium access
+      console.log('🔄 HabitTracker: Checking premium access with fresh data');
+      const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
+      await unifiedSubscriptionService.refreshSubscription();
+      const hasAccess = await unifiedSubscriptionService.validatePremiumAccess();
+      
+      if (!hasAccess && habits.length >= 5) {
+        console.log('🚫 HabitTracker: Premium access required, showing paywall');
+        onPaywallTrigger?.();
+        return;
+      }
+      
+      console.log('✅ HabitTracker: Premium access granted, showing add form');
+      setShowAddForm(true);
+    } catch (error) {
+      console.error('❌ HabitTracker: Error checking subscription:', error);
+      toast({
+        title: "Error",
+        description: "Failed to check subscription status. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCheckingSubscription(false);
     }
-    setShowAddForm(true);
   };
 
   const convertTimeFormat = (time24: string): string => {
@@ -393,6 +412,18 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
       title: "Habit added!",
       description: "Your new habit has been saved successfully.",
     });
+  };
+
+  // Handle paywall closure and refresh subscription status
+  const handlePaywallClose = async () => {
+    console.log('🔄 HabitTracker: Paywall closed, refreshing subscription status');
+    try {
+      const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
+      await unifiedSubscriptionService.refreshSubscription();
+      console.log('✅ HabitTracker: Subscription status refreshed after paywall close');
+    } catch (error) {
+      console.error('❌ HabitTracker: Failed to refresh subscription after paywall close:', error);
+    }
   };
 
   if (isLoading) {

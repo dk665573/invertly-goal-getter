@@ -313,15 +313,28 @@ const Index = () => {
     return true;
   };
 
-  const handlePaywallClose = () => {
+  const handlePaywallClose = async () => {
     setShowPaywall(false);
+    // Trigger subscription refresh after paywall closes
+    console.log('🔄 Index: Paywall closed, refreshing subscription status');
+    try {
+      await refreshSubscription(true); // Force refresh
+      console.log('✅ Index: Subscription status refreshed after paywall close');
+    } catch (error) {
+      console.error('❌ Index: Failed to refresh subscription after paywall close:', error);
+    }
   };
 
   const handleUpgrade = async () => {
     setShowPaywall(false);
-    setTimeout(() => {
-      refreshSubscription();
-    }, 2000);
+    // Immediate subscription refresh after upgrade
+    console.log('🔄 Index: Processing upgrade, refreshing subscription immediately');
+    try {
+      await refreshSubscription(true); // Force refresh
+      console.log('✅ Index: Subscription refreshed after upgrade');
+    } catch (error) {
+      console.error('❌ Index: Failed to refresh subscription after upgrade:', error);
+    }
   };
 
   const resetFlow = () => {

@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,8 @@ function getCurrentTimeRoundedUp() {
   return `${hours.toString()}:00 ${ampm}`;
 }
 
+const FORM_CACHE_KEY = 'inverso-habit-form-cache';
+
 const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
   const [habit, setHabit] = useState({
     title: '',
@@ -40,6 +42,38 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+
+  // Load cached form data on mount
+  useEffect(() => {
+    const cached = localStorage.getItem(FORM_CACHE_KEY);
+    if (cached) {
+      try {
+        const cachedData = JSON.parse(cached);
+        setHabit({
+          ...cachedData,
+          startDate: new Date(cachedData.startDate)
+        });
+        console.log('📝 Restored cached habit form data:', cachedData.title);
+      } catch (error) {
+        console.error('Failed to restore cached form data:', error);
+      }
+    }
+  }, []);
+
+  // Cache form data whenever it changes
+  useEffect(() => {
+    if (habit.title || habit.frequency !== 'daily') {
+      localStorage.setItem(FORM_CACHE_KEY, JSON.stringify({
+        ...habit,
+        startDate: habit.startDate.toISOString()
+      }));
+    }
+  }, [habit]);
+
+  // Clear cache on successful submit or cancel
+  const clearCache = () => {
+    localStorage.removeItem(FORM_CACHE_KEY);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,6 +155,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
         description: "Habit added successfully!",
       });
 
+      clearCache();
       onHabitAdded();
       onClose();
     } catch (error) {
@@ -248,7 +283,10 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
             <Button 
               type="button"
               variant="outline" 
-              onClick={onClose} 
+              onClick={() => {
+                clearCache();
+                onClose();
+              }} 
               className="flex-1 border-gray-300 dark:border-gray-600 rounded-xl"
             >
               Cancel

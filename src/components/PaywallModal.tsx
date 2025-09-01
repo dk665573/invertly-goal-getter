@@ -59,6 +59,15 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
       const result = await nativePurchaseService.purchaseProduct(productId);
       
       if (result.receipt) {
+        // Force subscription refresh after successful purchase
+        try {
+          const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
+          await unifiedSubscriptionService.refreshSubscription();
+          console.log('🔄 PaywallModal: Subscription refreshed after purchase');
+        } catch (error) {
+          console.error('❌ PaywallModal: Failed to refresh subscription after purchase:', error);
+        }
+        
         toast({
           title: "Subscription activated!",
           description: "Welcome to Pro! Your subscription is now active.",
