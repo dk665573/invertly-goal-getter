@@ -40,10 +40,13 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
     
     setIsCheckingSubscription(true);
     try {
-      // Force check subscription status before validating premium access
-      console.log('🔄 HabitTracker: Checking premium access with fresh data');
+      // Force refresh both unified service AND context
+      console.log('🔄 HabitTracker: Refreshing subscription before adding habit');
       const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
       await unifiedSubscriptionService.refreshSubscription();
+      await refreshSubscription(true);
+      
+      // Check premium access after refresh
       const hasAccess = await unifiedSubscriptionService.validatePremiumAccess();
       
       if (!hasAccess && habits.length >= 5) {
@@ -422,11 +425,11 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
       await unifiedSubscriptionService.refreshSubscription();
       console.log('✅ HabitTracker: Unified service refreshed after paywall close');
       
-      // Also refresh the subscription context
+      // Refresh the subscription context multiple times to ensure update
       await refreshSubscription(true);
       console.log('✅ HabitTracker: Context refreshed after paywall close');
       
-      // Wait a bit and refresh again to ensure state is fully updated
+      // Additional refresh with delays to handle any async timing issues
       setTimeout(async () => {
         try {
           await refreshSubscription(true);
@@ -434,7 +437,16 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
         } catch (error) {
           console.error('❌ HabitTracker: Second refresh failed:', error);
         }
-      }, 1000);
+      }, 500);
+      
+      setTimeout(async () => {
+        try {
+          await refreshSubscription(true);
+          console.log('✅ HabitTracker: Third context refresh completed');
+        } catch (error) {
+          console.error('❌ HabitTracker: Third refresh failed:', error);
+        }
+      }, 2000);
     } catch (error) {
       console.error('❌ HabitTracker: Failed to refresh subscription after paywall close:', error);
     }
