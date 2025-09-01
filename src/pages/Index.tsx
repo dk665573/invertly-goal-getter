@@ -41,6 +41,7 @@ const Index = () => {
   const [pendingHabitSave, setPendingHabitSave] = useState(false);
   const [testMode, setTestMode] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [showNotificationDebug, setShowNotificationDebug] = useState(false);
 
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
   const { toast } = useToast();
@@ -133,6 +134,7 @@ const Index = () => {
         setCurrentView('auth');
         setGoalHistory([]);
         setHabitCount(0);
+        setShowNotificationDebug(false);
         resetFlow();
         loadLocalHistory();
       }
@@ -175,6 +177,17 @@ const Index = () => {
       
       if (!habitError) {
         setHabitCount(count || 0);
+      }
+
+      // Load user profile to check debug panel flag
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('show_debug_panel')
+        .eq('id', userId)
+        .single();
+      
+      if (!profileError && profileData) {
+        setShowNotificationDebug(profileData.show_debug_panel || false);
       }
     } catch (error) {
       console.error('Error loading user data:', error);
@@ -493,7 +506,7 @@ const Index = () => {
           <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
             <HabitTracker 
               onPaywallTrigger={() => setShowPaywall(true)} 
-              showNotificationDebug={true}
+              showNotificationDebug={showNotificationDebug}
             />
           </div>
         )}
