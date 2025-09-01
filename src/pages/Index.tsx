@@ -293,7 +293,7 @@ const Index = () => {
     }
   };
 
-  const handleHabitSaveAttempt = (habitsToSave?: string[]) => {
+  const handleHabitSaveAttempt = async (habitsToSave?: string[]) => {
     if (testMode) {
       return true;
     }
@@ -304,13 +304,33 @@ const Index = () => {
       return false;
     }
     
-    // CONDITIONAL PAYWALL: Block habit creation only when user has 5+ habits and is not subscribed
-    if (!isSubscribed && habitCount >= 5) {
-      setShowPaywall(true);
-      return false;
+    // Force refresh subscription status and check premium access in real-time
+    try {
+      console.log('🔄 Index: Checking premium access with fresh subscription data');
+      const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
+      await unifiedSubscriptionService.refreshSubscription();
+      await refreshSubscription(true);
+      
+      const hasAccess = await unifiedSubscriptionService.validatePremiumAccess();
+      
+      // CONDITIONAL PAYWALL: Block habit creation only when user has 5+ habits and no premium access
+      if (!hasAccess && habitCount >= 5) {
+        console.log('❌ Index: No premium access and habit limit reached, showing paywall');
+        setShowPaywall(true);
+        return false;
+      }
+      
+      console.log('✅ Index: Premium access validated, allowing habit save');
+      return true;
+    } catch (error) {
+      console.error('❌ Index: Error validating premium access:', error);
+      // Fallback to cached subscription check on error
+      if (!isSubscribed && habitCount >= 5) {
+        setShowPaywall(true);
+        return false;
+      }
+      return true;
     }
-    
-    return true;
   };
 
   const handlePaywallClose = async () => {

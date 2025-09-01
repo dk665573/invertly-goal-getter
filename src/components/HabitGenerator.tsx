@@ -15,7 +15,7 @@ import { generateTimeOptions, convertTo24Hour, formatTime12Hour } from './habit-
 interface HabitGeneratorProps {
   successes: string[];
   onComplete: () => void;
-  onSaveAttempt: (habitsToSave?: string[]) => boolean;
+  onSaveAttempt: (habitsToSave?: string[]) => Promise<boolean>;
   testMode: boolean;
 }
 
@@ -274,7 +274,8 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
       .map(habit => habit.text);
     console.log('2. Selected habits to save:', selectedHabitTexts);
     
-    if (!onSaveAttempt(selectedHabitTexts)) {
+    const canSave = await onSaveAttempt(selectedHabitTexts);
+    if (!canSave) {
       console.log('❌ Save attempt denied by onSaveAttempt()');
       return;
     }
