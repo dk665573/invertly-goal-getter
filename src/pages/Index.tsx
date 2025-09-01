@@ -184,10 +184,16 @@ const Index = () => {
         .from('profiles')
         .select('show_debug_panel')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
+      
+      console.log('Profile debug flag check:', { profileData, profileError, userId });
       
       if (!profileError && profileData) {
+        console.log('Setting showNotificationDebug to:', profileData.show_debug_panel);
         setShowNotificationDebug(profileData.show_debug_panel || false);
+      } else {
+        console.log('No profile found or error, setting debug to false');
+        setShowNotificationDebug(false);
       }
     } catch (error) {
       console.error('Error loading user data:', error);
