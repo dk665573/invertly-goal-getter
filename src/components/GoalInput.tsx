@@ -36,7 +36,7 @@ const GoalInput = ({ onSubmit }: GoalInputProps) => {
               className="text-sm sm:text-base p-4 sm:p-6 h-auto bg-background border-border rounded-xl sm:rounded-2xl focus:border-blue-400 focus:ring-blue-400/20 transition-all placeholder:text-muted-foreground shadow-sm"
               maxLength={200}
             />
-            <div className="absolute bottom-2 right-3 text-xs text-muted-foreground bg-background/80 px-1 rounded">
+            <div className="absolute -bottom-6 right-0 text-xs text-muted-foreground/70">
               {goal.length}/200
             </div>
           </div>
