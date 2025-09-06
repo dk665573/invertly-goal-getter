@@ -37,12 +37,14 @@ async function verifyReceiptWithApple(receiptData: string, isProduction: boolean
     ? 'https://buy.itunes.apple.com/verifyReceipt'
     : 'https://sandbox.itunes.apple.com/verifyReceipt';
     
+  const sharedSecret = Deno.env.get('APPLE_SHARED_SECRET') || '';
+    
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       'receipt-data': receiptData,
-      'password': '', // Add your app-specific shared secret if using auto-renewable subscriptions
+      'password': sharedSecret, // App-specific shared secret for auto-renewable subscriptions
     }),
   });
   
