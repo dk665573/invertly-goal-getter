@@ -731,16 +731,40 @@ class NativePurchaseService {
     try {
       console.log('🔍 Verifying receipt with App Store...');
       
-      // Get receipt data
-      const receiptData = product.receipt || product.transaction?.appStoreReceipt;
+      // Get receipt data from the product
+      let receiptData: string;
       
+      if (product.receipt) {
+        receiptData = product.receipt;
+      } else if (product.transaction?.appStoreReceipt) {
+        receiptData = product.transaction.appStoreReceipt;
+      } else {
+        // Request receipt from store if not available
+        receiptData = await new Promise<string>((resolve, reject) => {
+          if (!InAppPurchase2) {
+            reject(new Error('Store not available'));
+            return;
+          }
+
+          InAppPurchase2.applicationUsername = '';
+          InAppPurchase2.requestApplicationReceipt(
+            (receipt: string) => {
+              console.log('📋 Receipt data retrieved successfully');
+              resolve(receipt);
+            },
+            (error: any) => {
+              console.error('❌ Failed to get receipt data:', error);
+              reject(error);
+            }
+          );
+        });
+      }
+
       if (!receiptData) {
-        console.error('❌ No receipt data available');
+        console.error('❌ No receipt data available for verification');
         return false;
       }
 
-      // Call your server endpoint to verify receipt with Apple
-      // This is required for App Store compliance
       const { data: { session } } = await supabase.auth.getSession();
       
       if (!session?.user) {
@@ -748,20 +772,41 @@ class NativePurchaseService {
         return false;
       }
 
-      // You should implement a server endpoint for receipt verification
-      // For now, we'll log the requirement and return true for basic validation
-      console.log('⚠️ IMPORTANT: Implement server-side receipt verification');
-      console.log('Receipt data to verify:', {
+      console.log('🔐 Starting server receipt verification:', {
         productId: product.id,
-        receiptLength: receiptData?.length || 0,
+        transactionId: product.transaction?.transactionIdentifier || product.id,
+        receiptLength: receiptData.length,
         userId: session.user.id
       });
 
-      // Basic client-side validation
-      return !!(product.id && receiptData && product.valid);
-      
+      // Call the Supabase edge function to verify the receipt
+      const { data, error } = await supabase.functions.invoke('verify-ios-receipt', {
+        body: {
+          receiptData,
+          productId: product.id,
+          transactionId: product.transaction?.transactionIdentifier || product.id
+        }
+      });
+
+      if (error) {
+        console.error('❌ Receipt verification API error:', error);
+        return false;
+      }
+
+      if (!data?.success || !data?.verified) {
+        console.error('❌ Receipt verification failed:', data);
+        return false;
+      }
+
+      console.log('✅ Receipt verified successfully:', {
+        environment: data.environment,
+        expiration: data.expiration_date,
+        isActive: data.is_active
+      });
+
+      return true;
     } catch (error) {
-      console.error('❌ Receipt verification error:', error);
+      console.error('❌ Receipt verification failed:', error);
       return false;
     }
   }

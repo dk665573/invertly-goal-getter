@@ -207,43 +207,61 @@ export type Database = {
       }
       native_purchases: {
         Row: {
+          apple_receipt_data: string | null
           created_at: string
           expiration_date: string | null
           id: string
           is_active: boolean
           is_test: boolean
+          original_transaction_id: string | null
           platform: string
           product_id: string
           purchase_date: string
           receipt_data: string | null
+          transaction_id: string | null
           updated_at: string
           user_id: string
+          verification_data: Json | null
+          verification_status: string | null
+          verified_at: string | null
         }
         Insert: {
+          apple_receipt_data?: string | null
           created_at?: string
           expiration_date?: string | null
           id?: string
           is_active?: boolean
           is_test?: boolean
+          original_transaction_id?: string | null
           platform: string
           product_id: string
           purchase_date?: string
           receipt_data?: string | null
+          transaction_id?: string | null
           updated_at?: string
           user_id: string
+          verification_data?: Json | null
+          verification_status?: string | null
+          verified_at?: string | null
         }
         Update: {
+          apple_receipt_data?: string | null
           created_at?: string
           expiration_date?: string | null
           id?: string
           is_active?: boolean
           is_test?: boolean
+          original_transaction_id?: string | null
           platform?: string
           product_id?: string
           purchase_date?: string
           receipt_data?: string | null
+          transaction_id?: string | null
           updated_at?: string
           user_id?: string
+          verification_data?: Json | null
+          verification_status?: string | null
+          verified_at?: string | null
         }
         Relationships: []
       }

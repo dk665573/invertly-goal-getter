@@ -12,6 +12,9 @@ verify_jwt = true
 [functions.notify-new-request]
 verify_jwt = false
 
+[functions.verify-ios-receipt]
+verify_jwt = true
+
 # [functions.stripe-webhook]
 # verify_jwt = false
 
