@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Crown, Check, Sparkles, Loader2, Smartphone } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { nativePurchaseService, NativeProduct } from '../services/nativePurchaseService';
+import PrivacyPolicyModal from './PrivacyPolicyModal';
 
 interface PaywallModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [nativeProducts, setNativeProducts] = useState<NativeProduct[]>([]);
   const [loadingPrices, setLoadingPrices] = useState(true);
+  const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
   const { toast } = useToast();
 
   // Fetch native products and force refresh subscription
@@ -144,7 +146,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
                   ? 'text-blue-600 dark:text-blue-400' 
                   : 'text-green-600 dark:text-green-400'
               }`}>
-                Then {product.priceString}/{product.duration}
+                Then {product.priceString}/{product.duration}. Auto-renews until canceled.
               </div>
             </div>
             {product.duration === 'year' && (
@@ -223,11 +225,36 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
             {renderProducts()}
           </div>
 
-          <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Free trial auto-renews to paid subscription unless canceled • No hidden fees • Secure mobile payments
-          </p>
+          <div className="text-center space-y-2">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Free trial auto-renews to paid subscription unless canceled • No hidden fees • Secure mobile payments
+            </p>
+            <div className="flex items-center justify-center gap-2 text-xs">
+              <button
+                onClick={() => setShowPrivacyPolicy(true)}
+                className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
+              >
+                Privacy Policy
+              </button>
+              <span className="text-gray-400">·</span>
+              <button
+                onClick={() => window.open('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/', '_blank')}
+                className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
+              >
+                Terms of Use (EULA)
+              </button>
+            </div>
+          </div>
         </div>
       </DialogContent>
+      
+      {/* Privacy Policy Modal */}
+      {showPrivacyPolicy && (
+        <PrivacyPolicyModal
+          isOpen={showPrivacyPolicy}
+          onClose={() => setShowPrivacyPolicy(false)}
+        />
+      )}
     </Dialog>
   );
 };

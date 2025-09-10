@@ -7,6 +7,7 @@ import { Crown, Check, X, Loader2, AlertCircle, Smartphone, RotateCcw } from 'lu
 import { useToast } from "@/hooks/use-toast";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { nativePurchaseService, NativeProduct } from '../services/nativePurchaseService';
+import PrivacyPolicyModal from './PrivacyPolicyModal';
 
 interface SubscriptionManagerProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const [nativeProducts, setNativeProducts] = useState<NativeProduct[]>([]);
   const [loadingPrices, setLoadingPrices] = useState(true);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
   const { toast } = useToast();
   const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
 
@@ -424,8 +426,35 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
               </div>
             )}
           </div>
+          
+          {/* Privacy Policy and Terms Links */}
+          <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-center gap-2 text-xs">
+              <button
+                onClick={() => setShowPrivacyPolicy(true)}
+                className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
+              >
+                Privacy Policy
+              </button>
+              <span className="text-gray-400">·</span>
+              <button
+                onClick={() => window.open('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/', '_blank')}
+                className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
+              >
+                Terms of Use (EULA)
+              </button>
+            </div>
+          </div>
         </div>
       </DialogContent>
+      
+      {/* Privacy Policy Modal */}
+      {showPrivacyPolicy && (
+        <PrivacyPolicyModal
+          isOpen={showPrivacyPolicy}
+          onClose={() => setShowPrivacyPolicy(false)}
+        />
+      )}
     </Dialog>
   );
 };
