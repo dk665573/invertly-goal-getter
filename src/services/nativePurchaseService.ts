@@ -248,8 +248,8 @@ class NativePurchaseService {
         {
           identifier: this.MONTHLY_PRODUCT_ID,
           title: 'Monthly Pro Plan',
-          price: 0.99,
-          priceString: '$0.99',
+          price: 2.99,
+          priceString: '$2.99',
           duration: 'month'
         },
         {
