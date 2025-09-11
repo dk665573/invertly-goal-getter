@@ -30,10 +30,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         console.log('Fetching native products for subscription management...');
         setLoadingPrices(true);
         
-        // Force refresh subscription status when subscription manager opens
-        console.log('🔄 SubscriptionManager: Forcing subscription refresh');
-        await refreshSubscription(true);
-        
+        console.log('🔄 SubscriptionManager: Loading available products');
         await nativePurchaseService.initialize();
         const products = await nativePurchaseService.getProducts();
         setNativeProducts(products);

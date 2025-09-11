@@ -26,10 +26,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
       console.log('🔍 PAYWALL: Fetching native products...');
       setLoadingPrices(true);
       try {
-        // Force refresh subscription status when paywall opens
-        console.log('🔄 Paywall: Forcing subscription refresh');
-        const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
-        await unifiedSubscriptionService.refreshSubscription();
+        // Skipping forced subscription refresh here to avoid UI flicker; products will still load
         
         await nativePurchaseService.initialize();
         const products = await nativePurchaseService.getProducts();
