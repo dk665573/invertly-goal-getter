@@ -50,26 +50,27 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
   }, [isOpen, toast]);
 
   const handlePurchase = async (productId: string) => {
-    console.log('=== NATIVE PURCHASE STARTED ===');
+    console.log('=== SECURE NATIVE PURCHASE STARTED ===');
     console.log('Product ID:', productId);
     
     setIsProcessing(true);
     try {
+      // SECURE: Only resolves after verification and finish()
       const result = await nativePurchaseService.purchaseProduct(productId);
       
-      if (result.receipt) {
-        // Force subscription refresh after successful purchase
+      if (result.verified) {
+        // Purchase was properly verified and finished
         try {
           const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
           await unifiedSubscriptionService.refreshSubscription();
-          console.log('🔄 PaywallModal: Subscription refreshed after purchase');
+          console.log('🔄 PaywallModal: Subscription refreshed after VERIFIED purchase');
         } catch (error) {
           console.error('❌ PaywallModal: Failed to refresh subscription after purchase:', error);
         }
         
         toast({
           title: "Subscription activated!",
-          description: "Welcome to Pro! Your subscription is now active.",
+          description: "Welcome to Pro! Your subscription has been verified and activated.",
         });
         onClose();
         onUpgrade();
@@ -80,12 +81,20 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
         });
       }
     } catch (error: any) {
-      console.error('Native purchase error:', error);
-      toast({
-        title: "Purchase failed",
-        description: error.message || "Failed to complete purchase. Please try again.",
-        variant: "destructive",
-      });
+      console.error('Secure native purchase error:', error);
+      
+      if (error.message?.includes('cancelled')) {
+        toast({
+          title: "Purchase cancelled",
+          description: "You can try again anytime.",
+        });
+      } else {
+        toast({
+          title: "Purchase failed",
+          description: error.message || "Failed to complete purchase. Please try again.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsProcessing(false);
     }
@@ -182,7 +191,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
             {isProcessing ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Processing...
+                Verifying with Apple...
               </>
             ) : (
               `Start 3-Day Free Trial`

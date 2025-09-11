@@ -55,15 +55,16 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const handlePurchase = async (productId: string) => {
     setIsProcessing(true);
     try {
-      console.log('=== NATIVE SUBSCRIPTION CHANGE ===');
+      console.log('=== SECURE NATIVE SUBSCRIPTION CHANGE ===');
       console.log('Product ID:', productId);
       
+      // SECURE: Only resolves after verification and finish()
       const result = await nativePurchaseService.purchaseProduct(productId);
       
-      if (result.receipt) {
+      if (result.verified) {
         toast({
           title: "Subscription updated!",
-          description: "Your subscription plan has been updated successfully.",
+          description: "Your subscription plan has been verified and updated successfully.",
         });
         setTimeout(() => {
           refreshSubscription();
@@ -76,12 +77,20 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         });
       }
     } catch (error: any) {
-      console.error('Native subscription change error:', error);
-      toast({
-        title: "Subscription update failed",
-        description: error.message || "Failed to update subscription. Please try again.",
-        variant: "destructive",
-      });
+      console.error('Secure native subscription change error:', error);
+      
+      if (error.message?.includes('cancelled')) {
+        toast({
+          title: "Purchase cancelled",
+          description: "No changes were made to your subscription.",
+        });
+      } else {
+        toast({
+          title: "Subscription update failed",
+          description: error.message || "Failed to update subscription. Please try again.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setIsProcessing(false);
     }
@@ -328,7 +337,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                                 {isProcessing ? (
                                   <>
                                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                    Processing...
+                                    Verifying with Apple...
                                   </>
                                 ) : (
                                   isSubscribed ? 'Switch Plan' : 'Subscribe'

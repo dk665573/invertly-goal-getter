@@ -365,44 +365,87 @@ class NativePurchaseService {
 
       // Initiate the purchase - this should show the App Store purchase sheet
       console.log('🚀 Triggering App Store purchase sheet...');
-      InAppPurchase2.order(productIdentifier);
       
       return new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => {
+        const timeoutId = setTimeout(() => {
+          cleanup();
           reject(new Error('Purchase timeout - no response from App Store'));
         }, 60000); // 60 second timeout
 
-        // Handle purchase completion
-        const onApproved = (purchasedProduct: any) => {
-          if (purchasedProduct.id === productIdentifier) {
-            clearTimeout(timeout);
-            console.log('✅ Purchase approved:', purchasedProduct);
-            resolve({
+        let isResolved = false;
+
+        const cleanup = () => {
+          clearTimeout(timeoutId);
+          // Remove temporary listeners
+          if (InAppPurchase2) {
+            InAppPurchase2.off(onError);
+            InAppPurchase2.off(onCancelled);
+          }
+        };
+
+        const resolveOnce = (result: any) => {
+          if (!isResolved) {
+            isResolved = true;
+            cleanup();
+            resolve(result);
+          }
+        };
+
+        const rejectOnce = (error: any) => {
+          if (!isResolved) {
+            isResolved = true;
+            cleanup();
+            reject(error);
+          }
+        };
+
+        // Handle purchase errors
+        const onError = (error: any) => {
+          console.error('❌ Purchase error:', error);
+          rejectOnce(new Error(`Purchase failed: ${error.message || error}`));
+        };
+
+        // Handle cancelled purchases
+        const onCancelled = (product: any) => {
+          if (product.id === productIdentifier) {
+            console.log('🚫 Purchase cancelled by user');
+            rejectOnce(new Error('Purchase cancelled by user'));
+          }
+        };
+
+        // CRITICAL: Set up a completion listener that waits for VERIFIED and FINISHED transaction
+        const originalUpdateEntitlement = this.updateEntitlement.bind(this);
+        const purchaseCompleteListener = (isPro: boolean, currentPlan?: 'pro_monthly' | 'pro_annual') => {
+          // Only resolve if this purchase matches the product we're buying
+          if (isPro && currentPlan && 
+              ((productIdentifier === this.MONTHLY_PRODUCT_ID && currentPlan === 'pro_monthly') ||
+               (productIdentifier === this.ANNUAL_PRODUCT_ID && currentPlan === 'pro_annual'))) {
+            console.log('✅ Purchase VERIFIED and FINISHED - unlocking premium features');
+            resolveOnce({
               productId: productIdentifier,
               status: 'completed',
-              receipt: purchasedProduct.receipt || purchasedProduct.transaction
+              verified: true
             });
           }
         };
 
-        const onError = (error: any) => {
-          clearTimeout(timeout);
-          console.error('❌ Purchase error:', error);
-          reject(new Error(`Purchase failed: ${error.message || error}`));
+        // Temporarily override updateEntitlement to catch when purchase completes
+        this.updateEntitlement = (isPro: boolean, currentPlan?: 'pro_monthly' | 'pro_annual') => {
+          originalUpdateEntitlement(isPro, currentPlan);
+          purchaseCompleteListener(isPro, currentPlan);
         };
 
-        const onCancelled = (product: any) => {
-          if (product.id === productIdentifier) {
-            clearTimeout(timeout);
-            console.log('🚫 Purchase cancelled by user');
-            reject(new Error('Purchase cancelled by user'));
-          }
-        };
-
-        // Set up temporary event listeners
-        InAppPurchase2.when(productIdentifier).approved(onApproved);
+        // Set up error and cancel listeners
         InAppPurchase2.when(productIdentifier).error(onError);
         InAppPurchase2.when(productIdentifier).cancelled(onCancelled);
+
+        // Restore original updateEntitlement after timeout
+        setTimeout(() => {
+          this.updateEntitlement = originalUpdateEntitlement;
+        }, 65000);
+
+        // NOW initiate the purchase
+        InAppPurchase2.order(productIdentifier);
       });
       
     } catch (error) {
