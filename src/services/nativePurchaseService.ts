@@ -129,17 +129,23 @@ class NativePurchaseService {
         const isValid = await this.verifyReceipt(product);
         
         if (isValid) {
-          // Update entitlement
+          // Determine plan
           const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
+
+          // 1) Finish the transaction first (Apple guideline)
+          try {
+            product.finish();
+          } catch (e) {
+            console.warn('⚠️ Finish() threw, continuing:', e);
+          }
+
+          // 2) Persist verified purchase
+          await this.storePurchaseToDatabase(product, planType);
+
+          // 3) Finally, unlock (update entitlement)
           this.updateEntitlement(true, planType);
           
-          // Store purchase data
-          await this.storePurchaseToDatabase(product, planType);
-          
-          // Finish the transaction
-          product.finish();
-          
-          console.log('✅ Purchase completed and verified:', {
+          console.log('✅ Purchase completed, verified, and finished:', {
             productId: product.id,
             planType
           });
@@ -266,25 +272,9 @@ class NativePurchaseService {
       await this.initialize();
     }
 
-    // If no products loaded from App Store, fall back to test products for UI display
     if (this.products.length === 0) {
-      console.warn('⚠️ No products available from App Store, falling back to test products for display');
-      return [
-        {
-          identifier: this.MONTHLY_PRODUCT_ID,
-          title: 'Monthly Pro Plan',
-          price: 2.99,
-          priceString: '$2.99',
-          duration: 'month'
-        },
-        {
-          identifier: this.ANNUAL_PRODUCT_ID,
-          title: 'Annual Pro Plan',
-          price: 9.99,
-          priceString: '$9.99',
-          duration: 'year'
-        }
-      ];
+      console.warn('⚠️ No products available from App Store. Not showing fallback prices on native.');
+      return [];
     }
 
     return this.products;
@@ -706,7 +696,7 @@ class NativePurchaseService {
         .from('native_purchases')
         .insert({
           user_id: session.user.id,
-          platform: testConfig.platform,
+          platform: getPlatform(),
           product_id: planType,
           receipt_data: JSON.stringify(purchaseData),
           purchase_date: new Date().toISOString(),
@@ -714,7 +704,8 @@ class NativePurchaseService {
             ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() 
             : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
           is_active: true,
-          is_test: testConfig.isTestMode
+          is_test: testConfig.isTestMode,
+          verification_status: 'verified'
         });
 
       if (error) {
@@ -742,6 +733,8 @@ class NativePurchaseService {
         .select('*')
         .eq('user_id', session.user.id)
         .eq('is_active', true)
+        .in('platform', ['ios','android'])
+        .eq('verification_status', 'verified')
         .order('created_at', { ascending: false })
         .limit(1);
 
