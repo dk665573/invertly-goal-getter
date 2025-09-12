@@ -157,18 +157,21 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
         <CardContent className="p-4">
           <div className="text-center mb-3">
             <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100">
-              {product.title}
+              Invertly Pro — {product.duration === 'month' ? 'Monthly' : 'Annual'}
             </h3>
             <div className="mt-2">
               <div className="text-lg font-bold text-green-600 dark:text-green-400">
-                FREE for 3 days
+                3-day free trial
               </div>
               <div className={`text-sm ${
                 product.duration === 'month' 
                   ? 'text-blue-600 dark:text-blue-400' 
                   : 'text-green-600 dark:text-green-400'
               }`}>
-                Then {product.priceString}/{product.duration}. Auto-renews until canceled.
+                3-day free trial, then {product.priceString}/{product.duration}. Auto-renews until canceled.
+              </div>
+              <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Manage or cancel anytime in Subscriptions.
               </div>
             </div>
             {product.duration === 'year' && (
@@ -197,17 +200,17 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
           </ul>
             <Button
               onClick={() => handlePurchase(product.identifier)}
-              disabled={isLoading}
+              disabled={isLoading || loadingPrices}
               className={`w-full h-12 text-base font-semibold ${
                 product.duration === 'month'
                   ? 'bg-blue-600 hover:bg-blue-700' 
                   : 'bg-green-600 hover:bg-green-700'
-              } text-white rounded-lg`}
+              } text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed`}
             >
-              {isLoading ? (
+              {(isLoading || loadingPrices) ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  {loadingMessage || 'Processing...'}
+                  {loadingPrices ? 'Loading products...' : loadingMessage || 'Processing...'}
                 </>
               ) : (
                 `Start 3-Day Free Trial`

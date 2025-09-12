@@ -7,6 +7,7 @@ import { Crown, Check, X, Loader2, AlertCircle, Smartphone, RotateCcw } from 'lu
 import { useToast } from "@/hooks/use-toast";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { nativePurchaseService, NativeProduct } from '../services/nativePurchaseService';
+import { getPlatform } from '../services/platformDetection';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 
 interface SubscriptionManagerProps {
@@ -304,9 +305,9 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                           <CardContent className="p-2 sm:p-3">
                             <div className="text-center">
                               <div className="flex items-center justify-center gap-1 mb-1">
-                                <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                                  {product.title}
-                                </h3>
+                <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  Invertly Pro — {product.duration === 'month' ? 'Monthly' : 'Annual'}
+                </h3>
                                 {isCurrentPlan && (
                                   <span className="text-xs bg-indigo-600 text-white px-1.5 py-0.5 rounded-full">
                                     Current
@@ -403,10 +404,17 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
             {isSubscribed && (
               <div className="text-center">
                 <button 
-                  onClick={() => window.open('https://play.google.com/store/account/subscriptions', '_blank')}
+                  onClick={() => {
+                    const platform = getPlatform();
+                    if (platform === 'ios') {
+                      window.open('itms-apps://apps.apple.com/account/subscriptions', '_blank');
+                    } else {
+                      window.open('https://play.google.com/store/account/subscriptions', '_blank');
+                    }
+                  }}
                   className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
                 >
-                  Manage in Google Play
+                  {getPlatform() === 'ios' ? 'Manage in App Store' : 'Manage in Google Play'}
                 </button>
               </div>
             )}
@@ -426,7 +434,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                       <AlertDialogDescription>
                         Are you sure you want to cancel your subscription? You'll lose access to premium features at the end of your current billing period.
                         <br /><br />
-                        <strong>Note:</strong> For Google Play subscriptions, you can also cancel directly in the Google Play Store.
+                        <strong>Note:</strong> For iOS subscriptions, manage in the App Store. For Google Play subscriptions, you can also cancel directly in the Google Play Store.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
