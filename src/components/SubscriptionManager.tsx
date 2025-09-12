@@ -232,12 +232,12 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                 </div>
                 <Button
                   onClick={handleRestorePurchases}
-                  disabled={isProcessing}
+                  disabled={isLoading}
                   variant="outline"
                   size="sm"
                   className="text-xs px-3 py-1 h-7"
                 >
-                  {isProcessing ? (
+                  {isLoading ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
                   ) : (
                     'Restore Purchases'
@@ -433,10 +433,10 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                       <AlertDialogCancel>Keep Subscription</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={handleCancelSubscription}
-                        disabled={isProcessing}
+                        disabled={isLoading}
                         className="bg-red-600 hover:bg-red-700"
                       >
-                        {isProcessing ? (
+                        {isLoading ? (
                           <>
                             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                             Canceling...
