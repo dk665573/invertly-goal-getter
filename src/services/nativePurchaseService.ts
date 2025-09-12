@@ -120,63 +120,80 @@ class NativePurchaseService {
   private setupEventHandlers(): void {
     if (!InAppPurchase2) return;
     
-    // Handle successful purchases
-    InAppPurchase2.when('product').approved(async (product: any) => {
-      console.log('✅ Purchase approved:', product);
+    // Enable debug logging as recommended
+    InAppPurchase2.verbosity = InAppPurchase2.DEBUG;
+    
+    // Set up validator for server-side verification
+    InAppPurchase2.validator = async (url: string, callback: any) => {
+      console.log('🔐 [IAP] Validator called for:', url);
+      try {
+        const result = await this.callServerValidator(url);
+        callback(result);
+      } catch (error) {
+        console.error('❌ [IAP] Validator error:', error);
+        callback({ ok: false, error: error.message });
+      }
+    };
+
+    // Enhanced error logging
+    InAppPurchase2.error((error: any) => {
+      console.error('[IAP ERROR]', error.code, error.message);
+    });
+
+    // Log all product state changes
+    InAppPurchase2.when('product').updated((product: any) => {
+      console.log('[IAP]', product.id, 'state:', product.state);
+    });
+
+    // 1) APPROVED: Apple approved, now verify with our server
+    InAppPurchase2.when('product').approved((product: any) => {
+      console.log('[IAP] approved', product.id);
+      // CRITICAL: Call verify() to trigger server validation
+      product.verify();
+    });
+
+    // 2) VERIFIED: Server said OK, now finish transaction and unlock
+    InAppPurchase2.when('product').verified(async (product: any) => {
+      console.log('[IAP] verified', product.id);
       
       try {
-        // CRITICAL: Verify receipt with App Store before finishing transaction
-        const isValid = await this.verifyReceipt(product);
+        // Determine plan type
+        const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
         
-        if (isValid) {
-          // Determine plan
-          const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
-
-          // 1) Finish the transaction first (Apple guideline)
-          try {
-            product.finish();
-          } catch (e) {
-            console.warn('⚠️ Finish() threw, continuing:', e);
-          }
-
-          // 2) Persist verified purchase
-          await this.storePurchaseToDatabase(product, planType);
-
-          // 3) Finally, unlock (update entitlement)
-          this.updateEntitlement(true, planType);
-          
-          console.log('✅ Purchase completed, verified, and finished:', {
-            productId: product.id,
-            planType
-          });
-        } else {
-          console.error('❌ Receipt verification failed - not finishing transaction');
-          // Don't finish transaction if verification fails
-        }
+        // 1) Finish the transaction first (Apple guideline)
+        product.finish();
+        console.log('[IAP] transaction finished for', product.id);
+        
+        // 2) Persist verified purchase to database
+        await this.storePurchaseToDatabase(product, planType);
+        
+        // 3) Finally unlock premium features
+        this.updateEntitlement(true, planType);
+        
+        console.log('✅ [IAP] Purchase completed, verified, and finished:', {
+          productId: product.id,
+          planType
+        });
       } catch (error) {
-        console.error('❌ Error processing purchase:', error);
-        // Don't finish transaction on error
+        console.error('❌ [IAP] Error in verified handler:', error);
       }
     });
 
-    // Handle purchase updates (renewals, etc.)
-    InAppPurchase2.when('product').updated((product: any) => {
-      console.log('Purchase updated:', product);
-      
-      if (product.owned && product.valid) {
-        const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
-        this.updateEntitlement(true, planType);
-      }
+    // 3) OWNED: For restore purchases - unlock if already owned
+    InAppPurchase2.when('product').owned((product: any) => {
+      console.log('[IAP] owned', product.id);
+      const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
+      this.updateEntitlement(true, planType);
     });
 
     // Handle purchase errors
     InAppPurchase2.when('product').error((error: any) => {
-      console.error('Purchase error:', error);
+      console.error('[IAP] Product error:', error);
     });
 
     // Handle cancelled purchases
     InAppPurchase2.when('product').cancelled((product: any) => {
-      console.log('Purchase cancelled:', product);
+      console.log('[IAP] Purchase cancelled:', product.id);
     });
   }
 
@@ -353,90 +370,16 @@ class NativePurchaseService {
         throw new Error(`Product ${productIdentifier} cannot be purchased. Check device/account restrictions.`);
       }
 
-      // Initiate the purchase - this should show the App Store purchase sheet
-      console.log('🚀 Triggering App Store purchase sheet...');
+      // Simple purchase initiation - let event handlers manage the flow
+      console.log('[IAP] Ordering product:', productIdentifier, '- Purchase sheet should appear');
+      InAppPurchase2.order(productIdentifier);
       
-      return new Promise((resolve, reject) => {
-        const timeoutId = setTimeout(() => {
-          cleanup();
-          reject(new Error('Purchase timeout - no response from App Store'));
-        }, 60000); // 60 second timeout
-
-        let isResolved = false;
-
-        const cleanup = () => {
-          clearTimeout(timeoutId);
-          // Remove temporary listeners
-          if (InAppPurchase2) {
-            InAppPurchase2.off(onError);
-            InAppPurchase2.off(onCancelled);
-          }
-        };
-
-        const resolveOnce = (result: any) => {
-          if (!isResolved) {
-            isResolved = true;
-            cleanup();
-            resolve(result);
-          }
-        };
-
-        const rejectOnce = (error: any) => {
-          if (!isResolved) {
-            isResolved = true;
-            cleanup();
-            reject(error);
-          }
-        };
-
-        // Handle purchase errors
-        const onError = (error: any) => {
-          console.error('❌ Purchase error:', error);
-          rejectOnce(new Error(`Purchase failed: ${error.message || error}`));
-        };
-
-        // Handle cancelled purchases
-        const onCancelled = (product: any) => {
-          if (product.id === productIdentifier) {
-            console.log('🚫 Purchase cancelled by user');
-            rejectOnce(new Error('Purchase cancelled by user'));
-          }
-        };
-
-        // CRITICAL: Set up a completion listener that waits for VERIFIED and FINISHED transaction
-        const originalUpdateEntitlement = this.updateEntitlement.bind(this);
-        const purchaseCompleteListener = (isPro: boolean, currentPlan?: 'pro_monthly' | 'pro_annual') => {
-          // Only resolve if this purchase matches the product we're buying
-          if (isPro && currentPlan && 
-              ((productIdentifier === this.MONTHLY_PRODUCT_ID && currentPlan === 'pro_monthly') ||
-               (productIdentifier === this.ANNUAL_PRODUCT_ID && currentPlan === 'pro_annual'))) {
-            console.log('✅ Purchase VERIFIED and FINISHED - unlocking premium features');
-            resolveOnce({
-              productId: productIdentifier,
-              status: 'completed',
-              verified: true
-            });
-          }
-        };
-
-        // Temporarily override updateEntitlement to catch when purchase completes
-        this.updateEntitlement = (isPro: boolean, currentPlan?: 'pro_monthly' | 'pro_annual') => {
-          originalUpdateEntitlement(isPro, currentPlan);
-          purchaseCompleteListener(isPro, currentPlan);
-        };
-
-        // Set up error and cancel listeners
-        InAppPurchase2.when(productIdentifier).error(onError);
-        InAppPurchase2.when(productIdentifier).cancelled(onCancelled);
-
-        // Restore original updateEntitlement after timeout
-        setTimeout(() => {
-          this.updateEntitlement = originalUpdateEntitlement;
-        }, 65000);
-
-        // NOW initiate the purchase
-        InAppPurchase2.order(productIdentifier);
-      });
+      // Return immediately - the event handlers will manage the complete flow
+      return { 
+        productId: productIdentifier,
+        status: 'initiated',
+        message: 'Purchase initiated. Follow the prompts in Apple\'s purchase sheet.'
+      };
       
     } catch (error) {
       console.error('❌ Failed to initiate purchase:', error);
@@ -780,54 +723,32 @@ class NativePurchaseService {
     }
   }
 
-  private async verifyReceipt(product: any): Promise<boolean> {
+  // Server validator function called by cordova-plugin-purchase
+  private async callServerValidator(url: string): Promise<any> {
     try {
-      console.log('🔍 Verifying receipt with App Store...');
+      console.log('🔐 [IAP] Server validator called with URL:', url);
       
-      // Get receipt data from the product
-      let receiptData: string;
-      
-      if (product.receipt) {
-        receiptData = product.receipt;
-      } else if (product.transaction?.appStoreReceipt) {
-        receiptData = product.transaction.appStoreReceipt;
-      } else {
-        // Request receipt from store if not available
-        receiptData = await new Promise<string>((resolve, reject) => {
-          if (!InAppPurchase2) {
-            reject(new Error('Store not available'));
-            return;
-          }
-
-          InAppPurchase2.applicationUsername = '';
-          InAppPurchase2.requestApplicationReceipt(
-            (receipt: string) => {
-              console.log('📋 Receipt data retrieved successfully');
-              resolve(receipt);
-            },
-            (error: any) => {
-              console.error('❌ Failed to get receipt data:', error);
-              reject(error);
-            }
-          );
-        });
-      }
+      // Extract receipt data from URL (cordova-plugin-purchase format)
+      const urlObj = new URL(url);
+      const receiptData = urlObj.searchParams.get('receipt-data') || '';
+      const productId = urlObj.searchParams.get('product_id') || '';
+      const transactionId = urlObj.searchParams.get('transaction_id') || '';
 
       if (!receiptData) {
-        console.error('❌ No receipt data available for verification');
-        return false;
+        console.error('❌ [IAP] No receipt data in validator URL');
+        return { ok: false, error: 'No receipt data provided' };
       }
 
       const { data: { session } } = await supabase.auth.getSession();
       
       if (!session?.user) {
-        console.error('❌ No authenticated user for receipt verification');
-        return false;
+        console.error('❌ [IAP] No authenticated user for receipt verification');
+        return { ok: false, error: 'User not authenticated' };
       }
 
-      console.log('🔐 Starting server receipt verification:', {
-        productId: product.id,
-        transactionId: product.transaction?.transactionIdentifier || product.id,
+      console.log('🔐 [IAP] Calling server verification:', {
+        productId,
+        transactionId,
         receiptLength: receiptData.length,
         userId: session.user.id
       });
@@ -836,31 +757,40 @@ class NativePurchaseService {
       const { data, error } = await supabase.functions.invoke('verify-ios-receipt', {
         body: {
           receiptData,
-          productId: product.id,
-          transactionId: product.transaction?.transactionIdentifier || product.id
+          productId,
+          transactionId
         }
       });
 
       if (error) {
-        console.error('❌ Receipt verification API error:', error);
-        return false;
+        console.error('❌ [IAP] Receipt verification API error:', error);
+        return { ok: false, error: error.message };
       }
 
       if (!data?.success || !data?.verified) {
-        console.error('❌ Receipt verification failed:', data);
-        return false;
+        console.error('❌ [IAP] Receipt verification failed:', data);
+        return { ok: false, error: 'Receipt verification failed' };
       }
 
-      console.log('✅ Receipt verified successfully:', {
+      console.log('✅ [IAP] Receipt verified successfully by server:', {
         environment: data.environment,
         expiration: data.expiration_date,
         isActive: data.is_active
       });
 
-      return true;
+      // Return format expected by cordova-plugin-purchase
+      return { 
+        ok: true, 
+        data: {
+          status: 0, // Apple success status
+          environment: data.environment,
+          expiration_date: data.expiration_date,
+          is_active: data.is_active
+        }
+      };
     } catch (error) {
-      console.error('❌ Receipt verification failed:', error);
-      return false;
+      console.error('❌ [IAP] Server validator failed:', error);
+      return { ok: false, error: error.message };
     }
   }
 

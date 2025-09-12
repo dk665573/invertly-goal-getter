@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Crown, Check, Sparkles, Loader2, Smartphone } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import { nativePurchaseService, NativeProduct } from '../services/nativePurchaseService';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 
@@ -14,11 +15,13 @@ interface PaywallModalProps {
 }
 
 const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState('');
   const [nativeProducts, setNativeProducts] = useState<NativeProduct[]>([]);
   const [loadingPrices, setLoadingPrices] = useState(true);
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
   const { toast } = useToast();
+  const { isSubscribed } = useSubscription();
 
   // Fetch native products and force refresh subscription
   useEffect(() => {
@@ -26,8 +29,6 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
       console.log('🔍 PAYWALL: Fetching native products...');
       setLoadingPrices(true);
       try {
-        // Skipping forced subscription refresh here to avoid UI flicker; products will still load
-        
         await nativePurchaseService.initialize();
         const products = await nativePurchaseService.getProducts();
         console.log('🔍 PAYWALL: Products loaded:', products);
@@ -49,54 +50,69 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
     }
   }, [isOpen, toast]);
 
-  const handlePurchase = async (productId: string) => {
-    console.log('=== SECURE NATIVE PURCHASE STARTED ===');
-    console.log('Product ID:', productId);
-    
-    setIsProcessing(true);
-    try {
-      // SECURE: Only resolves after verification and finish()
-      const result = await nativePurchaseService.purchaseProduct(productId);
+  // Listen for subscription changes and close modal when purchase completes
+  useEffect(() => {
+    if (isSubscribed && isLoading) {
+      // Purchase completed successfully
+      setIsLoading(false);
+      setLoadingMessage('');
       
-      if (result.verified) {
-        // Purchase was properly verified and finished
-        try {
-          const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
-          await unifiedSubscriptionService.refreshSubscription();
-          console.log('🔄 PaywallModal: Subscription refreshed after VERIFIED purchase');
-        } catch (error) {
-          console.error('❌ PaywallModal: Failed to refresh subscription after purchase:', error);
-        }
-        
-        toast({
-          title: "Subscription activated!",
-          description: "Welcome to Pro! Your subscription has been verified and activated.",
-        });
+      toast({
+        title: "Subscription Activated!",
+        description: "Welcome to Pro! You now have access to all premium features.",
+      });
+      
+      // Give user time to see success message before closing
+      setTimeout(() => {
         onClose();
-        onUpgrade();
-      } else {
+      }, 1500);
+    }
+  }, [isSubscribed, isLoading, onClose, toast]);
+
+  const handlePurchase = async (productId: string) => {
+    if (isLoading) return;
+    
+    console.log('🛒 Initiating purchase:', productId);
+    setIsLoading(true);
+    setLoadingMessage('Initiating purchase...');
+    
+    try {
+      const result = await nativePurchaseService.purchaseProduct(productId);
+      console.log('✅ Purchase initiated:', result);
+      
+      if (result.status === 'initiated') {
+        // For real purchases, show status and let event handlers complete the flow
+        setLoadingMessage('Complete purchase in Apple\'s purchase sheet...');
+        // Don't close modal yet - wait for entitlement update
+      } else if (result.testMode) {
+        // Mock purchase completed immediately
+        setLoadingMessage('Purchase completed!');
         toast({
-          title: "Purchase completed",
-          description: "Please restart the app to see your subscription.",
+          title: "Subscription Activated!",
+          description: "Welcome to Pro! You now have access to all premium features.",
         });
+        setTimeout(() => {
+          onClose();
+        }, 1500);
       }
     } catch (error: any) {
-      console.error('Secure native purchase error:', error);
+      console.error('❌ Purchase failed:', error);
+      setIsLoading(false);
+      setLoadingMessage('');
       
       if (error.message?.includes('cancelled')) {
         toast({
-          title: "Purchase cancelled",
-          description: "You can try again anytime.",
+          title: "Purchase Cancelled",
+          description: "Your subscription purchase was cancelled.",
+          variant: "default"
         });
       } else {
         toast({
-          title: "Purchase failed",
-          description: error.message || "Failed to complete purchase. Please try again.",
-          variant: "destructive",
+          title: "Purchase Failed",
+          description: error.message || "Unable to complete purchase. Please try again.",
+          variant: "destructive"
         });
       }
-    } finally {
-      setIsProcessing(false);
     }
   };
 
@@ -179,24 +195,24 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
               <span className="text-sm text-gray-700 dark:text-gray-300">Priority support</span>
             </li>
           </ul>
-          <Button
-            onClick={() => handlePurchase(product.identifier)}
-            disabled={isProcessing}
-            className={`w-full h-12 text-base font-semibold ${
-              product.duration === 'month'
-                ? 'bg-blue-600 hover:bg-blue-700' 
-                : 'bg-green-600 hover:bg-green-700'
-            } text-white rounded-lg`}
-          >
-            {isProcessing ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Verifying with Apple...
-              </>
-            ) : (
-              `Start 3-Day Free Trial`
-            )}
-          </Button>
+            <Button
+              onClick={() => handlePurchase(product.identifier)}
+              disabled={isLoading}
+              className={`w-full h-12 text-base font-semibold ${
+                product.duration === 'month'
+                  ? 'bg-blue-600 hover:bg-blue-700' 
+                  : 'bg-green-600 hover:bg-green-700'
+              } text-white rounded-lg`}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  {loadingMessage || 'Processing...'}
+                </>
+              ) : (
+                `Start 3-Day Free Trial`
+              )}
+            </Button>
         </CardContent>
       </Card>
     ));

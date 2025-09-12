@@ -15,7 +15,8 @@ interface SubscriptionManagerProps {
 }
 
 const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState('');
   const [nativeProducts, setNativeProducts] = useState<NativeProduct[]>([]);
   const [loadingPrices, setLoadingPrices] = useState(true);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
@@ -52,52 +53,70 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
     }
   }, [isOpen, toast, refreshSubscription]);
 
-  const handlePurchase = async (productId: string) => {
-    setIsProcessing(true);
+  // Listen for subscription changes to complete upgrade flow
+  useEffect(() => {
+    if (isSubscribed && isLoading) {
+      // Upgrade completed successfully
+      setIsLoading(false);
+      setLoadingMessage('');
+      
+      toast({
+        title: "Subscription Activated!",
+        description: "You now have access to all premium features.",
+      });
+    }
+  }, [isSubscribed, isLoading, toast]);
+
+  const handleUpgrade = async (productId: string) => {
+    if (isLoading) return;
+    
+    console.log('🛒 Starting upgrade purchase:', productId);
+    setIsLoading(true);
+    setLoadingMessage('Initiating purchase...');
+    
     try {
-      console.log('=== SECURE NATIVE SUBSCRIPTION CHANGE ===');
-      console.log('Product ID:', productId);
-      
-      // SECURE: Only resolves after verification and finish()
       const result = await nativePurchaseService.purchaseProduct(productId);
+      console.log('✅ Purchase initiated:', result);
       
-      if (result.verified) {
+      if (result.status === 'initiated') {
+        // For real purchases, show status and let event handlers complete the flow
+        setLoadingMessage('Complete purchase in Apple\'s purchase sheet...');
+        // Don't reset loading state - wait for entitlement update
+      } else if (result.testMode) {
+        // Mock purchase completed immediately
+        setLoadingMessage('Purchase completed!');
         toast({
-          title: "Subscription updated!",
-          description: "Your subscription plan has been verified and updated successfully.",
+          title: "Subscription Activated!",
+          description: "You now have access to all premium features.",
         });
         setTimeout(() => {
-          refreshSubscription();
-        }, 2000);
-        onClose();
-      } else {
-        toast({
-          title: "Purchase completed",
-          description: "Please restart the app to see your subscription changes.",
-        });
+          setIsLoading(false);
+          setLoadingMessage('');
+        }, 1500);
       }
     } catch (error: any) {
-      console.error('Secure native subscription change error:', error);
+      console.error('❌ Purchase failed:', error);
+      setIsLoading(false);
+      setLoadingMessage('');
       
       if (error.message?.includes('cancelled')) {
         toast({
-          title: "Purchase cancelled",
-          description: "No changes were made to your subscription.",
+          title: "Purchase Cancelled",
+          description: "Your upgrade was cancelled.",
+          variant: "default"
         });
       } else {
         toast({
-          title: "Subscription update failed",
-          description: error.message || "Failed to update subscription. Please try again.",
-          variant: "destructive",
+          title: "Purchase Failed",
+          description: error.message || "Unable to complete upgrade. Please try again.",
+          variant: "destructive"
         });
       }
-    } finally {
-      setIsProcessing(false);
     }
   };
 
   const handleRestorePurchases = async () => {
-    setIsProcessing(true);
+    setIsLoading(true);
     try {
       const hasActivePurchase = await nativePurchaseService.restorePurchases();
       
@@ -125,12 +144,12 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         duration: 6000,
       });
     } finally {
-      setIsProcessing(false);
+      setIsLoading(false);
     }
   };
 
   const handleCancelSubscription = async () => {
-    setIsProcessing(true);
+    setIsLoading(true);
     try {
       const result = await nativePurchaseService.cancelSubscription();
       
@@ -154,7 +173,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         variant: "destructive",
       });
     } finally {
-      setIsProcessing(false);
+      setIsLoading(false);
       setShowCancelDialog(false);
     }
   };
@@ -230,129 +249,129 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
 
 
           {/* Available Plans */}
-          {loadingPrices ? (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-6 h-6 animate-spin text-primary mr-2" />
-              <span className="text-sm text-muted-foreground">Loading subscription options...</span>
-            </div>
-          ) : (
-            <>
-              {!isSubscribed && (
-                <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-700 mb-6">
-                  <div className="flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-                    <p className="text-xs text-amber-700 dark:text-amber-300">
-                      You're on the free plan. Subscribe to unlock unlimited habits and premium features.
+            {loadingPrices ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin text-primary mr-2" />
+                <span className="text-sm text-muted-foreground">Loading subscription options...</span>
+              </div>
+            ) : (
+              <>
+                {!isSubscribed && (
+                  <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-700 mb-6">
+                    <div className="flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
+                      <p className="text-xs text-amber-700 dark:text-amber-300">
+                        You're on the free plan. Subscribe to unlock unlimited habits and premium features.
+                      </p>
+                    </div>
+                  </div>
+                )}
+                
+                {isSubscribed && (
+                  <div className="mb-6">
+                    <h3 className="text-sm font-medium text-gray-800 dark:text-gray-200 mb-2">
+                      Switch Plans
+                    </h3>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                      Change your subscription plan below.
                     </p>
                   </div>
-                </div>
-              )}
-              
-              {isSubscribed && (
-                <div className="mb-6">
-                  <h3 className="text-sm font-medium text-gray-800 dark:text-gray-200 mb-2">
-                    Switch Plans
-                  </h3>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">
-                    Change your subscription plan below.
-                  </p>
-                </div>
-              )}
+                )}
 
-                  {nativeProducts.length === 0 ? (
-                <div className="text-center py-8 space-y-4">
-                  <p className="text-muted-foreground">No subscription options available.</p>
-                  <p className="text-xs text-red-500">
-                    Native purchases not configured. Please check your app settings.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {nativeProducts.map((product) => {
-                    const isCurrentPlan = isSubscribed && subscription && subscription.price_id === product.identifier;
-                    
-                    return (
-                      <Card 
-                        key={product.identifier} 
-                        className={`border-2 ${
-                          isCurrentPlan 
-                            ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' 
-                            : product.duration === 'month' 
-                              ? 'border-blue-500' 
-                              : 'border-green-500'
-                        }`}
-                      >
-                        <CardContent className="p-2 sm:p-3">
-                          <div className="text-center">
-                            <div className="flex items-center justify-center gap-1 mb-1">
-                              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                                {product.title}
-                              </h3>
-                              {isCurrentPlan && (
-                                <span className="text-xs bg-indigo-600 text-white px-1.5 py-0.5 rounded-full">
-                                  Current
-                                </span>
+                    {nativeProducts.length === 0 ? (
+                  <div className="text-center py-8 space-y-4">
+                    <p className="text-muted-foreground">No subscription options available.</p>
+                    <p className="text-xs text-red-500">
+                      Native purchases not configured. Please check your app settings.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {nativeProducts.map((product) => {
+                      const isCurrentPlan = isSubscribed && subscription && subscription.price_id === product.identifier;
+                      
+                      return (
+                        <Card 
+                          key={product.identifier} 
+                          className={`border-2 ${
+                            isCurrentPlan 
+                              ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' 
+                              : product.duration === 'month' 
+                                ? 'border-blue-500' 
+                                : 'border-green-500'
+                          }`}
+                        >
+                          <CardContent className="p-2 sm:p-3">
+                            <div className="text-center">
+                              <div className="flex items-center justify-center gap-1 mb-1">
+                                <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                  {product.title}
+                                </h3>
+                                {isCurrentPlan && (
+                                  <span className="text-xs bg-indigo-600 text-white px-1.5 py-0.5 rounded-full">
+                                    Current
+                                  </span>
+                                )}
+                              </div>
+                              <p className={`text-lg sm:text-xl font-bold mb-1 ${
+                                isCurrentPlan
+                                  ? 'text-indigo-600 dark:text-indigo-400'
+                                  : product.duration === 'month'
+                                    ? 'text-blue-600 dark:text-blue-400'
+                                    : 'text-green-600 dark:text-green-400'
+                              }`}>
+                                {product.priceString}
+                              </p>
+                              {product.duration === 'year' && (
+                                <p className="text-xs text-green-600 dark:text-green-400 font-medium mb-3">
+                                  Save 70% • Best Value
+                                </p>
+                              )}
+                              
+                              {/* Subscription Terms */}
+                              {!isCurrentPlan && (
+                                <div className="text-xs text-gray-500 dark:text-gray-400 mb-3 space-y-1">
+                                  <p>• Auto-renews {product.duration === 'month' ? 'monthly' : 'annually'}</p>
+                                  <p>• Cancel anytime</p>
+                                </div>
+                              )}
+                              
+                              {isCurrentPlan ? (
+                                <div className="text-center">
+                                  <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium bg-indigo-100 dark:bg-indigo-900/30 px-2 py-1 rounded">
+                                    Active Plan
+                                  </div>
+                                </div>
+                              ) : (
+                                <Button
+                                  onClick={() => handleUpgrade(product.identifier)}
+                                  disabled={isLoading}
+                                  size="sm"
+                                  className={`w-full font-medium ${
+                                    product.duration === 'month'
+                                      ? 'bg-blue-600 hover:bg-blue-700' 
+                                      : 'bg-green-600 hover:bg-green-700'
+                                  } text-white`}
+                                >
+                                  {isLoading ? (
+                                    <>
+                                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                      {loadingMessage || 'Processing...'}
+                                    </>
+                                  ) : (
+                                    isSubscribed ? 'Switch Plan' : 'Subscribe'
+                                  )}
+                                </Button>
                               )}
                             </div>
-                            <p className={`text-lg sm:text-xl font-bold mb-1 ${
-                              isCurrentPlan
-                                ? 'text-indigo-600 dark:text-indigo-400'
-                                : product.duration === 'month'
-                                  ? 'text-blue-600 dark:text-blue-400'
-                                  : 'text-green-600 dark:text-green-400'
-                            }`}>
-                              {product.priceString}
-                            </p>
-                            {product.duration === 'year' && (
-                              <p className="text-xs text-green-600 dark:text-green-400 font-medium mb-3">
-                                Save 70% • Best Value
-                              </p>
-                            )}
-                            
-                            {/* Subscription Terms */}
-                            {!isCurrentPlan && (
-                              <div className="text-xs text-gray-500 dark:text-gray-400 mb-3 space-y-1">
-                                <p>• Auto-renews {product.duration === 'month' ? 'monthly' : 'annually'}</p>
-                                <p>• Cancel anytime</p>
-                              </div>
-                            )}
-                            
-                            {isCurrentPlan ? (
-                              <div className="text-center">
-                                <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium bg-indigo-100 dark:bg-indigo-900/30 px-2 py-1 rounded">
-                                  Active Plan
-                                </div>
-                              </div>
-                            ) : (
-                              <Button
-                                onClick={() => handlePurchase(product.identifier)}
-                                disabled={isProcessing}
-                                size="sm"
-                                className={`w-full font-medium ${
-                                  product.duration === 'month'
-                                    ? 'bg-blue-600 hover:bg-blue-700' 
-                                    : 'bg-green-600 hover:bg-green-700'
-                                } text-white`}
-                              >
-                                {isProcessing ? (
-                                  <>
-                                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                                    Verifying with Apple...
-                                  </>
-                                ) : (
-                                  isSubscribed ? 'Switch Plan' : 'Subscribe'
-                                )}
-                              </Button>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-                </div>
-              )}
-            </>
-          )}
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
 
           {/* Restore Purchases - Always Visible for App Store Compliance */}
           <div className="space-y-3 mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
@@ -365,20 +384,20 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                   If you purchased a subscription but don't see it active, use restore purchases to recover it.
                 </p>
               </div>
-              <Button
-                onClick={handleRestorePurchases}
-                disabled={isProcessing}
-                variant="outline"
-                size="sm"
-                className="text-xs px-4 py-2 w-full"
-              >
-                {isProcessing ? (
-                  <Loader2 className="w-3 h-3 mr-2 animate-spin" />
-                ) : (
-                  <RotateCcw className="w-3 h-3 mr-2" />
-                )}
-                Restore Purchases
-              </Button>
+                <Button
+                  onClick={handleRestorePurchases}
+                  disabled={isLoading}
+                  variant="outline"
+                  size="sm"
+                  className="text-xs px-4 py-2 w-full"
+                >
+                  {isLoading ? (
+                    <Loader2 className="w-3 h-3 mr-2 animate-spin" />
+                  ) : (
+                    <RotateCcw className="w-3 h-3 mr-2" />
+                  )}
+                  Restore Purchases
+                </Button>
             </div>
             
             {isSubscribed && (

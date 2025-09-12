@@ -190,6 +190,16 @@ serve(async (req) => {
       JSON.stringify({ 
         success: true, 
         verified: true,
+        ok: true, // For cordova-plugin-purchase compatibility
+        data: {
+          status: 0, // Apple success status
+          environment,
+          transaction_id: transactionId,
+          product_id: productId,
+          expiration_date: expirationDate?.toISOString(),
+          is_active: purchaseData.is_active
+        },
+        // Legacy format for existing client code
         environment,
         expiration_date: expirationDate?.toISOString(),
         is_active: purchaseData.is_active
