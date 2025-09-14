@@ -2,7 +2,7 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.inverso.goaltracker',
+  appId: 'com.invertly.goaltracker',
   appName: 'Inverso',
   webDir: 'dist',
   // Remove server.url to use bundled build instead of remote server
