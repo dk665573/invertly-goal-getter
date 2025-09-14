@@ -44,9 +44,9 @@ class NativePurchaseService {
     currentPlan: undefined
   };
 
-  // Product IDs - these need to match your App Store Connect / Google Play Console
-  private readonly MONTHLY_PRODUCT_ID = 'pro_monthly';
-  private readonly ANNUAL_PRODUCT_ID = 'pro_annual';
+  // Product IDs - these must match App Store Connect / Google Play Console exactly
+  private readonly MONTHLY_PRODUCT_ID = 'com.invertly.goaltracker.pro.monthly';
+  private readonly ANNUAL_PRODUCT_ID = 'com.invertly.goaltracker.pro.annual';
   private products: NativeProduct[] = [];
 
   async initialize(): Promise<void> {
@@ -102,6 +102,9 @@ class NativePurchaseService {
 
       // Set up event handlers
       this.setupEventHandlers();
+
+      // Fetch product and ownership info from the store (required)
+      InAppPurchase2.refresh();
 
       // Load product information
       await this.loadProducts();
