@@ -5,6 +5,35 @@ import { supabase } from '@/integrations/supabase/client';
 // Conditionally import Cordova plugins only when available
 let InAppPurchase2: any = null;
 
+// Wait for Cordova deviceready before using plugins (prevents early mock fallback)
+const waitForDeviceReady = (timeout = 8000): Promise<void> => {
+  return new Promise((resolve) => {
+    try {
+      if (!isNativePlatform()) return resolve();
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        document.removeEventListener('deviceready', done as any);
+        console.log('📱 deviceready detected');
+        resolve();
+      };
+      if ((window as any).cordova) {
+        setTimeout(done, 0);
+      }
+      document.addEventListener('deviceready', done as any, false);
+      setTimeout(() => {
+        if (!settled) {
+          console.warn('⌛ deviceready timeout, continuing');
+          done();
+        }
+      }, timeout);
+    } catch {
+      resolve();
+    }
+  });
+};
+
 // Dynamically import Cordova plugins only in native environment
 const importCordovaPlugins = async () => {
   try {
@@ -64,6 +93,9 @@ class NativePurchaseService {
       return;
     }
 
+    // Ensure Cordova is ready before loading plugins
+    await waitForDeviceReady();
+    
     // Try to import Cordova plugins
     await importCordovaPlugins();
 
@@ -74,10 +106,15 @@ class NativePurchaseService {
       return;
     }
 
+    // Fallback: use global CdvPurchase if wrapper isn't available
+    if (!InAppPurchase2 && (window as any).CdvPurchase) {
+      InAppPurchase2 = (window as any).CdvPurchase;
+      console.log('✅ Using global CdvPurchase fallback');
+    }
+
     if (!InAppPurchase2) {
-      console.log('❌ Cordova IAP2 not available, falling back to mock');
-      this.isInitialized = true;
-      return;
+      console.error('❌ Cordova IAP2 not available after deviceready. Ensure cordova.js is included and plugin is installed.');
+      throw new Error('Cordova IAP2 not available');
     }
 
     try {
