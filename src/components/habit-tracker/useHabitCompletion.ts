@@ -47,11 +47,11 @@ export const useHabitCompletion = (
         365: "🎊 One full year! You're absolutely amazing!"
       };
 
-      // Always show milestone toasts - they're important achievements!
+      
       toast({
         title: "Milestone Achieved! 🎉",
         description: messages[streakCount as keyof typeof messages],
-        duration: 6000, // Longer duration for milestones
+        duration: 6000, 
       });
     }
   };
@@ -60,21 +60,21 @@ export const useHabitCompletion = (
     const habit = habits.find(h => h.id === habitId);
     if (!habit) return 0;
 
-    // Get the original habit ID to count all repetitions
+    
     const originalHabitId = habit.original_habit_id || habit.id;
     
-    // Find all habits with the same original_habit_id (including the original)
+    
     const habitFamily = habits.filter(h => 
       h.id === originalHabitId || h.original_habit_id === originalHabitId
     );
 
-    // Get all completions for this habit family
+    
     const familyHabitIds = habitFamily.map(h => h.id);
     const habitCompletions = completions
       .filter(c => familyHabitIds.includes(c.habit_id))
       .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime());
 
-    // Return the highest streak count from the family
+    
     return Math.max(...habitFamily.map(h => h.streak_count || 0), 0);
   };
 
@@ -108,24 +108,24 @@ export const useHabitCompletion = (
         
         const habit = habits.find(h => h.id === habitId);
         if (habit) {
-          // Update streak count and deactivate the completed habit
+          
           const newStreakCount = (habit.streak_count || 0) + 1;
           await supabase
             .from('habits')
             .update({ 
               streak_count: newStreakCount,
-              is_active: false // Deactivate the completed habit
+              is_active: false 
             })
             .eq('id', habitId);
 
-          // Create new habit for the next occurrence
+          
           const nextDueDate = await calculateNextDueDate(habit);
           if (nextDueDate) {
             const { data: { session } } = await supabase.auth.getSession();
             if (session?.user) {
               console.log('Creating new habit for:', habit.title, 'with next due date:', nextDueDate);
               
-              // Calculate UTC timestamp for the new habit's notification
+              
               const [hours, minutes] = habit.notification_time.split(':').map(Number);
               const nextDueDateObj = new Date(nextDueDate + 'T00:00:00');
               nextDueDateObj.setHours(hours, minutes, 0, 0);
@@ -139,7 +139,7 @@ export const useHabitCompletion = (
                   description: habit.description,
                   frequency: habit.frequency,
                   notification_time: habit.notification_time,
-                  notification_timestamp: utcTimestamp, // Store UTC timestamp
+                  notification_timestamp: utcTimestamp, 
                   start_date: nextDueDate,
                   next_due_date: nextDueDate,
                   parent_habit_id: habit.parent_habit_id || habit.id,
@@ -155,7 +155,7 @@ export const useHabitCompletion = (
               } else if (newHabitData && newHabitData[0]) {
                 console.log('Successfully created new habit:', newHabitData[0]);
                 
-                // Schedule notification for the new habit occurrence using UTC timestamp
+                
                 try {
                   const { nativeNotificationService } = await import('@/services/nativeNotifications');
                   await nativeNotificationService.scheduleHabitNotification(newHabitData[0]);
@@ -167,14 +167,14 @@ export const useHabitCompletion = (
             }
           }
 
-          // Check for milestone first (priority over completion toast)
+          
           const isMilestone = [3, 7, 14, 21, 30, 60, 90, 180, 365].includes(newStreakCount);
           
           if (isMilestone) {
-            // Show milestone immediately - it takes priority
+            
             showMilestoneToast(newStreakCount, habit.title);
           } else {
-            // Random completion messages
+            
             const completionMessages = [
               "Crushed it! 💥",
               "You nailed it! 🔨", 
@@ -195,7 +195,7 @@ export const useHabitCompletion = (
             
             const randomMessage = completionMessages[Math.floor(Math.random() * completionMessages.length)];
             
-            // Show completion toast only if no milestone
+            
             toast({
               title: randomMessage,
               description: `You completed "${habit.title}"! Keep up the great work!`,
@@ -203,7 +203,7 @@ export const useHabitCompletion = (
             });
           }
 
-          // Refresh habits to update the display
+          
           loadHabits();
         }
       }

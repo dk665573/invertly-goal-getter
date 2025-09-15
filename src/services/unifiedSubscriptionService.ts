@@ -36,8 +36,8 @@ class UnifiedSubscriptionService {
   };
 
   private lastRefresh = 0;
-  private readonly REFRESH_DEBOUNCE_MS = 5000; // 5 seconds
-  private readonly CACHE_EXPIRY_MS = 30 * 60 * 1000; // 30 minutes
+  private readonly REFRESH_DEBOUNCE_MS = 5000; 
+  private readonly CACHE_EXPIRY_MS = 30 * 60 * 1000; 
 
   async initialize(): Promise<void> {
     if (this.isInitialized) return;
@@ -55,13 +55,13 @@ class UnifiedSubscriptionService {
   }
 
   async checkSubscriptionStatus(forceRefresh = false): Promise<UnifiedSubscription> {
-    // Check cache first unless forced refresh
+    
     if (!forceRefresh && this.isCacheValid()) {
       console.log('📱 Using cached subscription status');
       return this.currentSubscription;
     }
 
-    // Debounce rapid calls
+    
     const now = Date.now();
     if (now - this.lastRefresh < this.REFRESH_DEBOUNCE_MS) {
       console.log('🔄 Subscription check debounced');
@@ -81,7 +81,7 @@ class UnifiedSubscriptionService {
     });
 
     try {
-      // Check authentication
+      
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) {
         console.log('❌ No authenticated user');
@@ -95,7 +95,7 @@ class UnifiedSubscriptionService {
         return this.currentSubscription;
       }
 
-      // Priority 1: Native subscriptions (when available)
+      
       if (testConfig.isTestMode || isNative) {
         console.log('🔍 Checking native subscriptions...');
         const nativeResult = await this.checkNativeSubscription();
@@ -105,7 +105,7 @@ class UnifiedSubscriptionService {
         }
       }
 
-      // Priority 2: Stripe subscriptions (web or fallback)
+      
       console.log('🔍 Checking Stripe subscriptions...');
       const stripeResult = await this.checkStripeSubscription();
       if (stripeResult.isActive) {
@@ -113,7 +113,7 @@ class UnifiedSubscriptionService {
         return stripeResult;
       }
 
-      // No active subscriptions
+      
       console.log('📭 No active subscriptions found');
       this.updateSubscription({
         isActive: false,
@@ -227,7 +227,7 @@ class UnifiedSubscriptionService {
     const previousState = { ...this.currentSubscription };
     this.currentSubscription = subscription;
 
-    // Persist to localStorage for faster loading
+    
     try {
       localStorage.setItem('unified_subscription', JSON.stringify({
         ...subscription,
@@ -252,7 +252,7 @@ class UnifiedSubscriptionService {
         const now = new Date();
         const ageMs = now.getTime() - lastUpdated.getTime();
         
-        // Use cached data if less than 30 minutes old
+        
         if (ageMs < this.CACHE_EXPIRY_MS) {
           this.currentSubscription = {
             isActive: parsed.isActive || false,
@@ -287,7 +287,7 @@ class UnifiedSubscriptionService {
     }
   }
 
-  // Public API
+  
   getCurrentSubscription(): UnifiedSubscription {
     return { ...this.currentSubscription };
   }
@@ -304,7 +304,7 @@ class UnifiedSubscriptionService {
     return this.currentSubscription.type;
   }
 
-  // Convert to legacy format for compatibility
+  
   getSubscriptionStatus(): SubscriptionStatus | null {
     if (!this.currentSubscription.isActive) return null;
 
@@ -325,20 +325,20 @@ class UnifiedSubscriptionService {
     return await this.checkSubscriptionStatus(true);
   }
 
-  // Event-driven subscription check after purchase
+  
   async onPurchaseCompleted(): Promise<UnifiedSubscription> {
     console.log('🛒 Purchase completed, checking subscription...');
     return await this.checkSubscriptionStatus(true);
   }
 
-  // Check subscription when accessing premium features
+  
   async validatePremiumAccess(): Promise<boolean> {
-    const subscription = await this.checkSubscriptionStatus(true); // Always force refresh for premium access
+    const subscription = await this.checkSubscriptionStatus(true); 
     return subscription.isActive;
   }
 
   destructor(): void {
-    // No intervals to clear anymore
+    
   }
 
   constructor() {

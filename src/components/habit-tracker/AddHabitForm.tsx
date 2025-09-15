@@ -43,7 +43,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
-  // Load cached form data on mount
+  
   useEffect(() => {
     const cached = localStorage.getItem(FORM_CACHE_KEY);
     if (cached) {
@@ -60,7 +60,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
     }
   }, []);
 
-  // Cache form data whenever it changes
+  
   useEffect(() => {
     if (habit.title || habit.frequency !== 'daily') {
       localStorage.setItem(FORM_CACHE_KEY, JSON.stringify({
@@ -70,7 +70,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
     }
   }, [habit]);
 
-  // Clear cache on successful submit or cancel
+  
   const clearCache = () => {
     localStorage.removeItem(FORM_CACHE_KEY);
   };
@@ -135,7 +135,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
         return;
       }
 
-      // Schedule notification for the new habit
+      
       if (newHabitData && newHabitData[0]) {
         try {
           const { nativeNotificationService } = await import('@/services/nativeNotifications');
@@ -146,7 +146,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
           console.log('✅ Scheduled notification for new habit:', newHabitData[0].title);
         } catch (notificationError) {
           console.error('❌ Error scheduling notification for new habit:', notificationError);
-          // Don't fail the habit creation if notification scheduling fails
+          
         }
       }
 

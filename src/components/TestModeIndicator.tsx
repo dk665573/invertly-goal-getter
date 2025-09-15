@@ -12,12 +12,12 @@ const TestModeIndicator = () => {
   const instructions = getTestModeInstructions();
 
   React.useEffect(() => {
-    // Log test mode status on component mount
+    
     logTestModeStatus();
   }, []);
 
   if (!config.isTestMode) {
-    return null; // Don't show in production
+    return null; 
   }
 
   return (

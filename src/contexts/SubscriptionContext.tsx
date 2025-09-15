@@ -50,7 +50,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   const [planType, setPlanType] = useState('none');
   const [isLoading, setIsLoading] = useState(false);
   
-  // Use a safer toast approach
+  
   let toast: any;
   try {
     toast = useToast().toast;
@@ -82,11 +82,11 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         return;
       }
 
-      // Initialize and check unified subscription service
+      
       await unifiedSubscriptionService.initialize();
       const unifiedSub = await unifiedSubscriptionService.checkSubscriptionStatus(forceRefresh);
       
-      // Convert unified subscription to legacy format for compatibility
+      
       const legacySubscription = unifiedSubscriptionService.getSubscriptionStatus();
       
       setIsSubscribed(unifiedSub.isActive);
@@ -135,11 +135,11 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
     
     initializeSubscription();
 
-    // Listen for auth state changes
+    
     const { data: { subscription: authSubscription } } = supabase.auth.onAuthStateChange((event, session) => {
       console.log('Auth state changed in subscription context:', event);
       if (event === 'SIGNED_IN') {
-        // Delay to ensure session is fully established
+        
         setTimeout(() => {
           refreshSubscription();
         }, 1000);
@@ -155,20 +155,20 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
     };
   }, []);
 
-  // Listen for purchase completion events (native and web)
+  
   useEffect(() => {
     const handlePurchaseCompleted = async () => {
       console.log('🛒 Purchase completed event detected');
       await refreshSubscription();
     };
 
-    // Listen for Stripe checkout success (if using URL parameters)
+    
     const params = new URLSearchParams(window.location.search);
     if (params.get('checkout_success')) {
       handlePurchaseCompleted();
     }
 
-    // Listen for native purchase events (if available)
+    
     if (window.addEventListener) {
       window.addEventListener('purchase-completed', handlePurchaseCompleted);
       return () => window.removeEventListener('purchase-completed', handlePurchaseCompleted);

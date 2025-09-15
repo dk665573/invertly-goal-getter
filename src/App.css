@@ -41,7 +41,7 @@
   color: #888;
 }
 
-/* TOAST STRUCTURE FIX - PROPER PROPORTIONS */
+
 [data-radix-toast-viewport] [data-radix-toast-root],
 [data-radix-toast-root],
 div[data-radix-toast-root],
@@ -64,7 +64,7 @@ div[data-radix-toast-root],
   gap: 12px !important;
 }
 
-/* Ensure proper text hierarchy and readability */
+
 [data-radix-toast-root] [data-radix-toast-title] {
   font-size: 15px !important;
   line-height: 1.4 !important;
@@ -84,7 +84,7 @@ div[data-radix-toast-root],
   color: inherit !important;
 }
 
-/* Fix close button positioning and size */
+
 [data-radix-toast-root] [data-radix-toast-close] {
   position: absolute !important;
   right: 8px !important;
@@ -98,7 +98,7 @@ div[data-radix-toast-root],
   justify-content: center !important;
 }
 
-/* Fix content container */
+
 .toast-compact {
   width: auto !important;
   min-width: 240px !important;

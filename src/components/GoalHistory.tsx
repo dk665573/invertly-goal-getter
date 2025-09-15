@@ -34,7 +34,7 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
 
   return (
     <div className="space-y-4 max-w-2xl mx-auto px-4 py-4 pb-24">
-      {/* Header Card */}
+      {}
       <Card className="bg-card/90 backdrop-blur-sm border border-border rounded-xl shadow-md">
         <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border-b border-border/50 pb-3">
           <div className="flex items-center justify-between flex-wrap gap-3">
@@ -74,7 +74,7 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
         </CardHeader>
       </Card>
 
-      {/* History List */}
+      {}
       {history.length === 0 ? (
         <Card className="bg-card/90 backdrop-blur-sm border border-border rounded-xl shadow-md">
           <CardContent className="text-center py-12">
@@ -132,7 +132,7 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                 </div>
               </CardHeader>
               <CardContent className="space-y-3 pt-0">
-                {/* Ways to Fail */}
+                {}
                 <div>
                   <h4 className="font-medium text-amber-700 dark:text-amber-300 mb-2 text-sm flex items-center gap-2">
                     <div className="w-1.5 h-1.5 bg-amber-500 dark:bg-amber-400 rounded-full flex-shrink-0"></div>
@@ -147,7 +147,7 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
                   </div>
                 </div>
 
-                {/* Ways to Succeed */}
+                {}
                 <div>
                   <h4 className="font-medium text-green-700 dark:text-green-300 mb-2 text-sm flex items-center gap-2">
                     <div className="w-1.5 h-1.5 bg-green-500 dark:bg-green-400 rounded-full flex-shrink-0"></div>

@@ -40,26 +40,26 @@ function getCurrentTimeRoundedUp() {
   return `${hours.toString()}:00 ${ampm}`;
 }
 
-// Simple linear frequency detection algorithm
+
 function determineFrequency(habitText: string): string {
   const text = habitText.toLowerCase();
   
-  // Check for quarterly/annual first (most specific)
+  
   if (text.includes('quarterly') || text.includes('quarter') || text.includes('annual') || text.includes('yearly') || text.includes('year')) {
     return 'quarterly';
   }
   
-  // Check for monthly
+  
   if (text.includes('monthly') || text.includes('month')) {
     return 'monthly';
   }
   
-  // Check for weekly
+  
   if (text.includes('weekly') || text.includes('week') || text.includes('weekend')) {
     return 'weekly';
   }
   
-  // Check for daily (default for most habits)
+  
   if (text.includes('daily') || text.includes('day') || text.includes('morning') || text.includes('evening') || 
       text.includes('minute') || text.includes('hour') || text.includes('before') || text.includes('after') ||
       text.includes('every') || text.includes('each') || text.includes('practice') || text.includes('do') ||
@@ -69,7 +69,7 @@ function determineFrequency(habitText: string): string {
     return 'daily';
   }
   
-  // Default to daily for action-oriented habits
+  
   return 'daily';
 }
 
@@ -427,7 +427,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                   )}
                 </Button>
                 <div className="flex-1 min-w-0 space-y-3 sm:space-y-4">
-                  {/* Habit Text */}
+                  {}
                   {editingId === habit.id ? (
                     <div className="space-y-3">
                       <Textarea
@@ -472,9 +472,9 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                     </div>
                   )}
 
-                  {/* Habit Settings */}
+                  {}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-                    {/* Frequency */}
+                    {}
                     <div className="space-y-2">
                       <label className="text-xs font-medium text-muted-foreground block">Frequency</label>
                       <Select 
@@ -493,7 +493,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                       </Select>
                     </div>
 
-                    {/* Start Date */}
+                    {}
                     <div>
                       <label className="text-xs font-medium text-muted-foreground mb-1 block">Start Date</label>
                       <Popover>
@@ -521,7 +521,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                       </Popover>
                     </div>
 
-                    {/* Notification Time */}
+                    {}
                     <div>
                       <label className="text-xs font-medium text-muted-foreground mb-1 block">Time</label>
                       <Select 
@@ -546,7 +546,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
           </Card>
         ))}
 
-        {/* Add Custom Habit Section */}
+        {}
         {showCustomInput ? (
           <Card className="border-2 border-dashed border-indigo-300 dark:border-indigo-600">
             <CardContent className="p-4">

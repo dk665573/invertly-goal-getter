@@ -34,7 +34,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log('Auth state change in modal:', event, session?.user?.id);
       if (event === 'SIGNED_IN' && session && isOpen) {
-        // Remove duplicate toast - handled by specific sign in/up functions
+        
         onSuccess();
       }
     });
@@ -43,39 +43,39 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
   }, [onSuccess, toast, isOpen]);
 
   const validateEmail = (email: string) => {
-    // More comprehensive email validation
+    
     const trimmedEmail = email.trim().toLowerCase();
     
-    // Basic format check
+    
     const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
     
     if (!emailRegex.test(trimmedEmail)) {
       return false;
     }
     
-    // Additional checks for common invalid patterns
+    
     const parts = trimmedEmail.split('@');
     if (parts.length !== 2) return false;
     
     const [localPart, domain] = parts;
     
-    // Local part validation
+    
     if (localPart.length === 0 || localPart.length > 64) return false;
     if (localPart.startsWith('.') || localPart.endsWith('.')) return false;
     if (localPart.includes('..')) return false;
     
-    // Domain validation
+    
     if (domain.length === 0 || domain.length > 253) return false;
     if (domain.startsWith('.') || domain.endsWith('.')) return false;
     if (domain.startsWith('-') || domain.endsWith('-')) return false;
     if (!domain.includes('.')) return false;
     
-    // Check for valid TLD (at least 2 characters)
+    
     const domainParts = domain.split('.');
     const tld = domainParts[domainParts.length - 1];
     if (tld.length < 2) return false;
     
-    // Check for invalid characters in domain
+    
     if (!/^[a-zA-Z0-9.-]+$/.test(domain)) return false;
     
     return true;
@@ -169,7 +169,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         }
       });
 
-      // Log the response to see what's happening
+      
       console.log('Sign up response:', { data, error });
 
       if (error) {
@@ -183,7 +183,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       }
 
       if (data.user) {
-        // If user is automatically confirmed, show success and close
+        
         if (data.user.email_confirmed_at) {
           toast({
             title: "Welcome!",
@@ -192,7 +192,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           onSuccess();
           onClose();
         } else {
-          // Show email confirmation screen
+          
           setSentToEmail(email.trim());
           setShowEmailSent(true);
         }

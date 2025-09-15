@@ -3,12 +3,12 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. */
+
 
 @layer base {
   :root {
-    --background: 0 0% 100%; /* FIXED: White background for light mode */
-    --foreground: 222.2 84% 4.9%; /* FIXED: Dark text for light mode */
+    --background: 0 0% 100%; 
+    --foreground: 222.2 84% 4.9%; 
 
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
@@ -37,7 +37,7 @@
 
     --radius: 0.5rem;
 
-    /* Light theme specific colors */
+    
     --light-card: 0 0% 98%;
     --light-muted: 210 40% 96%;
     --light-accent: 214.3 31.8% 91.4%;
@@ -104,8 +104,8 @@
   }
 
   body {
-    background: hsl(0 0% 100%) !important; /* FIXED: Pure white for light mode */
-    color: hsl(222.2 84% 4.9%) !important; /* FIXED: Dark text for light mode */
+    background: hsl(0 0% 100%) !important; 
+    color: hsl(222.2 84% 4.9%) !important; 
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     font-size: 16px;
     line-height: 1.5;
@@ -116,9 +116,9 @@
     color: hsl(210 40% 98%) !important;
   }
 
-  /* COMPREHENSIVE TEXT VISIBILITY FIXES */
   
-  /* Base text colors - Light Mode - EXCLUDE PRIMARY BUTTONS AND BADGES */
+  
+  
   h1, h2, h3, h4, h5, h6, p, 
   span:not([class*="bg-violet"]):not([class*="text-violet"]), 
   div:not([class*="bg-violet"]):not([class*="text-violet"]), 
@@ -128,7 +128,7 @@
     color: hsl(var(--foreground)) !important;
   }
 
-  /* Base text colors - Dark Mode - EXCLUDE PRIMARY BUTTONS AND BADGES */
+  
   .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6, 
   .dark p, 
   .dark span:not([class*="bg-violet"]):not([class*="text-violet"]), 
@@ -140,56 +140,56 @@
     color: hsl(var(--foreground)) !important;
   }
 
-  /* CONSISTENT TEXT SCALING - Using Account page as reference */
+  
   h1 {
-    font-size: 1.875rem; /* 30px */
+    font-size: 1.875rem; 
     line-height: 2.25rem;
     font-weight: 600;
   }
   
   h2 {
-    font-size: 1.5rem; /* 24px */
+    font-size: 1.5rem; 
     line-height: 2rem;
     font-weight: 600;
   }
   
   h3 {
-    font-size: 1.25rem; /* 20px */
+    font-size: 1.25rem; 
     line-height: 1.75rem;
     font-weight: 500;
   }
   
   h4, h5, h6 {
-    font-size: 1.125rem; /* 18px */
+    font-size: 1.125rem; 
     line-height: 1.5rem;
     font-weight: 500;
   }
   
   p, span, div, li {
-    font-size: 1rem; /* 16px */
+    font-size: 1rem; 
     line-height: 1.5;
   }
 
-  /* Button text consistency */
+  
   button {
-    font-size: 0.875rem; /* 14px */
+    font-size: 0.875rem; 
     font-weight: 500;
   }
 
-  /* Label text consistency */
+  
   label {
-    font-size: 0.875rem; /* 14px */
+    font-size: 0.875rem; 
     font-weight: 500;
   }
 
-  /* NAVIGATION - Removed interfering overlays */
+  
 
-  /* INFO BOX - Removed interfering overlays for better component-level control */
+  
 
-  /* Card backgrounds in light and dark mode */
+  
   .bg-gray-50, .bg-gray-100 {
-    background-color: hsl(0 0% 98%) !important; /* FIXED: Light gray for light mode */
-    color: hsl(222.2 84% 4.9%) !important; /* FIXED: Dark text for light mode */
+    background-color: hsl(0 0% 98%) !important; 
+    color: hsl(222.2 84% 4.9%) !important; 
   }
 
   .dark .bg-gray-50, .dark .bg-gray-100 {
@@ -198,16 +198,16 @@
   }
 
   .bg-gray-50 *, .bg-gray-100 * {
-    color: hsl(222.2 84% 4.9%) !important; /* FIXED: Dark text for light mode */
+    color: hsl(222.2 84% 4.9%) !important; 
   }
 
   .dark .bg-gray-50 *, .dark .bg-gray-100 * {
     color: hsl(210 40% 98%) !important;
   }
 
-  /* Ways to fail/succeed sections - Remove interfering global overrides */
+  
 
-  /* Selected/Active states - Universal Fix */
+  
   .bg-violet-50, .bg-violet-100, .bg-violet-900\/20, .bg-violet-900\/30 {
     background-color: hsl(244 100% 97%) !important;
     color: hsl(262 83% 36%) !important;
@@ -229,16 +229,16 @@
     color: hsl(262 69% 77%) !important;
   }
 
-  /* ICON VISIBILITY - Universal Fix */
+  
   svg, .lucide {
-    color: hsl(220 9% 46%) !important; /* gray-500 for light */
+    color: hsl(220 9% 46%) !important; 
   }
 
   .dark svg, .dark .lucide {
-    color: hsl(220 9% 64%) !important; /* gray-400 for dark */
+    color: hsl(220 9% 64%) !important; 
   }
 
-  /* Button text visibility - Universal - EXCLUDE PRIMARY BUTTONS */
+  
   button:not(.bg-primary):not([class*="bg-primary"]) {
     color: inherit !important;
   }
@@ -247,24 +247,24 @@
     color: inherit !important;
   }
 
-  /* TEST TOGGLE TEXT FIXES - Universal */
+  
   .text-slate-600, .text-slate-500, .text-slate-400 {
-    color: hsl(215 20% 41%) !important; /* slate-600 for light */
+    color: hsl(215 20% 41%) !important; 
   }
 
   .dark .text-slate-600, .dark .text-slate-500, .dark .text-slate-400 {
-    color: hsl(215 25% 85%) !important; /* slate-300 for dark */
+    color: hsl(215 25% 85%) !important; 
   }
 
   .text-slate-700, .text-slate-800, .text-slate-900 {
-    color: hsl(215 28% 33%) !important; /* slate-700 for light */
+    color: hsl(215 28% 33%) !important; 
   }
 
   .dark .text-slate-700, .dark .text-slate-800, .dark .text-slate-900 {
-    color: hsl(215 29% 96%) !important; /* slate-100 for dark */
+    color: hsl(215 29% 96%) !important; 
   }
 
-  /* Input text visibility */
+  
   input, textarea, select {
     color: hsl(220 15% 25%) !important;
     background-color: hsl(0 0% 100%) !important;
@@ -276,16 +276,16 @@
   }
 
   input::placeholder, textarea::placeholder {
-    color: hsl(220 9% 46%) !important; /* gray-500 */
+    color: hsl(220 9% 46%) !important; 
   }
 
   .dark input::placeholder, .dark textarea::placeholder {
-    color: hsl(220 9% 64%) !important; /* gray-400 */
+    color: hsl(220 9% 64%) !important; 
   }
 
-  /* DIALOG OVERRIDES - Exclude toast from aggressive styling */
   
-  /* Base dialog content - EXCLUDE TOAST ELEMENTS AND SMALL POPOVERS */
+  
+  
   [data-state="open"][role="dialog"]:not([data-radix-toast-root]):not(.w-auto),
   [data-radix-dialog-content]:not([data-radix-toast-root]):not(.w-auto),
   [data-radix-popper-content]:not([data-radix-toast-root]):not(.w-auto),
@@ -313,7 +313,7 @@
     border-color: hsl(217.2 32.6% 17.5%) !important;
   }
 
-  /* Force close button to be visible and positioned */
+  
   [data-radix-dialog-close],
   button[data-radix-dialog-close],
   .radix-dialog-close {
@@ -340,7 +340,7 @@
     background: rgba(255,255,255,0.1) !important;
   }
 
-  /* Override all spacing classes inside dialogs */
+  
   [role="dialog"] .space-y-6 > * + *,
   [role="dialog"] .space-y-4 > * + *,
   [role="dialog"] .space-y-3 > * + *,
@@ -348,7 +348,7 @@
     margin-top: 8px !important;
   }
 
-  /* Dialog headers */
+  
   [role="dialog"] h1,
   [role="dialog"] h2,
   [role="dialog"] h3,
@@ -358,7 +358,7 @@
     line-height: 1.4 !important;
   }
 
-  /* Remove excessive padding from forms inside dialogs */
+  
   [role="dialog"] form {
     margin: 0 !important;
   }
@@ -369,34 +369,34 @@
     padding: 4px !important;
   }
 
-  /* Toast fixes - REMOVED AGGRESSIVE OVERRIDES to let component styles work */
+  
 
-  /* CLEAN CHECKBOX FIXES - Single source of truth */
+  
 
-  /* Switch and Toggle visibility fixes - PREVENT STRETCHING */
+  
   [role="switch"], .toggle {
-    background-color: hsl(220 13% 91%) !important; /* gray-200 for light */
-    min-height: 16px !important; /* 4 in Tailwind = 16px */
+    background-color: hsl(220 13% 91%) !important; 
+    min-height: 16px !important; 
     max-height: 16px !important;
     height: 16px !important;
   }
 
   .dark [role="switch"], .dark .toggle {
-    background-color: hsl(220 9% 46%) !important; /* gray-600 for dark */
+    background-color: hsl(220 9% 46%) !important; 
     min-height: 16px !important;
     max-height: 16px !important;
     height: 16px !important;
   }
 
   [role="switch"][data-state="checked"], .toggle[data-state="checked"] {
-    background-color: hsl(238 75% 65%) !important; /* indigo-600 */
+    background-color: hsl(238 75% 65%) !important; 
   }
 
   .dark [role="switch"][data-state="checked"], .dark .toggle[data-state="checked"] {
-    background-color: hsl(239 84% 67%) !important; /* indigo-500 for dark */
+    background-color: hsl(239 84% 67%) !important; 
   }
 
-  /* Switch thumb visibility */
+  
   [role="switch"] > span, .toggle > span {
     background-color: hsl(0 0% 100%) !important;
   }
@@ -405,16 +405,16 @@
     background-color: hsl(210 40% 98%) !important;
   }
 
-  /* Label text for form elements */
+  
   label {
-    color: hsl(215 25% 27%) !important; /* gray-700 for light */
+    color: hsl(215 25% 27%) !important; 
   }
 
   .dark label {
-    color: hsl(220 14% 83%) !important; /* gray-300 for dark */
+    color: hsl(220 14% 83%) !important; 
   }
 
-  /* Ensure colored text remains colored when appropriate - but NOT for success/failure text - EXCLUDE BADGES */
+  
   .text-blue-600:not([class*="bg-violet"]), .text-blue-500:not([class*="bg-violet"]), .text-blue-800:not([class*="bg-violet"]), .text-blue-900:not([class*="bg-violet"]),
   .text-red-600:not([class*="bg-violet"]), .text-red-500:not([class*="bg-violet"]), .text-red-800:not([class*="bg-violet"]), .text-red-900:not([class*="bg-violet"]),
   .text-violet-600:not([class*="bg-violet"]), .text-violet-500:not([class*="bg-violet"]), .text-violet-800:not([class*="bg-violet"]), .text-violet-900:not([class*="bg-violet"]),
@@ -425,12 +425,12 @@
     color: inherit !important;
   }
 
-  /* Gradient text overrides - these should remain gradients */
+  
   .bg-gradient-to-r.from-blue-600.to-indigo-600.bg-clip-text.text-transparent {
     color: transparent !important;
   }
 
-  /* SELECT DROPDOWN VISIBILITY */
+  
   [role="option"], [data-radix-collection-item] {
     color: hsl(220 15% 25%) !important;
   }
@@ -439,7 +439,7 @@
     color: hsl(210 40% 98%) !important;
   }
 
-  /* POPOVER AND DROPDOWN CONTENT */
+  
   [data-radix-popper-content-wrapper], [role="listbox"] {
     background-color: hsl(0 0% 100%) !important;
     color: hsl(220 15% 25%) !important;
@@ -450,16 +450,16 @@
     color: hsl(210 40% 98%) !important;
   }
 
-  /* MOBILE RESPONSIVE IMPROVEMENTS - TARGETED MARGIN CONTROL */
+  
   @media (max-width: 640px) {
-    /* Remove body/html margins only */
+    
     html, body, #root {
       margin: 0 !important;
       padding: 0 !important;
       box-sizing: border-box !important;
     }
     
-    /* Ensure proper spacing between major components */
+    
     .space-y-6 > * + * {
       margin-top: 1.5rem !important;
     }
@@ -476,14 +476,14 @@
       margin-top: 2rem !important;
     }
     
-    /* Preserve form element spacing */
+    
     form .space-y-6 > * + *,
     form .space-y-4 > * + *,
     form .space-y-3 > * + * {
       margin-top: inherit !important;
     }
     
-    /* ICON CENTERING - Mobile specific fixes */
+    
     .text-center .w-12.h-12,
     .text-center .w-10.h-10,
     .text-center .w-8.h-8,
@@ -492,13 +492,13 @@
       margin-right: auto !important;
     }
     
-    /* Ensure icons within centered containers stay centered */
+    
     .mx-auto {
       margin-left: auto !important;
       margin-right: auto !important;
     }
     
-    /* Clean checkbox sizing - prevent stretching */
+    
     button[role="checkbox"] {
       width: 20px !important;
       height: 20px !important;
@@ -523,50 +523,50 @@
     }
     
     body {
-      font-size: 1rem; /* Consistent with desktop */
+      font-size: 1rem; 
       line-height: 1.5;
     }
     
-    /* Text sizes consistent with Account page reference */
+    
     h1 {
-      font-size: 1.875rem !important; /* 30px - same as desktop */
+      font-size: 1.875rem !important; 
       line-height: 2.25rem !important;
       font-weight: 600 !important;
     }
     
     h2 {
-      font-size: 1.5rem !important; /* 24px - same as desktop */
+      font-size: 1.5rem !important; 
       line-height: 2rem !important;
       font-weight: 600 !important;
     }
     
     h3 {
-      font-size: 1.25rem !important; /* 20px - same as desktop */
+      font-size: 1.25rem !important; 
       line-height: 1.75rem !important;
       font-weight: 500 !important;
     }
     
     h4, h5, h6 {
-      font-size: 1.125rem !important; /* 18px - same as desktop */
+      font-size: 1.125rem !important; 
       line-height: 1.5rem !important;
       font-weight: 500 !important;
     }
     
     p, span, div, li {
-      font-size: 1rem !important; /* 16px - same as desktop */
+      font-size: 1rem !important; 
       line-height: 1.5 !important;
     }
     
-    /* Button text consistent - EXCLUDE FORM BUTTONS IN DROPDOWNS AND SWITCHES */
+    
     button:not([role="option"]):not([data-radix-collection-item] button):not([role="switch"]) {
-      font-size: 0.875rem !important; /* 14px - same as desktop */
+      font-size: 0.875rem !important; 
       font-weight: 500 !important;
-      min-height: 44px !important; /* Touch target size */
+      min-height: 44px !important; 
     }
     
-    /* Label text consistent */
+    
     label {
-      font-size: 0.875rem !important; /* 14px - same as desktop */
+      font-size: 0.875rem !important; 
       font-weight: 500 !important;
     }
     
@@ -574,7 +574,7 @@
       padding: 1rem !important;
     }
     
-    /* COMPLETE MARGIN AND PADDING REMOVAL */
+    
     .min-h-screen {
       min-height: 100vh !important;
       margin: 0 !important;
@@ -582,7 +582,7 @@
       width: 100vw !important;
     }
     
-    /* Ensure layout containers respect mobile width - EXCLUDE TOAST AND POPOVERS */
+    
     .container:not([data-radix-toast-root]):not([data-radix-popper-content]):not([data-radix-dialog-content]), 
     .max-w-2xl:not([data-radix-toast-root]):not([data-radix-popper-content]):not([data-radix-dialog-content]), 
     .max-w-md:not([data-radix-toast-root]):not([data-radix-popper-content]):not([data-radix-dialog-content]), 
@@ -597,25 +597,25 @@
       padding-right: 0.75rem !important;
     }
     
-    /* Remove all margins from layout containers */
+    
     .mx-auto, .ml-auto, .mr-auto {
       margin-left: 0 !important;
       margin-right: 0 !important;
     }
     
-    /* Remove margins from spacing utilities */
+    
     .my-4, .my-6, .my-8, .my-12, .mt-4, .mt-6, .mt-8, .mb-4, .mb-6, .mb-8 {
       margin-top: 1rem !important;
       margin-bottom: 1rem !important;
     }
     
-    /* Card and content containers - EXCLUDE TOASTS */
+    
     .rounded-2xl:not([data-radix-toast-root]):not([data-radix-toast-root] *), 
     .rounded-xl:not([data-radix-toast-root]):not([data-radix-toast-root] *) {
       border-radius: 0.5rem !important;
     }
     
-    /* Navigation bottom spacing */
+    
     .pb-20, .pb-24 {
       padding-bottom: 5rem !important;
     }
@@ -670,14 +670,14 @@
     box-shadow: 0 2px 20px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
   }
 
-  /* Mobile touch improvements */
+  
   @media (max-width: 640px) {
     .touch-target {
       min-height: 44px;
       min-width: 44px;
     }
     
-    /* Improve readability for small screens */
+    
     .text-xs {
       font-size: 0.75rem;
     }

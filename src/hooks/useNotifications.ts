@@ -4,7 +4,7 @@ import { nativeNotificationService } from '@/services/nativeNotifications';
 import { useToast } from '@/hooks/use-toast';
 
 const PERMISSION_PROMPT_KEY = 'lastPermissionPrompt';
-const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000; 
 
 const shouldShowPermissionPrompt = (): boolean => {
   const lastPrompt = localStorage.getItem(PERMISSION_PROMPT_KEY);
@@ -19,7 +19,7 @@ const markPermissionPromptShown = (): void => {
 };
 
 export const useNotifications = () => {
-  const [isSupported, setIsSupported] = useState(true); // Always true for mobile testing
+  const [isSupported, setIsSupported] = useState(true); 
   const [permission, setPermission] = useState<string>('default');
   const { toast } = useToast();
 
@@ -28,9 +28,9 @@ export const useNotifications = () => {
       try {
         console.log('🔔 Checking notification support...');
         
-        // Simple permission check - works on both native and web
+        
         if (typeof window !== 'undefined') {
-          // Check for Capacitor native notifications
+          
           if (Capacitor.isNativePlatform()) {
             console.log('🔔 Native platform detected');
             const { LocalNotifications } = await import('@capacitor/local-notifications');
@@ -39,7 +39,7 @@ export const useNotifications = () => {
             setPermission(perms.display);
           } else {
             console.log('🔔 Web platform detected');
-            // Web notifications
+            
             if ('Notification' in window) {
               console.log('🔔 Web notifications supported, permission:', Notification.permission);
               setPermission(Notification.permission);
@@ -64,7 +64,7 @@ export const useNotifications = () => {
       
       if (Capacitor.isNativePlatform()) {
         console.log('🔔 Using native permission request');
-        // Native permissions
+        
         const { LocalNotifications } = await import('@capacitor/local-notifications');
         const result = await LocalNotifications.requestPermissions();
         const granted = result.display === 'granted';
@@ -86,7 +86,7 @@ export const useNotifications = () => {
         return granted;
       } else {
         console.log('🔔 Using web permission request');
-        // Web permissions
+        
         if ('Notification' in window) {
           console.log('🔔 Calling Notification.requestPermission...');
           const permission = await Notification.requestPermission();
@@ -122,21 +122,21 @@ export const useNotifications = () => {
     return false;
   };
 
-  // Simplified notification scheduling - delegates to native service
+  
   const scheduleHabitNotification = async (habitTitle: string, notificationTime: string) => {
     try {
-      // Parse the time and create a UTC timestamp for 1 minute from now (for testing)
+      
       const testNotificationDate = new Date();
       testNotificationDate.setMinutes(testNotificationDate.getMinutes() + 1);
       
-      // Create a minimal habit object for the notification service with UTC timestamp
+      
       const habitForNotification = {
         id: 'temp-' + Date.now(),
         title: habitTitle,
         description: 'Habit notification',
         frequency: 'daily',
         notification_time: notificationTime,
-        notification_timestamp: testNotificationDate.toISOString(), // UTC timestamp
+        notification_timestamp: testNotificationDate.toISOString(), 
         is_active: true,
         created_at: new Date().toISOString(),
         next_due_date: new Date().toISOString().split('T')[0],
@@ -149,13 +149,13 @@ export const useNotifications = () => {
       
       await nativeNotificationService.scheduleHabitNotification(habitForNotification);
       
-      // Update permission status after successful scheduling
+      
       const currentPermission = await nativeNotificationService.getPermissionStatus();
       setPermission(currentPermission);
     } catch (error) {
       console.error('Error scheduling notification:', error);
       
-      // Only show permission prompt if it's actually a permission error
+      
       if (error.message?.includes('permission') && shouldShowPermissionPrompt()) {
         const currentPromptKey = 'currentPermissionPrompt';
         const currentPrompt = sessionStorage.getItem(currentPromptKey);
@@ -190,7 +190,7 @@ export const useNotifications = () => {
     console.log('Supported:', isSupported);
     console.log('Permission:', permission);
     
-    // Run comprehensive debug from native service
+    
     try {
       await nativeNotificationService.runComprehensiveDebug();
       

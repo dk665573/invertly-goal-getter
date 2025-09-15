@@ -45,7 +45,7 @@ const Index = () => {
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
   const { toast } = useToast();
 
-  // Handle payment success from URL parameters
+  
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const payment = urlParams.get('payment');
@@ -53,17 +53,17 @@ const Index = () => {
     
     if (payment === 'success' && plan) {
       console.log('Payment success detected, refreshing subscription...');
-      // Clear URL parameters
+      
       window.history.replaceState({}, '', window.location.pathname);
       
-      // Refresh subscription status
+      
       setTimeout(() => {
         refreshSubscription();
-      }, 2000); // Wait 2 seconds for webhook to process
+      }, 2000); 
     }
   }, [refreshSubscription]);
 
-  // Handle notification tap navigation
+  
   useEffect(() => {
     const handleNotificationNavigation = (event: MessageEvent) => {
       if (event.data?.type === 'NAVIGATE_TO_HABITS') {
@@ -76,7 +76,7 @@ const Index = () => {
     return () => window.removeEventListener('message', handleNotificationNavigation);
   }, []);
 
-  // Simple auth initialization - run once
+  
   useEffect(() => {
     console.log('🚀 [DEBUG] App useEffect triggered - this should always show');
     console.log('Initializing app...');
@@ -85,7 +85,7 @@ const Index = () => {
     
     const initializeApp = async () => {
       try {
-        // Get current session
+        
         const { data: { session } } = await supabase.auth.getSession();
         
         if (!mounted) return;
@@ -95,10 +95,10 @@ const Index = () => {
           setUser(session.user);
           setCurrentView('goals');
           
-          // Load data for authenticated user
+          
           loadUserData(session.user.id);
           
-          // Notifications are handled by HabitTracker component when user visits habits
+          
         } else {
           console.log('No user found, showing auth view');
           setUser(null);
@@ -116,7 +116,7 @@ const Index = () => {
       }
     };
 
-    // Set up auth listener
+    
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       
@@ -127,7 +127,7 @@ const Index = () => {
         setCurrentView('goals');
         setShowAuthModal(false);
         loadUserData(session.user.id);
-        // Notifications are handled by HabitTracker component
+        
       } else if (event === 'SIGNED_OUT') {
         setUser(null);
         setCurrentView('auth');
@@ -144,11 +144,11 @@ const Index = () => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, []); // No dependencies to prevent re-runs
+  }, []); 
 
   const loadUserData = async (userId: string) => {
     try {
-      // Load goal history
+      
       const { data: goalData, error: goalError } = await supabase
         .from('goal_sessions')
         .select('*')
@@ -167,7 +167,7 @@ const Index = () => {
         setGoalHistory(formattedHistory);
       }
       
-      // Load habit count
+      
       const { count, error: habitError } = await supabase
         .from('habits')
         .select('*', { count: 'exact', head: true })
@@ -181,7 +181,7 @@ const Index = () => {
     }
   };
 
-  // Notifications are handled entirely by HabitTracker component when user visits habits tab
+  
 
   const loadLocalHistory = () => {
     const savedHistory = localStorage.getItem('inverso-history');
@@ -200,7 +200,7 @@ const Index = () => {
     const userIdToUse = userId || user?.id;
     
     if (!userIdToUse) {
-      // Save to localStorage
+      
       const savedHistory = JSON.parse(localStorage.getItem('inverso-history') || '[]');
       const sessionWithDate = {
         ...session,
@@ -249,7 +249,7 @@ const Index = () => {
   };
 
   const handleGoalSubmit = (goalText: string) => {
-    // Check if user has more than 2 goals in history and is not subscribed
+    
     if (!isSubscribed && goalHistory.length > 2) {
       setShowPaywall(true);
       return;
@@ -304,7 +304,7 @@ const Index = () => {
       return false;
     }
     
-    // Force refresh subscription status and check premium access in real-time
+    
     try {
       console.log('🔄 Index: Checking premium access with fresh subscription data');
       const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
@@ -313,7 +313,7 @@ const Index = () => {
       
       const hasAccess = await unifiedSubscriptionService.validatePremiumAccess();
       
-      // CONDITIONAL PAYWALL: Block habit creation only when user has 5+ habits and no premium access
+      
       if (!hasAccess && habitCount >= 5) {
         console.log('❌ Index: No premium access and habit limit reached, showing paywall');
         setShowPaywall(true);
@@ -324,7 +324,7 @@ const Index = () => {
       return true;
     } catch (error) {
       console.error('❌ Index: Error validating premium access:', error);
-      // Fallback to cached subscription check on error
+      
       if (!isSubscribed && habitCount >= 5) {
         setShowPaywall(true);
         return false;
@@ -335,10 +335,10 @@ const Index = () => {
 
   const handlePaywallClose = async () => {
     setShowPaywall(false);
-    // Trigger subscription refresh after paywall closes
+    
     console.log('🔄 Index: Paywall closed, refreshing subscription status');
     try {
-      await refreshSubscription(true); // Force refresh
+      await refreshSubscription(true); 
       console.log('✅ Index: Subscription status refreshed after paywall close');
     } catch (error) {
       console.error('❌ Index: Failed to refresh subscription after paywall close:', error);
@@ -347,10 +347,10 @@ const Index = () => {
 
   const handleUpgrade = async () => {
     setShowPaywall(false);
-    // Immediate subscription refresh after upgrade
+    
     console.log('🔄 Index: Processing upgrade, refreshing subscription immediately');
     try {
-      await refreshSubscription(true); // Force refresh
+      await refreshSubscription(true); 
       console.log('✅ Index: Subscription refreshed after upgrade');
     } catch (error) {
       console.error('❌ Index: Failed to refresh subscription after upgrade:', error);

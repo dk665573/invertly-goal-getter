@@ -105,7 +105,7 @@ const HabitCard = ({
     console.log('💾 [HABIT CARD] About to call onUpdateHabit with:', updateData);
     console.log('💾 [HABIT CARD] onUpdateHabit function is:', typeof onUpdateHabit, onUpdateHabit);
     
-    // Update the habit
+    
     onUpdateHabit(habit.id, updateData);
     
     console.log('💾 [HABIT CARD] Save completed, setting editing to false');
@@ -247,7 +247,7 @@ const HabitCard = ({
       isHabitCompleted && "bg-green-50/30"
     )}>
       <div className="px-4 space-y-2">
-        {/* Top row with icons */}
+        {}
         <div className="flex items-center justify-between">
            <div className="flex items-center gap-2">
              {streakCount > 0 && (
@@ -288,7 +288,7 @@ const HabitCard = ({
           </div>
         </div>
 
-        {/* Main content row */}
+        {}
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"

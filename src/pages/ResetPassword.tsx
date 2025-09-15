@@ -21,17 +21,17 @@ const ResetPassword = () => {
   useEffect(() => {
     let hasValidated = false;
     
-    // Check URL for auth tokens first
+    
     const urlParams = new URLSearchParams(window.location.search);
     const hashParams = new URLSearchParams(window.location.hash.substring(1));
     
-    // Look for access_token or recovery tokens in URL
+    
     const accessToken = urlParams.get('access_token') || hashParams.get('access_token');
     const refreshToken = urlParams.get('refresh_token') || hashParams.get('refresh_token');
     
     console.log('Reset password URL check:', { accessToken: !!accessToken, refreshToken: !!refreshToken });
     
-    // If we have tokens in URL, try to set the session
+    
     if (accessToken && refreshToken) {
       supabase.auth.setSession({
         access_token: accessToken,
@@ -47,7 +47,7 @@ const ResetPassword = () => {
       });
     }
     
-    // Listen for auth state changes
+    
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log('Reset password auth event:', event, session?.user?.id);
       if ((event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') && session) {
@@ -56,7 +56,7 @@ const ResetPassword = () => {
       }
     });
 
-    // Also check current session after a delay
+    
     const checkSession = async () => {
       await new Promise(resolve => setTimeout(resolve, 500));
       const { data: { session } } = await supabase.auth.getSession();
@@ -69,7 +69,7 @@ const ResetPassword = () => {
 
     checkSession();
 
-    // Cleanup timeout for invalid links
+    
     const timeout = setTimeout(() => {
       if (!hasValidated) {
         console.log('Reset link timeout - no valid session found');

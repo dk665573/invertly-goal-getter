@@ -60,7 +60,7 @@ export const NotificationDebugPanel = () => {
       </CardHeader>
       
       <CardContent className="space-y-4">
-        {/* Status Info */}
+        {}
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <h4 className="font-semibold">Platform Status</h4>
@@ -83,7 +83,7 @@ export const NotificationDebugPanel = () => {
           </div>
         </div>
 
-        {/* Debug Actions */}
+        {}
         <div className="space-y-3">
           <h4 className="font-semibold">Debug Actions</h4>
           
@@ -130,7 +130,7 @@ export const NotificationDebugPanel = () => {
           </div>
         </div>
 
-        {/* Test Results */}
+        {}
         {testResults.length > 0 && (
           <div className="space-y-2">
             <h4 className="font-semibold">Test Results</h4>
@@ -151,7 +151,7 @@ export const NotificationDebugPanel = () => {
           </div>
         )}
 
-        {/* Instructions */}
+        {}
         <div className="bg-blue-50 dark:bg-blue-950 p-3 rounded-md">
           <h5 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">
             Debugging Steps:
@@ -165,7 +165,7 @@ export const NotificationDebugPanel = () => {
           </ol>
         </div>
 
-        {/* Android-specific tips */}
+        {}
         {Capacitor.getPlatform() === 'android' && (
           <div className="bg-orange-50 dark:bg-orange-950 p-3 rounded-md">
             <h5 className="font-semibold text-orange-800 dark:text-orange-200 mb-2">

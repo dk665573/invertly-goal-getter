@@ -13,7 +13,7 @@ const Success = () => {
   const { refreshSubscription } = useSubscription();
 
   useEffect(() => {
-    // Trigger subscription refresh on success page
+    
     if (sessionId) {
       refreshSubscription();
     }

@@ -36,15 +36,15 @@ export class NativeNotificationService {
     }
 
     try {
-      // ANDROID FIX: Create enhanced notification channel with high priority
+      
       if (Capacitor.getPlatform() === 'android') {
         console.log('🤖 [ANDROID] Creating notification channel...');
         await LocalNotifications.createChannel({
           id: 'habit-reminders',
           name: 'Habit Reminders',
           description: 'Daily reminders for your habits - high priority for reliable delivery',
-          importance: 5, // IMPORTANCE_HIGH
-          visibility: 1, // VISIBILITY_PUBLIC
+          importance: 5, 
+          visibility: 1, 
           sound: 'default',
           vibration: true,
           lights: true,
@@ -54,13 +54,13 @@ export class NativeNotificationService {
         console.log('🤖 Android notification channel created with high priority settings');
       }
       
-      // Set up notification tap handlers
+      
       await this.setupNotificationHandlers();
       
       this.isInitialized = true;
       console.log('✅ Native notifications initialized successfully');
       
-      // ANDROID: Log important setup information
+      
       if (Capacitor.getPlatform() === 'android') {
         console.log('🤖 Android Notification Setup Complete');
         console.log('🤖 Channel: habit-reminders (High Priority)');
@@ -77,7 +77,7 @@ export class NativeNotificationService {
     await this.initialize();
     
     if (!Capacitor.isNativePlatform()) {
-      // Fallback to web notifications for browser/PWA
+      
       if (!('Notification' in window)) {
         console.log('This browser does not support notifications');
         return false;
@@ -96,21 +96,21 @@ export class NativeNotificationService {
     }
 
     try {
-      // Check current permissions first
+      
       const currentPermissions = await LocalNotifications.checkPermissions();
       console.log('🔔 Current notification permissions:', currentPermissions);
       console.log('🔔 Permission display status:', currentPermissions.display);
       
       if (currentPermissions.display === 'granted') {
         console.log('✅ Notification permissions already granted');
-        // ANDROID FIX: Also request battery optimization bypass for reliable notifications
+        
         if (Capacitor.getPlatform() === 'android') {
           await this.requestAndroidBatteryOptimizationBypass();
         }
         return true;
       }
 
-      // Request permissions if not granted
+      
       console.log('🔔 Requesting notification permissions...');
       const permission = await LocalNotifications.requestPermissions();
       console.log('🔔 Permission request result:', permission);
@@ -119,7 +119,7 @@ export class NativeNotificationService {
       const isGranted = permission.display === 'granted';
       console.log('🔔 Final permission status:', isGranted ? 'GRANTED' : 'DENIED');
       
-      // ANDROID FIX: Request battery optimization bypass after permission is granted
+      
       if (isGranted && Capacitor.getPlatform() === 'android') {
         await this.requestAndroidBatteryOptimizationBypass();
       }
@@ -131,17 +131,17 @@ export class NativeNotificationService {
     }
   }
 
-  // ANDROID FIX: Request battery optimization bypass for reliable background notifications
+  
   private async requestAndroidBatteryOptimizationBypass(): Promise<void> {
     if (Capacitor.getPlatform() !== 'android') return;
     
     try {
-      // This will be handled by native Android code - we'll log the intent
+      
       console.log('🔋 Android: Requesting battery optimization bypass for reliable notifications');
       console.log('🔋 Note: User may need to manually disable battery optimization in device settings');
       
-      // Note: In a real app, you would use a Capacitor plugin to show the battery optimization settings
-      // For now, we'll log instructions for the user
+      
+      
       console.log('📱 Android Users: To ensure notifications work reliably:');
       console.log('📱 1. Go to Settings > Battery > Battery Optimization');
       console.log('📱 2. Find your app and select "Don\'t optimize"');
@@ -152,7 +152,7 @@ export class NativeNotificationService {
     }
   }
 
-  // DEBUGGING METHODS - NEW
+  
   async debugPendingNotifications(): Promise<void> {
     console.log('🔍 [DEBUG] === CHECKING PENDING NOTIFICATIONS ===');
     
@@ -194,8 +194,8 @@ export class NativeNotificationService {
     
     await this.initialize();
     
-    const testId = Date.now() % 100000; // Unique test ID
-    const scheduleTime = new Date(Date.now() + 30000); // 30 seconds from now
+    const testId = Date.now() % 100000; 
+    const scheduleTime = new Date(Date.now() + 30000); 
     
     console.log(`⚡ [TEST] Test notification ID: ${testId}`);
     console.log(`⚡ [TEST] Scheduled for: ${scheduleTime.toISOString()}`);
@@ -300,7 +300,7 @@ export class NativeNotificationService {
 
     console.log('🔧 [DEBUG] Device Info:', diagnostic);
 
-    // Check permissions thoroughly
+    
     if (Capacitor.isNativePlatform()) {
       try {
         const permissions = await LocalNotifications.checkPermissions();
@@ -315,7 +315,7 @@ export class NativeNotificationService {
 
     await this.logToSupabase('debug', 'Device settings diagnostic', undefined, diagnostic);
 
-    // Android-specific diagnostics
+    
     if (Capacitor.getPlatform() === 'android') {
       console.log('🤖 [ANDROID DEBUG] Battery optimization suggestions:');
       console.log('🤖 Settings → Battery → Battery Optimization → Find App → Don\'t Optimize');
@@ -329,20 +329,20 @@ export class NativeNotificationService {
     console.log('🚀 [COMPREHENSIVE DEBUG] === STARTING FULL DIAGNOSTIC ===');
     
     try {
-      // 1. Device and permission check
+      
       await this.debugDeviceSettings();
       
-      // 2. Check existing pending notifications
+      
       await this.debugPendingNotifications();
       
-      // 3. Check notification channels (Android)
+      
       await this.debugNotificationChannels();
       
-      // 4. Schedule immediate test notification
+      
       const testId = await this.scheduleImmediateTestNotification();
       console.log(`🚀 [COMPREHENSIVE DEBUG] Test notification scheduled with ID: ${testId}`);
       
-      // 5. Wait a moment and check pending again
+      
       setTimeout(async () => {
         console.log('🚀 [COMPREHENSIVE DEBUG] Rechecking pending notifications after test...');
         await this.debugPendingNotifications();
@@ -357,7 +357,7 @@ export class NativeNotificationService {
     }
   }
 
-  // Log notification events to Supabase for debugging
+  
   private async logToSupabase(logType: 'schedule' | 'cancel' | 'trigger' | 'error' | 'debug', message: string, habitId?: string, metadata?: any): Promise<void> {
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -375,7 +375,7 @@ export class NativeNotificationService {
     }
   }
 
-  // Schedule notification for specific habit occurrence - now uses UTC timestamps
+  
   async scheduleHabitNotification(habit: Habit, notificationTime?: string, occurrenceId?: string): Promise<void> {
     console.log(`🔔 [SCHEDULE] ===== SCHEDULING UTC NOTIFICATION =====`);
     console.log(`🔔 [SCHEDULE] Habit title: "${habit.title}"`);
@@ -393,9 +393,9 @@ export class NativeNotificationService {
       throw initError;
     }
     
-    // Generate unique notification ID based on habit and current timestamp to avoid conflicts
+    
     const timestamp = Date.now();
-    // Create a hash from habit ID and use last 6 digits of timestamp for uniqueness
+    
     const habitIdHash = habit.id.split('').reduce((a, b) => {
       a = ((a << 5) - a) + b.charCodeAt(0);
       return a & a;
@@ -403,13 +403,13 @@ export class NativeNotificationService {
     const notificationId = Math.abs(habitIdHash) % 100000 + Math.floor(timestamp / 1000) % 100000;
     console.log(`🔔 [SCHEDULE] Generated unique notification ID: ${notificationId} for habit: ${habit.title} (${habit.id})`);
     
-    // Store mapping between occurrence ID and notification ID for cancellation
+    
     if (occurrenceId) {
       this.occurrenceToNotificationMap.set(occurrenceId, notificationId);
       console.log(`🔔 [SCHEDULE] Mapped occurrence ${occurrenceId} -> notification ${notificationId}`);
     }
     
-    // 🔥 CRITICAL FIX: Track notification ID by habit ID for reliable cancellation
+    
     const existingIds = this.notificationIds.get(habit.id) || [];
     if (!existingIds.includes(notificationId)) {
       existingIds.push(notificationId);
@@ -417,19 +417,19 @@ export class NativeNotificationService {
       console.log(`🔔 [SCHEDULE] Tracking notification ID ${notificationId} for habit ID: ${habit.id}`);
     }
     
-    // ENHANCED: Check for existing notifications more thoroughly
+    
     if (Capacitor.isNativePlatform()) {
       try {
         const pendingNotifications = await LocalNotifications.getPending();
         
-        // Check by exact notification ID
+        
         const existingById = pendingNotifications.notifications.find(n => n.id === notificationId);
         if (existingById) {
           console.log(`⏭️ [SCHEDULE] Notification already exists for ID: ${notificationId}, skipping`);
           return;
         }
         
-        // Check by habit ID and date to prevent duplicates across app sessions
+        
         const habitDateKey = `${habit.id}-${habit.next_due_date}`;
         const existingByHabitDate = pendingNotifications.notifications.find(n => 
           n.extra?.habitId === habit.id && 
@@ -452,19 +452,19 @@ export class NativeNotificationService {
     
     if (!hasPermission) {
       console.warn(`⚠️ [SCHEDULE] No notification permission for: ${habit.title}, but continuing for debugging`);
-      // Don't throw error - let's see if we can still schedule for debugging
+      
     }
 
-    // 🔥 UTC FIX: Use stored UTC timestamp directly
+    
     const habitWithTimestamp = habit as any;
     let notificationDate: Date;
     
     if (habitWithTimestamp.notification_timestamp) {
-      // Use the stored UTC timestamp directly
+      
       notificationDate = new Date(habitWithTimestamp.notification_timestamp);
       console.log(`🔔 [SCHEDULE] ✅ Using UTC timestamp: ${habitWithTimestamp.notification_timestamp}`);
     } else {
-      // Fallback to legacy time conversion (for backward compatibility)
+      
       console.log(`🔔 [SCHEDULE] ⚠️ Fallback: No UTC timestamp found, using legacy time conversion`);
       if (!notificationTime) {
         throw new Error('No notification time provided and no UTC timestamp available');
@@ -476,7 +476,7 @@ export class NativeNotificationService {
     console.log(`🔔 [SCHEDULE] Final notification time (local): ${notificationDate.toLocaleString()}`);
     console.log(`🔔 [SCHEDULE] Final notification time (UTC): ${notificationDate.toISOString()}`);
     
-    // Check if notification time is in the past
+    
     const now = new Date();
     const timeDiff = notificationDate.getTime() - now.getTime();
     
@@ -493,7 +493,7 @@ export class NativeNotificationService {
     console.log(`🔔 [SCHEDULE] Timezone offset (now): ${now.getTimezoneOffset()} minutes`);
     console.log(`🔔 [SCHEDULE] Timezone offset (scheduled): ${notificationDate.getTimezoneOffset()} minutes`);
     
-    // Log to Supabase for debugging
+    
     await this.logToSupabase('debug', `Notification scheduling attempt`, habit.id, {
       habit_title: habit.title,
       notification_time: notificationTime || 'N/A',
@@ -507,17 +507,17 @@ export class NativeNotificationService {
       is_past: notificationDate <= now
     });
     
-    // CRITICAL FIX: Handle past notifications intelligently
+    
     if (notificationDate <= now) {
       const timeDiff = now.getTime() - notificationDate.getTime();
       const minutesDiff = Math.round(timeDiff / (1000 * 60));
       
       console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is ${minutesDiff} minutes in the past`);
       
-      // If less than 5 minutes past, schedule for 1 minute from now for immediate testing
+      
       if (minutesDiff <= 5) {
         console.log(`🔄 [SCHEDULE] Rescheduling to 1 minute from now for immediate testing`);
-        notificationDate = new Date(now.getTime() + 60000); // 1 minute from now
+        notificationDate = new Date(now.getTime() + 60000); 
         
         await this.logToSupabase('schedule', 'Rescheduled past notification to immediate future for testing', habit.id, {
           original_time: habitWithTimestamp.notification_timestamp,
@@ -525,7 +525,7 @@ export class NativeNotificationService {
           minutes_past: minutesDiff
         });
       } else {
-        // If significantly past, skip scheduling
+        
         console.log(`⏭️ [SCHEDULE] Notification too far in past (${minutesDiff} min), skipping`);
         
         await this.logToSupabase('error', 'Skipped notification - too far in past', habit.id, {
@@ -587,7 +587,7 @@ export class NativeNotificationService {
         
         console.log(`✅ [SCHEDULE] Successfully scheduled notification ${notificationId} for "${habit.title}" at ${notificationDate.toLocaleString()}`);
         
-        // Log successful scheduling to Supabase
+        
         await this.logToSupabase('schedule', `Successfully scheduled notification`, habit.id, {
           notification_id: notificationId,
           scheduled_for: notificationDate.toISOString(),
@@ -597,7 +597,7 @@ export class NativeNotificationService {
       } catch (error) {
         console.error(`❌ [SCHEDULE] Error scheduling notification for "${habit.title}":`, error);
         
-        // Log error to Supabase
+        
         await this.logToSupabase('error', `Failed to schedule notification: ${error.message}`, habit.id, {
           error: error.message,
           stack: error.stack
@@ -606,25 +606,25 @@ export class NativeNotificationService {
         throw error;
       }
     } else {
-      // Web fallback
+      
       await this.scheduleWebNotification(habit.title, notificationDate);
     }
   }
 
-  // Reschedule notification when occurrence is rescheduled
+  
   async rescheduleHabitNotification(habit: Habit, oldOccurrenceId: string, newOccurrenceId: string, newNotificationTime: string): Promise<void> {
     console.log(`🔄 [RESCHEDULE] Rescheduling notification from occurrence ${oldOccurrenceId} to ${newOccurrenceId}`);
     
-    // Cancel old notification
+    
     await this.cancelHabitNotificationByOccurrenceId(oldOccurrenceId);
     
-    // Schedule new notification
+    
     await this.scheduleHabitNotification(habit, newNotificationTime, newOccurrenceId);
     
     console.log(`✅ [RESCHEDULE] Successfully rescheduled notification for ${habit.title}`);
   }
 
-  // Helper method to parse notification time
+  
   private parseNotificationTime(notificationTime: string): { hour24: number; minutes: number } {
     console.log(`🕐 [PARSE] Input notification time: "${notificationTime}"`);
     
@@ -716,7 +716,7 @@ export class NativeNotificationService {
     }
   }
 
-  // Cancel notifications by habit ID
+  
   async cancelHabitNotification(habitId: string): Promise<void> {
     if (Capacitor.isNativePlatform()) {
       try {
@@ -740,7 +740,7 @@ export class NativeNotificationService {
   async cancelHabitNotificationByOccurrenceId(occurrenceId: string): Promise<void> {
     if (Capacitor.isNativePlatform()) {
       try {
-        // Look up the notification ID from our mapping
+        
         const notificationId = this.occurrenceToNotificationMap.get(occurrenceId);
         
         if (!notificationId) {
@@ -754,7 +754,7 @@ export class NativeNotificationService {
           notifications: [{ id: notificationId }] 
         });
         
-        // Remove from mapping
+        
         this.occurrenceToNotificationMap.delete(occurrenceId);
         console.log(`✅ [CANCEL] Cancelled notification for occurrence ID: ${occurrenceId}`);
       } catch (error) {
@@ -793,9 +793,9 @@ export class NativeNotificationService {
       return true;
     }
     
-    // For browser testing, always return true so we can test the UI
-    // Web notifications work on most modern browsers, including mobile Safari
-    const webSupport = true; // Always show notification UI for testing
+    
+    
+    const webSupport = true; 
     console.log('🔔 [SUPPORT CHECK] Browser detected - returning true for testing');
     return webSupport;
   }
@@ -815,7 +815,7 @@ export class NativeNotificationService {
 
   private async setupNotificationHandlers(): Promise<void> {
     try {
-      // Set up action types for habit reminders and test notifications
+      
       await LocalNotifications.registerActionTypes({
         types: [
           {
@@ -849,14 +849,14 @@ export class NativeNotificationService {
         ]
       });
 
-      // Handle notification tap/action with enhanced logging
+      
       LocalNotifications.addListener('localNotificationActionPerformed', async (notification) => {
         console.log('🔔 [TAP] ✅ Notification action performed:', notification);
         console.log('🔔 [TAP] Action ID:', notification.actionId);
         console.log('🔔 [TAP] Notification ID:', notification.notification.id);
         console.log('🔔 [TAP] Extra data:', notification.notification.extra);
         
-        // Log successful delivery to Supabase
+        
         await this.logToSupabase('trigger', 'Notification action performed (user tapped)', 
           notification.notification.extra?.habitId, {
             action_id: notification.actionId,
@@ -865,13 +865,13 @@ export class NativeNotificationService {
             extra: notification.notification.extra
           });
         
-        // Handle test notifications
+        
         if (notification.notification.extra?.isTest) {
           console.log('🧪 [TEST] ✅ TEST NOTIFICATION DELIVERED AND TAPPED!');
         }
       });
 
-      // Handle notification received (when app is in foreground) with enhanced logging  
+      
       LocalNotifications.addListener('localNotificationReceived', async (notification) => {
         console.log('🔔 [RECEIVED] ✅ Notification received in foreground:', notification);
         console.log('🔔 [RECEIVED] Title:', notification.title);
@@ -879,7 +879,7 @@ export class NativeNotificationService {
         console.log('🔔 [RECEIVED] ID:', notification.id);
         console.log('🔔 [RECEIVED] Extra:', notification.extra);
         
-        // Log successful delivery to Supabase
+        
         await this.logToSupabase('trigger', 'Notification received in foreground', 
           notification.extra?.habitId, {
             notification_id: notification.id,
@@ -887,7 +887,7 @@ export class NativeNotificationService {
             extra: notification.extra
           });
         
-        // Handle test notifications
+        
         if (notification.extra?.isTest) {
           console.log('🧪 [TEST] ✅ TEST NOTIFICATION DELIVERED IN FOREGROUND!');
         }

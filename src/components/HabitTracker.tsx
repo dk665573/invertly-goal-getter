@@ -32,7 +32,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
 
   const handleAddHabitClick = async () => {
-    // Don't trigger paywall while subscription is still loading
+    
     if (subscriptionLoading || isCheckingSubscription) {
       console.log('⏳ HabitTracker: Waiting for subscription check to complete');
       return;
@@ -40,13 +40,13 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
     
     setIsCheckingSubscription(true);
     try {
-      // Force refresh both unified service AND context
+      
       console.log('🔄 HabitTracker: Refreshing subscription before adding habit');
       const { unifiedSubscriptionService } = await import('@/services/unifiedSubscriptionService');
       await unifiedSubscriptionService.refreshSubscription();
       await refreshSubscription(true);
       
-      // Check premium access after refresh
+      
       const hasAccess = await unifiedSubscriptionService.validatePremiumAccess();
       
       if (!hasAccess && habits.length >= 5) {
@@ -70,7 +70,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
   };
 
   const convertTimeFormat = (time24: string): string => {
-    const time24Str = time24.slice(0, 5); // "HH:MM"
+    const time24Str = time24.slice(0, 5); 
     const [hours, minutes] = time24Str.split(':').map(Number);
     const hour12 = hours % 12 || 12;
     const ampm = hours >= 12 ? 'PM' : 'AM';
@@ -83,7 +83,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
       console.log('🔔 [DEBUG] Total habits received:', habitsList.length);
       console.log('🔔 [DEBUG] Today is:', new Date().toISOString().split('T')[0]);
       
-      // Log all habits with details
+      
       habitsList.forEach((habit, index) => {
         console.log(`🔔 [DEBUG] Habit ${index + 1}: "${habit.title}"`);
         console.log(`  - ID: ${habit.id}`);
@@ -94,7 +94,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
       
       const { nativeNotificationService } = await import('@/services/nativeNotifications');
       
-      // Request permissions first
+      
       console.log('🔔 [SIMPLE] Requesting notification permissions...');
       const hasPermission = await nativeNotificationService.requestPermission();
       console.log('🔔 [SIMPLE] Permission result:', hasPermission);
@@ -109,7 +109,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
         return;
       }
       
-      // Cancel all existing notifications first
+      
       await nativeNotificationService.cancelAllNotifications();
       console.log('🔔 [SIMPLE] Cancelled all existing notifications');
       
@@ -119,7 +119,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
       let filteredOutCount = 0;
       let pastDueCount = 0;
       
-      // Calculate dates for filtering
+      
       const today = new Date();
       const todayString = today.toISOString().split('T')[0];
       const sevenDaysFromNow = new Date();
@@ -137,7 +137,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
         console.log(`🔔 [PROCESS ${i+1}] Due date: ${habit.next_due_date}`);
         console.log(`🔔 [PROCESS ${i+1}] Is active: ${habit.is_active}`);
         
-        // Skip inactive habits (completed habits)
+        
         if (!habit.is_active) {
           console.log(`⏭️ [SKIP ${i+1}] Habit is inactive (completed)`);
           skippedCount++;
@@ -150,14 +150,14 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
           continue;
         }
         
-        // CRITICAL: Only schedule habits due today or in the future
+        
         if (habit.next_due_date < todayString) {
           console.log(`📅 [SKIP ${i+1}] Habit is past due: ${habit.next_due_date} < ${todayString}`);
           pastDueCount++;
           continue;
         }
         
-        // Optional: Skip habits more than 30 days in future to avoid excessive scheduling
+        
         const thirtyDaysFromNow = new Date();
         thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
         if (habit.next_due_date > thirtyDaysFromNow.toISOString().split('T')[0]) {
@@ -189,7 +189,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
           errorCount++;
         }
         
-        // Add small delay between scheduling attempts to avoid overwhelming the system
+        
         if (i < habitsList.length - 1) {
           console.log(`⏱️ [DELAY ${i+1}] Waiting 100ms before next habit...`);
           await new Promise(resolve => setTimeout(resolve, 100));
@@ -213,17 +213,17 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
     }
   };
 
-  // Notifications are handled entirely by this component
+  
 
-  // Listen for notification delivery messages from notification handler
+  
   useEffect(() => {
     const handleMessage = async (event: MessageEvent) => {
       if (event.data.type === 'NOTIFICATION_DELIVERED') {
         const { habitTitle, habitId, dueDate } = event.data;
         console.log(`Notification delivered for: ${habitTitle} on ${dueDate}`);
         
-        // Optional: Refresh habits data to show updated status
-        // This can help ensure the UI reflects any background changes
+        
+        
         if (habitId) {
           loadHabits();
         }
@@ -254,7 +254,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
 
       console.log('Loading habits for user:', session.user.id);
 
-      // Calculate today's date string for filtering
+      
       const today = new Date();
       const todayString = today.toISOString().split('T')[0];
 
@@ -276,13 +276,13 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
           original_habit_id
         `)
         .eq('user_id', session.user.id)
-        // Show all habits - both active and completed stay visible
-        .order('created_at', { ascending: false }); // Single sort for better performance
+        
+        .order('created_at', { ascending: false }); 
 
       if (error) {
         console.error('Error loading habits:', error);
         
-        // Retry on network errors
+        
         if (error.message.includes('Failed to fetch') && retryCount < 3) {
           console.log(`Retrying habit load (attempt ${retryCount + 1}/3)...`);
           setTimeout(() => loadHabits(retryCount + 1), 1000 * (retryCount + 1));
@@ -301,7 +301,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
       const habitsList = data || [];
       setHabits(habitsList);
       
-      // DEBUG: Always try to schedule notifications and log everything
+      
       console.log('🔥 [CRITICAL DEBUG] About to check scheduling conditions:');
       console.log('🔥 [CRITICAL DEBUG] retryCount:', retryCount);
       console.log('🔥 [CRITICAL DEBUG] habitsList.length:', habitsList.length);
@@ -319,7 +319,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
     } catch (error) {
       console.error('Error loading habits:', error);
       
-      // Retry on network errors
+      
       if (error.message?.includes('Failed to fetch') && retryCount < 3) {
         console.log(`Retrying habit load (attempt ${retryCount + 1}/3)...`);
         setTimeout(() => loadHabits(retryCount + 1), 1000 * (retryCount + 1));
@@ -354,12 +354,12 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
         .from('habit_completions')
         .select('id, habit_id, completed_at')
         .gte('completed_at', thirtyDaysAgoISO)
-        .order('completed_at', { ascending: false }); // Use index for sorting
+        .order('completed_at', { ascending: false }); 
 
       if (completionsQuery.error) {
         console.error('Error loading completions:', completionsQuery.error);
         
-        // Retry on network errors
+        
         if (completionsQuery.error.message?.includes('Failed to fetch') && retryCount < 3) {
           console.log(`Retrying completions load (attempt ${retryCount + 1}/3)...`);
           setTimeout(() => loadCompletions(retryCount + 1), 1000 * (retryCount + 1));
@@ -383,7 +383,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
     } catch (error) {
       console.error('Error loading completions:', error);
       
-      // Retry on network errors
+      
       if (error.message?.includes('Failed to fetch') && retryCount < 3) {
         console.log(`Retrying completions load (attempt ${retryCount + 1}/3)...`);
         setTimeout(() => loadCompletions(retryCount + 1), 1000 * (retryCount + 1));
@@ -396,7 +396,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
     console.log('🏠 [HABIT TRACKER] Component mounted, loading habits and completions');
     loadHabits();
     loadCompletions();
-  }, []); // Simple - load data once when component mounts
+  }, []); 
 
   const {
     completingHabit,
@@ -417,7 +417,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
     });
   };
 
-  // Handle paywall closure and refresh subscription status
+  
   const handlePaywallClose = async () => {
     console.log('🔄 HabitTracker: Paywall closed, refreshing subscription status');
     try {
@@ -425,11 +425,11 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
       await unifiedSubscriptionService.refreshSubscription();
       console.log('✅ HabitTracker: Unified service refreshed after paywall close');
       
-      // Refresh the subscription context multiple times to ensure update
+      
       await refreshSubscription(true);
       console.log('✅ HabitTracker: Context refreshed after paywall close');
       
-      // Additional refresh with delays to handle any async timing issues
+      
       setTimeout(async () => {
         try {
           await refreshSubscription(true);
@@ -548,7 +548,7 @@ const HabitTracker = ({ onPaywallTrigger, showNotificationDebug = false }: Habit
         ))}
       </div>
 
-      {/* Notification Debug Panel */}
+      {}
       {showNotificationDebug && (
         <div className="mt-6">
           <NotificationDebugPanel />

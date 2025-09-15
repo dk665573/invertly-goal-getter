@@ -23,7 +23,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
   const { toast } = useToast();
   const { isSubscribed } = useSubscription();
 
-  // Fetch native products and force refresh subscription
+  
   useEffect(() => {
     const fetchProducts = async () => {
       console.log('🔍 PAYWALL: Fetching native products...');
@@ -50,10 +50,10 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
     }
   }, [isOpen, toast]);
 
-  // Listen for subscription changes and close modal when purchase completes
+  
   useEffect(() => {
     if (isSubscribed && isLoading) {
-      // Purchase completed successfully
+      
       setIsLoading(false);
       setLoadingMessage('');
       
@@ -62,7 +62,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
         description: "Welcome to Pro! You now have access to all premium features.",
       });
       
-      // Give user time to see success message before closing
+      
       setTimeout(() => {
         onClose();
       }, 1500);
@@ -81,11 +81,11 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
       console.log('✅ Purchase initiated:', result);
       
       if (result.status === 'initiated') {
-        // For real purchases, show status and let event handlers complete the flow
+        
         setLoadingMessage('Complete purchase in Apple\'s purchase sheet...');
-        // Don't close modal yet - wait for entitlement update
+        
       } else if (result.testMode) {
-        // Mock purchase completed immediately
+        
         setLoadingMessage('Purchase completed!');
         toast({
           title: "Subscription Activated!",
@@ -273,7 +273,7 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
         </div>
       </DialogContent>
       
-      {/* Privacy Policy Modal */}
+      {}
       {showPrivacyPolicy && (
         <PrivacyPolicyModal
           isOpen={showPrivacyPolicy}

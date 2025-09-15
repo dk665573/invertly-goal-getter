@@ -41,7 +41,7 @@ const Account = () => {
       setUser(session?.user ?? null);
       setLoading(false);
       
-      // Force refresh subscription status when account page loads
+      
       if (session?.user) {
         console.log('🔄 Account page: Forcing subscription refresh');
         await refreshSubscription(true);
@@ -59,7 +59,7 @@ const Account = () => {
       }
     );
 
-    // Load auto-generation preference
+    
     const savedPreference = localStorage.getItem('autoGenerateHabits');
     if (savedPreference !== null) {
       setAutoGenerateHabits(JSON.parse(savedPreference));
@@ -71,11 +71,11 @@ const Account = () => {
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
-      // Clear local storage first to prevent session issues
+      
       localStorage.clear();
       
       const { error } = await supabase.auth.signOut({ 
-        scope: 'global' // This ensures all sessions are cleared
+        scope: 'global' 
       });
       if (error) {
         console.error('Sign out error:', error);
@@ -85,7 +85,7 @@ const Account = () => {
           variant: "destructive",
         });
       } else {
-        // Reset local state
+        
         setUser(null);
         setAutoGenerateHabits(true);
         
@@ -94,7 +94,7 @@ const Account = () => {
           description: "You have been signed out of your account",
         });
         
-        // Force a page reload to clear any cached state
+        
         window.location.reload();
       }
     } catch (error) {
@@ -111,7 +111,7 @@ const Account = () => {
 
   const handleNotificationToggle = async () => {
     if (permission === 'granted') {
-      // Show platform-specific disable instructions
+      
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
       const isAndroid = /Android/.test(navigator.userAgent);
       
@@ -157,7 +157,7 @@ const Account = () => {
 
   const handlePaywallUpgrade = async () => {
     setShowPaywall(false);
-    // Refresh subscription after native purchase processing
+    
     setTimeout(() => {
       refreshSubscription();
     }, 2000);
@@ -175,7 +175,7 @@ const Account = () => {
           title: "Purchases restored!",
           description: "Your subscription has been restored successfully.",
         });
-        // Force refresh subscription status
+        
         await refreshSubscription(true);
       } else {
         toast({
@@ -243,7 +243,7 @@ const Account = () => {
               </div>
             </CardHeader>
             <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-              {/* Subscription Management */}
+              {}
               <div className="p-3 sm:p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-200 dark:border-blue-700">
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -272,7 +272,7 @@ const Account = () => {
                     </Button>
                   </div>
                   
-                  {/* Restore Purchases - Always Visible for App Store Compliance */}
+                  {}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-blue-200 dark:border-blue-700">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <RotateCcw className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0" />
@@ -298,7 +298,7 @@ const Account = () => {
                 </div>
               </div>
 
-              {/* Theme Toggle */}
+              {}
               <div className="flex items-center justify-between h-auto min-h-fit">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   {theme === 'dark' ? <Moon className="w-5 h-5 text-muted-foreground flex-shrink-0" /> : <Sun className="w-5 h-5 text-muted-foreground flex-shrink-0" />}
@@ -314,7 +314,7 @@ const Account = () => {
                 />
               </div>
 
-              {/* Notifications Toggle - Always show on mobile */}
+              {}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   {permission === 'granted' ? <Bell className="w-5 h-5 text-muted-foreground flex-shrink-0" /> : <BellOff className="w-5 h-5 text-muted-foreground flex-shrink-0" />}
@@ -335,7 +335,7 @@ const Account = () => {
                 </Button>
               </div>
 
-              {/* Auto-generate Habits Toggle - TEMPORARILY HIDDEN */}
+              {}
               {false && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -355,7 +355,7 @@ const Account = () => {
                 </div>
               )}
 
-              {/* Support Section */}
+              {}
               <div className="p-3 sm:p-4 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl border border-purple-200 dark:border-purple-700">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -445,7 +445,7 @@ const Account = () => {
         </Card>
       )}
 
-      {/* Only render PaywallModal if no other modals are showing */}
+      {}
       {showPaywall && !showAuthModal && !showSubscriptionManager && !showContactSupport && (
         <PaywallModal
           isOpen={showPaywall}
@@ -454,7 +454,7 @@ const Account = () => {
         />
       )}
 
-      {/* Only render AuthModal if no other modals are showing */}
+      {}
       {showAuthModal && !showPaywall && !showSubscriptionManager && !showContactSupport && (
         <AuthModal
           isOpen={showAuthModal}
@@ -463,7 +463,7 @@ const Account = () => {
         />
       )}
 
-      {/* Only render SubscriptionManager if no other modals are showing */}
+      {}
       {showSubscriptionManager && !showPaywall && !showAuthModal && !showContactSupport && (
         <SubscriptionManager
           isOpen={showSubscriptionManager}
@@ -471,7 +471,7 @@ const Account = () => {
         />
       )}
 
-      {/* Only render ContactSupportModal if no other modals are showing */}
+      {}
       {showContactSupport && !showPaywall && !showAuthModal && !showSubscriptionManager && !showPrivacyPolicy && !showTermsOfService && (
         <ContactSupportModal
           isOpen={showContactSupport}
@@ -479,7 +479,7 @@ const Account = () => {
         />
       )}
 
-      {/* Privacy Policy Modal */}
+      {}
       {showPrivacyPolicy && (
         <PrivacyPolicyModal
           isOpen={showPrivacyPolicy}
@@ -487,7 +487,7 @@ const Account = () => {
         />
       )}
 
-      {/* Terms of Service Modal */}
+      {}
       {showTermsOfService && (
         <TermsOfServiceModal
           isOpen={showTermsOfService}
@@ -495,7 +495,7 @@ const Account = () => {
         />
       )}
 
-      {/* Delete Account Modal */}
+      {}
       {showDeleteAccount && (
         <DeleteAccountModal
           isOpen={showDeleteAccount}

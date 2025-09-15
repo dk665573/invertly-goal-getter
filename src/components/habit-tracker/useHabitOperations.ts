@@ -12,11 +12,11 @@ export const useHabitOperations = (
     console.log(`🔄 [RESCHEDULE] Habit ID: ${habitId}`);
     console.log(`🔄 [RESCHEDULE] Updates received:`, updates);
     
-    // Convert 12-hour time to 24-hour if notification_time is being updated
+    
     const processedUpdates = { ...updates };
     let shouldRescheduleNotifications = false;
     
-    // 🔥 COMPREHENSIVE: Check if we need to reschedule notifications
+    
     if (updates.notification_time || updates.next_due_date || updates.frequency || updates.is_active !== undefined) {
       shouldRescheduleNotifications = true;
       console.log(`🔄 [RESCHEDULE] Reschedule needed - trigger fields changed:`, {
@@ -26,7 +26,7 @@ export const useHabitOperations = (
         is_active_changed: updates.is_active !== undefined
       });
       
-      // If notification time is being updated, calculate new UTC timestamp
+      
       if (updates.notification_time) {
         console.log(`🔄 [RESCHEDULE] Converting notification time: ${updates.notification_time}`);
         if (updates.notification_time.includes(' ')) {
@@ -37,7 +37,7 @@ export const useHabitOperations = (
           console.log(`🔄 [RESCHEDULE] Time already in correct format: ${updates.notification_time}`);
         }
         
-        // Calculate new UTC timestamp if we can get the habit data
+        
         const currentHabits = await supabase
           .from('habits')
           .select('*')
@@ -83,12 +83,12 @@ export const useHabitOperations = (
         next_due_date: updatedHabit.next_due_date
       });
       
-      // Update local state
+      
       setHabits(prev => prev.map(h => 
         h.id === habitId ? { ...h, ...processedUpdates } : h
       ));
 
-      // Reschedule notifications if needed
+      
       if (shouldRescheduleNotifications) {
         console.log(`🔄 [RESCHEDULE] Should reschedule: ${shouldRescheduleNotifications}`);
         console.log(`🔄 [RESCHEDULE] Has notification_time: ${!!updatedHabit.notification_time}`);
@@ -103,11 +103,11 @@ export const useHabitOperations = (
             await nativeNotificationService.cancelHabitNotification(updatedHabit.id);
             console.log(`🗑️ [RESCHEDULE] Cancelled old notifications for habit ID: ${updatedHabit.id} (${updatedHabit.title})`);
             
-            // Only reschedule if habit is active and has notification time
+            
             if (updatedHabit.is_active && updatedHabit.notification_time) {
               console.log(`🔄 [RESCHEDULE] Conditions met - scheduling new notification`);
-              // Schedule new notification with updated habit data
-              const timeString = updatedHabit.notification_time.substring(0, 5); // Remove seconds
+              
+              const timeString = updatedHabit.notification_time.substring(0, 5); 
               console.log(`🔄 [RESCHEDULE] Time string for scheduling: ${timeString}`);
               
               console.log(`🔄 [RESCHEDULE] Calling scheduleHabitNotification with:`);
@@ -127,7 +127,7 @@ export const useHabitOperations = (
             console.error('❌ [RESCHEDULE] Error type:', notificationError?.constructor?.name);
             console.error('❌ [RESCHEDULE] Error message:', notificationError?.message);
             console.error('❌ [RESCHEDULE] Full error:', notificationError);
-            // Don't throw - notification failure shouldn't break habit update
+            
           }
         } else {
           console.log(`⏭️ [RESCHEDULE] No notification_time on updated habit - can't reschedule`);
@@ -143,7 +143,7 @@ export const useHabitOperations = (
   };
 
   const deleteHabit = async (habitId: string) => {
-    // Get the habit title before deletion for notification cleanup
+    
     const habitToDelete = await supabase
       .from('habits')
       .select('title')
@@ -159,7 +159,7 @@ export const useHabitOperations = (
       setHabits(prev => prev.filter(h => h.id !== habitId));
       setCompletions(prev => prev.filter(c => c.habit_id !== habitId));
       
-      // Cancel any scheduled notifications for this habit
+      
       try {
         const { nativeNotificationService } = await import('@/services/nativeNotifications');
         await nativeNotificationService.cancelHabitNotification(habitId);

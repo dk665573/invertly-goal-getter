@@ -22,7 +22,7 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Enhanced client-side validation
+    
     const trimmedSubject = subject.trim();
     const trimmedMessage = message.trim();
     
@@ -68,7 +68,7 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
         return;
       }
 
-      // Insert request data with validated inputs
+      
       const requestData = {
         user_id: session.user.id,
         subject: trimmedSubject,

@@ -5,8 +5,8 @@ import type {
   ToastProps,
 } from "@/components/ui/toast"
 
-const TOAST_LIMIT = 3 // Allow up to 3 toasts for multiple habit completions
-const TOAST_REMOVE_DELAY = 4000 // Slightly longer to prevent overlap
+const TOAST_LIMIT = 3 
+const TOAST_REMOVE_DELAY = 4000 
 
 type ToasterToast = ToastProps & {
   id: string
@@ -90,8 +90,8 @@ export const reducer = (state: State, action: Action): State => {
     case "DISMISS_TOAST": {
       const { toastId } = action
 
-      // ! Side effects ! - This could be extracted into a dismissToast() action,
-      // but I'll keep it here for simplicity
+      
+      
       if (toastId) {
         addToRemoveQueue(toastId)
       } else {
@@ -161,7 +161,7 @@ function toast({ ...props }: Toast) {
     },
   })
 
-  // Auto-dismiss with staggered timing to prevent overlap
+  
   setTimeout(() => {
     dismiss()
   }, 4000)

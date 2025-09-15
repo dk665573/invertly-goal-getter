@@ -85,7 +85,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          {/* Current Status */}
+          {}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card>
               <CardHeader className="pb-2">
@@ -129,7 +129,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
             </Card>
           </div>
 
-          {/* Actions */}
+          {}
           <div className="space-y-2">
             <h3 className="font-semibold">Test Actions</h3>
             <div className="flex flex-wrap gap-2">
@@ -171,7 +171,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
             </div>
           </div>
 
-          {/* localStorage Data */}
+          {}
           <div className="space-y-2">
             <h3 className="font-semibold">localStorage Data</h3>
             <div className="bg-muted p-3 rounded text-xs font-mono overflow-x-auto">
@@ -179,7 +179,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
             </div>
           </div>
 
-          {/* Subscription Object */}
+          {}
           {subscription && (
             <div className="space-y-2">
               <h3 className="font-semibold">Subscription Object</h3>

@@ -1,11 +1,4 @@
-/**
- * Test Mode Configuration for Native In-App Purchases
- * 
- * MOBILE (Native Purchases):
- * - Test mode allows testing subscription UI on web
- * - Native purchases work on iOS/Android with native platform APIs
- * - Mock purchases in development for testing
- */
+
 
 interface TestModeConfig {
   isTestMode: boolean;
@@ -14,21 +7,21 @@ interface TestModeConfig {
 }
 
 export const getTestModeConfig = (): TestModeConfig => {
-  // More precise test mode detection
+  
   const isDevelopment = process.env.NODE_ENV === 'development';
   const isLocalhost = window.location.hostname === 'localhost';
   const isLovablePreview = window.location.hostname.includes('lovable.app') || 
                           window.location.hostname.includes('lovable.dev') ||
                           window.location.hostname.includes('netlify.app');
   
-  // Allow manual test mode override via URL param for debugging
+  
   const urlParams = new URLSearchParams(window.location.search);
   const forceTestMode = urlParams.get('testMode') === 'true';
   
-  // Test mode: development environment OR explicitly enabled
+  
   const shouldEnableTestMode = isDevelopment || isLocalhost || forceTestMode;
   
-  // For preview environments, show subscriptions but don't enable full test mode
+  
   const isPreviewEnvironment = isLovablePreview && !isDevelopment && !isLocalhost;
   
   console.log('🧪 Test Mode Detection:', {

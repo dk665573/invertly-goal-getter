@@ -11,16 +11,16 @@ export const convertTo24Hour = (time12h: string) => {
   const [time, modifier] = time12h.split(' ');
   let [hours, minutes] = time.split(':');
   
-  // Handle 12 AM (midnight) and 12 PM (noon) correctly
+  
   if (modifier === 'AM') {
     if (hours === '12') {
-      hours = '00'; // 12 AM = 00:xx
+      hours = '00'; 
     }
   } else if (modifier === 'PM') {
     if (hours !== '12') {
-      hours = (parseInt(hours, 10) + 12).toString(); // 1 PM = 13:xx, 11 PM = 23:xx
+      hours = (parseInt(hours, 10) + 12).toString(); 
     }
-    // 12 PM stays as 12:xx
+    
   }
   
   return `${hours.padStart(2, '0')}:${minutes}`;
@@ -56,20 +56,20 @@ export const formatDueDate = (dueDateStr: string) => {
   return dueDate.toLocaleDateString();
 };
 
-// Helper function to parse date strings as local dates (not UTC)
+
 export const parseLocalDate = (dateString: string): Date => {
   if (!dateString) return new Date();
   
-  // If it's already a YYYY-MM-DD format, parse it as local date
+  
   if (typeof dateString === 'string' && dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
     const [year, month, day] = dateString.split('-').map(Number);
-    return new Date(year, month - 1, day); // month is 0-indexed in Date constructor
+    return new Date(year, month - 1, day); 
   }
   
   return new Date(dateString);
 };
 
-// Helper function to format date as YYYY-MM-DD in local timezone
+
 export const formatLocalDate = (date: Date): string => {
   if (!date || isNaN(date.getTime())) return new Date().toLocaleDateString('en-CA');
   

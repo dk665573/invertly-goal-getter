@@ -25,7 +25,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const { toast } = useToast();
   const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
 
-  // Fetch native purchase products and force refresh subscription
+  
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -54,10 +54,10 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
     }
   }, [isOpen, toast, refreshSubscription]);
 
-  // Listen for subscription changes to complete upgrade flow
+  
   useEffect(() => {
     if (isSubscribed && isLoading) {
-      // Upgrade completed successfully
+      
       setIsLoading(false);
       setLoadingMessage('');
       
@@ -80,11 +80,11 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
       console.log('✅ Purchase initiated:', result);
       
       if (result.status === 'initiated') {
-        // For real purchases, show status and let event handlers complete the flow
+        
         setLoadingMessage('Complete purchase in Apple\'s purchase sheet...');
-        // Don't reset loading state - wait for entitlement update
+        
       } else if (result.testMode) {
-        // Mock purchase completed immediately
+        
         setLoadingMessage('Purchase completed!');
         toast({
           title: "Subscription Activated!",
@@ -192,7 +192,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         </DialogHeader>
         
         <div className="space-y-2 sm:space-y-4">
-          {/* Current Subscription Status */}
+          {}
           <div className="text-center mb-3 sm:mb-4">
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
               Current plan: <span className="font-medium text-blue-600 dark:text-blue-400 capitalize">
@@ -249,7 +249,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
           )}
 
 
-          {/* Available Plans */}
+          {}
             {loadingPrices ? (
               <div className="flex items-center justify-center py-8">
                 <Loader2 className="w-6 h-6 animate-spin text-primary mr-2" />
@@ -329,7 +329,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
                                 </p>
                               )}
                               
-                              {/* Subscription Terms */}
+                              {}
                               {!isCurrentPlan && (
                                 <div className="text-xs text-gray-500 dark:text-gray-400 mb-3 space-y-1">
                                   <p>• Auto-renews {product.duration === 'month' ? 'monthly' : 'annually'}</p>
@@ -374,7 +374,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
               </>
             )}
 
-          {/* Restore Purchases - Always Visible for App Store Compliance */}
+          {}
           <div className="space-y-3 mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
             <div className="text-center">
               <div className="mb-2">
@@ -419,7 +419,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
               </div>
             )}
             
-            {/* Subtle Cancel Option */}
+            {}
             {isSubscribed && (
               <div className="text-center">
                 <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
@@ -460,7 +460,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
             )}
           </div>
           
-          {/* Privacy Policy and Terms Links */}
+          {}
           <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
             <div className="flex items-center justify-center gap-2 text-xs">
               <button
@@ -481,7 +481,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         </div>
       </DialogContent>
       
-      {/* Privacy Policy Modal */}
+      {}
       {showPrivacyPolicy && (
         <PrivacyPolicyModal
           isOpen={showPrivacyPolicy}

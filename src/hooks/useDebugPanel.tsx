@@ -4,7 +4,7 @@ export const useDebugPanel = () => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Check for debug URL parameter
+    
     const urlParams = new URLSearchParams(window.location.search);
     const debugParam = urlParams.get('debug');
     
@@ -12,7 +12,7 @@ export const useDebugPanel = () => {
       setIsVisible(true);
     }
 
-    // Keyboard shortcut: Ctrl+Shift+D (or Cmd+Shift+D on Mac)
+    
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey && event.shiftKey && event.key === 'D') {
         event.preventDefault();
