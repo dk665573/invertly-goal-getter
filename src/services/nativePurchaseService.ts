@@ -2,10 +2,9 @@ import { isNativePlatform, getPlatform } from './platformDetection';
 import { getTestModeConfig } from './testModeConfig';
 import { supabase } from '@/integrations/supabase/client';
 
-
+// Conditionally import Cordova plugins only when available
 let InAppPurchase2: any = null;
 
-<<<<<<< Updated upstream
 // Wait for Cordova deviceready before using plugins (prevents early mock fallback)
 const waitForDeviceReady = (timeout = 8000): Promise<void> => {
   return new Promise((resolve) => {
@@ -36,9 +35,6 @@ const waitForDeviceReady = (timeout = 8000): Promise<void> => {
 };
 
 // Dynamically import Cordova plugins only in native environment
-=======
-
->>>>>>> Stashed changes
 const importCordovaPlugins = async () => {
   try {
     if (isNativePlatform()) {
@@ -77,11 +73,7 @@ class NativePurchaseService {
     currentPlan: undefined
   };
 
-<<<<<<< Updated upstream
   // Product IDs - these must match App Store Connect / Google Play Console exactly
-=======
-  
->>>>>>> Stashed changes
   private readonly MONTHLY_PRODUCT_ID = 'pro_monthly';
   private readonly ANNUAL_PRODUCT_ID = 'pro_annual';
   private products: NativeProduct[] = [];
@@ -101,18 +93,14 @@ class NativePurchaseService {
       return;
     }
 
-<<<<<<< Updated upstream
     // Ensure Cordova is ready before loading plugins
     await waitForDeviceReady();
     
     // Try to import Cordova plugins
-=======
-    
->>>>>>> Stashed changes
     await importCordovaPlugins();
 
     if (testConfig.isTestMode || !isNative) {
-      
+      // Test mode or web environment - use mock implementation
       console.log('🧪 Using mock native purchases (test mode or web environment)');
       this.isInitialized = true;
       return;
@@ -132,7 +120,7 @@ class NativePurchaseService {
     try {
       console.log('🚀 Initializing real Cordova IAP2...');
       
-      
+      // Register products with Cordova IAP2
       InAppPurchase2.register([
         { 
           id: this.MONTHLY_PRODUCT_ID, 
@@ -144,28 +132,24 @@ class NativePurchaseService {
         }
       ]);
 
-      
+      // Ready the store
       InAppPurchase2.ready(() => {
         console.log('✅ Cordova IAP2 Store is ready');
       });
 
-      
+      // Set up event handlers
       this.setupEventHandlers();
 
-<<<<<<< Updated upstream
       // Fetch product and ownership info from the store (required)
       InAppPurchase2.refresh();
 
       // Load product information
-=======
-      
->>>>>>> Stashed changes
       await this.loadProducts();
 
       this.isInitialized = true;
       console.log('Cordova IAP2 initialized successfully');
       
-      
+      // Check existing entitlements on startup
       await this.restorePurchases();
     } catch (error) {
       console.error('Failed to initialize Cordova IAP2:', error);
@@ -176,10 +160,10 @@ class NativePurchaseService {
   private setupEventHandlers(): void {
     if (!InAppPurchase2) return;
     
-    
+    // Enable debug logging as recommended
     InAppPurchase2.verbosity = InAppPurchase2.DEBUG;
     
-    
+    // Set up validator for server-side verification
     InAppPurchase2.validator = async (url: string, callback: any) => {
       console.log('🔐 [IAP] Validator called for:', url);
       try {
@@ -191,39 +175,39 @@ class NativePurchaseService {
       }
     };
 
-    
+    // Enhanced error logging
     InAppPurchase2.error((error: any) => {
       console.error('[IAP ERROR]', error.code, error.message);
     });
 
-    
+    // Log all product state changes
     InAppPurchase2.when('product').updated((product: any) => {
       console.log('[IAP]', product.id, 'state:', product.state);
     });
 
-    
+    // 1) APPROVED: Apple approved, now verify with our server
     InAppPurchase2.when('product').approved((product: any) => {
       console.log('[IAP] approved', product.id);
-      
+      // CRITICAL: Call verify() to trigger server validation
       product.verify();
     });
 
-    
+    // 2) VERIFIED: Server said OK, now finish transaction and unlock
     InAppPurchase2.when('product').verified(async (product: any) => {
       console.log('[IAP] verified', product.id);
       
       try {
-        
+        // Determine plan type
         const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
         
-        
+        // 1) Finish the transaction first (Apple guideline)
         product.finish();
         console.log('[IAP] transaction finished for', product.id);
         
-        
+        // 2) Persist verified purchase to database
         await this.storePurchaseToDatabase(product, planType);
         
-        
+        // 3) Finally unlock premium features
         this.updateEntitlement(true, planType);
         
         console.log('✅ [IAP] Purchase completed, verified, and finished:', {
@@ -235,19 +219,19 @@ class NativePurchaseService {
       }
     });
 
-    
+    // 3) OWNED: For restore purchases - unlock if already owned
     InAppPurchase2.when('product').owned((product: any) => {
       console.log('[IAP] owned', product.id);
       const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
       this.updateEntitlement(true, planType);
     });
 
-    
+    // Handle purchase errors
     InAppPurchase2.when('product').error((error: any) => {
       console.error('[IAP] Product error:', error);
     });
 
-    
+    // Handle cancelled purchases
     InAppPurchase2.when('product').cancelled((product: any) => {
       console.log('[IAP] Purchase cancelled:', product.id);
     });
@@ -263,7 +247,7 @@ class NativePurchaseService {
     try {
       console.log('🔄 Loading products from App Store...');
       
-      
+      // Wait for store to be ready before loading products
       await new Promise<void>((resolve, reject) => {
         const timeout = setTimeout(() => {
           reject(new Error('Store ready timeout'));
@@ -276,7 +260,7 @@ class NativePurchaseService {
         });
       });
 
-      
+      // Request products from the store
       const monthlyProduct = InAppPurchase2.get(this.MONTHLY_PRODUCT_ID);
       const annualProduct = InAppPurchase2.get(this.ANNUAL_PRODUCT_ID);
 
@@ -314,7 +298,7 @@ class NativePurchaseService {
     } catch (error) {
       console.error('❌ Critical: Failed to load products from App Store:', error);
       this.products = [];
-      throw error; 
+      throw error; // Don't fallback to mock prices that don't match App Store Connect
     }
   }
 
@@ -322,7 +306,7 @@ class NativePurchaseService {
     const testConfig = getTestModeConfig();
     
     if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
-      
+      // Return test products with realistic test prices
       return [
         {
           identifier: this.MONTHLY_PRODUCT_ID,
@@ -365,10 +349,10 @@ class NativePurchaseService {
     });
     
     if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
-      
+      // Mock purchase for testing
       console.log('🧪 EXECUTING MOCK PURCHASE:', productIdentifier);
       
-      
+      // Simulate purchase delay
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       const result = { 
@@ -382,7 +366,7 @@ class NativePurchaseService {
         const planType = productIdentifier === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
         this.updateEntitlement(true, planType);
         
-        
+        // Store to database for persistence across sessions
         await this.storePurchaseToDatabase(result, planType);
         
         console.log('✅ Mock purchase successful:', {
@@ -403,7 +387,7 @@ class NativePurchaseService {
     try {
       console.log('🛒 STARTING REAL PURCHASE:', productIdentifier);
       
-      
+      // Verify product exists and is valid
       const product = InAppPurchase2.get(productIdentifier);
       
       if (!product) {
@@ -426,11 +410,11 @@ class NativePurchaseService {
         throw new Error(`Product ${productIdentifier} cannot be purchased. Check device/account restrictions.`);
       }
 
-      
+      // Simple purchase initiation - let event handlers manage the flow
       console.log('[IAP] Ordering product:', productIdentifier, '- Purchase sheet should appear');
       InAppPurchase2.order(productIdentifier);
       
-      
+      // Return immediately - the event handlers will manage the complete flow
       return { 
         productId: productIdentifier,
         status: 'initiated',
@@ -453,11 +437,11 @@ class NativePurchaseService {
       currentEntitlement: this.entitlement
     });
     
-    
+    // Check database first for any stored purchases
     await this.loadFromDatabase();
     
     if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
-      
+      // Mock restore for testing - use current entitlement state
       const hasActivePurchase = this.entitlement.isPro;
       console.log('🧪 Mock purchases restored from storage, isPro:', hasActivePurchase);
       return hasActivePurchase;
@@ -468,10 +452,10 @@ class NativePurchaseService {
     }
 
     try {
-      
+      // Refresh purchases from the store
       InAppPurchase2.refresh();
       
-      
+      // Check for owned products
       let hasActivePurchase = false;
       let activePlan: 'pro_monthly' | 'pro_annual' | undefined;
 
@@ -509,7 +493,7 @@ class NativePurchaseService {
     const testConfig = getTestModeConfig();
     
     if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
-      
+      // Test mode cancellation
       console.log('🚫 MOCK CANCEL SUBSCRIPTION');
       
       const endOfPeriod = new Date();
@@ -579,11 +563,11 @@ class NativePurchaseService {
     };
     
     try {
-      
+      // Enhanced persistence - store with timestamp but NO artificial expiration
       const persistenceData = {
         ...this.entitlement,
         persistedAt: new Date().toISOString(),
-        
+        // REMOVED: expiresAt - subscriptions should persist until platform says otherwise
       };
       
       localStorage.setItem('entitlement', JSON.stringify(persistenceData));
@@ -618,8 +602,8 @@ class NativePurchaseService {
       if (stored) {
         const parsed = JSON.parse(stored);
         
-        
-        
+        // REMOVED 24-hour expiration bug - subscriptions should persist indefinitely
+        // Only clear if explicitly canceled or expired by platform APIs
         console.log('✅ Loading stored entitlement without artificial expiration');
         
         this.entitlement = {
@@ -631,7 +615,7 @@ class NativePurchaseService {
         
         console.log('✅ Loaded persisted entitlement:', this.entitlement);
         
-        
+        // Handle canceled subscriptions
         if (this.isCanceled()) {
           const endDate = this.getCancellationEndDate();
           if (endDate && new Date() > endDate) {
@@ -651,7 +635,7 @@ class NativePurchaseService {
       }
     } catch (error) {
       console.warn('❌ Failed to load persisted entitlement:', error);
-      
+      // Try to recover from backup
       try {
         const backup = localStorage.getItem('entitlement_backup');
         if (backup) {
@@ -673,7 +657,7 @@ class NativePurchaseService {
     }).format(price);
   }
 
-  
+  // Add database methods for subscription persistence
   private async storePurchaseToDatabase(purchaseData: any, planType: 'pro_monthly' | 'pro_annual'): Promise<void> {
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -745,7 +729,7 @@ class NativePurchaseService {
       if (purchases && purchases.length > 0) {
         const latestPurchase = purchases[0];
         
-        
+        // Check if purchase is still valid (not expired)
         const now = new Date();
         const expiration = new Date(latestPurchase.expiration_date);
         
@@ -765,7 +749,7 @@ class NativePurchaseService {
             now: now.toISOString()
           });
           
-          
+          // Mark as inactive in database
           await supabase
             .from('native_purchases')
             .update({ is_active: false })
@@ -779,12 +763,12 @@ class NativePurchaseService {
     }
   }
 
-  
+  // Server validator function called by cordova-plugin-purchase
   private async callServerValidator(url: string): Promise<any> {
     try {
       console.log('🔐 [IAP] Server validator called with URL:', url);
       
-      
+      // Extract receipt data from URL (cordova-plugin-purchase format)
       const urlObj = new URL(url);
       const receiptData = urlObj.searchParams.get('receipt-data') || '';
       const productId = urlObj.searchParams.get('product_id') || '';
@@ -809,7 +793,7 @@ class NativePurchaseService {
         userId: session.user.id
       });
 
-      
+      // Call the Supabase edge function to verify the receipt
       const { data, error } = await supabase.functions.invoke('verify-ios-receipt', {
         body: {
           receiptData,
@@ -834,11 +818,11 @@ class NativePurchaseService {
         isActive: data.is_active
       });
 
-      
+      // Return format expected by cordova-plugin-purchase
       return { 
         ok: true, 
         data: {
-          status: 0, 
+          status: 0, // Apple success status
           environment: data.environment,
           expiration_date: data.expiration_date,
           is_active: data.is_active
