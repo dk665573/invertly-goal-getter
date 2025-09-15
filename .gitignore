@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+ios/App/build/
+ios/App/build-sim/
+dist/
