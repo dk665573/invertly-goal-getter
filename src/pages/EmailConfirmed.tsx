@@ -9,8 +9,9 @@ const EmailConfirmed = () => {
   
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
-      <Card className="max-w-md w-full bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-0 shadow-2xl">
+    <div className="min-h-dvh bg-gradient-to-br from-green-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center safe-area-all">
+      <div className="p-4 w-full max-w-md mx-auto">
+      <Card className="w-full bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-0 shadow-2xl">
         <CardHeader className="text-center pb-2">
           <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle className="w-8 h-8 text-white" />
@@ -29,7 +30,8 @@ const EmailConfirmed = () => {
             Thank you for confirming your email address. Your account is now fully activated and you can access all features.
           </p>
         </CardContent>
-      </Card>
+        </Card>
+      </div>
     </div>
   );
 };
