@@ -18,8 +18,12 @@ export const getTestModeConfig = (): TestModeConfig => {
   const urlParams = new URLSearchParams(window.location.search);
   const forceTestMode = urlParams.get('testMode') === 'true';
   
+  // Detect if we're running in a native app (Capacitor)
+  const isNativeApp = !!(window as any).Capacitor;
   
-  const shouldEnableTestMode = isDevelopment || isLocalhost || forceTestMode;
+  // Test mode should be enabled for web environments or when explicitly forced
+  // But NOT for native apps in production (TestFlight/App Store)
+  const shouldEnableTestMode = !isNativeApp && (isDevelopment || isLocalhost || forceTestMode);
   
   
   const isPreviewEnvironment = isLovablePreview && !isDevelopment && !isLocalhost;
@@ -29,14 +33,16 @@ export const getTestModeConfig = (): TestModeConfig => {
     isLocalhost, 
     isLovablePreview,
     forceTestMode,
+    isNativeApp,
     isPreviewEnvironment,
     hostname: window.location.hostname,
-    shouldEnableTestMode
+    shouldEnableTestMode,
+    finalPlatform: isNativeApp ? 'ios' : 'web'
   });
   
   return {
     isTestMode: shouldEnableTestMode,
-    platform: shouldEnableTestMode || isPreviewEnvironment ? 'web' : 'ios',
+    platform: isNativeApp ? 'ios' : 'web',
     paymentProvider: 'native'
   };
 };

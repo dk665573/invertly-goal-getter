@@ -1,6 +1,7 @@
 import { isNativePlatform, getPlatform } from './platformDetection';
 import { getTestModeConfig } from './testModeConfig';
 import { supabase } from '@/integrations/supabase/client';
+import { iapLogger } from './iapLogger';
 
 // Conditionally import Cordova plugins only when available
 let InAppPurchase2: any = null;
@@ -124,6 +125,15 @@ class NativePurchaseService {
       platform: getPlatform()
     });
     
+    // Log initialization attempt
+    await iapLogger.init({
+      isTestMode: testConfig.isTestMode,
+      isNativePlatform: isNative,
+      platform: getPlatform(),
+      hasCapacitor: !!(window as any).Capacitor,
+      hasCordova: !!(window as any).cordova
+    });
+    
     if (this.isInitialized) {
       console.log('✅ Purchase service already initialized');
       return;
@@ -138,19 +148,31 @@ class NativePurchaseService {
     if (testConfig.isTestMode || !isNative) {
       // Test mode or web environment - use mock implementation
       console.log('🧪 Using mock native purchases (test mode or web environment)');
+      await iapLogger.testMode({
+        reason: testConfig.isTestMode ? 'test_mode_enabled' : 'web_environment',
+        testConfig
+      });
       this.isInitialized = true;
       return;
     }
 
     if (!InAppPurchase2) {
-      console.error('❌ CRITICAL: Cordova IAP2 not available after deviceready.');
-      console.error('Debug info:', {
+      const debugInfo = {
         cordovaExists: !!(window as any).cordova,
         cdvPurchaseExists: !!(window as any).CdvPurchase,
         storeExists: !!(window as any).store,
         pluginsLoaded: Object.keys((window as any).cordova?.plugins || {}),
         isNative: isNativePlatform()
+      };
+      
+      console.error('❌ CRITICAL: Cordova IAP2 not available after deviceready.');
+      console.error('Debug info:', debugInfo);
+      
+      await iapLogger.nativeNotAvailable({
+        error: 'cordova_iap2_not_available',
+        debugInfo
       });
+      
       throw new Error('Cordova purchase plugin not available - check plugin installation');
     }
 
@@ -203,11 +225,24 @@ class NativePurchaseService {
     // Set up validator for server-side verification
     InAppPurchase2.validator = async (url: string, callback: any) => {
       console.log('🔐 [IAP] Validator called for:', url);
+      await iapLogger.validatorCall({
+        url,
+        lastOrderedProductId: this.lastOrderedProductId
+      });
+      
       try {
         const result = await this.callServerValidator(url);
+        await iapLogger.validatorResponse({
+          success: result.ok,
+          result
+        });
         callback(result);
       } catch (error) {
         console.error('❌ [IAP] Validator error:', error);
+        await iapLogger.validatorResponse({
+          success: false,
+          error: error instanceof Error ? error.message : String(error)
+        });
         callback({ ok: false, error: error.message });
       }
     };
@@ -223,8 +258,13 @@ class NativePurchaseService {
     });
 
     // 1) APPROVED: Apple approved, now verify with our server
-    InAppPurchase2.when('product').approved((product: any) => {
+    InAppPurchase2.when('product').approved(async (product: any) => {
       console.log('[IAP] approved', product.id);
+      await iapLogger.purchaseApproved({
+        productId: product.id,
+        state: product.state,
+        transaction: product.transaction
+      });
       // CRITICAL: Call verify() to trigger server validation
       product.verify();
     });
@@ -236,6 +276,13 @@ class NativePurchaseService {
       try {
         // Determine plan type
         const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
+        
+        await iapLogger.purchaseVerified({
+          productId: product.id,
+          planType,
+          state: product.state,
+          transaction: product.transaction
+        });
         
         // 1) Finish the transaction first (Apple guideline)
         product.finish();
@@ -253,6 +300,11 @@ class NativePurchaseService {
         });
       } catch (error) {
         console.error('❌ [IAP] Error in verified handler:', error);
+        await iapLogger.purchaseError({
+          productId: product.id,
+          error: error instanceof Error ? error.message : String(error),
+          phase: 'verified_handler'
+        });
       }
     });
 
@@ -264,13 +316,22 @@ class NativePurchaseService {
     });
 
     // Handle purchase errors
-    InAppPurchase2.when('product').error((error: any) => {
+    InAppPurchase2.when('product').error(async (error: any) => {
       console.error('[IAP] Product error:', error);
+      await iapLogger.purchaseError({
+        error: error.message || String(error),
+        code: error.code,
+        phase: 'product_error'
+      });
     });
 
     // Handle cancelled purchases
-    InAppPurchase2.when('product').cancelled((product: any) => {
+    InAppPurchase2.when('product').cancelled(async (product: any) => {
       console.log('[IAP] Purchase cancelled:', product.id);
+      await iapLogger.purchaseCancelled({
+        productId: product.id,
+        state: product.state
+      });
     });
   }
 
@@ -332,8 +393,26 @@ class NativePurchaseService {
       ];
 
       console.log('✅ Products loaded successfully:', this.products);
+      
+      await iapLogger.productLoad({
+        success: true,
+        productsCount: this.products.length,
+        monthlyValid: monthlyProduct?.valid,
+        annualValid: annualProduct?.valid,
+        products: this.products.map(p => ({
+          id: p.identifier,
+          price: p.priceString,
+          valid: true
+        }))
+      });
     } catch (error) {
       console.error('❌ Critical: Failed to load products from App Store:', error);
+      
+      await iapLogger.productLoad({
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
+      
       this.products = [];
       throw error; // Don't fallback to mock prices that don't match App Store Connect
     }
@@ -380,6 +459,14 @@ class NativePurchaseService {
     const testConfig = getTestModeConfig();
     
     console.log('🛒 Purchase Request:', {
+      productId: productIdentifier,
+      testMode: testConfig.isTestMode,
+      isNative: isNativePlatform(),
+      hasInAppPurchase2: !!InAppPurchase2,
+      platform: testConfig.platform
+    });
+    
+    await iapLogger.purchaseStart({
       productId: productIdentifier,
       testMode: testConfig.isTestMode,
       isNative: isNativePlatform(),
@@ -474,6 +561,13 @@ class NativePurchaseService {
     const testConfig = getTestModeConfig();
     
     console.log('🔄 === RESTORE PURCHASES STARTED ===', {
+      testMode: testConfig.isTestMode,
+      isNative: isNativePlatform(),
+      platform: testConfig.platform,
+      currentEntitlement: this.entitlement
+    });
+    
+    await iapLogger.restoreStart({
       testMode: testConfig.isTestMode,
       isNative: isNativePlatform(),
       platform: testConfig.platform,

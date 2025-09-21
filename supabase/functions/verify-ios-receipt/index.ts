@@ -86,6 +86,19 @@ serve(async (req) => {
     }
 
     console.log(`Verifying receipt for user ${user.id}, product ${productId}, transaction ${transactionId}`);
+    
+    // Log receipt verification attempt to analytics
+    await supabase.from('analytics_events').insert({
+      user_id: user.id,
+      event_type: 'iap_receipt_verification_start',
+      event_data: {
+        product_id: productId,
+        transaction_id: transactionId,
+        timestamp: new Date().toISOString(),
+        source: 'verify_ios_receipt'
+      },
+      created_at: new Date().toISOString()
+    });
 
     // First try production verification
     let verificationResult = await verifyReceiptWithApple(receiptData, true);
@@ -185,6 +198,22 @@ serve(async (req) => {
     }
 
     console.log(`Receipt verified successfully for user ${user.id}`);
+
+    // Log successful verification
+    await supabase.from('analytics_events').insert({
+      user_id: user.id,
+      event_type: 'iap_receipt_verification_success',
+      event_data: {
+        product_id: productId,
+        transaction_id: transactionId,
+        environment,
+        is_active: purchaseData.is_active,
+        expiration_date: expirationDate?.toISOString(),
+        timestamp: new Date().toISOString(),
+        source: 'verify_ios_receipt'
+      },
+      created_at: new Date().toISOString()
+    });
 
     return new Response(
       JSON.stringify({ 
