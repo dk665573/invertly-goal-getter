@@ -51,7 +51,32 @@ const waitForDeviceReady = (timeout = 10000): Promise<void> => {
 // Dynamically import Cordova plugins only in native environment
 const importCordovaPlugins = async () => {
   try {
-    if (!isNativePlatform()) {
+    // Enhanced Cordova plugin detection with fallbacks
+    let hasCordova = !!(window as any).cordova;
+    
+    // If cordova not detected, try to load it
+    if (!hasCordova) {
+      console.log('🔄 [IAP] Cordova not detected, attempting enhanced detection...');
+      
+      // Try multiple detection methods
+      hasCordova = !!(window as any).cordova || 
+                   !!(window as any).PhoneGap || 
+                   !!(document.URL.indexOf('http://') === -1 && document.URL.indexOf('https://') === -1);
+      
+      // Wait a bit and try again
+      await new Promise(resolve => setTimeout(resolve, 100));
+      hasCordova = hasCordova || !!(window as any).cordova;
+    }
+    
+    console.log('🔌 [IAP] Plugin detection:', {
+      hasCapacitor: !!(window as any).Capacitor,
+      hasCordova,
+      isNativePlatform: isNativePlatform(),
+      userAgent: navigator.userAgent
+    });
+
+    // Skip if this is clearly a web environment (not native at all)
+    if (!hasCordova && !(window as any).Capacitor) {
       console.log('🌐 Web platform - skipping plugin import');
       return;
     }
@@ -63,22 +88,34 @@ const importCordovaPlugins = async () => {
       return;
     }
 
-    // Try to import the wrapper
-    try {
-      const cordovaModule = await import('@awesome-cordova-plugins/in-app-purchase-2');
-      InAppPurchase2 = cordovaModule.InAppPurchase2;
-      console.log('✅ Cordova IAP2 wrapper loaded successfully');
-    } catch (wrapperError) {
-      console.warn('⚠️ Wrapper import failed, checking for global plugin:', wrapperError);
-      
-      // Fallback to global plugin
-      if ((window as any).CdvPurchase) {
-        InAppPurchase2 = (window as any).CdvPurchase;
-        console.log('✅ Using global CdvPurchase fallback');
-      } else {
-        console.error('❌ Neither wrapper nor global plugin available');
-        throw new Error('Cordova purchase plugin not available');
+    // Import and initialize Cordova plugin with enhanced error handling and retries
+    let importError;
+    
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        console.log(`🔄 [IAP] Importing Cordova plugin (attempt ${attempt}/3)...`);
+        const cordovaModule = await import('@awesome-cordova-plugins/in-app-purchase-2');
+        InAppPurchase2 = cordovaModule.InAppPurchase2;
+        console.log('✅ [IAP] Cordova plugin imported successfully');
+        return;
+      } catch (error) {
+        importError = error;
+        console.error(`❌ [IAP] Import attempt ${attempt} failed:`, error);
+        if (attempt < 3) {
+          await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+        }
       }
+    }
+
+    // Final fallback to global plugin after all import attempts failed
+    console.warn('⚠️ All import attempts failed, checking for global plugin:', importError);
+    
+    if ((window as any).CdvPurchase) {
+      InAppPurchase2 = (window as any).CdvPurchase;
+      console.log('✅ Using global CdvPurchase fallback after failed imports');
+    } else {
+      console.error('❌ [IAP] All attempts failed - neither wrapper nor global plugin available');
+      throw new Error(`Cordova IAP plugin not available after 3 attempts: ${importError?.message}`);
     }
   } catch (error) {
     console.error('❌ Failed to import Cordova plugins:', error);
@@ -429,40 +466,16 @@ class NativePurchaseService {
           }
         };
         
-        console.error('❌ [IAP] Products not valid - likely "Waiting for Review" in App Store Connect');
-        console.log('💡 [IAP] Solution: Change product status to "Ready for Sale" in App Store Connect');
-        
-        // Provide helpful error message for "Waiting for Review" status
-        const errorMsg = 'Products exist but cannot be loaded. This usually means they are "Waiting for Review" in App Store Connect. Change status to "Ready for Sale" to fix this.';
+        const errorMsg = `Products invalid from App Store Connect. Monthly valid: ${monthlyProduct?.valid}, Annual valid: ${annualProduct?.valid}`;
+        console.error('❌ [IAP] Product validation failed:', detailedError);
         
         await iapLogger.productLoad({
           success: false,
           error: errorMsg,
-          productStatus: 'waiting_for_review',
           details: detailedError
         });
         
-        // Instead of throwing, provide fallback with clear messaging
-        this.products = [
-          {
-            identifier: this.MONTHLY_PRODUCT_ID,
-            title: 'Monthly Pro Plan (Pending App Store Approval)',
-            price: 0,
-            priceString: 'Pending Review',
-            duration: 'month'
-          },
-          {
-            identifier: this.ANNUAL_PRODUCT_ID,
-            title: 'Annual Pro Plan (Pending App Store Approval)', 
-            price: 0,
-            priceString: 'Pending Review',
-            duration: 'year'
-          }
-        ];
-        
-        // Log this specific scenario
-        console.warn('⚠️ [IAP] Using fallback products due to App Store Connect review status');
-        return; // Don't throw - provide fallback experience
+        throw new Error(errorMsg);
       }
 
       this.products = [
@@ -615,16 +628,7 @@ class NativePurchaseService {
       }
 
       if (!product.valid) {
-        console.error('❌ [IAP] Product not valid - likely "Waiting for Review" in App Store Connect');
-        console.log('💡 [IAP] Solution: Change product status from "Waiting for Review" to "Ready for Sale" in App Store Connect');
-        
-        await iapLogger.purchaseError({
-          productId: productIdentifier,
-          error: 'Product not valid - likely waiting for App Store Connect review approval',
-          solution: 'Change status to Ready for Sale in App Store Connect'
-        });
-        
-        throw new Error(`Product "${productIdentifier}" is pending review in App Store Connect. Please change the product status to "Ready for Sale" to enable purchases.`);
+        throw new Error(`Product ${productIdentifier} is not valid. Check App Store Connect status.`);
       }
 
       console.log('📋 Product details before purchase:', {
