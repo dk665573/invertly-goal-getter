@@ -540,7 +540,13 @@ class NativePurchaseService {
       console.log('🛒 [IAP] Ordering product:', productIdentifier, '- Apple Purchase Sheet should appear now');
       console.log('🛒 [IAP] Available methods on InAppPurchase2:', Object.getOwnPropertyNames(InAppPurchase2));
       
+      // Critical check before calling order
+      if (typeof InAppPurchase2.order !== 'function') {
+        throw new Error('InAppPurchase2.order is not available - plugin not properly loaded');
+      }
+      
       // Call order to show Apple's purchase sheet
+      console.log('🛒 [IAP] Calling InAppPurchase2.order() now...');
       const result = InAppPurchase2.order(productIdentifier);
       console.log('🛒 [IAP] Order method called, result:', result);
       

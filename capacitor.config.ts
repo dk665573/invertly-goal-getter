@@ -5,7 +5,11 @@ const config: CapacitorConfig = {
   appId: 'com.invertly.goaltracker',
   appName: 'Inverso',
   webDir: 'dist',
-  // Remove server.url to use bundled build instead of remote server
+  // Production build - no server URL to use bundled app
+  server: {
+    url: undefined,  // Critical: Forces bundled app for TestFlight
+    cleartext: false
+  },
   cordova: {
     preferences: {
       ScrollEnabled: 'false',
