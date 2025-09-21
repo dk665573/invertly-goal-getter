@@ -51,6 +51,12 @@ const waitForDeviceReady = (timeout = 10000): Promise<void> => {
 // Dynamically import Cordova plugins only in native environment
 const importCordovaPlugins = async () => {
   try {
+    // Early return for web environments - never attempt plugin import
+    if (!isNativePlatform()) {
+      console.log('🌐 Web platform - skipping all plugin imports');
+      return;
+    }
+    
     // Enhanced Cordova plugin detection with fallbacks
     let hasCordova = !!(window as any).cordova;
     
@@ -176,12 +182,6 @@ class NativePurchaseService {
       return;
     }
 
-    // Ensure Cordova is ready before loading plugins
-    await waitForDeviceReady();
-    
-    // Try to import Cordova plugins
-    await importCordovaPlugins();
-
     if (!isNative) {
       // Web environment only - use mock implementation
       console.log('🧪 Using mock native purchases (web environment)');
@@ -192,6 +192,12 @@ class NativePurchaseService {
       this.isInitialized = true;
       return;
     }
+    
+    // Native environment: ensure Cordova is ready before loading plugins
+    await waitForDeviceReady();
+    
+    // Try to import Cordova plugins (only for native platforms)
+    await importCordovaPlugins();
     
     // Native apps should always use real IAP (sandbox or production)
 
