@@ -410,7 +410,7 @@ const Index = () => {
   const renderGoalsFlow = () => {
     return (
       <div className="min-h-dvh safe-area-top">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-6 pb-20 sm:pb-24">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 pb-20 sm:pb-24">
           <div className="text-center mb-8 sm:mb-8">
             <div className="flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-3">
             <h1 className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
@@ -500,7 +500,7 @@ const Index = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 flex items-center justify-center">
+      <div className="min-h-dvh bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 flex items-center justify-center safe-area-all">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-muted rounded-full animate-spin border-t-primary mx-auto mb-4"></div>
           <p className="text-muted-foreground">Loading...</p>
@@ -517,22 +517,24 @@ const Index = () => {
         {currentView === 'auth' && renderAuthView()}
         {currentView === 'goals' && renderGoalsFlow()}
         {currentView === 'history' && (
-          <GoalHistory 
-            history={goalHistory}
-            onBack={() => setCurrentView('goals')}
-            onAddAnother={resetFlow}
-            onSelectGoal={handleSelectGoal}
-          />
+          <div className="safe-area-top">
+            <GoalHistory 
+              history={goalHistory}
+              onBack={() => setCurrentView('goals')}
+              onAddAnother={resetFlow}
+              onSelectGoal={handleSelectGoal}
+            />
+          </div>
         )}
         {currentView === 'habits' && (
-          <div className="max-w-4xl mx-auto px-4 py-6 pb-24">
+          <div className="max-w-4xl mx-auto px-4 pb-24 safe-area-top">
             <HabitTracker 
               onPaywallTrigger={() => setShowPaywall(true)} 
             />
           </div>
         )}
         {currentView === 'account' && (
-          <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 pb-24">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 pb-24 safe-area-top">
             <Account />
           </div>
         )}
