@@ -182,16 +182,18 @@ class NativePurchaseService {
     // Try to import Cordova plugins
     await importCordovaPlugins();
 
-    if (testConfig.isTestMode || !isNative) {
-      // Test mode or web environment - use mock implementation
-      console.log('🧪 Using mock native purchases (test mode or web environment)');
+    if (!isNative) {
+      // Web environment only - use mock implementation
+      console.log('🧪 Using mock native purchases (web environment)');
       await iapLogger.testMode({
-        reason: testConfig.isTestMode ? 'test_mode_enabled' : 'web_environment',
+        reason: 'web_environment',
         testConfig
       });
       this.isInitialized = true;
       return;
     }
+    
+    // Native apps should always use real IAP (sandbox or production)
 
     if (!InAppPurchase2) {
       const debugInfo = {
@@ -526,10 +528,8 @@ class NativePurchaseService {
   }
 
   async getProducts(): Promise<NativeProduct[]> {
-    const testConfig = getTestModeConfig();
-    
-    if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
-      // Return test products with realistic test prices
+    if (!isNativePlatform() || !InAppPurchase2) {
+      // Return test products for web environment only
       return [
         {
           identifier: this.MONTHLY_PRODUCT_ID,
@@ -581,8 +581,8 @@ class NativePurchaseService {
       platform: testConfig.platform
     });
     
-    if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
-      // Mock purchase for testing
+    if (!isNativePlatform() || !InAppPurchase2) {
+      // Mock purchase for web environment only
       console.log('🧪 EXECUTING MOCK PURCHASE:', productIdentifier);
       
       // Simulate purchase delay
@@ -690,8 +690,8 @@ class NativePurchaseService {
     // Check database first for any stored purchases
     await this.loadFromDatabase();
     
-    if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
-      // Mock restore for testing - use current entitlement state
+    if (!isNativePlatform() || !InAppPurchase2) {
+      // Mock restore for web environment only - use current entitlement state
       const hasActivePurchase = this.entitlement.isPro;
       console.log('🧪 Mock purchases restored from storage, isPro:', hasActivePurchase);
       return hasActivePurchase;
@@ -742,8 +742,8 @@ class NativePurchaseService {
   async cancelSubscription(): Promise<{ success: boolean; message: string }> {
     const testConfig = getTestModeConfig();
     
-    if (testConfig.isTestMode || !isNativePlatform() || !InAppPurchase2) {
-      // Test mode cancellation
+    if (!isNativePlatform() || !InAppPurchase2) {
+      // Web environment cancellation
       console.log('🚫 MOCK CANCEL SUBSCRIPTION');
       
       const endOfPeriod = new Date();
