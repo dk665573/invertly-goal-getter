@@ -338,37 +338,100 @@ class NativePurchaseService {
   private async loadProducts(): Promise<void> {
     if (!InAppPurchase2) {
       console.warn('❌ InAppPurchase2 not available - products cannot be loaded');
+      await iapLogger.productLoad({ 
+        success: false, 
+        error: 'InAppPurchase2 not available' 
+      });
       this.products = [];
       return;
     }
 
     try {
-      console.log('🔄 Loading products from App Store...');
+      console.log('🔄 [IAP] Starting product loading from App Store...');
+      await iapLogger.productLoad({ 
+        stage: 'starting',
+        productIds: [this.MONTHLY_PRODUCT_ID, this.ANNUAL_PRODUCT_ID]
+      });
       
       // Wait for store to be ready before loading products
+      console.log('⏳ [IAP] Waiting for store ready...');
       await new Promise<void>((resolve, reject) => {
         const timeout = setTimeout(() => {
-          reject(new Error('Store ready timeout'));
+          console.error('❌ [IAP] Store ready timeout after 10s');
+          reject(new Error('Store ready timeout after 10 seconds'));
         }, 10000);
         
         InAppPurchase2.ready(() => {
           clearTimeout(timeout);
-          console.log('✅ Store is ready, loading products...');
+          console.log('✅ [IAP] Store is ready, requesting products...');
           resolve();
         });
       });
 
+      await iapLogger.productLoad({ stage: 'store_ready' });
+
       // Request products from the store
+      console.log('🔍 [IAP] Requesting products from App Store:', {
+        monthly_id: this.MONTHLY_PRODUCT_ID,
+        annual_id: this.ANNUAL_PRODUCT_ID
+      });
+      
       const monthlyProduct = InAppPurchase2.get(this.MONTHLY_PRODUCT_ID);
       const annualProduct = InAppPurchase2.get(this.ANNUAL_PRODUCT_ID);
 
-      console.log('🔍 Raw products from store:', {
-        monthly: monthlyProduct,
-        annual: annualProduct
+      console.log('🔍 [IAP] Raw products received from App Store:', {
+        monthlyProduct: {
+          exists: !!monthlyProduct,
+          valid: monthlyProduct?.valid,
+          state: monthlyProduct?.state,
+          title: monthlyProduct?.title,
+          price: monthlyProduct?.price,
+          error: monthlyProduct?.error
+        },
+        annualProduct: {
+          exists: !!annualProduct,
+          valid: annualProduct?.valid,
+          state: annualProduct?.state,
+          title: annualProduct?.title,
+          price: annualProduct?.price,
+          error: annualProduct?.error
+        }
       });
 
+      await iapLogger.productLoad({
+        stage: 'products_received',
+        monthlyExists: !!monthlyProduct,
+        monthlyValid: monthlyProduct?.valid,
+        monthlyState: monthlyProduct?.state,
+        annualExists: !!annualProduct,
+        annualValid: annualProduct?.valid,
+        annualState: annualProduct?.state,
+        rawProducts: {
+          monthly: monthlyProduct,
+          annual: annualProduct
+        }
+      });
+
+      // Check if products are valid
       if (!monthlyProduct?.valid || !annualProduct?.valid) {
-        throw new Error('Products not loaded or invalid from App Store');
+        const detailedError = {
+          monthly: {
+            exists: !!monthlyProduct,
+            valid: monthlyProduct?.valid,
+            state: monthlyProduct?.state,
+            error: monthlyProduct?.error
+          },
+          annual: {
+            exists: !!annualProduct,
+            valid: annualProduct?.valid,
+            state: annualProduct?.state,
+            error: annualProduct?.error
+          }
+        };
+        
+        const errorMsg = `Products invalid from App Store Connect. Monthly valid: ${monthlyProduct?.valid}, Annual valid: ${annualProduct?.valid}`;
+        console.error('❌ [IAP] Product validation failed:', detailedError);
+        throw new Error(errorMsg);
       }
 
       this.products = [
