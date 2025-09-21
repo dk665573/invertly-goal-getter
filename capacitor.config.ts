@@ -18,6 +18,7 @@ const config: CapacitorConfig = {
       SplashScreenDelay: '3000'
     }
   },
+  includePlugins: ['cordova-plugin-purchase'],
   plugins: {
     SplashScreen: {
       launchShowDuration: 2000,

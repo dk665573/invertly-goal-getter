@@ -6,10 +6,14 @@ import { supabase } from '@/integrations/supabase/client';
 let InAppPurchase2: any = null;
 
 // Wait for Cordova deviceready before using plugins (prevents early mock fallback)
-const waitForDeviceReady = (timeout = 8000): Promise<void> => {
+const waitForDeviceReady = (timeout = 10000): Promise<void> => {
   return new Promise((resolve) => {
     try {
-      if (!isNativePlatform()) return resolve();
+      if (!isNativePlatform()) {
+        console.log('🌐 Web platform - skipping deviceready');
+        return resolve();
+      }
+      
       let settled = false;
       const done = () => {
         if (settled) return;
@@ -18,17 +22,26 @@ const waitForDeviceReady = (timeout = 8000): Promise<void> => {
         console.log('📱 deviceready detected');
         resolve();
       };
+      
+      // Check if Cordova is already available
       if ((window as any).cordova) {
-        setTimeout(done, 0);
+        console.log('📱 Cordova already available');
+        setTimeout(done, 100);
+        return;
       }
+      
+      console.log('⏳ Waiting for deviceready event...');
       document.addEventListener('deviceready', done as any, false);
+      
+      // Timeout fallback
       setTimeout(() => {
         if (!settled) {
-          console.warn('⌛ deviceready timeout, continuing');
+          console.warn('⌛ deviceready timeout after ' + timeout + 'ms, continuing');
           done();
         }
       }, timeout);
-    } catch {
+    } catch (error) {
+      console.error('❌ Error in waitForDeviceReady:', error);
       resolve();
     }
   });
@@ -37,15 +50,38 @@ const waitForDeviceReady = (timeout = 8000): Promise<void> => {
 // Dynamically import Cordova plugins only in native environment
 const importCordovaPlugins = async () => {
   try {
-    if (isNativePlatform()) {
+    if (!isNativePlatform()) {
+      console.log('🌐 Web platform - skipping plugin import');
+      return;
+    }
+
+    // Check if global CdvPurchase is available first (faster)
+    if ((window as any).CdvPurchase) {
+      InAppPurchase2 = (window as any).CdvPurchase;
+      console.log('✅ Using global CdvPurchase');
+      return;
+    }
+
+    // Try to import the wrapper
+    try {
       const cordovaModule = await import('@awesome-cordova-plugins/in-app-purchase-2');
       InAppPurchase2 = cordovaModule.InAppPurchase2;
-      console.log('✅ Cordova IAP2 loaded successfully');
-    } else {
-      console.log('🌐 Web platform detected - Cordova plugins not loaded');
+      console.log('✅ Cordova IAP2 wrapper loaded successfully');
+    } catch (wrapperError) {
+      console.warn('⚠️ Wrapper import failed, checking for global plugin:', wrapperError);
+      
+      // Fallback to global plugin
+      if ((window as any).CdvPurchase) {
+        InAppPurchase2 = (window as any).CdvPurchase;
+        console.log('✅ Using global CdvPurchase fallback');
+      } else {
+        console.error('❌ Neither wrapper nor global plugin available');
+        throw new Error('Cordova purchase plugin not available');
+      }
     }
   } catch (error) {
-    console.log('❌ Cordova plugins not available:', error);
+    console.error('❌ Failed to import Cordova plugins:', error);
+    throw error;
   }
 };
 
@@ -106,15 +142,16 @@ class NativePurchaseService {
       return;
     }
 
-    // Fallback: use global CdvPurchase if wrapper isn't available
-    if (!InAppPurchase2 && (window as any).CdvPurchase) {
-      InAppPurchase2 = (window as any).CdvPurchase;
-      console.log('✅ Using global CdvPurchase fallback');
-    }
-
     if (!InAppPurchase2) {
-      console.error('❌ Cordova IAP2 not available after deviceready. Ensure cordova.js is included and plugin is installed.');
-      throw new Error('Cordova IAP2 not available');
+      console.error('❌ CRITICAL: Cordova IAP2 not available after deviceready.');
+      console.error('Debug info:', {
+        cordovaExists: !!(window as any).cordova,
+        cdvPurchaseExists: !!(window as any).CdvPurchase,
+        storeExists: !!(window as any).store,
+        pluginsLoaded: Object.keys((window as any).cordova?.plugins || {}),
+        isNative: isNativePlatform()
+      });
+      throw new Error('Cordova purchase plugin not available - check plugin installation');
     }
 
     try {
@@ -338,6 +375,8 @@ class NativePurchaseService {
   }
 
   async purchaseProduct(productIdentifier: string): Promise<any> {
+    // Store the product ID for validator reference
+    this.lastOrderedProductId = productIdentifier;
     const testConfig = getTestModeConfig();
     
     console.log('🛒 Purchase Request:', {
@@ -411,8 +450,12 @@ class NativePurchaseService {
       }
 
       // Simple purchase initiation - let event handlers manage the flow
-      console.log('[IAP] Ordering product:', productIdentifier, '- Purchase sheet should appear');
-      InAppPurchase2.order(productIdentifier);
+      console.log('🛒 [IAP] Ordering product:', productIdentifier, '- Apple Purchase Sheet should appear now');
+      console.log('🛒 [IAP] Available methods on InAppPurchase2:', Object.getOwnPropertyNames(InAppPurchase2));
+      
+      // Call order to show Apple's purchase sheet
+      const result = InAppPurchase2.order(productIdentifier);
+      console.log('🛒 [IAP] Order method called, result:', result);
       
       // Return immediately - the event handlers will manage the complete flow
       return { 
@@ -763,6 +806,8 @@ class NativePurchaseService {
     }
   }
 
+  private lastOrderedProductId: string = '';
+
   // Server validator function called by cordova-plugin-purchase
   private async callServerValidator(url: string): Promise<any> {
     try {
@@ -771,8 +816,18 @@ class NativePurchaseService {
       // Extract receipt data from URL (cordova-plugin-purchase format)
       const urlObj = new URL(url);
       const receiptData = urlObj.searchParams.get('receipt-data') || '';
-      const productId = urlObj.searchParams.get('product_id') || '';
-      const transactionId = urlObj.searchParams.get('transaction_id') || '';
+      let productId = urlObj.searchParams.get('product_id') || '';
+      let transactionId = urlObj.searchParams.get('transaction_id') || '';
+
+      // Fallback to tracked product if not in URL
+      if (!productId) {
+        productId = this.lastOrderedProductId || this.MONTHLY_PRODUCT_ID;
+      }
+
+      // Generate transaction ID if not provided
+      if (!transactionId) {
+        transactionId = `txn_${receiptData.slice(-8)}_${Date.now()}`;
+      }
 
       if (!receiptData) {
         console.error('❌ [IAP] No receipt data in validator URL');
@@ -780,56 +835,34 @@ class NativePurchaseService {
       }
 
       const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session?.user) {
-        console.error('❌ [IAP] No authenticated user for receipt verification');
-        return { ok: false, error: 'User not authenticated' };
+      if (!session?.access_token) {
+        throw new Error('No authentication token available');
       }
 
-      console.log('🔐 [IAP] Calling server verification:', {
-        productId,
-        transactionId,
-        receiptLength: receiptData.length,
-        userId: session.user.id
-      });
-
-      // Call the Supabase edge function to verify the receipt
-      const { data, error } = await supabase.functions.invoke('verify-ios-receipt', {
+      console.log('🔐 [IAP] Calling verify-ios-receipt function...', { productId, transactionId });
+      
+      const response = await supabase.functions.invoke('verify-ios-receipt', {
         body: {
           receiptData,
           productId,
           transactionId
-        }
+        },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
       });
 
-      if (error) {
-        console.error('❌ [IAP] Receipt verification API error:', error);
-        return { ok: false, error: error.message };
+      if (response.error) {
+        console.error('🔐 [IAP] Server validation failed:', response.error);
+        return { ok: false, error: response.error.message };
       }
 
-      if (!data?.success || !data?.verified) {
-        console.error('❌ [IAP] Receipt verification failed:', data);
-        return { ok: false, error: 'Receipt verification failed' };
-      }
-
-      console.log('✅ [IAP] Receipt verified successfully by server:', {
-        environment: data.environment,
-        expiration: data.expiration_date,
-        isActive: data.is_active
-      });
-
-      // Return format expected by cordova-plugin-purchase
-      return { 
-        ok: true, 
-        data: {
-          status: 0, // Apple success status
-          environment: data.environment,
-          expiration_date: data.expiration_date,
-          is_active: data.is_active
-        }
-      };
+      const { success, verified, ok } = response.data;
+      console.log('🔐 [IAP] Server validation result:', { success, verified, ok });
+      
+      return { ok: success || verified || ok || false };
     } catch (error) {
-      console.error('❌ [IAP] Server validator failed:', error);
+      console.error('❌ [IAP] Server validator error:', error);
       return { ok: false, error: error.message };
     }
   }
