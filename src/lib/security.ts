@@ -11,7 +11,7 @@ export const sanitizeHtml = (input: string): string => {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#x27;')
-    .replace(/\
+    .replace(/\//g, '&#x2F;');
 };
 
 
@@ -110,8 +110,8 @@ export const createRateLimiter = (maxRequests: number, windowMs: number) => {
 
 export const getSecurityHeaders = () => ({
   'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
+  'X-Frame-Options': 'DENY', 
   'X-XSS-Protection': '1; mode=block',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
 });

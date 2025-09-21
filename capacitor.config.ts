@@ -31,7 +31,8 @@ const config: CapacitorConfig = {
     },
     StatusBar: {
       style: 'LIGHT',
-      backgroundColor: '#ffffff'
+      backgroundColor: '#ffffff',
+      overlaysWebView: true
     },
     Keyboard: {
       resize: 'body',
@@ -52,7 +53,8 @@ const config: CapacitorConfig = {
   },
   ios: {
     minVersion: '13.0',
-    contentInset: 'automatic'
+    contentInset: 'never',
+    scrollEnabled: false
   },
   android: {
     minSdkVersion: 24,
