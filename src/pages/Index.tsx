@@ -375,7 +375,7 @@ const Index = () => {
 
   const renderAuthView = () => {
     return (
-      <div className="min-h-screen bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 flex items-center justify-center px-4">
+      <div className="min-h-dvh bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 flex items-center justify-center safe-area-top safe-area-all">
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent mb-4">
@@ -409,6 +409,7 @@ const Index = () => {
 
   const renderGoalsFlow = () => {
     return (
+      <div className="min-h-dvh safe-area-top">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 sm:py-6 pb-20 sm:pb-24">
           <div className="text-center mb-8 sm:mb-8">
             <div className="flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-3">
@@ -492,6 +493,7 @@ const Index = () => {
             )}
           </CardContent>
         </Card>
+        </div>
       </div>
     );
   };
