@@ -429,9 +429,40 @@ class NativePurchaseService {
           }
         };
         
-        const errorMsg = `Products invalid from App Store Connect. Monthly valid: ${monthlyProduct?.valid}, Annual valid: ${annualProduct?.valid}`;
-        console.error('❌ [IAP] Product validation failed:', detailedError);
-        throw new Error(errorMsg);
+        console.error('❌ [IAP] Products not valid - likely "Waiting for Review" in App Store Connect');
+        console.log('💡 [IAP] Solution: Change product status to "Ready for Sale" in App Store Connect');
+        
+        // Provide helpful error message for "Waiting for Review" status
+        const errorMsg = 'Products exist but cannot be loaded. This usually means they are "Waiting for Review" in App Store Connect. Change status to "Ready for Sale" to fix this.';
+        
+        await iapLogger.productLoad({
+          success: false,
+          error: errorMsg,
+          productStatus: 'waiting_for_review',
+          details: detailedError
+        });
+        
+        // Instead of throwing, provide fallback with clear messaging
+        this.products = [
+          {
+            identifier: this.MONTHLY_PRODUCT_ID,
+            title: 'Monthly Pro Plan (Pending App Store Approval)',
+            price: 0,
+            priceString: 'Pending Review',
+            duration: 'month'
+          },
+          {
+            identifier: this.ANNUAL_PRODUCT_ID,
+            title: 'Annual Pro Plan (Pending App Store Approval)', 
+            price: 0,
+            priceString: 'Pending Review',
+            duration: 'year'
+          }
+        ];
+        
+        // Log this specific scenario
+        console.warn('⚠️ [IAP] Using fallback products due to App Store Connect review status');
+        return; // Don't throw - provide fallback experience
       }
 
       this.products = [
@@ -584,7 +615,16 @@ class NativePurchaseService {
       }
 
       if (!product.valid) {
-        throw new Error(`Product ${productIdentifier} is not valid. Check App Store Connect status.`);
+        console.error('❌ [IAP] Product not valid - likely "Waiting for Review" in App Store Connect');
+        console.log('💡 [IAP] Solution: Change product status from "Waiting for Review" to "Ready for Sale" in App Store Connect');
+        
+        await iapLogger.purchaseError({
+          productId: productIdentifier,
+          error: 'Product not valid - likely waiting for App Store Connect review approval',
+          solution: 'Change status to Ready for Sale in App Store Connect'
+        });
+        
+        throw new Error(`Product "${productIdentifier}" is pending review in App Store Connect. Please change the product status to "Ready for Sale" to enable purchases.`);
       }
 
       console.log('📋 Product details before purchase:', {
