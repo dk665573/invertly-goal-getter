@@ -146,24 +146,21 @@ const ResetPassword = () => {
 
   if (!isValidSession) {
     return (
-      <div className="min-h-dvh bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center safe-area-all">
-        <div className="p-4 w-full max-w-md mx-auto">
-          <Card className="w-full bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-0 shadow-2xl">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
+        <Card className="max-w-md w-full bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-0 shadow-2xl">
           <CardContent className="pt-6 text-center">
             <p className="text-gray-600 dark:text-gray-400">
               Validating reset link...
             </p>
           </CardContent>
-          </Card>
-        </div>
+        </Card>
       </div>
     );
   }
 
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center safe-area-all">
-      <div className="p-4 w-full max-w-md mx-auto">
-      <Card className="w-full bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-0 shadow-2xl">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
+      <Card className="max-w-md w-full bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-0 shadow-2xl">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
             Reset Your Password
@@ -227,8 +224,7 @@ const ResetPassword = () => {
             </Button>
           </form>
         </CardContent>
-        </Card>
-      </div>
+      </Card>
     </div>
   );
 };
