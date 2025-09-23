@@ -24,7 +24,9 @@ export const getTestModeConfig = (): TestModeConfig => {
   // Test mode should be enabled for:
   // 1. Web environments (development, localhost, forced)
   // 2. Native apps in sandbox/testing environments (TestFlight, development builds)
-  const shouldEnableTestMode = !isNativeApp ? (isDevelopment || isLocalhost || forceTestMode) : false;
+  const shouldEnableTestMode = !isNativeApp 
+    ? (isDevelopment || isLocalhost || forceTestMode)
+    : true; // Enable test mode for native apps (TestFlight, development builds)
   
   
   const isPreviewEnvironment = isLovablePreview && !isDevelopment && !isLocalhost;
