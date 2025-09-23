@@ -894,7 +894,7 @@ class NativePurchaseService {
   async cancelSubscription(): Promise<{ success: boolean; message: string }> {
     const testConfig = getTestModeConfig();
     
-    if (!isNativePlatform() || !InAppPurchase2) {
+    if (!isNativePlatform() || !store) {
       // Web environment cancellation
       console.log('🚫 MOCK CANCEL SUBSCRIPTION');
       
