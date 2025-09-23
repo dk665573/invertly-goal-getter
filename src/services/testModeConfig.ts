@@ -40,7 +40,11 @@ export const getTestModeConfig = (): TestModeConfig => {
     isPreviewEnvironment,
     hostname: window.location.hostname,
     shouldEnableTestMode,
-    finalPlatform: isNativeApp ? 'ios' : 'web'
+    finalPlatform: isNativeApp ? 'ios' : 'web',
+    capacitorInfo: (window as any).Capacitor ? {
+      platform: (window as any).Capacitor.getPlatform?.(),
+      isNative: (window as any).Capacitor.isNativePlatform?.()
+    } : 'Not available'
   });
   
   return {
