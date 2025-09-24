@@ -100,11 +100,49 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
 
   const handleViewDatabaseLogs = async () => {
     try {
-      const logs = await nativePurchaseService.getRecentDatabaseLogs();
-      console.log('📊 Recent Database IAP Logs:', logs);
+      console.log('📊 Fetching comprehensive database logs...');
+      
+      // Get comprehensive logging data
+      const diagnostics = await nativePurchaseService.getDatabaseDiagnostics();
+      const recentLogs = await nativePurchaseService.getRecentDatabaseLogs();
+      
+      console.group('📊 COMPREHENSIVE IAP DATABASE LOGS');
+      console.log('🔍 Database Diagnostics Snapshot:', diagnostics);
+      console.log('📋 Recent Database Logs (4 hours):', recentLogs);
+      console.log('📊 Session ID:', diagnostics?.sessionId);
+      console.log('🌍 Environment:', diagnostics?.environment);
+      console.log('📱 Current State:', diagnostics?.currentState);
+      console.log('🛒 Recent Purchase Attempts:', diagnostics?.recentPurchaseAttempts);
+      
+      // Log specific issues for iPhone debugging
+      if (recentLogs?.length === 0) {
+        console.warn('⚠️ No recent database logs found - possible auth or network issue');
+      }
+      
+      const iosLogs = recentLogs?.filter((log: any) => 
+        log.environment_info?.userAgent?.includes('iPhone') || 
+        log.environment_info?.userAgent?.includes('iPad')
+      );
+      
+      if (iosLogs?.length > 0) {
+        console.log('📱 iOS Device Logs Found:', iosLogs.length);
+        console.log('📱 Latest iOS Log:', iosLogs[0]);
+      } else {
+        console.warn('⚠️ No iOS device logs found in recent logs');
+      }
+      
       console.log('📊 View logs in Supabase at: https://supabase.com/dashboard/project/phfbcfrkdfjkaeneebya/editor');
-    } catch (e) {
-      console.error('❌ Failed to fetch database logs:', e);
+      console.groupEnd();
+      
+      setDebugInfo(prev => ({
+        ...prev,
+        databaseDiagnostics: diagnostics,
+        recentDatabaseLogs: recentLogs,
+        lastDbLogFetch: new Date().toISOString()
+      }));
+      
+    } catch (error) {
+      console.error('❌ Error fetching database logs:', error);
     }
   };
 
@@ -243,10 +281,38 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
               </Button>
               <Button 
                 size="sm" 
-                variant="outline" 
+                variant="default" 
                 onClick={handleComprehensiveDiagnostics}
               >
-                Full DB Diagnostics
+                🔬 Full DB Diagnostics
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={async () => {
+                  try {
+                    console.log('🔄 Testing database logger directly...');
+                    await (await import('@/services/iapDatabaseLogger')).iapDatabaseLogger.logEvent(
+                      'debug_panel_test', 
+                      { 
+                        testType: 'manual_trigger',
+                        timestamp: new Date().toISOString(),
+                        userAgent: navigator.userAgent,
+                        platform: (window as any).Capacitor?.getPlatform?.() || 'web'
+                      },
+                      {
+                        isNative: !!(window as any).Capacitor || !!(window as any).cordova,
+                        hasCapacitor: !!(window as any).Capacitor,
+                        hasCordova: !!(window as any).cordova
+                      }
+                    );
+                    console.log('✅ Test log sent successfully');
+                  } catch (error) {
+                    console.error('❌ Test log failed:', error);
+                  }
+                }}
+              >
+                🧪 Test DB Logger
               </Button>
               <Button 
                 size="sm" 

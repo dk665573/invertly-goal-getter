@@ -227,8 +227,28 @@ class NativePurchaseService {
       return;
     }
     
-    // Try to initialize the store (only for native platforms)
-    await initializeCordovaStore();
+    // Try to initialize the store (only for native platforms) with detailed logging
+    try {
+      await Promise.all([
+        iapDatabaseLogger.logEvent('store_initialization_start', {
+          platform: getPlatform(),
+          environment: this.environmentInfo
+        }, this.environmentInfo),
+        initializeCordovaStore()
+      ]);
+      
+      await iapDatabaseLogger.logEvent('store_initialization_complete', {
+        storeAvailable: !!store,
+        storeType: store ? typeof store : 'null'
+      }, this.environmentInfo);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      await iapDatabaseLogger.logEvent('store_initialization_failed', {
+        error: errorMessage,
+        platform: getPlatform()
+      }, this.environmentInfo, { error: errorMessage });
+      console.error('❌ Store initialization failed:', error);
+    }
     
     // Native apps should always use real IAP (sandbox or production)
 
@@ -291,18 +311,27 @@ class NativePurchaseService {
 
       // Set up event handlers before refreshing
       this.setupEventHandlers();
+      
+      await iapDatabaseLogger.logEvent('store_handlers_setup', {
+        handlersRegistered: true
+      }, this.environmentInfo);
 
-      // Ready the store and wait for it
+      // Ready the store and wait for it with database logging
       console.log('⏳ [IAP] Waiting for store to be ready...');
+      await iapDatabaseLogger.logEvent('store_ready_wait_start', {}, this.environmentInfo);
+      
       await new Promise<void>((resolve, reject) => {
         const timeout = setTimeout(() => {
           console.error('❌ [IAP] Store ready timeout after 30s');
           reject(new Error('Store ready timeout after 30 seconds'));
         }, 30000); // Increased timeout to 30s
         
-        store.ready(() => {
+        store.ready(async () => {
           clearTimeout(timeout);
           console.log('✅ [IAP] Store is ready');
+          await iapDatabaseLogger.logEvent('store_ready_success', {
+            readyTime: new Date().toISOString()
+          }, this.environmentInfo);
           resolve();
         });
         

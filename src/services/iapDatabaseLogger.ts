@@ -126,17 +126,28 @@ class IAPDatabaseLogger {
     }
   }
 
-  // Start tracking a purchase attempt - iOS-optimized
+  // Start tracking a purchase attempt - iOS-optimized with auth verification
   async startPurchaseAttempt(productId: string, environmentData: any = {}) {
     try {
+      console.log('📊 [DB-LOG] Starting purchase attempt for:', productId);
       const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session?.user?.id) {
+        console.warn('⚠️ No authenticated user for purchase attempt');
+        await this.logEvent('purchase_attempt_no_auth', { 
+          productId,
+          hasSession: !!session,
+          hasUser: !!session?.user
+        }, environmentData, { error: 'No authenticated user' });
+        return null;
+      }
       
       const isRealDevice = (window as any).Capacitor?.isNativePlatform?.() === true;
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
                     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       
       const attemptData = {
-        user_id: session?.user?.id || null,
+        user_id: session.user.id, // Now guaranteed to exist
         product_id: productId,
         attempt_status: 'initiated',
         environment_data: {
@@ -147,7 +158,8 @@ class IAPDatabaseLogger {
           sessionId: this.sessionId,
           isRealDevice,
           isIOSDevice: isIOS,
-          capacitorPlatform: (window as any).Capacitor?.getPlatform?.()
+          capacitorPlatform: (window as any).Capacitor?.getPlatform?.(),
+          authUserId: session.user.id // Add for debugging
         }
       };
 
