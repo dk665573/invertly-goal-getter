@@ -265,6 +265,7 @@ class NativePurchaseService {
       console.error('❌ CRITICAL: cordova-plugin-purchase not available after deviceready.');
       console.error('Debug info:', debugInfo);
       
+      // Log to BOTH systems to ensure capture
       await Promise.all([
         iapLogger.nativeNotAvailable({
           error: 'cordova_plugin_purchase_not_available',
@@ -272,14 +273,27 @@ class NativePurchaseService {
         }),
         iapDatabaseLogger.logEvent('native_not_available', {
           error: 'cordova_plugin_purchase_not_available',
-          debugInfo
+          debugInfo,
+          critical: 'PLUGIN_MISSING',
+          solution: 'Run: npx cap sync ios'
         }, this.environmentInfo, { 
           error: 'cordova-plugin-purchase not available after deviceready',
-          debugInfo 
+          debugInfo,
+          fix_required: 'npx cap sync ios && rebuild TestFlight'
         })
       ]);
       
-      throw new Error('cordova-plugin-purchase not available - check plugin installation and bundle ID');
+      // Also log the missing sync issue specifically
+      await iapDatabaseLogger.logEvent('sync_required', {
+        issue: 'cordova_plugin_missing_from_native_project',
+        platform: getPlatform(),
+        requiredAction: 'npx cap sync ios',
+        evidence: debugInfo
+      }, this.environmentInfo, {
+        critical: 'Plugin declared in capacitor.config.ts but not in iOS project'
+      });
+      
+      throw new Error('cordova-plugin-purchase not available - run: npx cap sync ios');
     }
 
     try {
