@@ -150,17 +150,50 @@ class NativePurchaseService {
   private readonly MONTHLY_PRODUCT_ID = 'pro_monthly';
   private readonly ANNUAL_PRODUCT_ID = 'pro_annual';
   private products: NativeProduct[] = [];
+  private environmentInfo: any = {};
+  private lastProductDiagnostics: any = {};
 
   async initialize(): Promise<void> {
-    const testConfig = getTestModeConfig();
-    const isNative = isNativePlatform();
+    // ALWAYS wait for device ready first, before any native/web decisions
+    await waitForDeviceReady();
     
-    console.log('🔄 Initializing Purchase Service:', {
-      isTestMode: testConfig.isTestMode,
-      isNativePlatform: isNative,
+    const testConfig = getTestModeConfig();
+    
+    // Broadened native detection - check for Capacitor or cordova presence directly
+    const isNative = !!(window as any).Capacitor || !!(window as any).cordova || isNativePlatform();
+    
+    // Unified environment logging
+    const currentUrl = window.location.href;
+    const hostname = window.location.hostname;
+    const serverUrl = (window as any).Capacitor?.getServerUrl?.() || 'unknown';
+    const bundleId = 'com.invertly.goaltracker';
+    
+    console.log('🌍 ENVIRONMENT:', {
+      serverUrl: serverUrl === 'unknown' ? (currentUrl.includes('lovableproject.com') ? 'external' : 'bundled') : serverUrl,
+      hostname,
+      currentUrl,
+      isNative,
+      hasCapacitor: !!(window as any).Capacitor,
+      hasCordova: !!(window as any).cordova,
+      capacitorPlatform: (window as any).Capacitor?.getPlatform?.(),
+      capacitorIsNative: (window as any).Capacitor?.isNativePlatform?.(),
+      bundleId,
+      testMode: testConfig.isTestMode,
       platform: getPlatform(),
-      bundleId: 'com.invertly.goaltracker' // Verify this matches App Store Connect exactly
+      reason: isNative ? 'native_detected' : 'web_fallback'
     });
+    
+    // Store environment info for diagnostics
+    this.environmentInfo = {
+      serverUrl: serverUrl === 'unknown' ? (currentUrl.includes('lovableproject.com') ? 'external' : 'bundled') : serverUrl,
+      hostname,
+      isNative,
+      hasCapacitor: !!(window as any).Capacitor,
+      hasCordova: !!(window as any).cordova,
+      bundleId,
+      platform: getPlatform(),
+      timestamp: new Date().toISOString()
+    };
     
     // Log initialization attempt
     await iapLogger.init({
@@ -187,9 +220,6 @@ class NativePurchaseService {
       this.isInitialized = true;
       return;
     }
-    
-    // Native environment: ensure Cordova is ready before loading plugins
-    await waitForDeviceReady();
     
     // Try to initialize the store (only for native platforms)
     await initializeCordovaStore();
@@ -563,13 +593,14 @@ class NativePurchaseService {
       const monthlyProduct = store.get(this.MONTHLY_PRODUCT_ID);
       const annualProduct = store.get(this.ANNUAL_PRODUCT_ID);
 
-      console.log('🔍 [IAP] Raw products received from App Store:', {
+      const productDiagnostics = {
         monthlyProduct: {
           exists: !!monthlyProduct,
           valid: monthlyProduct?.valid,
           state: monthlyProduct?.state,
           title: monthlyProduct?.title,
           price: monthlyProduct?.price,
+          priceString: monthlyProduct?.price_display,
           error: monthlyProduct?.error
         },
         annualProduct: {
@@ -578,9 +609,20 @@ class NativePurchaseService {
           state: annualProduct?.state,
           title: annualProduct?.title,
           price: annualProduct?.price,
+          priceString: annualProduct?.price_display,
           error: annualProduct?.error
+        },
+        storeInfo: {
+          hasStore: !!store,
+          storeError: (store as any)?.error,
+          storeReady: (store as any)?.ready
         }
-      });
+      };
+      
+      // Store for diagnostics
+      this.lastProductDiagnostics = productDiagnostics;
+      
+      console.log('🔍 [IAP] Raw products received from App Store:', productDiagnostics);
 
       await iapLogger.productLoad({
         stage: 'products_received',
@@ -603,25 +645,38 @@ class NativePurchaseService {
             exists: !!monthlyProduct,
             valid: monthlyProduct?.valid,
             state: monthlyProduct?.state,
-            error: monthlyProduct?.error
+            error: monthlyProduct?.error,
+            title: monthlyProduct?.title,
+            price: monthlyProduct?.price
           },
           annual: {
             exists: !!annualProduct,
             valid: annualProduct?.valid,
             state: annualProduct?.state,
-            error: annualProduct?.error
+            error: annualProduct?.error,
+            title: annualProduct?.title,
+            price: annualProduct?.price
           },
+          environment: this.environmentInfo,
           bundleId: 'com.invertly.goaltracker',
-          suggestions: [
-            'Verify products exist in App Store Connect',
-            'Check Bundle ID matches exactly: com.invertly.goaltracker',
-            'Ensure products are approved and available',
-            'Check iOS Sandbox account is configured'
+          troubleshootingHints: [
+            '🔍 CRITICAL CHECKS:',
+            `• Bundle ID: Ensure App Store Connect products use exactly "com.invertly.goaltracker"`,
+            `• Product Status: Both ${this.MONTHLY_PRODUCT_ID} and ${this.ANNUAL_PRODUCT_ID} must be "Ready for Sale"`,
+            '• Build Type: Ensure this is a native TestFlight/App Store build, not web preview',
+            '• Tester Account: Sign out of personal Apple ID, use dedicated sandbox tester account',
+            '• Agreements: Verify Paid Apps Agreement is active in App Store Connect',
+            '• Server URL: Should show "bundled" not external hostname',
+            '',
+            `📱 Current Environment: ${this.environmentInfo.isNative ? 'Native App' : 'Web Browser'}`,
+            `🌐 Server URL: ${this.environmentInfo.serverUrl}`,
+            `📦 Bundle ID: ${this.environmentInfo.bundleId}`
           ]
         };
         
         const errorMsg = `Products invalid from App Store Connect. Monthly valid: ${monthlyProduct?.valid}, Annual valid: ${annualProduct?.valid}`;
         console.error('❌ [IAP] Product validation failed:', detailedError);
+        console.error('💡 Troubleshooting hints:', detailedError.troubleshootingHints.join('\n'));
         
         await iapLogger.productLoad({
           success: false,
@@ -1224,6 +1279,27 @@ class NativePurchaseService {
       console.error('❌ [IAP] Server validator error:', error);
       return { ok: false, error: error.message };
     }
+  }
+
+  // Diagnostic methods
+  getEnvironmentInfo() {
+    return this.environmentInfo;
+  }
+  
+  getLastProductDiagnostics() {
+    return this.lastProductDiagnostics;
+  }
+  
+  getDiagnosticsSnapshot() {
+    return {
+      environment: this.environmentInfo,
+      products: this.lastProductDiagnostics,
+      entitlement: this.entitlement,
+      currentProducts: this.products,
+      isInitialized: this.isInitialized,
+      timestamp: new Date().toISOString(),
+      testMode: getTestModeConfig()
+    };
   }
 
   constructor() {

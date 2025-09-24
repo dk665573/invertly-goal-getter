@@ -73,6 +73,20 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
     console.log('Debug Info:', debugInfo);
   };
 
+  const handleCopyDiagnostics = async () => {
+    const diagnostics = nativePurchaseService.getDiagnosticsSnapshot();
+    const diagnosticsText = JSON.stringify(diagnostics, null, 2);
+    
+    try {
+      await navigator.clipboard.writeText(diagnosticsText);
+      console.log('📋 IAP Diagnostics copied to clipboard');
+      console.log('🔍 FULL IAP DIAGNOSTICS:', diagnostics);
+    } catch (error) {
+      console.log('📋 Copy to clipboard failed, logging full diagnostics:', error);
+      console.log('🔍 FULL IAP DIAGNOSTICS:', diagnostics);
+    }
+  };
+
   if (!isVisible) return null;
 
   return (
@@ -167,6 +181,13 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
                 onClick={handleClearData}
               >
                 Clear All Data
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={handleCopyDiagnostics}
+              >
+                Copy IAP Diagnostics
               </Button>
             </div>
           </div>
