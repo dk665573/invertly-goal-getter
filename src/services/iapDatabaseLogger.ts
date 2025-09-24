@@ -9,53 +9,131 @@ class IAPDatabaseLogger {
     this.sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
 
-  // Log any IAP event with full context
+  // Log any IAP event with full context - iOS-optimized
   async logEvent(
     eventType: string, 
     eventData: any = {}, 
     environmentInfo: any = {},
-    errorInfo: any = {}
+    errorInfo: any = {},
+    retryCount: number = 0
   ) {
     try {
       const { data: { session } } = await supabase.auth.getSession();
+      
+      // Enhanced environment detection for iOS
+      const isRealDevice = (window as any).Capacitor?.isNativePlatform?.() === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       
       const logEntry = {
         user_id: session?.user?.id || null,
         session_id: this.sessionId,
         event_type: eventType,
-        event_data: eventData,
+        event_data: {
+          ...eventData,
+          deviceType: isRealDevice ? 'native_device' : 'web_browser',
+          isIOSDevice: isIOS,
+          retryAttempt: retryCount
+        },
         environment_info: {
           ...environmentInfo,
           userAgent: navigator.userAgent,
           url: window.location.href,
           hostname: window.location.hostname,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
+          capacitorNativePlatform: (window as any).Capacitor?.isNativePlatform?.(),
+          capacitorPlatform: (window as any).Capacitor?.getPlatform?.(),
+          isRealDevice,
+          isIOSDevice: isIOS
         },
         error_info: errorInfo
       };
 
-      console.log(`📊 [DB-LOG] ${eventType}:`, logEntry);
+      console.log(`📊 [DB-LOG] ${eventType} (attempt ${retryCount + 1}):`, logEntry);
       
-      const { error } = await supabase
+      // Try database insert with timeout for iOS
+      const insertPromise = supabase
         .from('iap_logs')
         .insert([logEntry]);
+      
+      // Add timeout for iOS devices (they may have slower connections)
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Database insert timeout')), isRealDevice ? 10000 : 5000);
+      });
+      
+      const { error } = await Promise.race([insertPromise, timeoutPromise]) as any;
 
       if (error) {
-        console.error('❌ Failed to log to database:', error);
-        // Fall back to console logging if DB fails
-        console.log(`📊 [FALLBACK] ${eventType}:`, logEntry);
+        console.error(`❌ Failed to log to database (attempt ${retryCount + 1}):`, error);
+        
+        // Retry logic for iOS devices
+        if (retryCount < (isRealDevice ? 3 : 1)) {
+          console.log(`🔄 Retrying database log in ${(retryCount + 1) * 2} seconds...`);
+          setTimeout(() => {
+            this.logEvent(eventType, eventData, environmentInfo, errorInfo, retryCount + 1);
+          }, (retryCount + 1) * 2000);
+          return;
+        }
+        
+        // After retries fail, use edge function fallback
+        await this.fallbackToEdgeFunction(eventType, logEntry);
+      } else {
+        console.log(`✅ [DB-LOG] Event logged successfully: ${eventType}`);
       }
     } catch (error) {
-      console.error('❌ Database logging error:', error);
-      // Always log to console as backup
+      console.error(`❌ Database logging error (attempt ${retryCount + 1}):`, error);
+      
+      // Retry logic for network errors
+      if (retryCount < 2) {
+        console.log(`🔄 Retrying after error in ${(retryCount + 1) * 2} seconds...`);
+        setTimeout(() => {
+          this.logEvent(eventType, eventData, environmentInfo, errorInfo, retryCount + 1);
+        }, (retryCount + 1) * 2000);
+        return;
+      }
+      
+      // Final fallback
+      await this.fallbackToEdgeFunction(eventType, { eventData, environmentInfo, errorInfo });
       console.log(`📊 [CONSOLE-BACKUP] ${eventType}:`, { eventData, environmentInfo, errorInfo });
     }
   }
 
-  // Start tracking a purchase attempt
+  // Fallback to edge function when direct DB insert fails
+  private async fallbackToEdgeFunction(eventType: string, logData: any) {
+    try {
+      console.log(`📊 [EDGE-FALLBACK] Using edge function for: ${eventType}`);
+      
+      const { data, error } = await supabase.functions.invoke('user-analytics', {
+        body: {
+          event_type: `db_fallback_${eventType}`,
+          event_data: {
+            ...logData,
+            fallbackReason: 'direct_db_insert_failed',
+            timestamp: new Date().toISOString()
+          },
+          user_agent: navigator.userAgent,
+          referrer: window.location.href
+        }
+      });
+      
+      if (error) {
+        console.error('❌ Edge function fallback failed:', error);
+      } else {
+        console.log(`✅ [EDGE-FALLBACK] Successfully logged via edge function`);
+      }
+    } catch (error) {
+      console.error('❌ Edge function fallback error:', error);
+    }
+  }
+
+  // Start tracking a purchase attempt - iOS-optimized
   async startPurchaseAttempt(productId: string, environmentData: any = {}) {
     try {
       const { data: { session } } = await supabase.auth.getSession();
+      
+      const isRealDevice = (window as any).Capacitor?.isNativePlatform?.() === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       
       const attemptData = {
         user_id: session?.user?.id || null,
@@ -66,22 +144,42 @@ class IAPDatabaseLogger {
           userAgent: navigator.userAgent,
           url: window.location.href,
           hostname: window.location.hostname,
-          sessionId: this.sessionId
+          sessionId: this.sessionId,
+          isRealDevice,
+          isIOSDevice: isIOS,
+          capacitorPlatform: (window as any).Capacitor?.getPlatform?.()
         }
       };
 
-      const { data, error } = await supabase
+      // Add timeout for iOS devices
+      const insertPromise = supabase
         .from('iap_purchase_attempts')
         .insert([attemptData])
         .select()
         .single();
+        
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Purchase attempt insert timeout')), 8000);
+      });
+
+      const { data, error } = await Promise.race([insertPromise, timeoutPromise]) as any;
 
       if (error) {
         console.error('❌ Failed to log purchase attempt start:', error);
+        
+        // Fallback: just log the attempt via regular event logging
+        await this.logEvent('purchase_attempt_start_fallback', { 
+          productId,
+          error: error.message,
+          attemptData 
+        }, environmentData, { error: error.message });
+        
         return null;
       }
 
       this.currentAttemptId = data.id;
+      console.log(`✅ Purchase attempt started with ID: ${data.id}`);
+      
       await this.logEvent('purchase_attempt_started', { 
         attemptId: data.id,
         productId 
@@ -90,6 +188,13 @@ class IAPDatabaseLogger {
       return data.id;
     } catch (error) {
       console.error('❌ Purchase attempt logging error:', error);
+      
+      // Fallback logging
+      await this.logEvent('purchase_attempt_error', { 
+        productId,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      }, environmentData, { error: error instanceof Error ? error.message : 'Unknown error' });
+      
       return null;
     }
   }
