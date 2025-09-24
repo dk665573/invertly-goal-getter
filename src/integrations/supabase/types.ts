@@ -7,8 +7,8 @@ export type Json =
   | Json[]
 
 export type Database = {
-  
-  
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "12.2.12 (cd3cf9e)"
   }
@@ -204,6 +204,87 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      iap_logs: {
+        Row: {
+          created_at: string
+          environment_info: Json | null
+          error_info: Json | null
+          event_data: Json | null
+          event_timestamp: string
+          event_type: string
+          id: string
+          session_id: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          environment_info?: Json | null
+          error_info?: Json | null
+          event_data?: Json | null
+          event_timestamp?: string
+          event_type: string
+          id?: string
+          session_id: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          environment_info?: Json | null
+          error_info?: Json | null
+          event_data?: Json | null
+          event_timestamp?: string
+          event_type?: string
+          id?: string
+          session_id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      iap_purchase_attempts: {
+        Row: {
+          apple_transaction_id: string | null
+          attempt_started_at: string
+          attempt_status: string
+          created_at: string
+          environment_data: Json | null
+          error_message: string | null
+          id: string
+          last_updated_at: string
+          product_id: string
+          receipt_data: Json | null
+          user_id: string | null
+          validation_result: Json | null
+        }
+        Insert: {
+          apple_transaction_id?: string | null
+          attempt_started_at?: string
+          attempt_status: string
+          created_at?: string
+          environment_data?: Json | null
+          error_message?: string | null
+          id?: string
+          last_updated_at?: string
+          product_id: string
+          receipt_data?: Json | null
+          user_id?: string | null
+          validation_result?: Json | null
+        }
+        Update: {
+          apple_transaction_id?: string | null
+          attempt_started_at?: string
+          attempt_status?: string
+          created_at?: string
+          environment_data?: Json | null
+          error_message?: string | null
+          id?: string
+          last_updated_at?: string
+          product_id?: string
+          receipt_data?: Json | null
+          user_id?: string | null
+          validation_result?: Json | null
+        }
+        Relationships: []
       }
       native_purchases: {
         Row: {
@@ -692,6 +773,19 @@ export type Database = {
           trial_start: string
           unit_amount: number
           updated_at: string
+          user_id: string
+        }[]
+      }
+      get_recent_iap_logs: {
+        Args: { hours_back?: number; limit_count?: number }
+        Returns: {
+          environment_info: Json
+          error_info: Json
+          event_data: Json
+          event_timestamp: string
+          event_type: string
+          id: string
+          session_id: string
           user_id: string
         }[]
       }
