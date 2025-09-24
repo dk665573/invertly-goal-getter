@@ -6,6 +6,7 @@ import { useSubscription } from '@/contexts/SubscriptionContext';
 import { nativePurchaseService } from '@/services/nativePurchaseService';
 import { getTestModeConfig, logTestModeStatus } from '@/services/testModeConfig';
 import { isNativePlatform, getPlatform } from '@/services/platformDetection';
+import { IAPLogsViewer } from './IAPLogsViewer';
 
 interface DebugPanelProps {
   isVisible: boolean;
@@ -16,6 +17,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
   const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
   const [entitlement, setEntitlement] = useState(nativePurchaseService.getEntitlement());
   const [debugInfo, setDebugInfo] = useState<any>({});
+  const [showLogsViewer, setShowLogsViewer] = useState(false);
 
   useEffect(() => {
     if (isVisible) {
@@ -93,6 +95,33 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
       console.log('🛫 IAP Preflight result:', result);
     } catch (e) {
       console.error('❌ Preflight failed:', e);
+    }
+  };
+
+  const handleViewDatabaseLogs = async () => {
+    try {
+      const logs = await nativePurchaseService.getRecentDatabaseLogs();
+      console.log('📊 Recent Database IAP Logs:', logs);
+      console.log('📊 View logs in Supabase at: https://supabase.com/dashboard/project/phfbcfrkdfjkaeneebya/editor');
+    } catch (e) {
+      console.error('❌ Failed to fetch database logs:', e);
+    }
+  };
+
+  const handleComprehensiveDiagnostics = async () => {
+    try {
+      const diagnostics = await nativePurchaseService.getDatabaseDiagnostics();
+      console.log('🔍 COMPREHENSIVE IAP DIAGNOSTICS:', diagnostics);
+      
+      // Also try to copy to clipboard
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(diagnostics, null, 2));
+        console.log('📋 Comprehensive diagnostics copied to clipboard');
+      } catch (clipErr) {
+        console.log('📋 Could not copy to clipboard, but logged above');
+      }
+    } catch (e) {
+      console.error('❌ Failed to get comprehensive diagnostics:', e);
     }
   };
 
@@ -198,6 +227,34 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
               >
                 Copy IAP Diagnostics
               </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={handleViewDatabaseLogs}
+              >
+                📊 Console DB Logs
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={() => setShowLogsViewer(true)}
+              >
+                📋 View DB Logs Panel
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={handleComprehensiveDiagnostics}
+              >
+                Full DB Diagnostics
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={handlePreflight}
+              >
+                Run IAP Preflight
+              </Button>
             </div>
           </div>
 
@@ -224,6 +281,11 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
           </p>
         </CardContent>
       </Card>
+      
+      {/* IAP Logs Viewer Modal */}
+      {showLogsViewer && (
+        <IAPLogsViewer onClose={() => setShowLogsViewer(false)} />
+      )}
     </div>
   );
 };

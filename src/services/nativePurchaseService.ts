@@ -2,6 +2,7 @@ import { isNativePlatform, getPlatform } from './platformDetection';
 import { getTestModeConfig } from './testModeConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { iapLogger } from './iapLogger';
+import { iapDatabaseLogger } from './iapDatabaseLogger';
 
 // Direct access to cordova-plugin-purchase store
 let store: any = null;
@@ -195,14 +196,19 @@ class NativePurchaseService {
       timestamp: new Date().toISOString()
     };
     
-    // Log initialization attempt
-    await iapLogger.init({
+    // Log initialization attempt with comprehensive data
+    const initData = {
       isTestMode: testConfig.isTestMode,
       isNativePlatform: isNative,
       platform: getPlatform(),
       hasCapacitor: !!(window as any).Capacitor,
       hasCordova: !!(window as any).cordova
-    });
+    };
+    
+    await Promise.all([
+      iapLogger.init(initData),
+      iapDatabaseLogger.logInitialization(initData)
+    ]);
     
     if (this.isInitialized) {
       console.log('✅ Purchase service already initialized');
@@ -239,10 +245,19 @@ class NativePurchaseService {
       console.error('❌ CRITICAL: cordova-plugin-purchase not available after deviceready.');
       console.error('Debug info:', debugInfo);
       
-      await iapLogger.nativeNotAvailable({
-        error: 'cordova_plugin_purchase_not_available',
-        debugInfo
-      });
+      await Promise.all([
+        iapLogger.nativeNotAvailable({
+          error: 'cordova_plugin_purchase_not_available',
+          debugInfo
+        }),
+        iapDatabaseLogger.logEvent('native_not_available', {
+          error: 'cordova_plugin_purchase_not_available',
+          debugInfo
+        }, this.environmentInfo, { 
+          error: 'cordova-plugin-purchase not available after deviceready',
+          debugInfo 
+        })
+      ]);
       
       throw new Error('cordova-plugin-purchase not available - check plugin installation and bundle ID');
     }
@@ -380,11 +395,20 @@ class NativePurchaseService {
     // 1) APPROVED: Apple approved, now verify with our server
     store.when('product').approved(async (product: any) => {
       console.log('[IAP] approved', product.id);
-      await iapLogger.purchaseApproved({
+      const approvedData = {
         productId: product.id,
         state: product.state,
         transaction: product.transaction
-      });
+      };
+      
+      await Promise.all([
+        iapLogger.purchaseApproved(approvedData),
+        iapDatabaseLogger.updatePurchaseAttempt('approved', {
+          transactionId: product.transaction?.transactionIdentifier,
+          ...approvedData
+        })
+      ]);
+      
       // CRITICAL: Call verify() to trigger server validation
       product.verify();
     });
@@ -397,12 +421,21 @@ class NativePurchaseService {
         // Determine plan type
         const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
         
-        await iapLogger.purchaseVerified({
+        const verifiedData = {
           productId: product.id,
           planType,
           state: product.state,
           transaction: product.transaction
-        });
+        };
+        
+        await Promise.all([
+          iapLogger.purchaseVerified(verifiedData),
+          iapDatabaseLogger.updatePurchaseAttempt('verified', {
+            transactionId: product.transaction?.transactionIdentifier,
+            receiptData: product.transaction,
+            ...verifiedData
+          })
+        ]);
         
         // 1) Finish the transaction first (Apple guideline)
         product.finish();
@@ -420,11 +453,15 @@ class NativePurchaseService {
         });
       } catch (error) {
         console.error('❌ [IAP] Error in verified handler:', error);
-        await iapLogger.purchaseError({
-          productId: product.id,
-          error: error instanceof Error ? error.message : String(error),
-          phase: 'verified_handler'
-        });
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        await Promise.all([
+          iapLogger.purchaseError({
+            productId: product.id,
+            error: errorMessage,
+            phase: 'verified_handler'
+          }),
+          iapDatabaseLogger.updatePurchaseAttempt('failed', {}, errorMessage)
+        ]);
       }
     });
 
@@ -549,13 +586,22 @@ class NativePurchaseService {
         throw new Error('No valid products found. Check Bundle ID and App Store Connect configuration.');
       }
 
-      await iapLogger.productLoad({
+      const productLoadData = {
         success: true,
         productsCount: this.products.length,
         gracefulMode: true,
         monthlyValid: monthlyProduct?.valid,
         annualValid: annualProduct?.valid
-      });
+      };
+      
+      await Promise.all([
+        iapLogger.productLoad(productLoadData),
+        iapDatabaseLogger.logProductLoad(productLoadData),
+        iapDatabaseLogger.logProductDiagnostics({
+          monthly: monthlyProduct,
+          annual: annualProduct
+        })
+      ]);
     } catch (error) {
       console.error('❌ [IAP] Even graceful product loading failed:', error);
       this.products = [];
@@ -780,13 +826,21 @@ class NativePurchaseService {
       platform: testConfig.platform
     });
     
-    await iapLogger.purchaseStart({
+    const purchaseStartData = {
       productId: productIdentifier,
       testMode: testConfig.isTestMode,
       isNative: isNativePlatform(),
       hasStore: !!store,
       platform: testConfig.platform
-    });
+    };
+    
+    await Promise.all([
+      iapLogger.purchaseStart(purchaseStartData),
+      iapDatabaseLogger.startPurchaseAttempt(productIdentifier, {
+        ...purchaseStartData,
+        ...this.environmentInfo
+      })
+    ]);
     
     if (!isNativePlatform() || !store) {
       // Mock purchase for web environment only
@@ -1343,8 +1397,21 @@ class NativePurchaseService {
       }
     };
 
+    // Log comprehensive preflight to database
+    await iapDatabaseLogger.logEvent('preflight_check', result, this.environmentInfo);
+    
     console.log('🛫 IAP Preflight:', result);
     return result;
+  }
+
+  // Get comprehensive diagnostics from database
+  async getDatabaseDiagnostics() {
+    return await iapDatabaseLogger.createDiagnosticsSnapshot();
+  }
+
+  // Get recent database logs
+  async getRecentDatabaseLogs() {
+    return await iapDatabaseLogger.getRecentLogs(4); // Last 4 hours
   }
 
   constructor() {
