@@ -87,6 +87,15 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
     }
   };
 
+  const handlePreflight = async () => {
+    try {
+      const result = await nativePurchaseService.preflight();
+      console.log('🛫 IAP Preflight result:', result);
+    } catch (e) {
+      console.error('❌ Preflight failed:', e);
+    }
+  };
+
   if (!isVisible) return null;
 
   return (

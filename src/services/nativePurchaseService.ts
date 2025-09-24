@@ -1302,6 +1302,51 @@ class NativePurchaseService {
     };
   }
 
+  async preflight() {
+    const isNative = !!(window as any).Capacitor || !!(window as any).cordova || isNativePlatform();
+    try {
+      if (!this.isInitialized) {
+        await this.initialize();
+      }
+    } catch (e) {
+      console.warn('⚠️ Preflight: initialize failed or not fully ready. Continuing diagnostics...', e);
+    }
+
+    const hasStore = !!store;
+    const monthly = hasStore ? store.get(this.MONTHLY_PRODUCT_ID) : null;
+    const annual = hasStore ? store.get(this.ANNUAL_PRODUCT_ID) : null;
+
+    const result = {
+      environment: this.environmentInfo,
+      isNative,
+      hasStore,
+      storeMethods: hasStore ? Object.getOwnPropertyNames(store).filter(k => typeof (store as any)[k] === 'function') : [],
+      products: {
+        monthly: monthly ? {
+          id: monthly.id,
+          valid: monthly.valid,
+          state: monthly.state,
+          canPurchase: monthly.canPurchase,
+          owned: monthly.owned,
+          title: monthly.title,
+          price: monthly.price
+        } : 'not found',
+        annual: annual ? {
+          id: annual.id,
+          valid: annual.valid,
+          state: annual.state,
+          canPurchase: annual.canPurchase,
+          owned: annual.owned,
+          title: annual.title,
+          price: annual.price
+        } : 'not found'
+      }
+    };
+
+    console.log('🛫 IAP Preflight:', result);
+    return result;
+  }
+
   constructor() {
     this.loadPersistedEntitlement();
   }
