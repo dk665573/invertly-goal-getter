@@ -68,42 +68,29 @@ const initializeCordovaStore = async () => {
       bundleId: 'com.invertly.goaltracker' // Verify this matches App Store Connect
     });
 
-    // Wait for cordova-plugin-purchase to be fully loaded with enhanced detection
+    // Wait for store to be fully loaded with methods - the plugin exists but needs time to initialize
     const waitForStore = async (maxWaitTime = 15000) => {
       const startTime = Date.now();
       
       while (Date.now() - startTime < maxWaitTime) {
-        // Priority 1: Check for cordova-plugin-purchase v13 API
+        // Check if window.store has register method (most reliable)
+        const windowStore = (window as any).store;
+        if (windowStore && typeof windowStore.register === 'function') {
+          console.log('✅ Found window.store with register method');
+          return windowStore;
+        }
+        
+        // Check for CdvPurchase.store as fallback
         const cdvPurchase = (window as any).CdvPurchase;
         if (cdvPurchase && cdvPurchase.store && typeof cdvPurchase.store.register === 'function') {
-          console.log('✅ Found CdvPurchase.store v13 with register method');
+          console.log('✅ Found CdvPurchase.store with register method');
           return cdvPurchase.store;
         }
         
-        // Priority 2: Check for legacy window.store with methods (but validate it has methods)
-        const windowStore = (window as any).store;
-        if (windowStore && typeof windowStore.register === 'function') {
-          // Double-check it's not an empty proxy object
-          const methodCount = Object.getOwnPropertyNames(windowStore).filter(prop => typeof windowStore[prop] === 'function').length;
-          if (methodCount > 0) {
-            console.log('✅ Found window.store with register method and', methodCount, 'methods');
-            return windowStore;
-          } else {
-            console.warn('⚠️ window.store exists but has no methods - likely sync issue');
-          }
-        }
-        
-        // Priority 3: Check if store object exists but is not initialized yet
+        // If store exists but no methods, it's still initializing
         if (windowStore && typeof windowStore === 'object') {
-          console.log('🔄 Store object exists but not ready, checking for late initialization...');
-          // Force trigger any pending initialization
-          if (typeof windowStore.initialize === 'function') {
-            try {
-              await windowStore.initialize();
-            } catch (e) {
-              console.warn('⚠️ Failed to trigger store initialization:', e);
-            }
-          }
+          const methodCount = Object.getOwnPropertyNames(windowStore).filter(prop => typeof windowStore[prop] === 'function').length;
+          console.log('🔄 Store object exists with', methodCount, 'methods, waiting for full initialization...');
         }
         
         // Log what we found for debugging
