@@ -476,6 +476,11 @@ class NativePurchaseService {
           productId: product.id,
           planType
         });
+        
+        // CRITICAL FIX: Dispatch event to notify UI of purchase completion
+        window.dispatchEvent(new CustomEvent('purchase-completed', {
+          detail: { productId: product.id, planType }
+        }));
       } catch (error) {
         console.error('❌ [IAP] Error in verified handler:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);
@@ -1158,18 +1163,31 @@ class NativePurchaseService {
 
   private async callServerValidator(url: string): Promise<any> {
     try {
-      console.log('🔐 [IAP] Calling server validator:', url);
+      console.log('🔐 [IAP] Calling server validator with receipt data');
       
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         throw new Error('User not authenticated');
       }
 
+      // CRITICAL FIX: Get actual transaction data from the store
+      const productId = this.lastOrderedProductId;
+      if (!productId) {
+        throw new Error('No product ID available for validation');
+      }
+
+      const product = store?.get(productId);
+      const transaction = product?.transaction;
+      
+      if (!transaction) {
+        throw new Error('No transaction data available for validation');
+      }
+
       const response = await supabase.functions.invoke('verify-ios-receipt', {
         body: {
-          receiptData: url,
-          productId: this.lastOrderedProductId,
-          transactionId: Date.now().toString()
+          receiptData: url, // This is the receipt data from Apple
+          productId: productId,
+          transactionId: transaction.transactionIdentifier || Date.now().toString()
         }
       });
 

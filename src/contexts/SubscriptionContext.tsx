@@ -159,7 +159,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   useEffect(() => {
     const handlePurchaseCompleted = async () => {
       console.log('🛒 Purchase completed event detected');
-      await refreshSubscription();
+      await refreshSubscription(true); // CRITICAL FIX: Force refresh after purchase
     };
 
     
