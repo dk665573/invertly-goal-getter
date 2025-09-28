@@ -413,23 +413,45 @@ class NativePurchaseService {
         bundleId: 'com.invertly.goaltracker'
       });
       
+      const Cdv = (window as any).CdvPurchase || {};
+      const ProductType = Cdv.ProductType || store.ProductType;
+      const PlatformEnum = Cdv.Platform || store.PLATFORM || store.Platform;
+      const currentPlatform = getPlatform();
+      const platform = PlatformEnum
+        ? (currentPlatform === 'ios' ? PlatformEnum.APPLE_APPSTORE : PlatformEnum.GOOGLE_PLAY)
+        : (currentPlatform === 'ios' ? 'ios-appstore' : 'android-playstore');
+
       store.register([
         { 
           id: this.MONTHLY_PRODUCT_ID, 
-          type: store.PAID_SUBSCRIPTION || 'subscription'
+          type: ProductType?.PAID_SUBSCRIPTION || 'paid subscription',
+          platform
         },
         { 
           id: this.ANNUAL_PRODUCT_ID, 
-          type: store.PAID_SUBSCRIPTION || 'subscription'
+          type: ProductType?.PAID_SUBSCRIPTION || 'paid subscription',
+          platform
         }
       ]);
 
-      // Set up event handlers before refreshing
+      // Set up event handlers before initializing the store
       this.setupEventHandlers();
       
       await iapDatabaseLogger.logEvent('store_handlers_setup', {
         handlersRegistered: true
       }, this.environmentInfo);
+
+      // Initialize the store (refresh is deprecated in v13)
+      if (typeof store.initialize === 'function') {
+        console.log('⚙️  [IAP] Calling store.initialize for platform:', platform);
+        const initResult = await store.initialize([platform]);
+        if (initResult && initResult.isError) {
+          console.error('[IAP] store.initialize returned error:', initResult);
+        }
+      } else if (typeof store.refresh === 'function') {
+        console.log('⚙️  [IAP] store.initialize not available, falling back to refresh()');
+        store.refresh();
+      }
 
       // Ready the store and wait for it with database logging
       console.log('⏳ [IAP] Waiting for store to be ready...');
@@ -449,9 +471,6 @@ class NativePurchaseService {
           }, this.environmentInfo);
           resolve();
         });
-        
-        // Trigger the ready check
-        store.refresh();
       });
 
       // Load product information with retry logic
@@ -532,9 +551,20 @@ class NativePurchaseService {
     });
 
     // Log all product state changes
-    store.when('product').updated((product: any) => {
-      console.log('[IAP]', product.id, 'state:', product.state);
-    });
+      store.when('product').updated((product: any) => {
+        console.log('[IAP]', product.id, 'state:', product.state);
+        try {
+          const owned = (typeof store.owned === 'function')
+            ? store.owned(product)
+            : !!product?.owned || product?.state === 'owned' || product?.state === 'approved';
+          if (owned) {
+            const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
+            this.updateEntitlement(true, planType);
+          }
+        } catch (e) {
+          console.warn('[IAP] ownership check failed', e);
+        }
+      });
 
     // 1) APPROVED: Apple approved, now verify with our server
     store.when('product').approved(async (product: any) => {
@@ -609,12 +639,8 @@ class NativePurchaseService {
       }
     });
 
-    // 3) OWNED: For restore purchases - unlock if already owned
-    store.when('product').owned((product: any) => {
-      console.log('[IAP] owned', product.id);
-      const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
-      this.updateEntitlement(true, planType);
-    });
+    // 3) OWNED: handled via 'updated' event (v13). We check ownership using store.owned(product)
+
 
     // Handle purchase errors
     store.when('product').error(async (error: any) => {
