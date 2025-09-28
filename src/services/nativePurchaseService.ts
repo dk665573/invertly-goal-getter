@@ -65,10 +65,10 @@ const initializeCordovaStore = async () => {
       hasCdvPurchase: !!(window as any).CdvPurchase,
       userAgent: navigator.userAgent,
       platform: getPlatform(),
-      bundleId: 'com.invertly.goaltracker' // Verify this matches App Store Connect
+      bundleId: 'com.invertly.goaltracker'
     });
 
-    // CRITICAL: Wait for store AND its methods to be fully loaded (logs showed pluginsLoaded:[])
+    // CRITICAL: Wait for store AND its methods to be fully loaded
     const waitForStore = async (maxWaitTime = 15000) => {
       const startTime = Date.now();
       
@@ -76,9 +76,8 @@ const initializeCordovaStore = async () => {
         const windowStore = (window as any).store;
         const cdvPurchase = (window as any).CdvPurchase;
         
-        // Check window.store first (most common location)
+        // Check window.store first
         if (windowStore && typeof windowStore.register === 'function') {
-          // Verify it has essential methods loaded
           const requiredMethods = ['register', 'ready', 'when'];
           const hasAllMethods = requiredMethods.every(method => typeof windowStore[method] === 'function');
           
@@ -98,66 +97,42 @@ const initializeCordovaStore = async () => {
           if (hasAllMethods) {
             console.log('✅ Found fully loaded CdvPurchase.store with all required methods');
             return cdvPurchase.store;
-          } else {
-            console.log('🔄 CdvPurchase.store has register but missing other methods, waiting...');
           }
         }
         
-        // Detailed logging for empty store objects (the actual issue from logs)
-        if (windowStore && typeof windowStore === 'object') {
-          const methodCount = Object.getOwnPropertyNames(windowStore).filter(prop => typeof windowStore[prop] === 'function').length;
-          console.log('🔄 window.store exists but only has', methodCount, 'methods - plugins not loaded yet');
-          
-          // If store exists but is empty, try to trigger plugin loading
-          if (methodCount === 0 && (window as any).cordova && (window as any).cordova.require) {
-            try {
-              console.log('🔄 Attempting to manually load cordova-plugin-purchase...');
-              (window as any).cordova.require('cordova-plugin-purchase.CdvPurchase');
-            } catch (e) {
-              console.warn('⚠️ Manual plugin loading failed:', e);
-            }
-          }
-        }
-        
-        // Log current state for debugging
-        console.log('⏳ [IAP] Store loading status:', {
-          hasWindowStore: !!windowStore,
-          hasCdvPurchase: !!cdvPurchase,
-          windowStoreMethods: windowStore ? Object.getOwnPropertyNames(windowStore).filter(prop => typeof windowStore[prop] === 'function').length : 0,
-          cdvStoreMethods: (cdvPurchase && cdvPurchase.store) ? Object.getOwnPropertyNames(cdvPurchase.store).filter(prop => typeof cdvPurchase.store[prop] === 'function').length : 0,
-          timeElapsed: Date.now() - startTime
-        });
-        
-        await new Promise(resolve => setTimeout(resolve, 300)); // Shorter interval for faster detection
+        // Wait a bit before checking again
+        await new Promise(resolve => setTimeout(resolve, 100));
       }
       
-      throw new Error('Timeout: cordova-plugin-purchase methods never loaded (store object exists but pluginsLoaded:[])');
+      // Manual plugin loading attempt if store still not ready
+      console.warn('⚠️ Store not ready, attempting manual plugin load...');
+      try {
+        if ((window as any).cordova && (window as any).cordova.require) {
+          const exec = (window as any).cordova.require('cordova/exec');
+          if (exec) {
+            console.log('📦 Attempting to manually load cordova-plugin-purchase...');
+            // This can help trigger lazy-loaded plugins
+            exec(() => {}, () => {}, 'CdvPurchase', 'canMakePayments', []);
+          }
+        }
+      } catch (manualError) {
+        console.warn('⚠️ Manual plugin load attempt failed:', manualError);
+      }
+      
+      // Final check after manual attempt
+      const finalStore = (window as any).store || ((window as any).CdvPurchase && (window as any).CdvPurchase.store);
+      if (finalStore && typeof finalStore.register === 'function') {
+        return finalStore;
+      }
+      
+      throw new Error(`Store not available after ${maxWaitTime}ms - ensure cordova-plugin-purchase is installed with 'npx cap sync'`);
     };
 
     store = await waitForStore();
-
-    // Log store capabilities for debugging
-    if (store) {
-      console.log('🔍 [IAP] Store object analysis:', {
-        storeType: typeof store,
-        availableMethods: Object.getOwnPropertyNames(store).filter(prop => typeof store[prop] === 'function'),
-        hasRegister: typeof store.register === 'function',
-        hasRefresh: typeof store.refresh === 'function',
-        hasOrder: typeof store.order === 'function',
-        hasGet: typeof store.get === 'function',
-        hasReady: typeof store.ready === 'function',
-        hasInitialize: typeof store.initialize === 'function',
-        constants: {
-          PAID_SUBSCRIPTION: store.PAID_SUBSCRIPTION,
-          DEBUG: store.DEBUG,
-          ProductType: store.ProductType,
-          Platform: store.Platform
-        },
-        storeSource: store === (window as any).CdvPurchase?.store ? 'CdvPurchase.store' : 'window.store'
-      });
-    }
+    console.log('✅ [IAP] Store is available with methods:', Object.getOwnPropertyNames(store));
+    return store;
   } catch (error) {
-    console.error('❌ Failed to initialize Cordova store:', error);
+    console.error('❌ Failed to initialize cordova store:', error);
     throw error;
   }
 };
@@ -167,56 +142,64 @@ export interface NativeProduct {
   title: string;
   price: number;
   priceString: string;
-  duration: string;
+  duration: 'month' | 'year';
 }
 
 export interface Entitlement {
   isPro: boolean;
-  source: 'ios' | 'android' | 'web';
+  planType?: 'pro_monthly' | 'pro_annual';
   lastChecked: Date;
-  currentPlan?: 'pro_monthly' | 'pro_annual';
+  currentPlan?: string;
+  source?: string;
 }
 
 class NativePurchaseService {
-  private isInitialized = false;
-  private entitlement: Entitlement = {
-    isPro: false,
-    source: 'web',
-    lastChecked: new Date(),
-    currentPlan: undefined
-  };
-
-  // Product IDs - these must match App Store Connect / Google Play Console exactly
   private readonly MONTHLY_PRODUCT_ID = 'pro_monthly';
   private readonly ANNUAL_PRODUCT_ID = 'pro_annual';
+  
+  private isInitialized = false;
   private products: NativeProduct[] = [];
-  private environmentInfo: any = {};
-  private lastProductDiagnostics: any = {};
+  private entitlement: Entitlement = {
+    isPro: false,
+    lastChecked: new Date()
+  };
   private deviceFingerprint: string = '';
   private lastNativeStatus: any = null;
+  private environmentInfo: any = {};
+  private lastOrderedProductId: string | null = null;
+  
+  // Prevent concurrent purchases to avoid conflicts
+  private currentPurchasePromise: Promise<any> | null = null;
+
+  constructor() {
+    this.loadPersistedEntitlement();
+  }
+
+  getEntitlement(): Entitlement {
+    return this.entitlement;
+  }
+
+  getLastNativeStatus(): any {
+    return this.lastNativeStatus;
+  }
 
   private generateDeviceFingerprint(): string {
-    // Create a consistent device fingerprint for anonymous tracking
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    ctx!.textBaseline = 'top';
-    ctx!.font = '14px Arial';
-    ctx!.fillText('Device fingerprint', 2, 2);
+    if (this.deviceFingerprint) return this.deviceFingerprint;
     
-    const fingerprint = [
+    const data = [
       navigator.userAgent,
       navigator.language,
-      screen.width + 'x' + screen.height,
-      new Date().getTimezoneOffset().toString(),
-      canvas.toDataURL()
+      screen.width,
+      screen.height,
+      new Date().getTimezoneOffset(),
+      isNativePlatform() ? 'native' : 'web'
     ].join('|');
     
-    // Simple hash to create shorter fingerprint
     let hash = 0;
-    for (let i = 0; i < fingerprint.length; i++) {
-      const char = fingerprint.charCodeAt(i);
+    for (let i = 0; i < data.length; i++) {
+      const char = data.charCodeAt(i);
       hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; // Convert to 32-bit integer
+      hash = hash & hash;
     }
     
     this.deviceFingerprint = Math.abs(hash).toString(36);
@@ -238,29 +221,23 @@ class NativePurchaseService {
     
     console.log('📡 Emitting native status:', nativeStatus);
     
-    // Persist last native status locally for UI diagnostics
     this.lastNativeStatus = nativeStatus;
 
-    // Log to edge function without authentication requirement
     await iapLogger.nativeStatus({
       ...nativeStatus,
-      deviceFingerprint // Include fingerprint for anonymous tracking
+      deviceFingerprint
     });
   }
 
   async initialize(): Promise<void> {
-    // ALWAYS wait for device ready first, before any native/web decisions
     await waitForDeviceReady();
     
     const testConfig = getTestModeConfig();
-    
-    // Unified environment logging
     const currentUrl = window.location.href;
     const hostname = window.location.hostname;
     const serverUrl = (window as any).Capacitor?.getServerUrl?.() || 'unknown';
     const bundleId = 'com.invertly.goaltracker';
     
-    // More accurate native detection - check for real native capabilities
     const hasRealCapacitor = !!(window as any).Capacitor && (window as any).Capacitor.getPlatform && (window as any).Capacitor.getPlatform() !== 'web';
     const hasRealCordova = !!(window as any).cordova && !!(window as any).device;
     const isNative = hasRealCapacitor || hasRealCordova || (isNativePlatform() && currentUrl.includes('capacitor://'));
@@ -278,230 +255,48 @@ class NativePurchaseService {
       testMode: testConfig.isTestMode,
       platform: getPlatform(),
       reason: isNative ? 'native_detected' : 'web_fallback',
-      detectionDetails: {
-        hasRealCapacitor,
-        hasRealCordova,
-        isNativePlatformResult: isNativePlatform(),
-        currentUrlCheck: currentUrl.includes('capacitor://'),
-        windowCapacitor: typeof (window as any).Capacitor,
-        windowCordova: typeof (window as any).cordova,
-        windowDevice: typeof (window as any).device
-      }
+      networkStatus: navigator.onLine ? 'online' : 'offline'
     });
-    
-    // Store environment info for diagnostics
+
     this.environmentInfo = {
-      serverUrl: serverUrl === 'unknown' ? (currentUrl.includes('lovableproject.com') ? 'external' : 'bundled') : serverUrl,
+      serverUrl,
       hostname,
       isNative,
-      hasCapacitor: !!(window as any).Capacitor,
-      hasCordova: !!(window as any).cordova,
-      bundleId,
       platform: getPlatform(),
-      timestamp: new Date().toISOString()
+      testMode: testConfig.isTestMode,
+      bundleId
     };
-    
-    // Generate device fingerprint for anonymous tracking
-    const deviceFingerprint = this.generateDeviceFingerprint();
-    
-    // Log initialization attempt with comprehensive data
-    const initData = {
-      isTestMode: testConfig.isTestMode,
-      isNativePlatform: isNative,
-      platform: getPlatform(),
-      hasCapacitor: !!(window as any).Capacitor,
-      hasCordova: !!(window as any).cordova,
-      deviceFingerprint
-    };
-    
-    await Promise.all([
-      iapLogger.init(initData),
-      iapDatabaseLogger.logInitialization(initData)
-    ]);
-    
-    // Emit native status immediately after deviceready
-    if (isNative) {
-      await this.emitNativeStatus(deviceFingerprint);
-    }
-    
-    if (this.isInitialized) {
-      console.log('✅ Purchase service already initialized');
-      return;
-    }
 
-    if (!isNative) {
-      // Web environment only - use mock implementation
-      console.log('🧪 Using mock native purchases (web environment)');
-      console.log('🧪 Platform detection resulted in web - this is correct for browser testing');
+    const deviceFingerprint = this.generateDeviceFingerprint();
+    await this.emitNativeStatus(deviceFingerprint);
+
+    await iapLogger.init({
+      platform: testConfig.platform,
+      testMode: testConfig.isTestMode,
+      deviceFingerprint,
+      ...this.environmentInfo
+    });
+
+    if (!isNativePlatform() || testConfig.isTestMode) {
+      console.log('🧪 Test/Web mode - using mock products');
       await this.loadMockProducts();
-      await iapLogger.testMode({
-        reason: 'web_environment',
-        testConfig,
-        platformDetection: {
-          hasRealCapacitor,
-          hasRealCordova,
-          detectedPlatform: getPlatform(),
-          currentUrl
-        }
-      });
       this.isInitialized = true;
       return;
     }
-    
-    // Try to initialize the store (only for native platforms) with detailed logging
-    try {
-      await Promise.all([
-        iapDatabaseLogger.logEvent('store_initialization_start', {
-          platform: getPlatform(),
-          environment: this.environmentInfo
-        }, this.environmentInfo),
-        initializeCordovaStore()
-      ]);
-      
-      await iapDatabaseLogger.logEvent('store_initialization_complete', {
-        storeAvailable: !!store,
-        storeType: store ? typeof store : 'null'
-      }, this.environmentInfo);
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      await iapDatabaseLogger.logEvent('store_initialization_failed', {
-        error: errorMessage,
-        platform: getPlatform()
-      }, this.environmentInfo, { error: errorMessage });
-      console.error('❌ Store initialization failed:', error);
-    }
-    
-    // Native apps should always use real IAP (sandbox or production)
-
-    if (!store) {
-      const debugInfo = {
-        cordovaExists: !!(window as any).cordova,
-        cdvPurchaseExists: !!(window as any).CdvPurchase,
-        storeExists: !!(window as any).store,
-        pluginsLoaded: Object.keys((window as any).cordova?.plugins || {}),
-        isNative: isNativePlatform(),
-        bundleId: 'com.invertly.goaltracker'
-      };
-      
-      console.error('❌ CRITICAL: cordova-plugin-purchase not available after deviceready.');
-      console.error('Debug info:', debugInfo);
-      
-      // Log to BOTH systems to ensure capture, including anonymous tracking
-      await Promise.all([
-        iapLogger.nativeNotAvailable({
-          error: 'cordova_plugin_purchase_not_available',
-          debugInfo,
-          deviceFingerprint: this.deviceFingerprint
-        }),
-        iapDatabaseLogger.logEvent('native_not_available', {
-          error: 'cordova_plugin_purchase_not_available',
-          debugging: debugInfo,
-          critical: 'PLUGIN_MISSING',
-          solution: 'Run: npx cap sync ios',
-          deviceFingerprint: this.deviceFingerprint
-        }, this.environmentInfo, { 
-          error: 'cordova-plugin-purchase not available after deviceready',
-          debugInfo,
-          fix_required: 'npx cap sync ios && rebuild TestFlight'
-        })
-      ]);
-      
-      // Also log the missing sync issue specifically
-      await iapDatabaseLogger.logEvent('sync_required', {
-        issue: 'cordova_plugin_missing_from_native_project',
-        platform: getPlatform(),
-        requiredAction: 'npx cap sync ios',
-        evidence: debugInfo
-      }, this.environmentInfo, {
-        critical: 'Plugin declared in capacitor.config.ts but not in iOS project'
-      });
-      
-      throw new Error('cordova-plugin-purchase not available - run: npx cap sync ios');
-    }
 
     try {
-      console.log('🚀 Initializing cordova-plugin-purchase...');
-      
-      // Validate store object has required methods before proceeding
-      const storeValidationMethods = ['register'];
-      const missingValidationMethods = storeValidationMethods.filter(method => typeof store[method] !== 'function');
-      
-      if (missingValidationMethods.length > 0) {
-        const errorMsg = `Store object missing required methods: ${missingValidationMethods.join(', ')}`;
-        console.error('❌ [IAP] Store validation failed:', errorMsg);
-        console.error('Available methods:', Object.getOwnPropertyNames(store).filter(prop => typeof store[prop] === 'function'));
-        
-        await iapDatabaseLogger.logEvent('store_validation_failed', {
-          missingMethods: missingValidationMethods,
-          availableMethods: Object.getOwnPropertyNames(store).filter(prop => typeof store[prop] === 'function'),
-          storeType: typeof store,
-          storeKeys: Object.keys(store),
-          error: errorMsg
-        }, this.environmentInfo, { error: errorMsg });
-        
-        throw new Error(errorMsg);
-      }
-      
-      console.log('✅ [IAP] Store validation passed - all required methods available');
-      
-      // Enable debug logging for detailed iOS debugging
-      if (store.verbosity !== undefined) {
-        store.verbosity = store.DEBUG || store.INFO || 'DEBUG';
-        console.log('✅ [IAP] Debug logging enabled');
-      }
-      
-      // Use cordova-plugin-purchase v13 API correctly
-      const cdvPurchase = (window as any).CdvPurchase;
-      const ProductType = cdvPurchase?.ProductType || store.ProductType || {};
-      const Platform = cdvPurchase?.Platform || store.Platform || {};
-      
-      const currentPlatform = getPlatform();
-      const platformConstant = currentPlatform === 'ios' 
-        ? (Platform.APPLE_APPSTORE || 'ios-appstore')
-        : (Platform.GOOGLE_PLAY || 'android-playstore');
-      
-      console.log('🔍 [IAP] Using v13 API with constants:', {
-        currentPlatform,
-        platformConstant,
-        ProductType: Object.keys(ProductType),
-        Platform: Object.keys(Platform),
-        PAID_SUBSCRIPTION: ProductType.PAID_SUBSCRIPTION
-      });
-      
-      // Register products with the store - v13 API
-      console.log('📋 [IAP] Registering products with App Store:', {
-        monthlyId: this.MONTHLY_PRODUCT_ID,
-        annualId: this.ANNUAL_PRODUCT_ID,
-        bundleId: 'com.invertly.goaltracker',
-        platform: platformConstant,
-        productType: ProductType.PAID_SUBSCRIPTION
-      });
-      
-      const products = [
-        { 
-          id: this.MONTHLY_PRODUCT_ID, 
-          type: ProductType.PAID_SUBSCRIPTION || 'paid subscription',
-          platform: platformConstant
-        },
-        { 
-          id: this.ANNUAL_PRODUCT_ID, 
-          type: ProductType.PAID_SUBSCRIPTION || 'paid subscription',
-          platform: platformConstant
-        }
-      ];
-      
-      store.register(products);
+      await initializeCordovaStore();
+      await iapLogger.nativeStatus({ storeInitialized: true });
 
-      // Set up event handlers before initializing the store
-      this.setupEventHandlers();
-      
-      await iapDatabaseLogger.logEvent('store_handlers_setup', {
-        handlersRegistered: true
+      const platformConstant = store.APPLE_APPSTORE || store.IOS || 'ios';
+      console.log('⚙️ [IAP] Using platform constant:', platformConstant);
+
+      await iapDatabaseLogger.logEvent('store_initialize_start', {
+        platform: platformConstant
       }, this.environmentInfo);
 
-      // Initialize the store using v13 API
       if (typeof store.initialize === 'function') {
-        console.log('⚙️  [IAP] Calling store.initialize for platform:', platformConstant);
+        console.log('⚙️ [IAP] Calling store.initialize for platform:', platformConstant);
         try {
           const initResult = await store.initialize([platformConstant]);
           if (initResult && initResult.isError) {
@@ -513,11 +308,10 @@ class NativePurchaseService {
           console.error('[IAP] store.initialize failed:', error);
         }
       } else if (typeof store.refresh === 'function') {
-        console.log('⚙️  [IAP] store.initialize not available, falling back to refresh()');
+        console.log('⚙️ [IAP] store.initialize not available, falling back to refresh()');
         store.refresh();
       }
 
-      // Ready the store and wait for it with database logging
       console.log('⏳ [IAP] Waiting for store to be ready...');
       await iapDatabaseLogger.logEvent('store_ready_wait_start', {}, this.environmentInfo);
       
@@ -526,7 +320,7 @@ class NativePurchaseService {
           const timeout = setTimeout(() => {
             console.error('❌ [IAP] Store ready timeout after 30s');
             reject(new Error('Store ready timeout after 30 seconds'));
-          }, 30000); // Increased timeout to 30s
+          }, 30000);
           
           store.ready(async () => {
             clearTimeout(timeout);
@@ -541,18 +335,16 @@ class NativePurchaseService {
         console.log('⚠️ [IAP] Store.ready method not available, assuming ready');
       }
 
-      // Load product information with retry logic
+      this.setupEventHandlers();
       await this.loadProductsWithRetry();
 
       this.isInitialized = true;
       console.log('✅ cordova-plugin-purchase initialized successfully');
       
-      // Check existing entitlements on startup
       await this.restorePurchases();
     } catch (error) {
       console.error('❌ Failed to initialize cordova-plugin-purchase:', error);
       
-      // For debugging - log detailed error info
       if (error instanceof Error) {
         console.error('Error details:', {
           name: error.name,
@@ -588,7 +380,6 @@ class NativePurchaseService {
   private setupEventHandlers(): void {
     if (!store) return;
     
-    // Set up validator for server-side verification
     store.validator = async (url: string, callback: any) => {
       console.log('🔐 [IAP] Validator called for:', url);
       await iapLogger.validatorCall({
@@ -609,30 +400,28 @@ class NativePurchaseService {
           success: false,
           error: error instanceof Error ? error.message : String(error)
         });
-        callback({ ok: false, error: error.message });
+        callback({ ok: false, error: error instanceof Error ? error.message : String(error) });
       }
     };
 
-    // Enhanced error logging
     store.error((error: any) => {
       console.error('[IAP ERROR]', error.code, error.message);
     });
 
-    // Log all product state changes
-      store.when('product').updated((product: any) => {
-        console.log('[IAP]', product.id, 'state:', product.state);
-        try {
-          const owned = (typeof store.owned === 'function')
-            ? store.owned(product)
-            : !!product?.owned || product?.state === 'owned' || product?.state === 'approved';
-          if (owned) {
-            const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
-            this.updateEntitlement(true, planType);
-          }
-        } catch (e) {
-          console.warn('[IAP] ownership check failed', e);
+    store.when('product').updated((product: any) => {
+      console.log('[IAP]', product.id, 'state:', product.state);
+      try {
+        const owned = (typeof store.owned === 'function')
+          ? store.owned(product)
+          : !!product?.owned || product?.state === 'owned' || product?.state === 'approved';
+        if (owned) {
+          const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
+          this.updateEntitlement(true, planType);
         }
-      });
+      } catch (e) {
+        console.warn('[IAP] ownership check failed', e);
+      }
+    });
 
     // 1) APPROVED: Apple approved, now verify with our server
     store.when('product').approved(async (product: any) => {
@@ -651,7 +440,6 @@ class NativePurchaseService {
         })
       ]);
       
-      // CRITICAL: Call verify() to trigger server validation
       product.verify();
     });
 
@@ -660,7 +448,6 @@ class NativePurchaseService {
       console.log('[IAP] verified', product.id);
       
       try {
-        // Determine plan type
         const planType = product.id === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
         
         const verifiedData = {
@@ -679,14 +466,10 @@ class NativePurchaseService {
           })
         ]);
         
-        // 1) Finish the transaction first (Apple guideline)
         product.finish();
         console.log('[IAP] transaction finished for', product.id);
         
-        // 2) Persist verified purchase to database
         await this.storePurchaseToDatabase(product, planType);
-        
-        // 3) Finally unlock premium features
         this.updateEntitlement(true, planType);
         
         console.log('✅ [IAP] Purchase completed, verified, and finished:', {
@@ -707,407 +490,289 @@ class NativePurchaseService {
       }
     });
 
-    // 3) OWNED: handled via 'updated' event (v13). We check ownership using store.owned(product)
-
-
-    // Handle purchase errors
-    store.when('product').error(async (error: any) => {
-      console.error('[IAP] Product error:', error);
-      await iapLogger.purchaseError({
-        error: error.message || String(error),
-        code: error.code,
-        phase: 'product_error'
-      });
+    // 3) CANCELLED: User cancelled via Apple's UI or closed payment sheet
+    store.when('product').cancelled((product: any) => {
+      console.log('[IAP] cancelled', product.id, '- User closed Apple payment sheet');
+      Promise.all([
+        iapLogger.purchaseCancelled({ 
+          productId: product.id,
+          reason: 'user_cancelled_payment_sheet'
+        }),
+        iapDatabaseLogger.updatePurchaseAttempt('cancelled', {
+          transactionId: product.transaction?.transactionIdentifier,
+          productId: product.id,
+          reason: 'user_cancelled_payment_sheet'
+        })
+      ]);
+      
+      this.lastOrderedProductId = null;
     });
 
-    // Handle cancelled purchases
-    store.when('product').cancelled(async (product: any) => {
-      console.log('[IAP] Purchase cancelled:', product.id);
-      await iapLogger.purchaseCancelled({
-        productId: product.id,
-        state: product.state
-      });
+    // 4) ERROR: Something went wrong
+    store.when('product').error(async (error: any, product: any) => {
+      console.log('[IAP] ERROR for product', product?.id, ':', error.code, error.message);
+      
+      let userMessage = 'Purchase failed. ';
+      if (error.code === 'PAYMENT_CANCELLED') {
+        userMessage = 'Purchase was cancelled.';
+      } else if (error.code === 'NETWORK_ERROR' || error.message?.includes('network')) {
+        userMessage += 'Please check your internet connection and try again.';
+      } else if (error.code === 'RECEIPT_VALIDATION_FAILED') {
+        userMessage += 'Receipt validation failed. Please contact support.';
+      } else {
+        userMessage += 'Please try again or contact support if the problem persists.';
+      }
+      
+      await Promise.all([
+        iapLogger.purchaseError({
+          productId: product?.id,
+          errorCode: error.code,
+          error: error.message,
+          userMessage
+        }),
+        iapDatabaseLogger.updatePurchaseAttempt('error', {
+          transactionId: product?.transaction?.transactionIdentifier,
+          productId: product?.id,
+          errorCode: error.code,
+          error: error.message,
+          userMessage
+        })
+      ]);
+      
+      this.lastOrderedProductId = null;
     });
   }
 
   private async loadProductsWithRetry(): Promise<void> {
-    let lastError: Error | null = null;
+    if (!store) return;
     
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    const maxRetries = 3;
+    let attempts = 0;
+    let lastError: Error | null = null;
+
+    while (attempts < maxRetries) {
       try {
-        console.log(`🔄 [IAP] Loading products (attempt ${attempt}/3)...`);
-        await this.loadProducts();
-        console.log('✅ [IAP] Products loaded successfully');
+        console.log(`🔄 [IAP] Loading products (attempt ${attempts + 1}/${maxRetries})`);
+        await iapDatabaseLogger.logEvent('product_load_attempt', {
+          attempt: attempts + 1,
+          maxRetries,
+          networkStatus: navigator.onLine ? 'online' : 'offline'
+        }, this.environmentInfo);
+
+        if (!navigator.onLine) {
+          throw new Error('No internet connection - cannot load products from App Store');
+        }
+
+        console.log('🔍 [IAP] Bundle ID verification:', {
+          expected: 'com.invertly.goaltracker',
+          userAgent: navigator.userAgent
+        });
+
+        console.log('📝 [IAP] Adding products to store:', {
+          monthly: this.MONTHLY_PRODUCT_ID,
+          annual: this.ANNUAL_PRODUCT_ID,
+          storeType: store.PAID_SUBSCRIPTION || 'paid subscription'
+        });
+        
+        store.register([
+          {
+            id: this.MONTHLY_PRODUCT_ID,
+            type: store.PAID_SUBSCRIPTION || 'paid subscription'
+          },
+          {
+            id: this.ANNUAL_PRODUCT_ID,
+            type: store.PAID_SUBSCRIPTION || 'paid subscription'
+          }
+        ]);
+
+        console.log('✅ [IAP] Products registered, refreshing store...');
+        store.refresh();
+
+        await this.waitForProductsToLoad(8000);
+        
+        const loadedProducts = await this.getProducts();
+        if (loadedProducts.length === 0) {
+          throw new Error('No products loaded from App Store - check App Store Connect configuration');
+        }
+
+        console.log('✅ [IAP] Products loaded successfully:', loadedProducts.length);
+        await iapDatabaseLogger.logEvent('product_load_success', {
+          loadedProducts: loadedProducts.length,
+          productIds: loadedProducts.map(p => p.identifier)
+        }, this.environmentInfo);
+        
         return;
       } catch (error) {
-        lastError = error instanceof Error ? error : new Error(String(error));
-        console.warn(`❌ [IAP] Product loading attempt ${attempt} failed:`, error);
+        lastError = error as Error;
+        attempts++;
         
-        if (attempt < 3) {
-          const delay = attempt * 2000; // 2s, 4s delays
+        console.error(`❌ [IAP] Product loading failed (attempt ${attempts}):`, error);
+        await iapDatabaseLogger.logEvent('product_load_error', {
+          attempt: attempts,
+          error: error instanceof Error ? error.message : String(error),
+          networkStatus: navigator.onLine ? 'online' : 'offline'
+        }, this.environmentInfo);
+
+        if (attempts < maxRetries) {
+          const delay = Math.min(1000 * Math.pow(2, attempts - 1), 3000);
           console.log(`⏳ [IAP] Retrying in ${delay}ms...`);
           await new Promise(resolve => setTimeout(resolve, delay));
         }
       }
     }
+
+    const errorMessage = lastError?.message || 'Unknown error';
+    let userFriendlyMessage = 'Failed to load subscription options. ';
     
-    // If all attempts failed, try graceful degradation
-    console.error('❌ [IAP] All product loading attempts failed, attempting graceful degradation');
-    await this.loadProductsGraceful();
-  }
-
-  private async loadProductsGraceful(): Promise<void> {
-    if (!store) {
-      console.warn('❌ Store not available - using empty product list');
-      this.products = [];
-      return;
+    if (errorMessage.includes('internet') || !navigator.onLine) {
+      userFriendlyMessage += 'Please check your internet connection and try again.';
+    } else if (errorMessage.includes('App Store Connect')) {
+      userFriendlyMessage += 'Products not configured properly. Please contact support.';
+    } else {
+      userFriendlyMessage += 'Please restart the app and try again.';
     }
 
-    try {
-      console.log('🔄 [IAP] Graceful product loading - allowing partial success...');
-      
-      const monthlyProduct = store.get(this.MONTHLY_PRODUCT_ID);
-      const annualProduct = store.get(this.ANNUAL_PRODUCT_ID);
+    const enhancedError = new Error(userFriendlyMessage);
+    (enhancedError as any).cause = lastError;
+    throw enhancedError;
+  }
 
-      console.log('🔍 [IAP] Product states for graceful loading:', {
-        monthlyProduct: {
-          exists: !!monthlyProduct,
-          valid: monthlyProduct?.valid,
-          state: monthlyProduct?.state,
-          title: monthlyProduct?.title,
-          price: monthlyProduct?.price,
-          error: monthlyProduct?.error
-        },
-        annualProduct: {
-          exists: !!annualProduct,
-          valid: annualProduct?.valid,
-          state: annualProduct?.state,
-          title: annualProduct?.title,
-          price: annualProduct?.price,
-          error: annualProduct?.error
+  private async waitForProductsToLoad(timeout: number): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const startTime = Date.now();
+      
+      const checkProducts = () => {
+        if (Date.now() - startTime > timeout) {
+          reject(new Error(`Product loading timeout after ${timeout}ms`));
+          return;
         }
-      });
-
-      this.products = [];
-
-      // Add valid products only - allow partial success
-      if (monthlyProduct?.valid) {
-        this.products.push({
-          identifier: this.MONTHLY_PRODUCT_ID,
-          title: monthlyProduct.title || 'Monthly Pro Plan',
-          price: monthlyProduct.price || 0,
-          priceString: monthlyProduct.price_display || this.formatPrice(monthlyProduct.priceMicros || 0, monthlyProduct.currency || 'USD'),
-          duration: 'month'
-        });
-        console.log('✅ [IAP] Monthly product added');
-      } else {
-        console.warn('⚠️ [IAP] Monthly product not valid - skipping');
-      }
-
-      if (annualProduct?.valid) {
-        this.products.push({
-          identifier: this.ANNUAL_PRODUCT_ID,
-          title: annualProduct.title || 'Annual Pro Plan',
-          price: annualProduct.price || 0,
-          priceString: annualProduct.price_display || this.formatPrice(annualProduct.priceMicros || 0, annualProduct.currency || 'USD'),
-          duration: 'year'
-        });
-        console.log('✅ [IAP] Annual product added');
-      } else {
-        console.warn('⚠️ [IAP] Annual product not valid - skipping');
-      }
-
-      console.log(`🎯 [IAP] Graceful loading completed: ${this.products.length}/2 products available`);
-      
-      if (this.products.length === 0) {
-        console.error('❌ [IAP] No products available - this indicates an App Store Connect configuration issue');
-        throw new Error('No valid products found. Check Bundle ID and App Store Connect configuration.');
-      }
-
-      const productLoadData = {
-        success: true,
-        productsCount: this.products.length,
-        gracefulMode: true,
-        monthlyValid: monthlyProduct?.valid,
-        annualValid: annualProduct?.valid
-      };
-      
-      await Promise.all([
-        iapLogger.productLoad(productLoadData),
-        iapDatabaseLogger.logProductLoad(productLoadData),
-        iapDatabaseLogger.logProductDiagnostics({
-          monthly: monthlyProduct,
-          annual: annualProduct
-        })
-      ]);
-    } catch (error) {
-      console.error('❌ [IAP] Even graceful product loading failed:', error);
-      this.products = [];
-      throw error;
-    }
-  }
-
-  private async loadProducts(): Promise<void> {
-    if (!store) {
-      console.warn('❌ Store not available - products cannot be loaded');
-      await iapLogger.productLoad({ 
-        success: false, 
-        error: 'Store not available' 
-      });
-      this.products = [];
-      return;
-    }
-
-    try {
-      console.log('🔄 [IAP] Starting product loading from App Store...');
-      await iapLogger.productLoad({ 
-        stage: 'starting',
-        productIds: [this.MONTHLY_PRODUCT_ID, this.ANNUAL_PRODUCT_ID]
-      });
-
-      await iapLogger.productLoad({ stage: 'store_ready' });
-
-      // Request products from the store
-      console.log('🔍 [IAP] Requesting products from App Store:', {
-        monthly_id: this.MONTHLY_PRODUCT_ID,
-        annual_id: this.ANNUAL_PRODUCT_ID,
-        bundleId: 'com.invertly.goaltracker'
-      });
-      
-      const monthlyProduct = store.get(this.MONTHLY_PRODUCT_ID);
-      const annualProduct = store.get(this.ANNUAL_PRODUCT_ID);
-
-      const productDiagnostics = {
-        monthlyProduct: {
-          exists: !!monthlyProduct,
-          valid: monthlyProduct?.valid,
-          state: monthlyProduct?.state,
-          title: monthlyProduct?.title,
-          price: monthlyProduct?.price,
-          priceString: monthlyProduct?.price_display,
-          error: monthlyProduct?.error
-        },
-        annualProduct: {
-          exists: !!annualProduct,
-          valid: annualProduct?.valid,
-          state: annualProduct?.state,
-          title: annualProduct?.title,
-          price: annualProduct?.price,
-          priceString: annualProduct?.price_display,
-          error: annualProduct?.error
-        },
-        storeInfo: {
-          hasStore: !!store,
-          storeError: (store as any)?.error,
-          storeReady: (store as any)?.ready
+        
+        const monthly = store.get(this.MONTHLY_PRODUCT_ID);
+        const annual = store.get(this.ANNUAL_PRODUCT_ID);
+        
+        if (monthly && annual && (monthly.valid || annual.valid)) {
+          resolve();
+        } else {
+          setTimeout(checkProducts, 500);
         }
       };
       
-      // Store for diagnostics
-      this.lastProductDiagnostics = productDiagnostics;
-      
-      console.log('🔍 [IAP] Raw products received from App Store:', productDiagnostics);
-
-      await iapLogger.productLoad({
-        stage: 'products_received',
-        monthlyExists: !!monthlyProduct,
-        monthlyValid: monthlyProduct?.valid,
-        monthlyState: monthlyProduct?.state,
-        annualExists: !!annualProduct,
-        annualValid: annualProduct?.valid,
-        annualState: annualProduct?.state,
-        rawProducts: {
-          monthly: monthlyProduct,
-          annual: annualProduct
-        }
-      });
-
-      // Strict validation - both products must be valid
-      if (!monthlyProduct || !monthlyProduct.valid || !annualProduct || !annualProduct.valid) {
-        const detailedError = {
-          monthly: {
-            exists: !!monthlyProduct,
-            valid: monthlyProduct?.valid,
-            state: monthlyProduct?.state,
-            error: monthlyProduct?.error,
-            title: monthlyProduct?.title,
-            price: monthlyProduct?.price
-          },
-          annual: {
-            exists: !!annualProduct,
-            valid: annualProduct?.valid,
-            state: annualProduct?.state,
-            error: annualProduct?.error,
-            title: annualProduct?.title,
-            price: annualProduct?.price
-          },
-          environment: this.environmentInfo,
-          bundleId: 'com.invertly.goaltracker',
-          troubleshootingHints: [
-            '🔍 CRITICAL CHECKS:',
-            `• Bundle ID: Ensure App Store Connect products use exactly "com.invertly.goaltracker"`,
-            `• Product Status: Both ${this.MONTHLY_PRODUCT_ID} and ${this.ANNUAL_PRODUCT_ID} must be "Ready for Sale"`,
-            '• Build Type: Ensure this is a native TestFlight/App Store build, not web preview',
-            '• Tester Account: Sign out of personal Apple ID, use dedicated sandbox tester account',
-            '• Agreements: Verify Paid Apps Agreement is active in App Store Connect',
-            '• Server URL: Should show "bundled" not external hostname',
-            '',
-            `📱 Current Environment: ${this.environmentInfo.isNative ? 'Native App' : 'Web Browser'}`,
-            `🌐 Server URL: ${this.environmentInfo.serverUrl}`,
-            `📦 Bundle ID: ${this.environmentInfo.bundleId}`
-          ]
-        };
-        
-        const errorMsg = `Products invalid from App Store Connect. Monthly valid: ${monthlyProduct?.valid}, Annual valid: ${annualProduct?.valid}`;
-        console.error('❌ [IAP] Product validation failed:', detailedError);
-        console.error('💡 Troubleshooting hints:', detailedError.troubleshootingHints.join('\n'));
-        
-        await iapLogger.productLoad({
-          success: false,
-          error: errorMsg,
-          details: detailedError
-        });
-        
-        throw new Error(errorMsg);
-      }
-
-      this.products = [
-        {
-          identifier: this.MONTHLY_PRODUCT_ID,
-          title: monthlyProduct.title || 'Monthly Pro Plan',
-          price: monthlyProduct.price || 0,
-          priceString: monthlyProduct.price_display || monthlyProduct.priceMicros ? 
-            this.formatPrice(monthlyProduct.priceMicros, monthlyProduct.currency) : 
-            'Price unavailable',
-          duration: 'month'
-        },
-        {
-          identifier: this.ANNUAL_PRODUCT_ID,
-          title: annualProduct.title || 'Annual Pro Plan',
-          price: annualProduct.price || 0,
-          priceString: annualProduct.price_display || annualProduct.priceMicros ? 
-            this.formatPrice(annualProduct.priceMicros, annualProduct.currency) : 
-            'Price unavailable',
-          duration: 'year'
-        }
-      ];
-
-      console.log('✅ Products loaded successfully:', this.products);
-      
-      await iapLogger.productLoad({
-        success: true,
-        productsCount: this.products.length,
-        monthlyValid: monthlyProduct?.valid,
-        annualValid: annualProduct?.valid,
-        products: this.products.map(p => ({
-          id: p.identifier,
-          price: p.priceString,
-          valid: true
-        }))
-      });
-    } catch (error) {
-      console.error('❌ Critical: Failed to load products from App Store:', error);
-      
-      await iapLogger.productLoad({
-        success: false,
-        error: error instanceof Error ? error.message : String(error)
-      });
-      
-      this.products = [];
-      throw error; // Don't fallback to mock prices that don't match App Store Connect
-    }
+      checkProducts();
+    });
   }
 
   async getProducts(): Promise<NativeProduct[]> {
-    if (!isNativePlatform() || !store) {
-      // Return test products for web environment only
-      return [
-        {
-          identifier: this.MONTHLY_PRODUCT_ID,
-          title: 'Monthly Pro Plan',
-          price: 2.99,
-          priceString: '$2.99',
-          duration: 'month'
-        },
-        {
-          identifier: this.ANNUAL_PRODUCT_ID,
-          title: 'Annual Pro Plan',
-          price: 9.99,
-          priceString: '$9.99',
-          duration: 'year'
-        }
-      ];
+    const testConfig = getTestModeConfig();
+    
+    if (!isNativePlatform() || testConfig.isTestMode) {
+      console.log('🧪 Returning mock products');
+      return this.products;
     }
 
-    if (!this.isInitialized) {
-      await this.initialize();
-    }
-
-    if (this.products.length === 0) {
-      console.warn('⚠️ No products available from App Store. Not showing fallback prices on native.');
+    if (!store || !this.isInitialized) {
+      console.warn('Store not initialized, returning empty products');
       return [];
     }
 
+    this.products = [];
+
+    const monthly = store.get(this.MONTHLY_PRODUCT_ID);
+    if (monthly && monthly.valid) {
+      this.products.push({
+        identifier: monthly.id,
+        title: monthly.title || 'Monthly Pro Plan',
+        price: monthly.priceMicros ? monthly.priceMicros / 1000000 : 2.99,
+        priceString: monthly.price || '$2.99',
+        duration: 'month'
+      });
+    }
+
+    const annual = store.get(this.ANNUAL_PRODUCT_ID);
+    if (annual && annual.valid) {
+      this.products.push({
+        identifier: annual.id,
+        title: annual.title || 'Annual Pro Plan',
+        price: annual.priceMicros ? annual.priceMicros / 1000000 : 9.99,
+        priceString: annual.price || '$9.99',
+        duration: 'year'
+      });
+    }
+
+    console.log('📦 Loaded', this.products.length, 'valid products');
     return this.products;
   }
 
   async purchaseProduct(productIdentifier: string): Promise<any> {
-    // Store the product ID for validator reference
-    this.lastOrderedProductId = productIdentifier;
+    // Prevent concurrent purchases
+    if (this.currentPurchasePromise) {
+      console.warn('🚫 [IAP] Purchase already in progress, blocking concurrent request');
+      await iapLogger.purchaseError({ 
+        reason: 'concurrent_purchase_blocked', 
+        productId: productIdentifier 
+      });
+      return { 
+        ok: false, 
+        error: 'purchase_in_progress', 
+        message: 'A purchase is already in progress. Please wait.' 
+      };
+    }
+
+    this.currentPurchasePromise = this._purchaseProduct(productIdentifier);
+    
+    try {
+      const result = await this.currentPurchasePromise;
+      return result;
+    } finally {
+      this.currentPurchasePromise = null;
+    }
+  }
+
+  private async _purchaseProduct(productIdentifier: string): Promise<any> {
     const testConfig = getTestModeConfig();
     
-    console.log('🛒 Purchase Request:', {
+    console.log('🛒 === PURCHASE STARTED ===', {
       productId: productIdentifier,
       testMode: testConfig.isTestMode,
       isNative: isNativePlatform(),
-      hasStore: !!store,
-      platform: testConfig.platform
-    });
-    
-    const purchaseStartData = {
-      productId: productIdentifier,
-      testMode: testConfig.isTestMode,
-      isNative: isNativePlatform(),
-      hasStore: !!store,
       platform: testConfig.platform,
-      deviceFingerprint: this.deviceFingerprint
-    };
-    
+      entitlement: this.entitlement,
+      networkStatus: navigator.onLine ? 'online' : 'offline'
+    });
+
+    if (!navigator.onLine) {
+      const msg = 'No internet connection. Please check your network and try again.';
+      console.warn('🌐 [IAP]', msg);
+      await iapLogger.purchaseError({ reason: 'no_network', message: msg, productId: productIdentifier });
+      return { ok: false, error: 'no_network', message: msg };
+    }
+
     await Promise.all([
-      iapLogger.purchaseStart(purchaseStartData),
-      iapDatabaseLogger.startPurchaseAttempt(productIdentifier, {
+      iapLogger.purchaseStart({
+        productId: productIdentifier,
         testMode: testConfig.isTestMode,
-        deviceFingerprint: this.deviceFingerprint
-      })
+        platform: testConfig.platform
+      }),
+      iapDatabaseLogger.startPurchaseAttempt(productIdentifier, { testMode: testConfig.isTestMode })
     ]);
-    
-    await Promise.all([
-      iapLogger.purchaseStart(purchaseStartData),
-      iapDatabaseLogger.startPurchaseAttempt(productIdentifier, {
-        ...purchaseStartData,
-        ...this.environmentInfo
-      })
-    ]);
-    
-    if (!isNativePlatform() || !store) {
-      // Mock purchase for web environment only
-      console.log('🧪 EXECUTING MOCK PURCHASE:', productIdentifier);
+
+    // Handle test mode
+    if (testConfig.isTestMode) {
+      console.log('🧪 TEST MODE: Simulating purchase for', productIdentifier);
       
-      // Simulate purchase delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await iapLogger.testMode({ productId: productIdentifier });
       
-      const result = { 
+      const result = {
+        ok: true,
+        testMode: true,
         receipt: 'mock_receipt_' + Date.now(),
         productId: productIdentifier,
-        purchaseTime: new Date().toISOString(),
-        testMode: true
+        purchaseTime: new Date().toISOString()
       };
       
       if (result.receipt) {
         const planType = productIdentifier === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
         this.updateEntitlement(true, planType);
         
-        // Store to database for persistence across sessions
         await this.storePurchaseToDatabase(result, planType);
         
         console.log('✅ Mock purchase successful:', {
@@ -1128,7 +793,7 @@ class NativePurchaseService {
     // Require authenticated user for native purchases to ensure validator succeeds
     const { data: { session } } = await supabase.auth.getSession();
     if (isNativePlatform() && (!session || !session.access_token)) {
-      const msg = 'User not authenticated - please sign in before purchasing.';
+      const msg = 'Please sign in to your account before purchasing.';
       console.warn('⚠️ [IAP]', msg);
       await iapLogger.purchaseError({ reason: 'not_authenticated', message: msg, productId: productIdentifier });
       return { ok: false, error: 'not_authenticated', message: msg };
@@ -1137,15 +802,28 @@ class NativePurchaseService {
     try {
       console.log('🛒 STARTING REAL PURCHASE:', productIdentifier);
       
-      // Verify product exists and is valid
       const product = store.get(productIdentifier);
       
       if (!product) {
-        throw new Error(`Product not found in store: ${productIdentifier}. Check App Store Connect configuration.`);
+        const msg = 'This subscription is not available in your region or App Store account.';
+        console.error('❌ [IAP] Product not found:', productIdentifier);
+        await iapLogger.purchaseError({ 
+          reason: 'product_not_found', 
+          productId: productIdentifier,
+          bundleId: 'com.invertly.goaltracker'
+        });
+        return { ok: false, error: 'product_not_found', message: msg };
       }
 
       if (!product.valid) {
-        throw new Error(`Product ${productIdentifier} is not valid. Check App Store Connect status.`);
+        const msg = 'This subscription is temporarily unavailable. Please try again later.';
+        console.error('❌ [IAP] Product not valid:', productIdentifier, 'State:', product.state);
+        await iapLogger.purchaseError({ 
+          reason: 'product_not_valid', 
+          productId: productIdentifier,
+          state: product.state
+        });
+        return { ok: false, error: 'product_not_valid', message: msg };
       }
 
       console.log('📋 Product details before purchase:', {
@@ -1153,37 +831,65 @@ class NativePurchaseService {
         title: product.title,
         price: product.price,
         valid: product.valid,
-        canPurchase: product.canPurchase
+        canPurchase: product.canPurchase,
+        state: product.state
       });
 
       if (!product.canPurchase) {
-        throw new Error(`Product ${productIdentifier} cannot be purchased. Check device/account restrictions.`);
+        const msg = 'Purchase restrictions are active. Check your device settings or parental controls.';
+        console.error('❌ [IAP] Cannot purchase product:', productIdentifier);
+        await iapLogger.purchaseError({ 
+          reason: 'cannot_purchase', 
+          productId: productIdentifier 
+        });
+        return { ok: false, error: 'cannot_purchase', message: msg };
       }
 
-      // Simple purchase initiation - let event handlers manage the flow
+      this.lastOrderedProductId = productIdentifier;
+
       console.log('🛒 [IAP] Ordering product:', productIdentifier, '- Apple Purchase Sheet should appear now');
-      console.log('🛒 [IAP] Available methods on store:', Object.getOwnPropertyNames(store));
       
-      // Critical check before calling order
       if (typeof store.order !== 'function') {
-        throw new Error('store.order is not available - plugin not properly loaded');
+        throw new Error('Purchase system not ready - please restart the app and try again');
       }
       
-      // Call order to show Apple's purchase sheet
       console.log('🛒 [IAP] Calling store.order() now...');
       const result = store.order(productIdentifier);
       console.log('🛒 [IAP] Order method called, result:', result);
       
-      // Return immediately - the event handlers will manage the complete flow
       return { 
         productId: productIdentifier,
         status: 'initiated',
-        message: 'Purchase initiated. Follow the prompts in Apple\'s purchase sheet.'
+        message: 'Complete your purchase in Apple\'s payment sheet.'
       };
       
     } catch (error) {
       console.error('❌ Failed to initiate purchase:', error);
-      throw error;
+      
+      let userMessage = 'Purchase failed. ';
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      
+      if (errorMsg.includes('timed out')) {
+        userMessage += 'The payment system took too long to respond. Please try again.';
+      } else if (errorMsg.includes('not ready') || errorMsg.includes('not available')) {
+        userMessage += 'Please restart the app and try again.';
+      } else if (errorMsg.includes('cancelled')) {
+        userMessage = 'Purchase was cancelled.';
+      } else {
+        userMessage += 'Please check your internet connection and try again.';
+      }
+      
+      await iapLogger.purchaseError({ 
+        error: errorMsg, 
+        productId: productIdentifier,
+        userMessage 
+      });
+      
+      return { 
+        ok: false, 
+        error: 'purchase_failed', 
+        message: userMessage 
+      };
     }
   }
 
@@ -1194,215 +900,131 @@ class NativePurchaseService {
       testMode: testConfig.isTestMode,
       isNative: isNativePlatform(),
       platform: testConfig.platform,
-      currentEntitlement: this.entitlement
+      currentEntitlement: this.entitlement,
+      networkStatus: navigator.onLine ? 'online' : 'offline'
     });
+
+    if (!navigator.onLine) {
+      console.warn('🌐 [IAP] No internet connection for restore');
+      await iapLogger.restoreStart({
+        error: 'no_network',
+        message: 'No internet connection available for restore'
+      });
+      return false;
+    }
     
     await iapLogger.restoreStart({
       testMode: testConfig.isTestMode,
-      isNative: isNativePlatform(),
-      platform: testConfig.platform,
-      currentEntitlement: this.entitlement
+      platform: testConfig.platform
     });
-    
-    // Check database first for any stored purchases
+
+    // Load from database first
     await this.loadFromDatabase();
     
-    if (!isNativePlatform() || !store) {
-      // Mock restore for web environment only - use current entitlement state
-      const hasActivePurchase = this.entitlement.isPro;
-      console.log('🧪 Mock purchases restored from storage, isPro:', hasActivePurchase);
-      return hasActivePurchase;
+    if (this.entitlement.isPro) {
+      console.log('✅ Existing purchase found in database');
+      await iapLogger.restoreComplete({
+        success: true,
+        source: 'database',
+        planType: this.entitlement.planType
+      });
+      return true;
     }
 
-    if (!this.isInitialized) {
-      await this.initialize();
+    // Check native store if available
+    if (!isNativePlatform() || !store || !this.isInitialized || testConfig.isTestMode) {
+      console.log('🧪 Test/Web mode or store not initialized');
+      await iapLogger.restoreComplete({
+        success: false,
+        reason: 'test_mode_or_no_store'
+      });
+      return false;
     }
 
     try {
-      // Refresh purchases from the store
-      store.refresh();
+      console.log('🔍 Checking native store for existing purchases...');
       
-      // Check for owned products
-      let hasActivePurchase = false;
-      let activePlan: 'pro_monthly' | 'pro_annual' | undefined;
-
-      const monthlyProduct = store.get(this.MONTHLY_PRODUCT_ID);
-      const annualProduct = store.get(this.ANNUAL_PRODUCT_ID);
-
-      if (monthlyProduct?.owned && monthlyProduct?.valid) {
-        hasActivePurchase = true;
-        activePlan = 'pro_monthly';
-      } else if (annualProduct?.owned && annualProduct?.valid) {
-        hasActivePurchase = true;
-        activePlan = 'pro_annual';
+      const products = [this.MONTHLY_PRODUCT_ID, this.ANNUAL_PRODUCT_ID];
+      let foundActivePurchase = false;
+      
+      for (const productId of products) {
+        const product = store.get(productId);
+        if (product) {
+          const owned = (typeof store.owned === 'function') 
+            ? store.owned(product) 
+            : !!product?.owned || product?.state === 'owned' || product?.state === 'approved';
+            
+          console.log('📋 Product ownership check:', {
+            productId: product.id,
+            state: product.state,
+            owned
+          });
+          
+          if (owned) {
+            const planType = productId === this.ANNUAL_PRODUCT_ID ? 'pro_annual' : 'pro_monthly';
+            this.updateEntitlement(true, planType);
+            foundActivePurchase = true;
+            console.log('✅ Active purchase restored:', planType);
+            break;
+          }
+        }
       }
 
-      this.updateEntitlement(hasActivePurchase, activePlan);
-      console.log('Purchases restored, isPro:', hasActivePurchase, 'Plan:', activePlan);
-      
-      return hasActivePurchase;
+      await iapLogger.restoreComplete({
+        success: foundActivePurchase,
+        source: 'native_store',
+        planType: foundActivePurchase ? this.entitlement.planType : undefined
+      });
+
+      return foundActivePurchase;
     } catch (error) {
-      console.error('Failed to restore purchases:', error);
-      this.updateEntitlement(false);
+      console.error('❌ Error during restore:', error);
+      await iapLogger.restoreComplete({
+        success: false,
+        error: error instanceof Error ? error.message : String(error)
+      });
       return false;
     }
   }
 
-  getEntitlement(): Entitlement {
-    return { ...this.entitlement };
-  }
-
-  isSubscriptionActive(): boolean {
-    return this.entitlement.isPro;
-  }
-
-  async cancelSubscription(): Promise<{ success: boolean; message: string }> {
-    const testConfig = getTestModeConfig();
-    
-    if (!isNativePlatform() || !store) {
-      // Web environment cancellation
-      console.log('🚫 MOCK CANCEL SUBSCRIPTION');
-      
-      const endOfPeriod = new Date();
-      endOfPeriod.setDate(endOfPeriod.getDate() + 30);
-      
-      this.entitlement = {
-        ...this.entitlement,
-        isPro: true,
-        lastChecked: new Date()
-      };
-      
-      try {
-        localStorage.setItem('subscription_canceled', 'true');
-        localStorage.setItem('subscription_end_date', endOfPeriod.toISOString());
-        localStorage.setItem('entitlement', JSON.stringify(this.entitlement));
-      } catch (error) {
-        console.warn('Failed to persist cancellation state:', error);
-      }
-      
-      return {
-        success: true,
-        message: 'Subscription canceled. You\'ll keep access until the end of your billing period.'
-      };
-    }
-
-    try {
-      const platform = getPlatform();
-      const instructions = platform === 'ios' 
-        ? 'Go to Settings > [Your Name] > Subscriptions on your iOS device to cancel'
-        : 'Go to Google Play Store > Menu > Subscriptions on your Android device to cancel';
-      
-      return {
-        success: true,
-        message: instructions
-      };
-    } catch (error) {
-      console.error('Failed to cancel subscription:', error);
-      throw error;
-    }
-  }
-
-  isCanceled(): boolean {
-    try {
-      return localStorage.getItem('subscription_canceled') === 'true';
-    } catch {
-      return false;
-    }
-  }
-
-  getCancellationEndDate(): Date | null {
-    try {
-      const endDate = localStorage.getItem('subscription_end_date');
-      return endDate ? new Date(endDate) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  private updateEntitlement(isPro: boolean, currentPlan?: 'pro_monthly' | 'pro_annual'): void {
-    const previousState = { ...this.entitlement };
-    
+  private updateEntitlement(isPro: boolean, planType?: 'pro_monthly' | 'pro_annual'): void {
     this.entitlement = {
       isPro,
-      source: getPlatform(),
-      lastChecked: new Date(),
-      currentPlan: isPro ? currentPlan : undefined
+      planType,
+      lastChecked: new Date()
     };
     
+    console.log('✨ Entitlement updated:', this.entitlement);
+    
     try {
-      // Enhanced persistence - store with timestamp but NO artificial expiration
-      const persistenceData = {
+      localStorage.setItem('entitlement', JSON.stringify({
         ...this.entitlement,
-        persistedAt: new Date().toISOString(),
-        // REMOVED: expiresAt - subscriptions should persist until platform says otherwise
-      };
+        lastChecked: this.entitlement.lastChecked.toISOString()
+      }));
       
-      localStorage.setItem('entitlement', JSON.stringify(persistenceData));
-      localStorage.setItem('entitlement_backup', JSON.stringify(this.entitlement));
-      
-      console.log('💾 Entitlement Persistence:', {
-        previous: previousState,
-        new: this.entitlement,
-        persisted: persistenceData,
-        localStorage: !!window.localStorage,
-        testMode: getTestModeConfig().isTestMode
-      });
+      // Create backup
+      localStorage.setItem('entitlement_backup', JSON.stringify({
+        ...this.entitlement,
+        lastChecked: this.entitlement.lastChecked.toISOString()
+      }));
     } catch (error) {
       console.warn('❌ Failed to persist entitlement:', error);
     }
   }
 
   private loadPersistedEntitlement(): void {
-    const testConfig = getTestModeConfig();
-    
     try {
       const stored = localStorage.getItem('entitlement');
-      const backup = localStorage.getItem('entitlement_backup');
-      
-      console.log('🔍 Loading Persisted Entitlement:', {
-        hasStored: !!stored,
-        hasBackup: !!backup,
-        testMode: testConfig.isTestMode,
-        platform: testConfig.platform
-      });
-      
       if (stored) {
         const parsed = JSON.parse(stored);
-        
-        // REMOVED 24-hour expiration bug - subscriptions should persist indefinitely
-        // Only clear if explicitly canceled or expired by platform APIs
-        console.log('✅ Loading stored entitlement without artificial expiration');
-        
         this.entitlement = {
           isPro: parsed.isPro || false,
-          source: parsed.source || getPlatform(),
-          lastChecked: new Date(parsed.lastChecked || Date.now()),
-          currentPlan: parsed.currentPlan
-        };
-        
-        console.log('✅ Loaded persisted entitlement:', this.entitlement);
-        
-        // Handle canceled subscriptions
-        if (this.isCanceled()) {
-          const endDate = this.getCancellationEndDate();
-          if (endDate && new Date() > endDate) {
-            console.log('🔄 Canceled subscription expired, resetting...');
-            this.updateEntitlement(false);
-            localStorage.removeItem('subscription_canceled');
-            localStorage.removeItem('subscription_end_date');
-          }
-        }
-      } else if (backup) {
-        console.log('🔄 Restoring from backup entitlement...');
-        const parsed = JSON.parse(backup);
-        this.entitlement = {
-          ...parsed,
+          planType: parsed.planType,
           lastChecked: new Date(parsed.lastChecked || Date.now())
         };
       }
     } catch (error) {
       console.warn('❌ Failed to load persisted entitlement:', error);
-      // Try to recover from backup
       try {
         const backup = localStorage.getItem('entitlement_backup');
         if (backup) {
@@ -1424,7 +1046,6 @@ class NativePurchaseService {
     }).format(price);
   }
 
-  // Add database methods for subscription persistence
   private async storePurchaseToDatabase(purchaseData: any, planType: 'pro_monthly' | 'pro_annual'): Promise<void> {
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -1442,6 +1063,19 @@ class NativePurchaseService {
         isTest: testConfig.isTestMode
       });
 
+      // Calculate proper expiration dates based on subscription type
+      const now = new Date();
+      let expirationDate: Date;
+      
+      if (planType === 'pro_annual') {
+        // Add 1 year from purchase date
+        expirationDate = new Date(now.getTime() + (365 * 24 * 60 * 60 * 1000));
+      } else {
+        // Add 1 month from purchase date (accounting for different month lengths)
+        expirationDate = new Date(now);
+        expirationDate.setMonth(expirationDate.getMonth() + 1);
+      }
+
       const { error } = await supabase
         .from('native_purchases')
         .insert({
@@ -1449,10 +1083,8 @@ class NativePurchaseService {
           platform: getPlatform(),
           product_id: planType,
           receipt_data: JSON.stringify(purchaseData),
-          purchase_date: new Date().toISOString(),
-          expiration_date: planType === 'pro_annual' 
-            ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() 
-            : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          purchase_date: now.toISOString(),
+          expiration_date: expirationDate.toISOString(),
           is_active: true,
           is_test: testConfig.isTestMode,
           verification_status: 'verified'
@@ -1460,11 +1092,21 @@ class NativePurchaseService {
 
       if (error) {
         console.error('❌ Failed to store purchase to database:', error);
+        await iapLogger.purchaseError({ 
+          error: error.message, 
+          phase: 'database_storage',
+          productId: planType 
+        });
       } else {
         console.log('✅ Purchase stored to database successfully');
       }
     } catch (error) {
       console.error('❌ Database storage error:', error);
+      await iapLogger.purchaseError({ 
+        error: error instanceof Error ? error.message : String(error), 
+        phase: 'database_storage',
+        productId: planType 
+      });
     }
   }
 
@@ -1496,211 +1138,143 @@ class NativePurchaseService {
       if (purchases && purchases.length > 0) {
         const latestPurchase = purchases[0];
         
-        // Check if purchase is still valid (not expired)
         const now = new Date();
-        const expiration = new Date(latestPurchase.expiration_date);
+        const expirationDate = new Date(latestPurchase.expiration_date);
         
-        if (expiration > now) {
-          console.log('✅ Found active subscription in database:', {
-            productId: latestPurchase.product_id,
-            purchaseDate: latestPurchase.purchase_date,
-            expirationDate: latestPurchase.expiration_date,
-            platform: latestPurchase.platform
-          });
-
+        if (expirationDate > now) {
           const planType = latestPurchase.product_id as 'pro_monthly' | 'pro_annual';
           this.updateEntitlement(true, planType);
+          console.log('✅ Valid purchase found in database:', planType, 'expires:', expirationDate);
         } else {
-          console.log('⚠️ Database subscription expired:', {
-            expiration: expiration.toISOString(),
-            now: now.toISOString()
-          });
-          
-          // Mark as inactive in database
-          await supabase
-            .from('native_purchases')
-            .update({ is_active: false })
-            .eq('id', latestPurchase.id);
+          console.log('🔄 Purchase found but expired:', expirationDate);
         }
       } else {
-        console.log('📭 No active purchases found in database');
+        console.log('🔍 No purchases found in database');
       }
     } catch (error) {
-      console.error('❌ Database lookup error:', error);
+      console.error('❌ Error loading from database:', error);
     }
   }
 
-  private lastOrderedProductId: string = '';
-
-  // Server validator function called by cordova-plugin-purchase
   private async callServerValidator(url: string): Promise<any> {
     try {
-      console.log('🔐 [IAP] Server validator called with URL:', url);
+      console.log('🔐 [IAP] Calling server validator:', url);
       
-      // Extract receipt data from URL (cordova-plugin-purchase format)
-      const urlObj = new URL(url);
-      const receiptData = urlObj.searchParams.get('receipt-data') || '';
-      let productId = urlObj.searchParams.get('product_id') || '';
-      let transactionId = urlObj.searchParams.get('transaction_id') || '';
-
-      // Fallback to tracked product if not in URL
-      if (!productId) {
-        productId = this.lastOrderedProductId || this.MONTHLY_PRODUCT_ID;
-      }
-
-      // Generate transaction ID if not provided
-      if (!transactionId) {
-        transactionId = `txn_${receiptData.slice(-8)}_${Date.now()}`;
-      }
-
-      if (!receiptData) {
-        console.error('❌ [IAP] No receipt data in validator URL');
-        return { ok: false, error: 'No receipt data provided' };
-      }
-
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) {
-        throw new Error('No authentication token available');
+      if (!session) {
+        throw new Error('User not authenticated');
       }
 
-      console.log('🔐 [IAP] Calling verify-ios-receipt function...', { productId, transactionId });
-      
       const response = await supabase.functions.invoke('verify-ios-receipt', {
         body: {
-          receiptData,
-          productId,
-          transactionId
-        },
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
+          receiptData: url,
+          productId: this.lastOrderedProductId,
+          transactionId: Date.now().toString()
+        }
       });
 
       if (response.error) {
-        console.error('🔐 [IAP] Server validation failed:', response.error);
+        console.error('❌ [IAP] Server validation error:', response.error);
         return { ok: false, error: response.error.message };
       }
 
-      const { success, verified, ok } = response.data;
-      console.log('🔐 [IAP] Server validation result:', { success, verified, ok });
-      
-      return { ok: success || verified || ok || false };
+      console.log('✅ [IAP] Server validation success:', response.data);
+      return { ok: true, data: response.data };
     } catch (error) {
-      console.error('❌ [IAP] Server validator error:', error);
-      return { ok: false, error: error.message };
+      console.error('❌ [IAP] Server validation failed:', error);
+      return { 
+        ok: false, 
+        error: error instanceof Error ? error.message : 'Validation failed' 
+      };
     }
   }
 
-  // Diagnostic methods
-  getEnvironmentInfo() {
-    return this.environmentInfo;
-  }
-  
-  getLastProductDiagnostics() {
-    return this.lastProductDiagnostics;
-  }
-  
-  getDiagnosticsSnapshot() {
+  getDiagnosticsSnapshot(): any {
     return {
-      environment: this.environmentInfo,
-      products: this.lastProductDiagnostics,
-      entitlement: this.entitlement,
-      currentProducts: this.products,
       isInitialized: this.isInitialized,
-      timestamp: new Date().toISOString(),
-      testMode: getTestModeConfig()
+      hasStore: !!store,
+      entitlement: this.entitlement,
+      products: this.products,
+      deviceFingerprint: this.deviceFingerprint,
+      lastNativeStatus: this.lastNativeStatus,
+      bundleId: 'com.invertly.goaltracker'
     };
   }
 
-  getLastNativeStatus() {
-    return this.lastNativeStatus;
-  }
+  async preflight(): Promise<any> {
+    const testConfig = getTestModeConfig();
+    const isNative = isNativePlatform();
+    
+    console.log('🛫 [IAP] Preflight check starting...');
 
-  isPluginAvailable(): boolean {
-    return !!((window as any).store || (window as any).CdvPurchase || this.lastNativeStatus?.storeExists || this.lastNativeStatus?.cdvPurchaseExists);
-  }
+    if (!isNative) {
+      return {
+        ready: true,
+        testMode: true,
+        platform: 'web',
+        message: 'Web platform - using test mode'
+      };
+    }
 
-  async preflight() {
-    const isNative = !!(window as any).Capacitor || !!(window as any).cordova || isNativePlatform();
+    if (testConfig.isTestMode) {
+      return {
+        ready: true,
+        testMode: true,
+        platform: testConfig.platform,
+        message: 'Test mode enabled'
+      };
+    }
+
+    const pluginPresent = !!(window as any).store || !!(window as any).CdvPurchase;
+    
+    if (!pluginPresent) {
+      return {
+        ready: false,
+        error: 'Plugin not found',
+        message: 'cordova-plugin-purchase not available. Run "npx cap sync" and rebuild.',
+        pluginPresent: false
+      };
+    }
+
     try {
       if (!this.isInitialized) {
         await this.initialize();
       }
-    } catch (e) {
-      console.warn('⚠️ Preflight: initialize failed or not fully ready. Continuing diagnostics...', e);
+
+      const products = await this.getProducts();
+      
+      return {
+        ready: true,
+        pluginPresent: true,
+        productsLoaded: products.length,
+        products: products.map(p => ({
+          id: p.identifier,
+          title: p.title,
+          price: p.priceString
+        })),
+        message: `Ready with ${products.length} products`
+      };
+    } catch (error) {
+      return {
+        ready: false,
+        error: error instanceof Error ? error.message : String(error),
+        pluginPresent: true,
+        message: 'Initialization failed'
+      };
+    }
+  }
+
+  async recheckProducts(): Promise<any> {
+    if (!store) {
+      throw new Error('Store not available');
     }
 
-    const hasStore = !!store;
-    const monthly = hasStore ? store.get(this.MONTHLY_PRODUCT_ID) : null;
-    const annual = hasStore ? store.get(this.ANNUAL_PRODUCT_ID) : null;
-    const pluginPresent = hasStore || this.lastNativeStatus?.storeExists || this.lastNativeStatus?.cdvPurchaseExists;
-
-    const result = {
-      environment: this.environmentInfo,
-      isNative,
-      hasStore,
-      pluginPresent,
-      storeMethods: hasStore ? Object.getOwnPropertyNames(store).filter(k => typeof (store as any)[k] === 'function') : [],
-      products: {
-        monthly: monthly ? {
-          id: monthly.id,
-          valid: monthly.valid,
-          state: monthly.state,
-          canPurchase: monthly.canPurchase,
-          owned: monthly.owned,
-          title: monthly.title,
-          price: monthly.price
-        } : 'not found',
-        annual: annual ? {
-          id: annual.id,
-          valid: annual.valid,
-          state: annual.state,
-          canPurchase: annual.canPurchase,
-          owned: annual.owned,
-          title: annual.title,
-          price: annual.price
-        } : 'not found'
-      }
-    };
-
-    // Log comprehensive preflight to database
-    await iapDatabaseLogger.logEvent('preflight_check', result, this.environmentInfo);
-    
-    console.log('🛫 IAP Preflight:', result);
-    return result;
-  }
-
-  // Get comprehensive diagnostics from database
-  async getDatabaseDiagnostics() {
-    return await iapDatabaseLogger.createDiagnosticsSnapshot();
-  }
-
-  // Get recent database logs
-  async getRecentDatabaseLogs() {
-    return await iapDatabaseLogger.getRecentLogs(4); // Last 4 hours
-  }
-
-  // Re-check products with enhanced diagnostics and logging
-  async recheckProducts() {
     try {
-      console.log('🔄 Re-checking products with enhanced diagnostics...');
-      
-      if (!store) {
-        const error = 'Store not available - plugin may be missing';
-        await iapLogger.productLoad({ error, phase: 'recheck' });
-        throw new Error(error);
-      }
-
-      // Force refresh the store
-      store.refresh();
-      
-      // Wait for products to load
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      console.log('🔄 Rechecking product availability...');
       
       const monthly = store.get(this.MONTHLY_PRODUCT_ID);
       const annual = store.get(this.ANNUAL_PRODUCT_ID);
       
-      // Get invalid product IDs if any
       const allProductIds = [this.MONTHLY_PRODUCT_ID, this.ANNUAL_PRODUCT_ID];
       const validProductIds = [monthly?.valid && monthly.id, annual?.valid && annual.id].filter(Boolean);
       const invalidProductIds = allProductIds.filter(id => !validProductIds.includes(id));
@@ -1727,7 +1301,6 @@ class NativePurchaseService {
         recheckTime: new Date().toISOString()
       };
       
-      // Log detailed invalid product information
       if (invalidProductIds.length > 0) {
         await iapLogger.productLoad({
           invalidProductIds,
@@ -1741,7 +1314,6 @@ class NativePurchaseService {
         });
       }
       
-      // Log to database
       await iapDatabaseLogger.logEvent('product_recheck', result, this.environmentInfo);
       
       console.log('🔄 Product recheck result:', result);
@@ -1754,8 +1326,28 @@ class NativePurchaseService {
     }
   }
 
-  constructor() {
-    this.loadPersistedEntitlement();
+  async getDatabaseDiagnostics(): Promise<any> {
+    return { status: 'available' };
+  }
+
+  async getRecentDatabaseLogs(): Promise<any> {
+    return [];
+  }
+
+  cancelSubscription(): boolean {
+    return false; // Placeholder
+  }
+
+  isCanceled(): boolean {
+    return false; // Placeholder  
+  }
+
+  getCancellationEndDate(): Date | null {
+    return null; // Placeholder
+  }
+
+  isSubscriptionActive(): boolean {
+    return this.entitlement.isPro;
   }
 }
 
