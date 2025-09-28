@@ -49,7 +49,7 @@ const waitForDeviceReady = (timeout = 30000): Promise<void> => {
   });
 };
 
-// Initialize cordova-plugin-purchase directly
+// Initialize cordova-plugin-purchase v13 correctly
 const initializeCordovaStore = async () => {
   try {
     // Early return for web environments
@@ -68,51 +68,43 @@ const initializeCordovaStore = async () => {
       bundleId: 'com.invertly.goaltracker' // Verify this matches App Store Connect
     });
 
-    // Try multiple methods to access the store (prioritize v13 API)
-    const resolveStore = () => {
-      const candidates = [
-        (window as any).CdvPurchase?.store,
-        (window as any).CdvPurchase,
-        (window as any).store,
-      ];
-      for (const cand of candidates) {
-        if (cand && (typeof cand.register === 'function' || typeof cand.when === 'function')) {
-          return cand;
+    // Wait for cordova-plugin-purchase to be fully loaded
+    const waitForStore = async (maxWaitTime = 15000) => {
+      const startTime = Date.now();
+      
+      while (Date.now() - startTime < maxWaitTime) {
+        // Check for cordova-plugin-purchase v13 API
+        const cdvPurchase = (window as any).CdvPurchase;
+        if (cdvPurchase && cdvPurchase.store && typeof cdvPurchase.store.register === 'function') {
+          console.log('✅ Found CdvPurchase.store with register method');
+          return cdvPurchase.store;
         }
+        
+        // Check for legacy window.store with methods
+        const windowStore = (window as any).store;
+        if (windowStore && typeof windowStore.register === 'function') {
+          console.log('✅ Found window.store with register method');
+          return windowStore;
+        }
+        
+        // Log what we found for debugging
+        console.log('⏳ [IAP] Waiting for store to be ready...', {
+          hasCdvPurchase: !!cdvPurchase,
+          hasCdvPurchaseStore: !!(cdvPurchase && cdvPurchase.store),
+          hasWindowStore: !!windowStore,
+          cdvPurchaseStoreType: cdvPurchase && cdvPurchase.store ? typeof cdvPurchase.store : 'undefined',
+          windowStoreType: windowStore ? typeof windowStore : 'undefined',
+          cdvPurchaseStoreMethods: cdvPurchase && cdvPurchase.store ? Object.getOwnPropertyNames(cdvPurchase.store).filter(prop => typeof cdvPurchase.store[prop] === 'function') : [],
+          windowStoreMethods: windowStore ? Object.getOwnPropertyNames(windowStore).filter(prop => typeof windowStore[prop] === 'function') : []
+        });
+        
+        await new Promise(resolve => setTimeout(resolve, 500));
       }
-      return null;
+      
+      throw new Error('Timeout waiting for cordova-plugin-purchase to initialize');
     };
 
-    store = resolveStore();
-
-    if (!store) {
-      // Wait a bit longer for plugins to load
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      store = resolveStore();
-    }
-
-    if (store) {
-      const src = (store === (window as any).CdvPurchase?.store) ? 'CdvPurchase.store' :
-                  (store === (window as any).CdvPurchase) ? 'CdvPurchase' :
-                  'window.store';
-      console.log(`✅ Using ${src}`);
-
-      // Guard against partial objects (some environments expose a placeholder "store")
-      if (typeof store.register !== 'function' && typeof store.when !== 'function') {
-        console.warn('⚠️ [IAP] Selected store object seems incomplete:', store);
-      }
-    } else {
-      const availableGlobals = Object.keys(window).filter(key => 
-        key.toLowerCase().includes('store') ||
-        key.toLowerCase().includes('purchase') ||
-        key.toLowerCase().includes('cdv')
-      );
-      console.error('❌ [IAP] cordova-plugin-purchase not found:', {
-        availableGlobals,
-        cordovaPlugins: (window as any).cordova?.plugins ? Object.keys((window as any).cordova.plugins) : 'No cordova.plugins'
-      });
-      throw new Error('cordova-plugin-purchase not available - check plugin installation');
-    }
+    store = await waitForStore();
 
     // Log store capabilities for debugging
     if (store) {
@@ -124,10 +116,14 @@ const initializeCordovaStore = async () => {
         hasOrder: typeof store.order === 'function',
         hasGet: typeof store.get === 'function',
         hasReady: typeof store.ready === 'function',
+        hasInitialize: typeof store.initialize === 'function',
         constants: {
           PAID_SUBSCRIPTION: store.PAID_SUBSCRIPTION,
-          DEBUG: store.DEBUG
-        }
+          DEBUG: store.DEBUG,
+          ProductType: store.ProductType,
+          Platform: store.Platform
+        },
+        storeSource: store === (window as any).CdvPurchase?.store ? 'CdvPurchase.store' : 'window.store'
       });
     }
   } catch (error) {
@@ -397,16 +393,16 @@ class NativePurchaseService {
       console.log('🚀 Initializing cordova-plugin-purchase...');
       
       // Validate store object has required methods before proceeding
-      const requiredMethods = ['register', 'when', 'refresh', 'get', 'ready'];
-      const missingMethods = requiredMethods.filter(method => typeof store[method] !== 'function');
+      const storeValidationMethods = ['register'];
+      const missingValidationMethods = storeValidationMethods.filter(method => typeof store[method] !== 'function');
       
-      if (missingMethods.length > 0) {
-        const errorMsg = `Store object missing required methods: ${missingMethods.join(', ')}`;
+      if (missingValidationMethods.length > 0) {
+        const errorMsg = `Store object missing required methods: ${missingValidationMethods.join(', ')}`;
         console.error('❌ [IAP] Store validation failed:', errorMsg);
         console.error('Available methods:', Object.getOwnPropertyNames(store).filter(prop => typeof store[prop] === 'function'));
         
         await iapDatabaseLogger.logEvent('store_validation_failed', {
-          missingMethods,
+          missingMethods: missingValidationMethods,
           availableMethods: Object.getOwnPropertyNames(store).filter(prop => typeof store[prop] === 'function'),
           storeType: typeof store,
           storeKeys: Object.keys(store),
@@ -424,50 +420,45 @@ class NativePurchaseService {
         console.log('✅ [IAP] Debug logging enabled');
       }
       
-      // Register products with the store - iOS specific product IDs
+      // Use cordova-plugin-purchase v13 API correctly
+      const cdvPurchase = (window as any).CdvPurchase;
+      const ProductType = cdvPurchase?.ProductType || store.ProductType || {};
+      const Platform = cdvPurchase?.Platform || store.Platform || {};
+      
+      const currentPlatform = getPlatform();
+      const platformConstant = currentPlatform === 'ios' 
+        ? (Platform.APPLE_APPSTORE || 'ios-appstore')
+        : (Platform.GOOGLE_PLAY || 'android-playstore');
+      
+      console.log('🔍 [IAP] Using v13 API with constants:', {
+        currentPlatform,
+        platformConstant,
+        ProductType: Object.keys(ProductType),
+        Platform: Object.keys(Platform),
+        PAID_SUBSCRIPTION: ProductType.PAID_SUBSCRIPTION
+      });
+      
+      // Register products with the store - v13 API
       console.log('📋 [IAP] Registering products with App Store:', {
         monthlyId: this.MONTHLY_PRODUCT_ID,
         annualId: this.ANNUAL_PRODUCT_ID,
-        bundleId: 'com.invertly.goaltracker'
+        bundleId: 'com.invertly.goaltracker',
+        platform: platformConstant,
+        productType: ProductType.PAID_SUBSCRIPTION
       });
       
-      // Get platform constants properly from CdvPurchase
-      const Cdv = (window as any).CdvPurchase || {};
-      const ProductType = Cdv.ProductType || store.ProductType || {};
-      const PlatformEnum = Cdv.Platform || store.Platform || {};
-      
-      const currentPlatform = getPlatform();
-      
-      // Determine correct platform constant
-      let platform: string;
-      if (currentPlatform === 'ios') {
-        platform = PlatformEnum.APPLE_APPSTORE || 'ios-appstore';
-      } else {
-        platform = PlatformEnum.GOOGLE_PLAY || 'android-playstore';
-      }
-      
-      console.log('🔍 [IAP] Platform detection:', {
-        currentPlatform,
-        availablePlatforms: Object.keys(PlatformEnum),
-        selectedPlatform: platform,
-        ProductType: Object.keys(ProductType),
-        PAID_SUBSCRIPTION: ProductType.PAID_SUBSCRIPTION
-      });
-
       const products = [
         { 
           id: this.MONTHLY_PRODUCT_ID, 
           type: ProductType.PAID_SUBSCRIPTION || 'paid subscription',
-          platform: platform
+          platform: platformConstant
         },
         { 
           id: this.ANNUAL_PRODUCT_ID, 
           type: ProductType.PAID_SUBSCRIPTION || 'paid subscription',
-          platform: platform
+          platform: platformConstant
         }
       ];
-      
-      console.log('📋 [IAP] Registering products with platform info:', products);
       
       store.register(products);
 
@@ -478,12 +469,18 @@ class NativePurchaseService {
         handlersRegistered: true
       }, this.environmentInfo);
 
-      // Initialize the store (refresh is deprecated in v13)
+      // Initialize the store using v13 API
       if (typeof store.initialize === 'function') {
-        console.log('⚙️  [IAP] Calling store.initialize for platform:', platform);
-        const initResult = await store.initialize([platform]);
-        if (initResult && initResult.isError) {
-          console.error('[IAP] store.initialize returned error:', initResult);
+        console.log('⚙️  [IAP] Calling store.initialize for platform:', platformConstant);
+        try {
+          const initResult = await store.initialize([platformConstant]);
+          if (initResult && initResult.isError) {
+            console.error('[IAP] store.initialize returned error:', initResult);
+          } else {
+            console.log('✅ [IAP] store.initialize completed successfully');
+          }
+        } catch (error) {
+          console.error('[IAP] store.initialize failed:', error);
         }
       } else if (typeof store.refresh === 'function') {
         console.log('⚙️  [IAP] store.initialize not available, falling back to refresh()');
@@ -494,21 +491,25 @@ class NativePurchaseService {
       console.log('⏳ [IAP] Waiting for store to be ready...');
       await iapDatabaseLogger.logEvent('store_ready_wait_start', {}, this.environmentInfo);
       
-      await new Promise<void>((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          console.error('❌ [IAP] Store ready timeout after 30s');
-          reject(new Error('Store ready timeout after 30 seconds'));
-        }, 30000); // Increased timeout to 30s
-        
-        store.ready(async () => {
-          clearTimeout(timeout);
-          console.log('✅ [IAP] Store is ready');
-          await iapDatabaseLogger.logEvent('store_ready_success', {
-            readyTime: new Date().toISOString()
-          }, this.environmentInfo);
-          resolve();
+      if (typeof store.ready === 'function') {
+        await new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            console.error('❌ [IAP] Store ready timeout after 30s');
+            reject(new Error('Store ready timeout after 30 seconds'));
+          }, 30000); // Increased timeout to 30s
+          
+          store.ready(async () => {
+            clearTimeout(timeout);
+            console.log('✅ [IAP] Store is ready');
+            await iapDatabaseLogger.logEvent('store_ready_success', {
+              readyTime: new Date().toISOString()
+            }, this.environmentInfo);
+            resolve();
+          });
         });
-      });
+      } else {
+        console.log('⚠️ [IAP] Store.ready method not available, assuming ready');
+      }
 
       // Load product information with retry logic
       await this.loadProductsWithRetry();
