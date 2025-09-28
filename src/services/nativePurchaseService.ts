@@ -68,37 +68,50 @@ const initializeCordovaStore = async () => {
       bundleId: 'com.invertly.goaltracker' // Verify this matches App Store Connect
     });
 
-    // Try multiple methods to access the store
-    if ((window as any).store) {
-      store = (window as any).store;
-      console.log('✅ Using window.store (cordova-plugin-purchase)');
-    } else if ((window as any).CdvPurchase && (window as any).CdvPurchase.store) {
-      store = (window as any).CdvPurchase.store;
-      console.log('✅ Using CdvPurchase.store');
-    } else if ((window as any).CdvPurchase) {
-      store = (window as any).CdvPurchase;
-      console.log('✅ Using CdvPurchase directly');
-    } else {
+    // Try multiple methods to access the store (prioritize v13 API)
+    const resolveStore = () => {
+      const candidates = [
+        (window as any).CdvPurchase?.store,
+        (window as any).CdvPurchase,
+        (window as any).store,
+      ];
+      for (const cand of candidates) {
+        if (cand && (typeof cand.register === 'function' || typeof cand.when === 'function')) {
+          return cand;
+        }
+      }
+      return null;
+    };
+
+    store = resolveStore();
+
+    if (!store) {
       // Wait a bit longer for plugins to load
       await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      if ((window as any).store) {
-        store = (window as any).store;
-        console.log('✅ Using window.store after delay');
-      } else {
-        const availableGlobals = Object.keys(window).filter(key => 
-          key.toLowerCase().includes('store') || 
-          key.toLowerCase().includes('purchase') ||
-          key.toLowerCase().includes('cdv')
-        );
-        
-        console.error('❌ [IAP] cordova-plugin-purchase not found:', {
-          availableGlobals,
-          cordovaPlugins: (window as any).cordova?.plugins ? Object.keys((window as any).cordova.plugins) : 'No cordova.plugins'
-        });
-        
-        throw new Error('cordova-plugin-purchase not available - check plugin installation');
+      store = resolveStore();
+    }
+
+    if (store) {
+      const src = (store === (window as any).CdvPurchase?.store) ? 'CdvPurchase.store' :
+                  (store === (window as any).CdvPurchase) ? 'CdvPurchase' :
+                  'window.store';
+      console.log(`✅ Using ${src}`);
+
+      // Guard against partial objects (some environments expose a placeholder "store")
+      if (typeof store.register !== 'function' && typeof store.when !== 'function') {
+        console.warn('⚠️ [IAP] Selected store object seems incomplete:', store);
       }
+    } else {
+      const availableGlobals = Object.keys(window).filter(key => 
+        key.toLowerCase().includes('store') ||
+        key.toLowerCase().includes('purchase') ||
+        key.toLowerCase().includes('cdv')
+      );
+      console.error('❌ [IAP] cordova-plugin-purchase not found:', {
+        availableGlobals,
+        cordovaPlugins: (window as any).cordova?.plugins ? Object.keys((window as any).cordova.plugins) : 'No cordova.plugins'
+      });
+      throw new Error('cordova-plugin-purchase not available - check plugin installation');
     }
 
     // Log store capabilities for debugging
