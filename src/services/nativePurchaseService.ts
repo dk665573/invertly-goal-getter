@@ -783,6 +783,11 @@ class NativePurchaseService {
           result,
           entitlement: this.entitlement
         });
+        
+        // CRITICAL FIX: Dispatch event to notify UI of purchase completion in test mode
+        window.dispatchEvent(new CustomEvent('purchase-completed', {
+          detail: { productId: productIdentifier, planType }
+        }));
       }
       
       return result;
