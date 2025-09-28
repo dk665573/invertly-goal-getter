@@ -98,6 +98,46 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
     }
   };
 
+  const handleRecheckProducts = async () => {
+    try {
+      console.log('🔄 Re-checking products...');
+      const result = await nativePurchaseService.recheckProducts();
+      console.log('🔄 Product recheck result:', result);
+    } catch (e) {
+      console.error('❌ Product recheck failed:', e);
+    }
+  };
+
+  const handleCopyASCChecklist = async () => {
+    const checklist = `App Store Connect IAP Checklist for Inverso:
+
+Bundle ID: com.invertly.goaltracker
+Product IDs:
+- pro_monthly (Monthly Pro Subscription)
+- pro_annual (Annual Pro Subscription)
+
+Required Setup:
+☐ Products exist in App Store Connect with exact IDs above
+☐ Products status: "Ready for Sale" or "Approved for Testing"
+☐ Pricing configured for all supported regions
+☐ Paid Applications Agreement signed
+☐ Banking & Tax information complete
+☐ Products belong to bundle ID: com.invertly.goaltracker
+☐ TestFlight build uploaded AFTER running 'npx cap sync ios'
+
+Next Steps:
+1. Verify each item above in App Store Connect
+2. If plugin missing: npx cap sync ios → clean → rebuild
+3. If products invalid: Fix ASC configuration and wait for propagation`;
+
+    try {
+      await navigator.clipboard.writeText(checklist);
+      console.log('📋 ASC Checklist copied to clipboard');
+    } catch (error) {
+      console.log('📋 ASC Checklist (copy failed):', checklist);
+    }
+  };
+
   const handleViewDatabaseLogs = async () => {
     try {
       console.log('📊 Fetching comprehensive database logs...');
@@ -319,7 +359,21 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
                 variant="outline" 
                 onClick={handlePreflight}
               >
-                Run IAP Preflight
+                🛫 IAP Preflight
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={handleRecheckProducts}
+              >
+                🔄 Re-check Products
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={handleCopyASCChecklist}
+              >
+                📋 Copy ASC Checklist
               </Button>
             </div>
           </div>

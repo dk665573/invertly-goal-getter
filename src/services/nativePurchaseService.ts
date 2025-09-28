@@ -1528,6 +1528,80 @@ class NativePurchaseService {
     return await iapDatabaseLogger.getRecentLogs(4); // Last 4 hours
   }
 
+  // Re-check products with enhanced diagnostics and logging
+  async recheckProducts() {
+    try {
+      console.log('🔄 Re-checking products with enhanced diagnostics...');
+      
+      if (!store) {
+        const error = 'Store not available - plugin may be missing';
+        await iapLogger.productLoad({ error, phase: 'recheck' });
+        throw new Error(error);
+      }
+
+      // Force refresh the store
+      store.refresh();
+      
+      // Wait for products to load
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      const monthly = store.get(this.MONTHLY_PRODUCT_ID);
+      const annual = store.get(this.ANNUAL_PRODUCT_ID);
+      
+      // Get invalid product IDs if any
+      const allProductIds = [this.MONTHLY_PRODUCT_ID, this.ANNUAL_PRODUCT_ID];
+      const validProductIds = [monthly?.valid && monthly.id, annual?.valid && annual.id].filter(Boolean);
+      const invalidProductIds = allProductIds.filter(id => !validProductIds.includes(id));
+      
+      const result = {
+        hasStore: true,
+        products: {
+          monthly: monthly ? {
+            id: monthly.id,
+            valid: monthly.valid,
+            state: monthly.state,
+            canPurchase: monthly.canPurchase,
+            error: monthly.error || (!monthly.valid ? 'Product not found in App Store Connect or region restricted' : null)
+          } : { error: 'Product not found' },
+          annual: annual ? {
+            id: annual.id,
+            valid: annual.valid,
+            state: annual.state,
+            canPurchase: annual.canPurchase,
+            error: annual.error || (!annual.valid ? 'Product not found in App Store Connect or region restricted' : null)
+          } : { error: 'Product not found' }
+        },
+        invalidProductIds,
+        recheckTime: new Date().toISOString()
+      };
+      
+      // Log detailed invalid product information
+      if (invalidProductIds.length > 0) {
+        await iapLogger.productLoad({
+          invalidProductIds,
+          bundleId: 'com.invertly.goaltracker',
+          suggestions: [
+            'Verify products exist in App Store Connect with exact IDs',
+            'Check products are "Ready for Sale" or "Approved for Testing"',
+            'Ensure pricing is configured for user\'s region',
+            'Verify Paid Applications Agreement is signed'
+          ]
+        });
+      }
+      
+      // Log to database
+      await iapDatabaseLogger.logEvent('product_recheck', result, this.environmentInfo);
+      
+      console.log('🔄 Product recheck result:', result);
+      return result;
+    } catch (error) {
+      console.error('❌ Product recheck failed:', error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      await iapLogger.purchaseError({ error: errorMessage, phase: 'product_recheck' });
+      throw error;
+    }
+  }
+
   constructor() {
     this.loadPersistedEntitlement();
   }
