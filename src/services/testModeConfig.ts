@@ -21,12 +21,16 @@ export const getTestModeConfig = (): TestModeConfig => {
   // Detect if we're running in a native app (Capacitor)
   const isNativeApp = !!(window as any).Capacitor;
   
+  // Detect production vs development native environment
+  const isProductionNative = isNativeApp && !isDevelopment && !isLocalhost && !forceTestMode;
+  
   // Test mode should be enabled for:
-  // 1. Web environments (development, localhost, forced)
-  // 2. Native apps in sandbox/testing environments (TestFlight, development builds)
+  // 1. Web environments (development, localhost, forced)  
+  // 2. Native development builds (TestFlight, debug builds)
+  // DISABLED for production native apps to allow real App Store communication
   const shouldEnableTestMode = !isNativeApp 
     ? (isDevelopment || isLocalhost || forceTestMode)
-    : true; // Enable test mode for native apps (TestFlight, development builds)
+    : !isProductionNative; // Only disable test mode in production native apps
   
   
   const isPreviewEnvironment = isLovablePreview && !isDevelopment && !isLocalhost;
@@ -37,6 +41,7 @@ export const getTestModeConfig = (): TestModeConfig => {
     isLovablePreview,
     forceTestMode,
     isNativeApp,
+    isProductionNative,
     isPreviewEnvironment,
     hostname: window.location.hostname,
     shouldEnableTestMode,
