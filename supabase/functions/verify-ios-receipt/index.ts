@@ -85,6 +85,27 @@ serve(async (req) => {
       );
     }
 
+    // Ensure shared secret is configured
+    const sharedSecret = Deno.env.get('APPLE_SHARED_SECRET') ?? '';
+    if (!sharedSecret) {
+      console.error('APPLE_SHARED_SECRET is missing - cannot verify iOS receipts');
+      await supabase.from('analytics_events').insert({
+        user_id: user.id,
+        event_type: 'iap_receipt_secret_missing',
+        event_data: {
+          product_id: productId,
+          transaction_id: transactionId,
+          timestamp: new Date().toISOString(),
+          source: 'verify_ios_receipt'
+        },
+        created_at: new Date().toISOString()
+      });
+      return new Response(
+        JSON.stringify({ error: 'Server not configured: APPLE_SHARED_SECRET missing' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     console.log(`Verifying receipt for user ${user.id}, product ${productId}, transaction ${transactionId}`);
     
     // Log receipt verification attempt to analytics

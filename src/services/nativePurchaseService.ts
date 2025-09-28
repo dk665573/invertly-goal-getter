@@ -1125,6 +1125,15 @@ class NativePurchaseService {
       await this.initialize();
     }
 
+    // Require authenticated user for native purchases to ensure validator succeeds
+    const { data: { session } } = await supabase.auth.getSession();
+    if (isNativePlatform() && (!session || !session.access_token)) {
+      const msg = 'User not authenticated - please sign in before purchasing.';
+      console.warn('⚠️ [IAP]', msg);
+      await iapLogger.purchaseError({ reason: 'not_authenticated', message: msg, productId: productIdentifier });
+      return { ok: false, error: 'not_authenticated', message: msg };
+    }
+
     try {
       console.log('🛒 STARTING REAL PURCHASE:', productIdentifier);
       
