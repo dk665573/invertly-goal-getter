@@ -378,6 +378,28 @@ class NativePurchaseService {
     try {
       console.log('🚀 Initializing cordova-plugin-purchase...');
       
+      // Validate store object has required methods before proceeding
+      const requiredMethods = ['register', 'when', 'refresh', 'get', 'ready'];
+      const missingMethods = requiredMethods.filter(method => typeof store[method] !== 'function');
+      
+      if (missingMethods.length > 0) {
+        const errorMsg = `Store object missing required methods: ${missingMethods.join(', ')}`;
+        console.error('❌ [IAP] Store validation failed:', errorMsg);
+        console.error('Available methods:', Object.getOwnPropertyNames(store).filter(prop => typeof store[prop] === 'function'));
+        
+        await iapDatabaseLogger.logEvent('store_validation_failed', {
+          missingMethods,
+          availableMethods: Object.getOwnPropertyNames(store).filter(prop => typeof store[prop] === 'function'),
+          storeType: typeof store,
+          storeKeys: Object.keys(store),
+          error: errorMsg
+        }, this.environmentInfo, { error: errorMsg });
+        
+        throw new Error(errorMsg);
+      }
+      
+      console.log('✅ [IAP] Store validation passed - all required methods available');
+      
       // Enable debug logging for detailed iOS debugging
       if (store.verbosity !== undefined) {
         store.verbosity = store.DEBUG || store.INFO || 'DEBUG';

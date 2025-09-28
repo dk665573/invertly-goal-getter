@@ -57,9 +57,9 @@ serve(async (req) => {
       try {
         event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
         logStep("Webhook signature verified");
-      } catch (err) {
-        logStep("Webhook signature verification failed", { error: err.message });
-        return new Response(`Webhook Error: ${err.message}`, { status: 400 });
+      } catch (err: any) {
+        logStep("Webhook signature verification failed", { error: err?.message || String(err) });
+        return new Response(`Webhook Error: ${err?.message || String(err)}`, { status: 400 });
       }
     } else {
       // For testing without webhook secret
@@ -108,14 +108,14 @@ serve(async (req) => {
             .single();
 
           if (profileData?.id) {
-            userId = profileData.id;
+            userId = profileData?.id;
             logStep("Found user via profiles table", { userId, email: customer.email });
           } else {
             // Fallback: get user from auth.users directly
             const { data: authUsers } = await supabaseClient.auth.admin.listUsers();
             const authUser = authUsers.users.find(u => u.email === customer.email);
             if (authUser) {
-              userId = authUser.id;
+              userId = authUser?.id;
               logStep("Found user via auth.users", { userId, email: customer.email });
             } else {
               logStep("User not found for email", { email: customer.email });
@@ -314,7 +314,7 @@ serve(async (req) => {
     });
 
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorMessage = (error as Error)?.message || String(error);
     logStep("ERROR in stripe-webhook", { message: errorMessage });
     return new Response(JSON.stringify({ error: errorMessage }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

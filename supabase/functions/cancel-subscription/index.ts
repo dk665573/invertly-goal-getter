@@ -79,7 +79,7 @@ serve(async (req) => {
     logStep("Subscription search results", { 
       customerId, 
       activeCount: subscriptions.data.length,
-      subscriptions: subscriptions.data.map(s => ({ 
+      subscriptions: subscriptions.data.map((s: any) => ({ 
         id: s.id, 
         status: s.status,
         created: s.created,
@@ -96,7 +96,7 @@ serve(async (req) => {
       
       logStep("All subscriptions for customer", { 
         totalCount: allSubscriptions.data.length,
-        subscriptions: allSubscriptions.data.map(s => ({ 
+        subscriptions: allSubscriptions.data.map((s: any) => ({ 
           id: s.id, 
           status: s.status,
           created: s.created
@@ -108,14 +108,14 @@ serve(async (req) => {
         throw new Error("No subscription found for this customer. The subscription may not exist in Stripe or may have been already cancelled.");
       } else {
         logStep("ERROR: No active subscriptions found");
-        throw new Error(`No active subscription found. Found ${allSubscriptions.data.length} inactive subscription(s). Current statuses: ${allSubscriptions.data.map(s => s.status).join(', ')}`);
+        throw new Error(`No active subscription found. Found ${allSubscriptions.data.length} inactive subscription(s). Current statuses: ${allSubscriptions.data.map((s: any) => s.status).join(', ')}`);
       }
     }
 
     logStep("Found active subscriptions", { count: subscriptions.data.length });
 
     // Cancel all active subscriptions at period end (preserves data and access until period ends)
-    const cancelPromises = subscriptions.data.map(subscription => {
+    const cancelPromises = subscriptions.data.map((subscription: any) => {
       logStep("Cancelling subscription at period end", { 
         subscriptionId: subscription.id,
         currentPeriodEnd: new Date(subscription.current_period_end * 1000).toISOString()
@@ -132,7 +132,7 @@ serve(async (req) => {
     const cancelledSubscriptions = await Promise.all(cancelPromises);
     logStep("All subscriptions marked for cancellation at period end", { 
       cancelledCount: cancelledSubscriptions.length,
-      periodEnds: cancelledSubscriptions.map(s => new Date(s.current_period_end * 1000).toISOString())
+      periodEnds: cancelledSubscriptions.map((s: any) => new Date(s.current_period_end * 1000).toISOString())
     });
 
     // Update Supabase subscriber record - preserve data but mark as cancelled
