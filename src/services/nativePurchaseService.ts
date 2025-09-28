@@ -1334,8 +1334,8 @@ class NativePurchaseService {
     return [];
   }
 
-  cancelSubscription(): boolean {
-    return false; // Placeholder
+  cancelSubscription(): { success: boolean; message: string } {
+    return { success: false, message: "Subscription cancellation is handled through the App Store" }; // Placeholder
   }
 
   isCanceled(): boolean {

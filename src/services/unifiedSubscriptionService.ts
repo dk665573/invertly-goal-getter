@@ -153,7 +153,7 @@ class UnifiedSubscriptionService {
           type: 'native',
           tier,
           endDate,
-          source: entitlement.source,
+          source: (entitlement.source === 'ios' || entitlement.source === 'android' || entitlement.source === 'web') ? entitlement.source : 'ios',
           metadata: {
             plan: entitlement.currentPlan,
             canceled: isCanceled,
