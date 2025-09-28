@@ -154,6 +154,7 @@ class NativePurchaseService {
   private environmentInfo: any = {};
   private lastProductDiagnostics: any = {};
   private deviceFingerprint: string = '';
+  private lastNativeStatus: any = null;
 
   private generateDeviceFingerprint(): string {
     // Create a consistent device fingerprint for anonymous tracking
@@ -198,6 +199,9 @@ class NativePurchaseService {
     
     console.log('📡 Emitting native status:', nativeStatus);
     
+    // Persist last native status locally for UI diagnostics
+    this.lastNativeStatus = nativeStatus;
+
     // Log to edge function without authentication requirement
     await iapLogger.nativeStatus({
       ...nativeStatus,
@@ -1470,6 +1474,14 @@ class NativePurchaseService {
     };
   }
 
+  getLastNativeStatus() {
+    return this.lastNativeStatus;
+  }
+
+  isPluginAvailable(): boolean {
+    return !!((window as any).store || (window as any).CdvPurchase || this.lastNativeStatus?.storeExists || this.lastNativeStatus?.cdvPurchaseExists);
+  }
+
   async preflight() {
     const isNative = !!(window as any).Capacitor || !!(window as any).cordova || isNativePlatform();
     try {
@@ -1483,11 +1495,13 @@ class NativePurchaseService {
     const hasStore = !!store;
     const monthly = hasStore ? store.get(this.MONTHLY_PRODUCT_ID) : null;
     const annual = hasStore ? store.get(this.ANNUAL_PRODUCT_ID) : null;
+    const pluginPresent = hasStore || this.lastNativeStatus?.storeExists || this.lastNativeStatus?.cdvPurchaseExists;
 
     const result = {
       environment: this.environmentInfo,
       isNative,
       hasStore,
+      pluginPresent,
       storeMethods: hasStore ? Object.getOwnPropertyNames(store).filter(k => typeof (store as any)[k] === 'function') : [],
       products: {
         monthly: monthly ? {

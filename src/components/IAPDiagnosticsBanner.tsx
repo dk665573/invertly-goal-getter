@@ -30,6 +30,7 @@ export const IAPDiagnosticsBanner = () => {
     
     try {
       const preflightResult = await nativePurchaseService.preflight();
+      const nativeStatus = nativePurchaseService.getLastNativeStatus();
       const snapshot = nativePurchaseService.getDiagnosticsSnapshot();
       
       // Extract product validity from preflight result
@@ -39,8 +40,10 @@ export const IAPDiagnosticsBanner = () => {
       const monthlyValid = typeof monthlyProduct === 'object' && monthlyProduct.valid === true;
       const annualValid = typeof annualProduct === 'object' && annualProduct.valid === true;
       
+      const pluginPresent = preflightResult.pluginPresent ?? (preflightResult.hasStore || nativeStatus?.storeExists || nativeStatus?.cdvPurchaseExists);
+      
       const newDiagnostics = {
-        pluginPresent: preflightResult.isNative && preflightResult.hasStore,
+        pluginPresent,
         storeExists: preflightResult.hasStore,
         productsValid: {
           pro_monthly: monthlyValid,
@@ -109,7 +112,7 @@ ${!diagnostics.productsValid.pro_annual ? '⚠️ pro_annual not valid' : '✅ p
   useEffect(() => {
     if (isNativePlatform()) {
       // Initial check after a delay to let native initialize
-      setTimeout(checkIAPStatus, 2000);
+      setTimeout(checkIAPStatus, 3000);
     }
   }, []);
 
