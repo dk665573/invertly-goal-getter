@@ -68,46 +68,70 @@ const initializeCordovaStore = async () => {
       bundleId: 'com.invertly.goaltracker' // Verify this matches App Store Connect
     });
 
-    // Wait for store to be fully loaded with methods - the plugin exists but needs time to initialize
+    // CRITICAL: Wait for store AND its methods to be fully loaded (logs showed pluginsLoaded:[])
     const waitForStore = async (maxWaitTime = 15000) => {
       const startTime = Date.now();
       
       while (Date.now() - startTime < maxWaitTime) {
-        // Check if window.store has register method (most reliable)
         const windowStore = (window as any).store;
-        if (windowStore && typeof windowStore.register === 'function') {
-          console.log('✅ Found window.store with register method');
-          return windowStore;
-        }
-        
-        // Check for CdvPurchase.store as fallback
         const cdvPurchase = (window as any).CdvPurchase;
-        if (cdvPurchase && cdvPurchase.store && typeof cdvPurchase.store.register === 'function') {
-          console.log('✅ Found CdvPurchase.store with register method');
-          return cdvPurchase.store;
+        
+        // Check window.store first (most common location)
+        if (windowStore && typeof windowStore.register === 'function') {
+          // Verify it has essential methods loaded
+          const requiredMethods = ['register', 'ready', 'when'];
+          const hasAllMethods = requiredMethods.every(method => typeof windowStore[method] === 'function');
+          
+          if (hasAllMethods) {
+            console.log('✅ Found fully loaded window.store with all required methods');
+            return windowStore;
+          } else {
+            console.log('🔄 window.store has register but missing other methods, waiting...');
+          }
         }
         
-        // If store exists but no methods, it's still initializing
+        // Check CdvPurchase.store as fallback
+        if (cdvPurchase && cdvPurchase.store && typeof cdvPurchase.store.register === 'function') {
+          const requiredMethods = ['register', 'ready', 'when'];
+          const hasAllMethods = requiredMethods.every(method => typeof cdvPurchase.store[method] === 'function');
+          
+          if (hasAllMethods) {
+            console.log('✅ Found fully loaded CdvPurchase.store with all required methods');
+            return cdvPurchase.store;
+          } else {
+            console.log('🔄 CdvPurchase.store has register but missing other methods, waiting...');
+          }
+        }
+        
+        // Detailed logging for empty store objects (the actual issue from logs)
         if (windowStore && typeof windowStore === 'object') {
           const methodCount = Object.getOwnPropertyNames(windowStore).filter(prop => typeof windowStore[prop] === 'function').length;
-          console.log('🔄 Store object exists with', methodCount, 'methods, waiting for full initialization...');
+          console.log('🔄 window.store exists but only has', methodCount, 'methods - plugins not loaded yet');
+          
+          // If store exists but is empty, try to trigger plugin loading
+          if (methodCount === 0 && (window as any).cordova && (window as any).cordova.require) {
+            try {
+              console.log('🔄 Attempting to manually load cordova-plugin-purchase...');
+              (window as any).cordova.require('cordova-plugin-purchase.CdvPurchase');
+            } catch (e) {
+              console.warn('⚠️ Manual plugin loading failed:', e);
+            }
+          }
         }
         
-        // Log what we found for debugging
-        console.log('⏳ [IAP] Waiting for store to be ready...', {
-          hasCdvPurchase: !!cdvPurchase,
-          hasCdvPurchaseStore: !!(cdvPurchase && cdvPurchase.store),
+        // Log current state for debugging
+        console.log('⏳ [IAP] Store loading status:', {
           hasWindowStore: !!windowStore,
-          cdvPurchaseStoreType: cdvPurchase && cdvPurchase.store ? typeof cdvPurchase.store : 'undefined',
-          windowStoreType: windowStore ? typeof windowStore : 'undefined',
-          cdvPurchaseStoreMethods: cdvPurchase && cdvPurchase.store ? Object.getOwnPropertyNames(cdvPurchase.store).filter(prop => typeof cdvPurchase.store[prop] === 'function') : [],
-          windowStoreMethods: windowStore ? Object.getOwnPropertyNames(windowStore).filter(prop => typeof windowStore[prop] === 'function') : []
+          hasCdvPurchase: !!cdvPurchase,
+          windowStoreMethods: windowStore ? Object.getOwnPropertyNames(windowStore).filter(prop => typeof windowStore[prop] === 'function').length : 0,
+          cdvStoreMethods: (cdvPurchase && cdvPurchase.store) ? Object.getOwnPropertyNames(cdvPurchase.store).filter(prop => typeof cdvPurchase.store[prop] === 'function').length : 0,
+          timeElapsed: Date.now() - startTime
         });
         
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise(resolve => setTimeout(resolve, 300)); // Shorter interval for faster detection
       }
       
-      throw new Error('Timeout waiting for cordova-plugin-purchase to initialize');
+      throw new Error('Timeout: cordova-plugin-purchase methods never loaded (store object exists but pluginsLoaded:[])');
     };
 
     store = await waitForStore();
