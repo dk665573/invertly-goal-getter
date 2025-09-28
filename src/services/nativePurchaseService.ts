@@ -413,26 +413,45 @@ class NativePurchaseService {
         bundleId: 'com.invertly.goaltracker'
       });
       
+      // Get platform constants properly from CdvPurchase
       const Cdv = (window as any).CdvPurchase || {};
-      const ProductType = Cdv.ProductType || store.ProductType;
-      const PlatformEnum = Cdv.Platform || store.PLATFORM || store.Platform;
+      const ProductType = Cdv.ProductType || store.ProductType || {};
+      const PlatformEnum = Cdv.Platform || store.Platform || {};
+      
       const currentPlatform = getPlatform();
-      const platform = PlatformEnum
-        ? (currentPlatform === 'ios' ? PlatformEnum.APPLE_APPSTORE : PlatformEnum.GOOGLE_PLAY)
-        : (currentPlatform === 'ios' ? 'ios-appstore' : 'android-playstore');
+      
+      // Determine correct platform constant
+      let platform: string;
+      if (currentPlatform === 'ios') {
+        platform = PlatformEnum.APPLE_APPSTORE || 'ios-appstore';
+      } else {
+        platform = PlatformEnum.GOOGLE_PLAY || 'android-playstore';
+      }
+      
+      console.log('🔍 [IAP] Platform detection:', {
+        currentPlatform,
+        availablePlatforms: Object.keys(PlatformEnum),
+        selectedPlatform: platform,
+        ProductType: Object.keys(ProductType),
+        PAID_SUBSCRIPTION: ProductType.PAID_SUBSCRIPTION
+      });
 
-      store.register([
+      const products = [
         { 
           id: this.MONTHLY_PRODUCT_ID, 
-          type: ProductType?.PAID_SUBSCRIPTION || 'paid subscription',
-          platform
+          type: ProductType.PAID_SUBSCRIPTION || 'paid subscription',
+          platform: platform
         },
         { 
           id: this.ANNUAL_PRODUCT_ID, 
-          type: ProductType?.PAID_SUBSCRIPTION || 'paid subscription',
-          platform
+          type: ProductType.PAID_SUBSCRIPTION || 'paid subscription',
+          platform: platform
         }
-      ]);
+      ];
+      
+      console.log('📋 [IAP] Registering products with platform info:', products);
+      
+      store.register(products);
 
       // Set up event handlers before initializing the store
       this.setupEventHandlers();
