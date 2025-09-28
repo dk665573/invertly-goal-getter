@@ -73,34 +73,31 @@ const initializeCordovaStore = async () => {
       const startTime = Date.now();
       
       while (Date.now() - startTime < maxWaitTime) {
+        // Primary: Check window.store (most common pattern)
         const windowStore = (window as any).store;
-        const cdvPurchase = (window as any).CdvPurchase;
-        
-        // Check window.store first
         if (windowStore && typeof windowStore.register === 'function') {
           const requiredMethods = ['register', 'ready', 'when'];
           const hasAllMethods = requiredMethods.every(method => typeof windowStore[method] === 'function');
           
           if (hasAllMethods) {
-            console.log('✅ Found fully loaded window.store with all required methods');
+            console.log('✅ Found fully loaded window.store');
             return windowStore;
-          } else {
-            console.log('🔄 window.store has register but missing other methods, waiting...');
           }
         }
         
-        // Check CdvPurchase.store as fallback
-        if (cdvPurchase && cdvPurchase.store && typeof cdvPurchase.store.register === 'function') {
+        // Fallback: Check CdvPurchase.store
+        const cdvPurchase = (window as any).CdvPurchase;
+        if (cdvPurchase?.store && typeof cdvPurchase.store.register === 'function') {
           const requiredMethods = ['register', 'ready', 'when'];
           const hasAllMethods = requiredMethods.every(method => typeof cdvPurchase.store[method] === 'function');
           
           if (hasAllMethods) {
-            console.log('✅ Found fully loaded CdvPurchase.store with all required methods');
+            console.log('✅ Found fully loaded CdvPurchase.store');
             return cdvPurchase.store;
           }
         }
         
-        // Wait a bit before checking again
+        // Wait before retry
         await new Promise(resolve => setTimeout(resolve, 100));
       }
       

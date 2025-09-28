@@ -86,11 +86,11 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
       await unifiedSubscriptionService.initialize();
       const unifiedSub = await unifiedSubscriptionService.checkSubscriptionStatus(forceRefresh);
       
-      
-      const legacySubscription = unifiedSubscriptionService.getSubscriptionStatus();
+      // Get subscription in UI-compatible format
+      const uiSubscription = unifiedSubscriptionService.getSubscriptionStatus();
       
       setIsSubscribed(unifiedSub.isActive);
-      setSubscription(legacySubscription);
+      setSubscription(uiSubscription);
       setPlanType(unifiedSub.isActive ? (unifiedSub.tier === 'annual' ? 'year' : 'month') : 'none');
       
       console.log('🔄 Unified subscription state updated:', { 
@@ -98,7 +98,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         type: unifiedSub.type,
         tier: unifiedSub.tier,
         planType: unifiedSub.isActive ? (unifiedSub.tier === 'annual' ? 'year' : 'month') : 'none',
-        subscription: legacySubscription,
+        subscription: uiSubscription,
         source: unifiedSub.source
       });
       
