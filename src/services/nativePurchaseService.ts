@@ -228,14 +228,16 @@ class NativePurchaseService {
     
     const testConfig = getTestModeConfig();
     
-    // Broadened native detection - check for Capacitor or cordova presence directly
-    const isNative = !!(window as any).Capacitor || !!(window as any).cordova || isNativePlatform();
-    
     // Unified environment logging
     const currentUrl = window.location.href;
     const hostname = window.location.hostname;
     const serverUrl = (window as any).Capacitor?.getServerUrl?.() || 'unknown';
     const bundleId = 'com.invertly.goaltracker';
+    
+    // More accurate native detection - check for real native capabilities
+    const hasRealCapacitor = !!(window as any).Capacitor && (window as any).Capacitor.getPlatform && (window as any).Capacitor.getPlatform() !== 'web';
+    const hasRealCordova = !!(window as any).cordova && !!(window as any).device;
+    const isNative = hasRealCapacitor || hasRealCordova || (isNativePlatform() && currentUrl.includes('capacitor://'));
     
     console.log('🌍 ENVIRONMENT:', {
       serverUrl: serverUrl === 'unknown' ? (currentUrl.includes('lovableproject.com') ? 'external' : 'bundled') : serverUrl,
@@ -249,7 +251,16 @@ class NativePurchaseService {
       bundleId,
       testMode: testConfig.isTestMode,
       platform: getPlatform(),
-      reason: isNative ? 'native_detected' : 'web_fallback'
+      reason: isNative ? 'native_detected' : 'web_fallback',
+      detectionDetails: {
+        hasRealCapacitor,
+        hasRealCordova,
+        isNativePlatformResult: isNativePlatform(),
+        currentUrlCheck: currentUrl.includes('capacitor://'),
+        windowCapacitor: typeof (window as any).Capacitor,
+        windowCordova: typeof (window as any).cordova,
+        windowDevice: typeof (window as any).device
+      }
     });
     
     // Store environment info for diagnostics
@@ -295,10 +306,17 @@ class NativePurchaseService {
     if (!isNative) {
       // Web environment only - use mock implementation
       console.log('🧪 Using mock native purchases (web environment)');
+      console.log('🧪 Platform detection resulted in web - this is correct for browser testing');
       await this.loadMockProducts();
       await iapLogger.testMode({
         reason: 'web_environment',
-        testConfig
+        testConfig,
+        platformDetection: {
+          hasRealCapacitor,
+          hasRealCordova,
+          detectedPlatform: getPlatform(),
+          currentUrl
+        }
       });
       this.isInitialized = true;
       return;
