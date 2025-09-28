@@ -35,14 +35,22 @@ serve(async (req) => {
     const authHeader = req.headers.get("Authorization");
     let userId = null;
     
-    // Try to get user ID if authenticated
+    // Try to get user ID if authenticated, but allow anonymous for IAP events
     if (authHeader) {
       const token = authHeader.replace("Bearer ", "");
       const { data: userData } = await supabaseClient.auth.getUser(token);
       userId = userData.user?.id || null;
     }
-
+    
     const { event_type, event_data, user_agent, referrer }: AnalyticsEvent = await req.json();
+    
+    // For IAP events, allow anonymous logging with device fingerprint  
+    const isIAPEvent = event_type.startsWith('iap_');
+    if (!userId && isIAPEvent && event_data?.deviceFingerprint) {
+      // Use device fingerprint as anonymous user ID for IAP tracking
+      userId = `anon_${event_data.deviceFingerprint}`;
+      logStep("Using anonymous IAP tracking", { deviceFingerprint: event_data.deviceFingerprint });
+    }
     
     if (!event_type) {
       throw new Error("event_type is required");

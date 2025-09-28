@@ -153,6 +153,57 @@ class NativePurchaseService {
   private products: NativeProduct[] = [];
   private environmentInfo: any = {};
   private lastProductDiagnostics: any = {};
+  private deviceFingerprint: string = '';
+
+  private generateDeviceFingerprint(): string {
+    // Create a consistent device fingerprint for anonymous tracking
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    ctx!.textBaseline = 'top';
+    ctx!.font = '14px Arial';
+    ctx!.fillText('Device fingerprint', 2, 2);
+    
+    const fingerprint = [
+      navigator.userAgent,
+      navigator.language,
+      screen.width + 'x' + screen.height,
+      new Date().getTimezoneOffset().toString(),
+      canvas.toDataURL()
+    ].join('|');
+    
+    // Simple hash to create shorter fingerprint
+    let hash = 0;
+    for (let i = 0; i < fingerprint.length; i++) {
+      const char = fingerprint.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    
+    this.deviceFingerprint = Math.abs(hash).toString(36);
+    return this.deviceFingerprint;
+  }
+
+  private async emitNativeStatus(deviceFingerprint: string): Promise<void> {
+    const nativeStatus = {
+      cordovaExists: !!(window as any).cordova,
+      cdvPurchaseExists: !!(window as any).CdvPurchase,
+      storeExists: !!(window as any).store,
+      capacitorExists: !!(window as any).Capacitor,
+      pluginsLoaded: Object.keys((window as any).cordova?.plugins || {}),
+      deviceFingerprint,
+      timestamp: new Date().toISOString(),
+      platform: getPlatform(),
+      bundleId: 'com.invertly.goaltracker'
+    };
+    
+    console.log('📡 Emitting native status:', nativeStatus);
+    
+    // Log to edge function without authentication requirement
+    await iapLogger.nativeStatus({
+      ...nativeStatus,
+      deviceFingerprint // Include fingerprint for anonymous tracking
+    });
+  }
 
   async initialize(): Promise<void> {
     // ALWAYS wait for device ready first, before any native/web decisions
@@ -196,19 +247,28 @@ class NativePurchaseService {
       timestamp: new Date().toISOString()
     };
     
+    // Generate device fingerprint for anonymous tracking
+    const deviceFingerprint = this.generateDeviceFingerprint();
+    
     // Log initialization attempt with comprehensive data
     const initData = {
       isTestMode: testConfig.isTestMode,
       isNativePlatform: isNative,
       platform: getPlatform(),
       hasCapacitor: !!(window as any).Capacitor,
-      hasCordova: !!(window as any).cordova
+      hasCordova: !!(window as any).cordova,
+      deviceFingerprint
     };
     
     await Promise.all([
       iapLogger.init(initData),
       iapDatabaseLogger.logInitialization(initData)
     ]);
+    
+    // Emit native status immediately after deviceready
+    if (isNative) {
+      await this.emitNativeStatus(deviceFingerprint);
+    }
     
     if (this.isInitialized) {
       console.log('✅ Purchase service already initialized');
@@ -265,17 +325,19 @@ class NativePurchaseService {
       console.error('❌ CRITICAL: cordova-plugin-purchase not available after deviceready.');
       console.error('Debug info:', debugInfo);
       
-      // Log to BOTH systems to ensure capture
+      // Log to BOTH systems to ensure capture, including anonymous tracking
       await Promise.all([
         iapLogger.nativeNotAvailable({
           error: 'cordova_plugin_purchase_not_available',
-          debugInfo
+          debugInfo,
+          deviceFingerprint: this.deviceFingerprint
         }),
         iapDatabaseLogger.logEvent('native_not_available', {
           error: 'cordova_plugin_purchase_not_available',
-          debugInfo,
+          debugging: debugInfo,
           critical: 'PLUGIN_MISSING',
-          solution: 'Run: npx cap sync ios'
+          solution: 'Run: npx cap sync ios',
+          deviceFingerprint: this.deviceFingerprint
         }, this.environmentInfo, { 
           error: 'cordova-plugin-purchase not available after deviceready',
           debugInfo,
@@ -874,8 +936,17 @@ class NativePurchaseService {
       testMode: testConfig.isTestMode,
       isNative: isNativePlatform(),
       hasStore: !!store,
-      platform: testConfig.platform
+      platform: testConfig.platform,
+      deviceFingerprint: this.deviceFingerprint
     };
+    
+    await Promise.all([
+      iapLogger.purchaseStart(purchaseStartData),
+      iapDatabaseLogger.startPurchaseAttempt(productIdentifier, {
+        testMode: testConfig.isTestMode,
+        deviceFingerprint: this.deviceFingerprint
+      })
+    ]);
     
     await Promise.all([
       iapLogger.purchaseStart(purchaseStartData),

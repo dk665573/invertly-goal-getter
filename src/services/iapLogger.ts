@@ -52,5 +52,6 @@ export const iapLogger = {
   validatorCall: (data?: Record<string, any>) => logIAPEvent('validator_call', data),
   validatorResponse: (data?: Record<string, any>) => logIAPEvent('validator_response', data),
   testMode: (data?: Record<string, any>) => logIAPEvent('test_mode', data),
-  nativeNotAvailable: (data?: Record<string, any>) => logIAPEvent('native_not_available', data)
+  nativeNotAvailable: (data?: Record<string, any>) => logIAPEvent('native_not_available', data),
+  nativeStatus: (data?: Record<string, any>) => logIAPEvent('native_status', data)
 };
