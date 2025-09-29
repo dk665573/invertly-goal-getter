@@ -8,7 +8,8 @@ interface TestModeConfig {
 
 export const getTestModeConfig = (): TestModeConfig => {
   
-  const isDevelopment = process.env.NODE_ENV === 'development';
+  const mode = (import.meta as any).env?.MODE ?? process.env.NODE_ENV ?? 'production';
+  const isDevelopment = mode === 'development';
   const isLocalhost = window.location.hostname === 'localhost';
   const isLovablePreview = window.location.hostname.includes('lovable.app') || 
                           window.location.hostname.includes('lovable.dev') ||
@@ -61,7 +62,7 @@ export const getTestModeConfig = (): TestModeConfig => {
     isPreviewEnvironment,
     hostname: window.location.hostname,
     shouldEnableTestMode,
-    finalPlatform: isNativeApp ? 'ios' : 'web',
+    finalPlatform: isNativeApp ? ((window as any).Capacitor?.getPlatform?.() || 'ios') : 'web',
     storeMode: shouldEnableTestMode ? 'MOCK_STORE' : 'REAL_STORE',
     capacitorInfo: (window as any).Capacitor ? {
       platform: (window as any).Capacitor.getPlatform?.(),
@@ -71,7 +72,7 @@ export const getTestModeConfig = (): TestModeConfig => {
   
   return {
     isTestMode: shouldEnableTestMode,
-    platform: isNativeApp ? 'ios' : 'web',
+    platform: isNativeApp ? ((window as any).Capacitor?.getPlatform?.() || 'ios') : 'web',
     paymentProvider: 'native'
   };
 };
