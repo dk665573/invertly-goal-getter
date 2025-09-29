@@ -21,8 +21,28 @@ export const getTestModeConfig = (): TestModeConfig => {
   // Detect if we're running in a native app (Capacitor)
   const isNativeApp = !!(window as any).Capacitor;
   
-  // Detect production vs development native environment
-  const isProductionNative = isNativeApp && !isDevelopment && !isLocalhost && !forceTestMode;
+  // For native apps, localhost is always true (capacitor://localhost)
+  // So we need different detection for production vs development
+  const isProductionNative = isNativeApp && (
+    // Production indicators: not development mode and no forced test mode
+    !isDevelopment && !forceTestMode &&
+    // Additional production checks
+    (window.location.protocol === 'capacitor:' && 
+     !window.location.search.includes('testflight') &&
+     !window.location.search.includes('debug'))
+  );
+  
+  console.log('🔍 Test Mode Analysis:', {
+    isDevelopment,
+    isLocalhost, 
+    isLovablePreview,
+    forceTestMode,
+    isNativeApp,
+    isProductionNative,
+    protocol: window.location.protocol,
+    search: window.location.search,
+    href: window.location.href
+  });
   
   // Test mode should be enabled for:
   // 1. Web environments (development, localhost, forced)  

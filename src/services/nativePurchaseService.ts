@@ -276,10 +276,22 @@ class NativePurchaseService {
 
     if (!isNativePlatform() || testConfig.isTestMode) {
       console.log('🧪 Test/Web mode - using mock products');
+      console.log('🔍 Store Init Decision:', {
+        isNativePlatform: isNativePlatform(),
+        isTestMode: testConfig.isTestMode,
+        usingMocks: true
+      });
       await this.loadMockProducts();
       this.isInitialized = true;
       return;
     }
+
+    console.log('🏪 PRODUCTION MODE - Initializing real App Store');
+    console.log('🔍 Store Init Decision:', {
+      isNativePlatform: isNativePlatform(),
+      isTestMode: testConfig.isTestMode,
+      usingRealStore: true
+    });
 
     try {
       await initializeCordovaStore();
@@ -760,6 +772,11 @@ class NativePurchaseService {
     // Handle test mode
     if (testConfig.isTestMode) {
       console.log('🧪 TEST MODE: Simulating purchase for', productIdentifier);
+      console.log('🔍 Purchase Decision:', {
+        isTestMode: testConfig.isTestMode,
+        productIdentifier,
+        usingMockPurchase: true
+      });
       
       await iapLogger.testMode({ productId: productIdentifier });
       
@@ -792,6 +809,13 @@ class NativePurchaseService {
       
       return result;
     }
+
+    console.log('🏪 PRODUCTION MODE: Processing real App Store purchase for', productIdentifier);
+    console.log('🔍 Purchase Decision:', {
+      isTestMode: testConfig.isTestMode,
+      productIdentifier,
+      usingRealStore: true
+    });
 
     if (!this.isInitialized) {
       await this.initialize();
