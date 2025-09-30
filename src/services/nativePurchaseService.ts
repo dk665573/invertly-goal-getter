@@ -585,21 +585,35 @@ class NativePurchaseService {
         console.log('📝 [IAP] Adding products to store:', {
           monthly: this.MONTHLY_PRODUCT_ID,
           annual: this.ANNUAL_PRODUCT_ID,
-          storeType: store.PAID_SUBSCRIPTION || 'paid subscription'
+          storeType: (store && store.PAID_SUBSCRIPTION) || 'paid subscription'
         });
         
-        store.register([
+        // Harden against incomplete plugin shims: prefer CdvPurchase.store when available
+        const effectiveStore: any = (typeof store?.register === 'function')
+          ? store
+          : ((window as any).CdvPurchase && (window as any).CdvPurchase.store);
+        
+        if (!effectiveStore || typeof effectiveStore.register !== 'function') {
+          throw new Error('Store API incomplete (register missing) - will fallback to mocks');
+        }
+        
+        const productType: any = effectiveStore.PAID_SUBSCRIPTION 
+          || (window as any).CdvPurchase?.ProductType?.PAID_SUBSCRIPTION 
+          || 'paid subscription';
+        
+        effectiveStore.register([
           {
             id: this.MONTHLY_PRODUCT_ID,
-            type: store.PAID_SUBSCRIPTION || 'paid subscription'
+            type: productType
           },
           {
             id: this.ANNUAL_PRODUCT_ID,
-            type: store.PAID_SUBSCRIPTION || 'paid subscription'
+            type: productType
           }
         ]);
 
         console.log('✅ [IAP] Products registered, refreshing store...');
+        if (typeof effectiveStore.refresh === 'function') effectiveStore.refresh();
         store.refresh();
 
         await this.waitForProductsToLoad(8000);
