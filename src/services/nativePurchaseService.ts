@@ -76,7 +76,7 @@ const initializeCordovaStore = async () => {
         // Primary: Check window.store (most common pattern)
         const windowStore = (window as any).store;
         if (windowStore && typeof windowStore.register === 'function') {
-          const requiredMethods = ['register', 'ready', 'when'];
+          const requiredMethods = ['register', 'ready', 'when', 'get', 'refresh'];
           const hasAllMethods = requiredMethods.every(method => typeof windowStore[method] === 'function');
           
           if (hasAllMethods) {
@@ -88,7 +88,7 @@ const initializeCordovaStore = async () => {
         // Fallback: Check CdvPurchase.store
         const cdvPurchase = (window as any).CdvPurchase;
         if (cdvPurchase?.store && typeof cdvPurchase.store.register === 'function') {
-          const requiredMethods = ['register', 'ready', 'when'];
+          const requiredMethods = ['register', 'ready', 'when', 'get', 'refresh'];
           const hasAllMethods = requiredMethods.every(method => typeof cdvPurchase.store[method] === 'function');
           
           if (hasAllMethods) {
@@ -613,8 +613,9 @@ class NativePurchaseService {
         ]);
 
         console.log('✅ [IAP] Products registered, refreshing store...');
-        if (typeof effectiveStore.refresh === 'function') effectiveStore.refresh();
-        store.refresh();
+        if (typeof effectiveStore.refresh === 'function') {
+          effectiveStore.refresh();
+        }
 
         await this.waitForProductsToLoad(8000);
         
@@ -675,8 +676,14 @@ class NativePurchaseService {
           return;
         }
         
-        const monthly = store.get(this.MONTHLY_PRODUCT_ID);
-        const annual = store.get(this.ANNUAL_PRODUCT_ID);
+        const s: any = store || (window as any).CdvPurchase?.store;
+        if (!s || typeof s.get !== 'function') {
+          setTimeout(checkProducts, 300);
+          return;
+        }
+        
+        const monthly = s.get(this.MONTHLY_PRODUCT_ID);
+        const annual = s.get(this.ANNUAL_PRODUCT_ID);
         
         if (monthly && annual && (monthly.valid || annual.valid)) {
           resolve();
