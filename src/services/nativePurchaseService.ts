@@ -1256,7 +1256,13 @@ class NativePurchaseService {
         ready: true,
         testMode: true,
         platform: 'web',
-        message: 'Web platform - using test mode'
+        message: 'Web platform - using test mode',
+        pluginPresent: false,
+        hasStore: false,
+        products: {
+          monthly: { valid: true, id: 'pro_monthly' },
+          annual: { valid: true, id: 'pro_annual' }
+        }
       };
     }
 
@@ -1265,18 +1271,30 @@ class NativePurchaseService {
         ready: true,
         testMode: true,
         platform: testConfig.platform,
-        message: 'Test mode enabled'
+        message: 'Test mode enabled',
+        pluginPresent: false,
+        hasStore: false,
+        products: {
+          monthly: { valid: true, id: 'pro_monthly' },
+          annual: { valid: true, id: 'pro_annual' }
+        }
       };
     }
 
     const pluginPresent = !!(window as any).store || !!(window as any).CdvPurchase;
+    const hasStore = !!store;
     
     if (!pluginPresent) {
       return {
         ready: false,
         error: 'Plugin not found',
         message: 'cordova-plugin-purchase not available. Run "npx cap sync" and rebuild.',
-        pluginPresent: false
+        pluginPresent: false,
+        hasStore: false,
+        products: {
+          monthly: { valid: false, error: 'Plugin not present' },
+          annual: { valid: false, error: 'Plugin not present' }
+        }
       };
     }
 
@@ -1285,24 +1303,50 @@ class NativePurchaseService {
         await this.initialize();
       }
 
-      const products = await this.getProducts();
+      // Get products and check validity
+      const monthlyProduct = store?.get(this.MONTHLY_PRODUCT_ID);
+      const annualProduct = store?.get(this.ANNUAL_PRODUCT_ID);
       
       return {
         ready: true,
         pluginPresent: true,
-        productsLoaded: products.length,
-        products: products.map(p => ({
-          id: p.identifier,
-          title: p.title,
-          price: p.priceString
-        })),
-        message: `Ready with ${products.length} products`
+        hasStore: true,
+        products: {
+          monthly: monthlyProduct ? {
+            id: monthlyProduct.id,
+            valid: monthlyProduct.valid,
+            state: monthlyProduct.state,
+            title: monthlyProduct.title,
+            price: monthlyProduct.price,
+            error: monthlyProduct.valid ? null : 'Product not available in App Store Connect or region restricted'
+          } : {
+            valid: false,
+            error: 'Product not found'
+          },
+          annual: annualProduct ? {
+            id: annualProduct.id,
+            valid: annualProduct.valid,
+            state: annualProduct.state,
+            title: annualProduct.title,
+            price: annualProduct.price,
+            error: annualProduct.valid ? null : 'Product not available in App Store Connect or region restricted'
+          } : {
+            valid: false,
+            error: 'Product not found'
+          }
+        },
+        message: `Store ready - ${monthlyProduct?.valid ? 'monthly' : 'no monthly'}, ${annualProduct?.valid ? 'annual' : 'no annual'}`
       };
     } catch (error) {
       return {
         ready: false,
         error: error instanceof Error ? error.message : String(error),
         pluginPresent: true,
+        hasStore: !!store,
+        products: {
+          monthly: { valid: false, error: 'Initialization failed' },
+          annual: { valid: false, error: 'Initialization failed' }
+        },
         message: 'Initialization failed'
       };
     }
