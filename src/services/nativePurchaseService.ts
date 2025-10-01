@@ -73,27 +73,31 @@ const initializeCordovaStore = async () => {
       const startTime = Date.now();
       
       while (Date.now() - startTime < maxWaitTime) {
-        // Primary: Check window.store (most common pattern)
-        const windowStore = (window as any).store;
-        if (windowStore && typeof windowStore.register === 'function') {
-          const requiredMethods = ['register', 'ready', 'when', 'get', 'refresh'];
-          const hasAllMethods = requiredMethods.every(method => typeof windowStore[method] === 'function');
-          
-          if (hasAllMethods) {
-            console.log('✅ Found fully loaded window.store');
-            return windowStore;
-          }
-        }
-        
-        // Fallback: Check CdvPurchase.store
+        // Prefer: CdvPurchase.store (v13+) to avoid shadowed window.store
         const cdvPurchase = (window as any).CdvPurchase;
         if (cdvPurchase?.store && typeof cdvPurchase.store.register === 'function') {
           const requiredMethods = ['register', 'ready', 'when', 'get', 'refresh'];
           const hasAllMethods = requiredMethods.every(method => typeof cdvPurchase.store[method] === 'function');
-          
           if (hasAllMethods) {
             console.log('✅ Found fully loaded CdvPurchase.store');
             return cdvPurchase.store;
+          }
+        }
+        
+        // Secondary: window.store (legacy shim)
+        const windowStore = (window as any).store;
+        if (windowStore && typeof windowStore.register === 'function') {
+          const requiredMethods = ['register', 'ready', 'when', 'get', 'refresh'];
+          const hasAllMethods = requiredMethods.every(method => typeof windowStore[method] === 'function');
+          if (hasAllMethods) {
+            console.log('✅ Found fully loaded window.store');
+            return windowStore;
+          } else {
+            // Log details to help diagnose shadowed globals
+            try {
+              const keys = Object.getOwnPropertyNames(windowStore);
+              console.warn('⚠️ window.store present but incomplete. Keys:', keys);
+            } catch {}
           }
         }
         
@@ -117,7 +121,7 @@ const initializeCordovaStore = async () => {
       }
       
       // Final check after manual attempt
-      const finalStore = (window as any).store || ((window as any).CdvPurchase && (window as any).CdvPurchase.store);
+      const finalStore = ((window as any).CdvPurchase && (window as any).CdvPurchase.store) || (window as any).store;
       if (finalStore && typeof finalStore.register === 'function') {
         return finalStore;
       }
@@ -711,7 +715,13 @@ class NativePurchaseService {
 
     this.products = [];
 
-    const monthly = store.get(this.MONTHLY_PRODUCT_ID);
+    const s: any = store || (window as any).CdvPurchase?.store;
+    if (!s || typeof s.get !== 'function') {
+      console.warn('⚠️ Store.get unavailable; returning 0 native products');
+      return this.products;
+    }
+
+    const monthly = s.get(this.MONTHLY_PRODUCT_ID);
     if (monthly && monthly.valid) {
       this.products.push({
         identifier: monthly.id,
@@ -722,7 +732,7 @@ class NativePurchaseService {
       });
     }
 
-    const annual = store.get(this.ANNUAL_PRODUCT_ID);
+    const annual = s.get(this.ANNUAL_PRODUCT_ID);
     if (annual && annual.valid) {
       this.products.push({
         identifier: annual.id,
