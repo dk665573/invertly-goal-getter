@@ -109,9 +109,9 @@ class IAPDiagnosticsService {
 
     return {
       present: !!(store || cdvPurchase),
-      storeAvailable: !!store,
+      storeAvailable: !!(cdvPurchase?.store || store),
       cdvPurchaseAvailable: !!cdvPurchase,
-      storeProperties: store ? Object.getOwnPropertyNames(store) : [],
+      storeProperties: (cdvPurchase?.store || store) ? Object.getOwnPropertyNames((cdvPurchase?.store || store)) : [],
       initializationTime
     };
   }
@@ -193,32 +193,34 @@ class IAPDiagnosticsService {
     }
 
     // If native platform, also check store products directly
-    if (isNativePlatform() && (window as any).store) {
+    if (isNativePlatform()) {
       try {
-        const store = (window as any).store;
-        const monthlyProduct = store.get('pro_monthly');
-        const annualProduct = store.get('pro_annual');
-        
-        if (monthlyProduct) {
-          monthlyValid = monthlyProduct.valid === true;
-          productDetails.push({
-            id: 'pro_monthly',
-            valid: monthlyProduct.valid,
-            state: monthlyProduct.state,
-            price: monthlyProduct.price,
-            error: monthlyProduct.error
-          });
-        }
-        
-        if (annualProduct) {
-          annualValid = annualProduct.valid === true;
-          productDetails.push({
-            id: 'pro_annual',
-            valid: annualProduct.valid,
-            state: annualProduct.state,
-            price: annualProduct.price,
-            error: annualProduct.error
-          });
+        const storeObj = (window as any).CdvPurchase?.store || (window as any).store;
+        if (storeObj && typeof storeObj.get === 'function') {
+          const monthlyProduct = storeObj.get('pro_monthly');
+          const annualProduct = storeObj.get('pro_annual');
+          
+          if (monthlyProduct) {
+            monthlyValid = monthlyProduct.valid === true;
+            productDetails.push({
+              id: 'pro_monthly',
+              valid: monthlyProduct.valid,
+              state: monthlyProduct.state,
+              price: monthlyProduct.price,
+              error: monthlyProduct.error
+            });
+          }
+          
+          if (annualProduct) {
+            annualValid = annualProduct.valid === true;
+            productDetails.push({
+              id: 'pro_annual',
+              valid: annualProduct.valid,
+              state: annualProduct.state,
+              price: annualProduct.price,
+              error: annualProduct.error
+            });
+          }
         }
       } catch (error) {
         loadErrors.push(`Store product check failed: ${error}`);

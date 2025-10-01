@@ -61,9 +61,9 @@ class UnifiedSubscriptionService {
       return this.currentSubscription;
     }
 
-    
+    // Skip debounce when a force refresh is requested (e.g., after purchase-completed)
     const now = Date.now();
-    if (now - this.lastRefresh < this.REFRESH_DEBOUNCE_MS) {
+    if (!forceRefresh && (now - this.lastRefresh < this.REFRESH_DEBOUNCE_MS)) {
       console.log('🔄 Subscription check debounced');
       return this.currentSubscription;
     }
