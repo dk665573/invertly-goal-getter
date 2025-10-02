@@ -349,14 +349,10 @@ class NativePurchaseService {
       }
 
       this.setupEventHandlers();
-      
-      // CRITICAL FIX: Set isInitialized BEFORE product loading to prevent premature restore failure
-      // restorePurchases() checks this.isInitialized, so it must be true before products finish loading
-      this.isInitialized = true;
-      console.log('✅ cordova-plugin-purchase event handlers configured, loading products...');
-      
       await this.loadProductsWithRetry();
-      console.log('✅ cordova-plugin-purchase products loaded and ready');
+
+      this.isInitialized = true;
+      console.log('✅ cordova-plugin-purchase initialized successfully');
       
       await this.restorePurchases();
     } catch (error) {
