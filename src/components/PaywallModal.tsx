@@ -223,7 +223,8 @@ const PaywallModal = ({ isOpen, onClose, onUpgrade }: PaywallModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleSkip}>
-      <DialogContent className="max-w-[90vw] w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4">
+      <DialogContent aria-describedby="paywall-desc" className="max-w-[90vw] w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4">
+        <p id="paywall-desc" className="sr-only">Choose a plan to unlock pro features and start your 3-day trial.</p>
         <DialogHeader className="text-center space-y-3">
           <div className="flex justify-center">
             <Crown className="w-8 h-8 text-yellow-500" />

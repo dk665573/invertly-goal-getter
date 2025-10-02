@@ -49,8 +49,12 @@ export const useNotifications = () => {
             }
           }
         }
-      } catch (error) {
-        console.error('Error checking notifications:', error);
+      } catch (error: any) {
+        if (error?.code === 'UNIMPLEMENTED') {
+          console.warn('Notifications plugin not available on this platform; disabling gracefully.');
+        } else {
+          console.error('Error checking notifications:', error);
+        }
         setPermission('denied');
       }
     };

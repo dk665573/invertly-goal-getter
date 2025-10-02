@@ -22,7 +22,8 @@ const Paywall = ({ isOpen, onClose, onSubscribe }: PaywallProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+      <DialogContent aria-describedby="paywall-desc" className="max-w-md w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+        <p id="paywall-desc" className="sr-only">Unlock all features and take your habit tracking to the next level.</p>
         <DialogHeader className="text-center space-y-4 mb-6">
           <div className="flex justify-center">
             <Crown className="w-12 h-12 text-yellow-500" />

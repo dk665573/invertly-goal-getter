@@ -509,22 +509,29 @@ class NativePurchaseService {
     });
 
     // 3) CANCELLED: User cancelled via Apple's UI or closed payment sheet
-    store.when('product').cancelled((product: any) => {
-      console.log('[IAP] cancelled', product.id, '- User closed Apple payment sheet');
-      Promise.all([
-        iapLogger.purchaseCancelled({ 
-          productId: product.id,
-          reason: 'user_cancelled_payment_sheet'
-        }),
-        iapDatabaseLogger.updatePurchaseAttempt('cancelled', {
-          transactionId: product.transaction?.transactionIdentifier,
-          productId: product.id,
-          reason: 'user_cancelled_payment_sheet'
-        })
-      ]);
-      
-      this.lastOrderedProductId = null;
-    });
+    // Some versions of cordova-plugin-purchase (CdvPurchase v13+) do not expose a `.cancelled` handler.
+    // Guard registration and rely on error callbacks (PAYMENT_CANCELLED) when unavailable.
+    const whenProduct: any = typeof store.when === 'function' ? store.when('product') : null;
+    if (whenProduct && typeof whenProduct.cancelled === 'function') {
+      whenProduct.cancelled((product: any) => {
+        console.log('[IAP] cancelled', product.id, '- User closed Apple payment sheet');
+        Promise.all([
+          iapLogger.purchaseCancelled({ 
+            productId: product.id,
+            reason: 'user_cancelled_payment_sheet'
+          }),
+          iapDatabaseLogger.updatePurchaseAttempt('cancelled', {
+            transactionId: product.transaction?.transactionIdentifier,
+            productId: product.id,
+            reason: 'user_cancelled_payment_sheet'
+          })
+        ]);
+        
+        this.lastOrderedProductId = null;
+      });
+    } else {
+      console.warn('[IAP] .cancelled handler not available - relying on error callbacks (PAYMENT_CANCELLED)');
+    }
 
     // 4) ERROR: Something went wrong
     store.when('product').error(async (error: any, product: any) => {
