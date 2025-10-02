@@ -155,8 +155,8 @@ export interface Entitlement {
 }
 
 class NativePurchaseService {
-  private readonly MONTHLY_PRODUCT_ID = 'pro_monthly';
-  private readonly ANNUAL_PRODUCT_ID = 'pro_annual';
+  private readonly MONTHLY_PRODUCT_ID = 'com.invertly.goaltracker.pro_monthly';
+  private readonly ANNUAL_PRODUCT_ID = 'com.invertly.goaltracker.pro_annual';
   
   private isInitialized = false;
   private products: NativeProduct[] = [];
@@ -630,33 +630,48 @@ class NativePurchaseService {
           storeType: (store && store.PAID_SUBSCRIPTION) || 'paid subscription'
         });
         
-        // Harden against incomplete plugin shims: prefer CdvPurchase.store when available
-        const effectiveStore: any = (typeof store?.register === 'function')
-          ? store
-          : ((window as any).CdvPurchase && (window as any).CdvPurchase.store);
+        // Use CdvPurchase enums for proper registration
+        const CdvPurchase = (window as any).CdvPurchase;
+        const ProductType = CdvPurchase?.ProductType || store?.ProductType;
+        const Platform = CdvPurchase?.Platform || store?.Platform;
         
-        if (!effectiveStore || typeof effectiveStore.register !== 'function') {
+        if (!store || typeof store.register !== 'function') {
           throw new Error('Store API incomplete (register missing) - will fallback to mocks');
         }
         
-        const productType: any = effectiveStore.PAID_SUBSCRIPTION 
-          || (window as any).CdvPurchase?.ProductType?.PAID_SUBSCRIPTION 
-          || 'paid subscription';
+        // CRITICAL FIX: Use FULL product IDs, proper enums, and platform
+        const productType = ProductType?.PAID_SUBSCRIPTION || store.PAID_SUBSCRIPTION;
+        const platform = Platform?.APPLE_APPSTORE || store.APPLE_APPSTORE;
         
-        effectiveStore.register([
+        console.log('📝 [IAP] Registering with full IDs and platform:', {
+          productType,
+          platform,
+          monthlyId: this.MONTHLY_PRODUCT_ID,
+          annualId: this.ANNUAL_PRODUCT_ID
+        });
+        
+        store.register([
           {
             id: this.MONTHLY_PRODUCT_ID,
-            type: productType
+            type: productType,
+            platform: platform
           },
           {
             id: this.ANNUAL_PRODUCT_ID,
-            type: productType
+            type: productType,
+            platform: platform
           }
         ]);
 
-        console.log('✅ [IAP] Products registered, refreshing store...');
-        if (typeof effectiveStore.refresh === 'function') {
-          effectiveStore.refresh();
+        console.log('✅ [IAP] Products registered with full IDs, calling store.update()...');
+        
+        // CRITICAL: Call update() after register() to trigger product loading
+        if (typeof store.update === 'function') {
+          await store.update();
+          console.log('✅ [IAP] store.update() completed');
+        } else if (typeof store.refresh === 'function') {
+          store.refresh();
+          console.log('✅ [IAP] store.refresh() completed');
         }
 
         await this.waitForProductsToLoad(8000);
