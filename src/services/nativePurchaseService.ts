@@ -533,39 +533,70 @@ class NativePurchaseService {
       console.warn('[IAP] .cancelled handler not available - relying on error callbacks (PAYMENT_CANCELLED)');
     }
 
-    // 4) ERROR: Something went wrong
-    store.when('product').error(async (error: any, product: any) => {
-      console.log('[IAP] ERROR for product', product?.id, ':', error.code, error.message);
-      
-      let userMessage = 'Purchase failed. ';
-      if (error.code === 'PAYMENT_CANCELLED') {
-        userMessage = 'Purchase was cancelled.';
-      } else if (error.code === 'NETWORK_ERROR' || error.message?.includes('network')) {
-        userMessage += 'Please check your internet connection and try again.';
-      } else if (error.code === 'RECEIPT_VALIDATION_FAILED') {
-        userMessage += 'Receipt validation failed. Please contact support.';
-      } else {
-        userMessage += 'Please try again or contact support if the problem persists.';
+    // 3b) Fallback: global cancelled handler if available (v13 API)
+    try {
+      const whenAny: any = typeof store.when === 'function' ? store.when() : null;
+      if (whenAny && typeof whenAny.cancelled === 'function') {
+        whenAny.cancelled((product: any) => {
+          console.log('[IAP] cancelled (global)', product?.id || '(unknown)');
+          Promise.all([
+            iapLogger.purchaseCancelled({ productId: product?.id, reason: 'user_cancelled_payment_sheet' }),
+            iapDatabaseLogger.updatePurchaseAttempt('cancelled', {
+              transactionId: product?.transaction?.transactionIdentifier,
+              productId: product?.id,
+              reason: 'user_cancelled_payment_sheet'
+            })
+          ]);
+          this.lastOrderedProductId = null;
+        });
       }
-      
-      await Promise.all([
-        iapLogger.purchaseError({
-          productId: product?.id,
-          errorCode: error.code,
-          error: error.message,
-          userMessage
-        }),
-        iapDatabaseLogger.updatePurchaseAttempt('error', {
-          transactionId: product?.transaction?.transactionIdentifier,
-          productId: product?.id,
-          errorCode: error.code,
-          error: error.message,
-          userMessage
-        })
-      ]);
-      
-      this.lastOrderedProductId = null;
-    });
+    } catch (e) {
+      console.warn('[IAP] Failed to attach global cancelled handler', e);
+    }
+
+    // 4) ERROR: Something went wrong
+    try {
+      const whenProductErr: any = typeof store.when === 'function' ? store.when('product') : null;
+      if (whenProductErr && typeof whenProductErr.error === 'function') {
+        whenProductErr.error(async (error: any, product: any) => {
+          console.log('[IAP] ERROR for product', product?.id, ':', error.code, error.message);
+          
+          let userMessage = 'Purchase failed. ';
+          if (error.code === 'PAYMENT_CANCELLED') {
+            userMessage = 'Purchase was cancelled.';
+          } else if (error.code === 'NETWORK_ERROR' || error.message?.includes('network')) {
+            userMessage += 'Please check your internet connection and try again.';
+          } else if (error.code === 'RECEIPT_VALIDATION_FAILED') {
+            userMessage += 'Receipt validation failed. Please contact support.';
+          } else {
+            userMessage += 'Please try again or contact support if the problem persists.';
+          }
+          
+          await Promise.all([
+            iapLogger.purchaseError({
+              productId: product?.id,
+              errorCode: error.code,
+              error: error.message,
+              userMessage
+            }),
+            iapDatabaseLogger.updatePurchaseAttempt('error', {
+              transactionId: product?.transaction?.transactionIdentifier,
+              productId: product?.id,
+              errorCode: error.code,
+              error: error.message,
+              userMessage
+            })
+          ]);
+          
+          this.lastOrderedProductId = null;
+        });
+      } else {
+        // Always keep top-level store.error registered above
+        console.log('[IAP] product.error handler not available; relying on store.error');
+      }
+    } catch (e) {
+      console.warn('[IAP] Failed to attach product.error handler', e);
+    }
   }
 
   private async loadProductsWithRetry(): Promise<void> {
