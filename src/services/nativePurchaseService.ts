@@ -418,7 +418,22 @@ class NativePurchaseService {
     };
 
     store.error((error: any) => {
-      console.error('[IAP ERROR]', error.code, error.message);
+      console.error('🚨 [IAP STORE ERROR]', {
+        code: error.code,
+        message: error.message,
+        productId: error.product?.id,
+        state: error.product?.state,
+        valid: error.product?.valid,
+        fullError: JSON.stringify(error, null, 2)
+      });
+      
+      iapDatabaseLogger.logEvent('store_error', {
+        errorCode: error.code,
+        errorMessage: error.message,
+        productId: error.product?.id,
+        productState: error.product?.state,
+        productValid: error.product?.valid
+      }, this.environmentInfo);
     });
 
     store.when('product').updated((product: any) => {
@@ -652,7 +667,8 @@ class NativePurchaseService {
           annualId: this.ANNUAL_PRODUCT_ID
         });
         
-        store.register([
+        // Register products and check for errors
+        const registeredProducts = store.register([
           {
             id: this.MONTHLY_PRODUCT_ID,
             type: productType,
@@ -675,20 +691,59 @@ class NativePurchaseService {
           }
         ]);
 
-        console.log('✅ [IAP] Products registered with full and short IDs, calling store.update()...');
+        console.log('📝 [IAP] Registration result:', {
+          returned: registeredProducts,
+          registeredProductsArray: store.registeredProducts || 'not available'
+        });
+
+        // Check if registration actually worked
+        if (store.registeredProducts && Array.isArray(store.registeredProducts)) {
+          console.log('✅ [IAP] Registered products confirmed:', 
+            store.registeredProducts.map((p: any) => ({ id: p.id, type: p.type, platform: p.platform }))
+          );
+        }
+
+        console.log('✅ [IAP] Products registered, calling store.update()...');
         
         // CRITICAL: Call update() after register() to trigger product loading
         if (typeof store.update === 'function') {
-          await store.update();
-          console.log('✅ [IAP] store.update() completed');
+          const updateResult = await store.update();
+          console.log('✅ [IAP] store.update() completed, result:', updateResult);
         } else if (typeof store.refresh === 'function') {
           store.refresh();
           console.log('✅ [IAP] store.refresh() completed');
         }
+        
+        // Log all products in store
         try {
-          const snap = (store.products || []).map((p: any) => ({ id: p.id, state: p.state, valid: p.valid, title: p.title }));
-          console.log('🔎 [IAP] store.products snapshot:', snap);
-        } catch {}
+          const allProducts = store.products || [];
+          console.log('🔎 [IAP] store.products.length:', allProducts.length);
+          
+          if (allProducts.length > 0) {
+            const snap = allProducts.map((p: any) => ({ 
+              id: p.id, 
+              state: p.state, 
+              valid: p.valid, 
+              title: p.title || '(no title)',
+              loaded: p.loaded,
+              canPurchase: p.canPurchase,
+              owned: p.owned
+            }));
+            console.log('🔎 [IAP] store.products snapshot:', JSON.stringify(snap, null, 2));
+          } else {
+            console.warn('⚠️ [IAP] store.products is EMPTY after update()');
+            
+            // Try to manually get products
+            const manualMonthly = store.get?.(this.MONTHLY_PRODUCT_ID);
+            const manualAnnual = store.get?.(this.ANNUAL_PRODUCT_ID);
+            console.log('🔍 [IAP] Manual product lookup:', {
+              monthly: manualMonthly ? { id: manualMonthly.id, state: manualMonthly.state, valid: manualMonthly.valid } : 'not found',
+              annual: manualAnnual ? { id: manualAnnual.id, state: manualAnnual.state, valid: manualAnnual.valid } : 'not found'
+            });
+          }
+        } catch (snapError) {
+          console.error('❌ [IAP] Error getting store.products snapshot:', snapError);
+        }
 
         await this.waitForProductsToLoad(20000);
         
