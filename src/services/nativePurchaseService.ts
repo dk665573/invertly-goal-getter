@@ -667,7 +667,7 @@ class NativePurchaseService {
           annualId: this.ANNUAL_PRODUCT_ID
         });
         
-        // Register products and check for errors
+        // Register products with full IDs only
         const registeredProducts = store.register([
           {
             id: this.MONTHLY_PRODUCT_ID,
@@ -676,16 +676,6 @@ class NativePurchaseService {
           },
           {
             id: this.ANNUAL_PRODUCT_ID,
-            type: productType,
-            platform: platform
-          },
-          {
-            id: 'pro_monthly',
-            type: productType,
-            platform: platform
-          },
-          {
-            id: 'pro_annual',
             type: productType,
             platform: platform
           }
