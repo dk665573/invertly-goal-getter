@@ -155,8 +155,8 @@ export interface Entitlement {
 }
 
 class NativePurchaseService {
-  private readonly MONTHLY_PRODUCT_ID = 'com.invertly.goaltracker.pro_monthly';
-  private readonly ANNUAL_PRODUCT_ID = 'com.invertly.goaltracker.pro_annual';
+  private readonly MONTHLY_PRODUCT_ID = 'pro_monthly';
+  private readonly ANNUAL_PRODUCT_ID = 'pro_annual';
   
   private isInitialized = false;
   private products: NativeProduct[] = [];
