@@ -443,7 +443,7 @@ class NativePurchaseService {
           ? store.owned(product)
           : !!product?.owned || product?.state === 'owned' || product?.state === 'approved';
         if (owned) {
-          const isAnnual = product.id === this.ANNUAL_PRODUCT_ID || product.id === 'pro_annual' || product.id?.endsWith('.pro_annual');
+          const isAnnual = product.id === this.ANNUAL_PRODUCT_ID;
           const planType: 'pro_monthly' | 'pro_annual' = isAnnual ? 'pro_annual' : 'pro_monthly';
           this.updateEntitlement(true, planType);
         }
@@ -477,7 +477,7 @@ class NativePurchaseService {
       console.log('[IAP] verified', product.id);
       
       try {
-        const isAnnual = product.id === this.ANNUAL_PRODUCT_ID || product.id === 'pro_annual' || product.id?.endsWith('.pro_annual');
+        const isAnnual = product.id === this.ANNUAL_PRODUCT_ID;
         const planType: 'pro_monthly' | 'pro_annual' = isAnnual ? 'pro_annual' : 'pro_monthly';
         
         const verifiedData = {
@@ -800,8 +800,8 @@ class NativePurchaseService {
           return;
         }
         
-        const monthly = s.get(this.MONTHLY_PRODUCT_ID) || s.get('pro_monthly') || s.get('com.invertly.goaltracker.pro_monthly');
-        const annual = s.get(this.ANNUAL_PRODUCT_ID) || s.get('pro_annual') || s.get('com.invertly.goaltracker.pro_annual');
+        const monthly = s.get(this.MONTHLY_PRODUCT_ID);
+        const annual = s.get(this.ANNUAL_PRODUCT_ID);
         
         if ((monthly && monthly.valid) || (annual && annual.valid)) {
           resolve();
@@ -835,7 +835,7 @@ class NativePurchaseService {
       return this.products;
     }
 
-    const monthly = s.get(this.MONTHLY_PRODUCT_ID) || s.get('pro_monthly') || s.get('com.invertly.goaltracker.pro_monthly');
+    const monthly = s.get(this.MONTHLY_PRODUCT_ID);
     if (monthly && monthly.valid) {
       this.products.push({
         identifier: monthly.id,
@@ -846,7 +846,7 @@ class NativePurchaseService {
       });
     }
 
-    const annual = s.get(this.ANNUAL_PRODUCT_ID) || s.get('pro_annual') || s.get('com.invertly.goaltracker.pro_annual');
+    const annual = s.get(this.ANNUAL_PRODUCT_ID);
     if (annual && annual.valid) {
       this.products.push({
         identifier: annual.id,
@@ -934,7 +934,7 @@ class NativePurchaseService {
       };
       
       if (result.receipt) {
-        const isAnnual = productIdentifier === this.ANNUAL_PRODUCT_ID || productIdentifier === 'pro_annual' || productIdentifier?.endsWith('.pro_annual');
+        const isAnnual = productIdentifier === this.ANNUAL_PRODUCT_ID;
         const planType: 'pro_monthly' | 'pro_annual' = isAnnual ? 'pro_annual' : 'pro_monthly';
         this.updateEntitlement(true, planType);
         
@@ -1138,7 +1138,7 @@ class NativePurchaseService {
           });
           
           if (owned) {
-            const isAnnual = productId === this.ANNUAL_PRODUCT_ID || productId === 'pro_annual' || productId?.endsWith('.pro_annual');
+            const isAnnual = productId === this.ANNUAL_PRODUCT_ID;
             const planType: 'pro_monthly' | 'pro_annual' = isAnnual ? 'pro_annual' : 'pro_monthly';
             this.updateEntitlement(true, planType);
             foundActivePurchase = true;
@@ -1321,7 +1321,7 @@ class NativePurchaseService {
         
         if (expirationDate > now) {
           const idStr = String(latestPurchase.product_id);
-          const planType: 'pro_monthly' | 'pro_annual' = (idStr === this.ANNUAL_PRODUCT_ID || idStr === 'pro_annual' || idStr.endsWith('.pro_annual')) ? 'pro_annual' : 'pro_monthly';
+          const planType: 'pro_monthly' | 'pro_annual' = (idStr === this.ANNUAL_PRODUCT_ID) ? 'pro_annual' : 'pro_monthly';
           this.updateEntitlement(true, planType);
           console.log('✅ Valid purchase found in database:', planType, 'expires:', expirationDate);
         } else {
