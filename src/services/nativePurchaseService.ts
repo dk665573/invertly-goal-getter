@@ -239,6 +239,9 @@ class NativePurchaseService {
     const serverUrl = (window as any).Capacitor?.getServerUrl?.() || 'unknown';
     const bundleId = 'com.invertly.goaltracker';
     
+    // Enhanced logging for deep probe
+    console.log('[bundle]', (window as any).cordova?.platformId, 'id=', bundleId);
+    
     const hasRealCapacitor = !!(window as any).Capacitor && (window as any).Capacitor.getPlatform && (window as any).Capacitor.getPlatform() !== 'web';
     const hasRealCordova = !!(window as any).cordova && !!(window as any).device;
     const isNative = hasRealCapacitor || hasRealCordova || (isNativePlatform() && currentUrl.includes('capacitor://'));
@@ -307,6 +310,14 @@ class NativePurchaseService {
       await iapDatabaseLogger.logEvent('store_initialize_start', {
         platform: platformConstant
       }, this.environmentInfo);
+
+      // Check canMakePayments before initialization
+      const CdvPurchase = (window as any).CdvPurchase;
+      if (CdvPurchase?.InAppPurchase?.canMakePayments) {
+        CdvPurchase.InAppPurchase.canMakePayments((ok: boolean) => {
+          console.log('[canMakePayments]', ok);
+        });
+      }
 
       if (typeof store.initialize === 'function') {
         console.log('⚙️ [IAP] Calling store.initialize for platform:', platformConstant);
@@ -392,6 +403,11 @@ class NativePurchaseService {
 
   private setupEventHandlers(): void {
     if (!store) return;
+    
+    // Enhanced logging for deep probe
+    store.error((e: any) => console.log('[store.error]', e.code, e.message));
+    store.when().productUpdated((p: any) => console.log('[productUpdated]', p.id, p.type, p.state, p.title || '(no title)'));
+    store.when().ready(() => console.log('[store.ready]'));
     
     store.validator = async (url: string, callback: any) => {
       console.log('🔐 [IAP] Validator called for:', url);
@@ -699,6 +715,9 @@ class NativePurchaseService {
         if (typeof store.update === 'function') {
           const updateResult = await store.update();
           console.log('✅ [IAP] store.update() completed, result:', updateResult);
+          
+          // Log products array for deep probe
+          console.log('[products]', (store.products || []).map((p: any) => ({ id: p.id, state: p.state })));
         } else if (typeof store.refresh === 'function') {
           store.refresh();
           console.log('✅ [IAP] store.refresh() completed');
@@ -1568,6 +1587,145 @@ class NativePurchaseService {
 
   async getRecentDatabaseLogs(): Promise<any> {
     return [];
+  }
+
+  // Promise-ified helpers for deep probe
+  private canMakePaymentsAsync(): Promise<boolean> {
+    return new Promise(resolve => {
+      const CdvPurchase = (window as any).CdvPurchase;
+      if (!CdvPurchase?.InAppPurchase?.canMakePayments) {
+        resolve(false);
+        return;
+      }
+      CdvPurchase.InAppPurchase.canMakePayments((ok: boolean) => resolve(!!ok));
+    });
+  }
+
+  private waitForStoreReady(): Promise<void> {
+    if (!store) return Promise.reject(new Error('Store not available'));
+    return new Promise(resolve => store.ready(() => resolve()));
+  }
+
+  private waitForValidProducts(ids: string[], timeoutMs = 15000): Promise<any[]> {
+    return new Promise((resolve, reject) => {
+      const done = (list: any[]) => {
+        store.off(productListener);
+        clearTimeout(timer);
+        resolve(list);
+      };
+
+      const productListener = store.when().productUpdated((p: any) => {
+        if (ids.includes(p.id) && p.state === 'valid') {
+          const list = ids
+            .map(id => store.get(id))
+            .filter((x: any) => x && x.state === 'valid');
+          if (list.length) done(list);
+        }
+      });
+
+      const checkNow = () => {
+        const list = ids
+          .map(id => store.get(id))
+          .filter((x: any) => x && x.state === 'valid');
+        if (list.length) done(list);
+      };
+
+      const timer = setTimeout(() => {
+        store.off(productListener);
+        reject(new Error('Timed out waiting for valid products'));
+      }, timeoutMs);
+
+      checkNow();
+    });
+  }
+
+  // Deep IAP Probe - comprehensive diagnostic
+  async deepIapProbe(): Promise<{ canMakePayments: boolean; productUpdates: string[]; productsLine: string; error?: string }> {
+    try {
+      console.log('🔬 [DEEP IAP PROBE] Starting comprehensive diagnostics...');
+      
+      if (!isNativePlatform()) {
+        return {
+          canMakePayments: false,
+          productUpdates: ['Platform is web - IAP not available'],
+          productsLine: '[products] []',
+          error: 'Web platform detected'
+        };
+      }
+
+      await waitForDeviceReady();
+      
+      // Step 1: Check canMakePayments
+      const canPay = await this.canMakePaymentsAsync();
+      console.log('[canMakePayments]', canPay);
+
+      // Step 2: Initialize store if needed
+      if (!store) {
+        await initializeCordovaStore();
+      }
+
+      // Step 3: Register ONLY pro_monthly and pro_annual for Apple
+      const CdvPurchase = (window as any).CdvPurchase;
+      const ProductType = CdvPurchase?.ProductType || store?.ProductType;
+      const Platform = CdvPurchase?.Platform || store?.Platform;
+      
+      const productType = ProductType?.PAID_SUBSCRIPTION || store.PAID_SUBSCRIPTION;
+      const platform = Platform?.APPLE_APPSTORE || store.APPLE_APPSTORE;
+
+      const IDS = [this.MONTHLY_PRODUCT_ID, this.ANNUAL_PRODUCT_ID];
+      
+      store.register(IDS.map(id => ({
+        id,
+        type: productType,
+        platform
+      })));
+
+      console.log('[bundle]', (window as any).cordova?.platformId, 'id=', 'com.invertly.goaltracker');
+
+      // Track productUpdated events
+      const productUpdates: string[] = [];
+      store.when().productUpdated((p: any) => {
+        const line = `[productUpdated] ${p.id} ${p.state} ${p.title || '(no title)'}`;
+        console.log(line);
+        productUpdates.push(line);
+      });
+
+      await store.initialize();
+      await this.waitForStoreReady();
+      await store.update();
+
+      // Get products state
+      const productsState = (store.products || []).map((p: any) => ({ id: p.id, state: p.state }));
+      const productsLine = `[products] ${JSON.stringify(productsState)}`;
+      console.log(productsLine);
+
+      // Try to wait for valid products (but don't fail if timeout)
+      try {
+        await this.waitForValidProducts(IDS, 10000);
+        console.log('✅ At least one product became valid');
+      } catch {
+        console.warn('⚠️ No products became valid within 10s');
+      }
+
+      const result = {
+        canMakePayments: canPay,
+        productUpdates: productUpdates.length > 0 ? productUpdates : ['(no productUpdated events)'],
+        productsLine
+      };
+
+      console.log('🔬 [DEEP IAP PROBE] Results:', result);
+      return result;
+
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      console.error('❌ [DEEP IAP PROBE] Failed:', errorMsg);
+      return {
+        canMakePayments: false,
+        productUpdates: [],
+        productsLine: '[products] []',
+        error: errorMsg
+      };
+    }
   }
 
   cancelSubscription(): { success: boolean; message: string } {

@@ -203,6 +203,41 @@ Next Steps:
     }
   };
 
+  const handleDeepIapProbe = async () => {
+    try {
+      console.log('🔬 Running deep IAP probe...');
+      const result = await nativePurchaseService.deepIapProbe();
+      
+      console.group('🔬 DEEP IAP PROBE RESULTS');
+      console.log('[canMakePayments]', result.canMakePayments);
+      console.log('Product Updates:', result.productUpdates);
+      console.log(result.productsLine);
+      if (result.error) {
+        console.error('Probe Error:', result.error);
+      }
+      console.groupEnd();
+
+      // Format for easy copy-paste
+      const summary = [
+        `[canMakePayments] ${result.canMakePayments}`,
+        ...result.productUpdates,
+        result.productsLine
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(summary);
+        console.log('✅ Probe results copied to clipboard');
+      } catch {
+        console.log('📋 Results (manual copy):', summary);
+      }
+
+      alert('Deep IAP Probe completed! Check console for results (copied to clipboard).');
+    } catch (e) {
+      console.error('❌ Deep IAP probe failed:', e);
+      alert('Deep IAP Probe failed. Check console for details.');
+    }
+  };
+
   if (!isVisible) return null;
 
   return (
@@ -374,6 +409,13 @@ Next Steps:
                 onClick={handleCopyASCChecklist}
               >
                 📋 Copy ASC Checklist
+              </Button>
+              <Button 
+                size="sm" 
+                variant="default" 
+                onClick={handleDeepIapProbe}
+              >
+                🔬 Run Deep IAP Probe
               </Button>
             </div>
           </div>
