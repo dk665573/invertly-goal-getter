@@ -407,7 +407,7 @@ class NativePurchaseService {
     // Enhanced logging for deep probe
     store.error((e: any) => console.log('[store.error]', e.code, e.message));
     store.when().productUpdated((p: any) => console.log('[productUpdated]', p.id, p.type, p.state, p.title || '(no title)'));
-    store.when().ready(() => console.log('[store.ready]'));
+    store.ready(() => console.log('[store.ready]'));
     
     store.validator = async (url: string, callback: any) => {
       console.log('🔐 [IAP] Validator called for:', url);
