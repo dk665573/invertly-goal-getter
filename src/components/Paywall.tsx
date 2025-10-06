@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Crown, Check, X } from 'lucide-react';
+import PrivacyPolicyModal from './PrivacyPolicyModal';
+import TermsOfServiceModal from './TermsOfServiceModal';
 
 interface PaywallProps {
   isOpen: boolean;
@@ -11,6 +13,9 @@ interface PaywallProps {
 }
 
 const Paywall = ({ isOpen, onClose, onSubscribe }: PaywallProps) => {
+  const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
+  const [showTermsOfService, setShowTermsOfService] = useState(false);
+  
   const premiumFeatures = [
     "Unlimited habits tracking",
     "Advanced analytics & insights", 
@@ -72,10 +77,50 @@ const Paywall = ({ isOpen, onClose, onSubscribe }: PaywallProps) => {
           </Button>
         </div>
 
-        <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-4">
-          Cancel anytime. No hidden fees.
-        </p>
+        <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 space-y-3">
+          <div className="text-center">
+            <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">
+              Invertly Pro Subscription
+            </p>
+            <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+              • Monthly Plan: $2.99/month<br />
+              • Annual Plan: $9.99/year (Best Value - Save 70%)<br />
+              • Auto-renews unless cancelled<br />
+              • Cancel anytime, no hidden fees
+            </p>
+          </div>
+          
+          <div className="flex justify-center gap-4 text-xs">
+            <button
+              onClick={() => setShowPrivacyPolicy(true)}
+              className="text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              Privacy Policy
+            </button>
+            <span className="text-gray-400">•</span>
+            <button
+              onClick={() => setShowTermsOfService(true)}
+              className="text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              Terms of Use
+            </button>
+          </div>
+        </div>
       </DialogContent>
+      
+      {showPrivacyPolicy && (
+        <PrivacyPolicyModal
+          isOpen={showPrivacyPolicy}
+          onClose={() => setShowPrivacyPolicy(false)}
+        />
+      )}
+      
+      {showTermsOfService && (
+        <TermsOfServiceModal
+          isOpen={showTermsOfService}
+          onClose={() => setShowTermsOfService(false)}
+        />
+      )}
     </Dialog>
   );
 };

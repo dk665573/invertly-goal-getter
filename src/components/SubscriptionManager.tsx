@@ -9,6 +9,7 @@ import { useSubscription } from "@/contexts/SubscriptionContext";
 import { nativePurchaseService, NativeProduct } from '../services/nativePurchaseService';
 import { getPlatform } from '../services/platformDetection';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
+import TermsOfServiceModal from './TermsOfServiceModal';
 
 interface SubscriptionManagerProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
   const [loadingPrices, setLoadingPrices] = useState(true);
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
+  const [showTermsOfService, setShowTermsOfService] = useState(false);
   const { toast } = useToast();
   const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
 
@@ -461,7 +463,18 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
           </div>
           
           {}
-          <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
+          <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700 space-y-2">
+            <div className="text-center">
+              <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
+                Invertly Pro Subscription
+              </p>
+              <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                • Monthly: $2.99/month, Annual: $9.99/year<br />
+                • Auto-renews unless cancelled<br />
+                • Cancel anytime, no hidden fees
+              </p>
+            </div>
+            
             <div className="flex items-center justify-center gap-2 text-xs">
               <button
                 onClick={() => setShowPrivacyPolicy(true)}
@@ -471,7 +484,7 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
               </button>
               <span className="text-gray-400">·</span>
               <button
-                onClick={() => window.open('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/', '_blank')}
+                onClick={() => setShowTermsOfService(true)}
                 className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline"
               >
                 Terms of Use
@@ -486,6 +499,14 @@ const SubscriptionManager = ({ isOpen, onClose }: SubscriptionManagerProps) => {
         <PrivacyPolicyModal
           isOpen={showPrivacyPolicy}
           onClose={() => setShowPrivacyPolicy(false)}
+        />
+      )}
+      
+      {}
+      {showTermsOfService && (
+        <TermsOfServiceModal
+          isOpen={showTermsOfService}
+          onClose={() => setShowTermsOfService(false)}
         />
       )}
     </Dialog>

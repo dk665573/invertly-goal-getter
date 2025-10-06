@@ -313,10 +313,21 @@ class NativePurchaseService {
 
       // Check canMakePayments before initialization
       const CdvPurchase = (window as any).CdvPurchase;
+      let canMakePayments = true;
       if (CdvPurchase?.InAppPurchase?.canMakePayments) {
         CdvPurchase.InAppPurchase.canMakePayments((ok: boolean) => {
-          console.log('[canMakePayments]', ok);
+          canMakePayments = ok;
+          console.log('💳 [canMakePayments]', ok);
+          if (!ok) {
+            console.error('❌ [IAP] Device cannot make payments - IAP is disabled');
+            iapDatabaseLogger.logEvent('cannot_make_payments', {
+              canMakePayments: ok,
+              reason: 'Device or account restrictions prevent IAP'
+            }, this.environmentInfo);
+          }
         });
+      } else {
+        console.warn('⚠️ [IAP] canMakePayments API not available');
       }
 
       if (typeof store.initialize === 'function') {
@@ -404,10 +415,40 @@ class NativePurchaseService {
   private setupEventHandlers(): void {
     if (!store) return;
     
-    // Enhanced logging for deep probe
-    store.error((e: any) => console.log('[store.error]', e.code, e.message));
-    store.when().productUpdated((p: any) => console.log('[productUpdated]', p.id, p.type, p.state, p.title || '(no title)'));
-    store.ready(() => console.log('[store.ready]'));
+    // Global error handler - catches all IAP errors
+    store.error((e: any) => {
+      console.error('🚨 [store.error]', e.code, e.message, e);
+      
+      // Special handling for INVALID_PRODUCT_ID
+      if (e.code === 'INVALID_PRODUCT_ID') {
+        console.error('❌ [IAP] INVALID_PRODUCT_ID - Products not found in App Store Connect');
+        console.error('❌ [IAP] Ensure products exist, are "Ready for Sale", and bundle ID matches');
+        iapDatabaseLogger.logEvent('invalid_product_id', {
+          errorCode: e.code,
+          message: e.message,
+          productId: e.product?.id
+        }, this.environmentInfo);
+      }
+    });
+    
+    // Product update handler - fires when product info changes
+    store.when().productUpdated((p: any) => {
+      console.log('📦 [productUpdated]', p.id, p.type, p.state, p.title || '(no title)', {
+        valid: p.valid,
+        canPurchase: p.canPurchase,
+        loaded: p.loaded,
+        price: p.price
+      });
+    });
+    
+    // Product loaded handler - fires when product is loaded from store
+    if (typeof store.when().loaded === 'function') {
+      store.when().loaded((p: any) => {
+        console.log('✅ [productLoaded]', p.id, 'from App Store with price:', p.price);
+      });
+    }
+    
+    store.ready(() => console.log('✅ [store.ready] - Store initialized'));
     
     store.validator = async (url: string, callback: any) => {
       console.log('🔐 [IAP] Validator called for:', url);
@@ -709,18 +750,29 @@ class NativePurchaseService {
           );
         }
 
-        console.log('✅ [IAP] Products registered, calling store.update()...');
+        console.log('✅ [IAP] Products registered, calling store.refresh()...');
         
-        // CRITICAL: Call update() after register() to trigger product loading
-        if (typeof store.update === 'function') {
-          const updateResult = await store.update();
-          console.log('✅ [IAP] store.update() completed, result:', updateResult);
-          
-          // Log products array for deep probe
-          console.log('[products]', (store.products || []).map((p: any) => ({ id: p.id, state: p.state })));
-        } else if (typeof store.refresh === 'function') {
+        // CRITICAL FIX: Use store.refresh() instead of store.update()
+        // refresh() triggers SKProductsRequest to fetch product info from App Store
+        if (typeof store.refresh === 'function') {
+          console.log('🔄 [IAP] Calling store.refresh() to fetch products from App Store...');
           store.refresh();
-          console.log('✅ [IAP] store.refresh() completed');
+          console.log('✅ [IAP] store.refresh() called - waiting for products to load');
+          
+          // Wait a moment for products to load
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          
+          // Log products array for verification
+          console.log('📦 [IAP] Products after refresh:', (store.products || []).map((p: any) => ({ 
+            id: p.id, 
+            state: p.state,
+            valid: p.valid,
+            loaded: p.loaded,
+            title: p.title || '(no title)'
+          })));
+        } else {
+          console.error('❌ [IAP] store.refresh() not available - cannot load products');
+          throw new Error('store.refresh() method not available');
         }
         
         // Log all products in store
