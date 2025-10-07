@@ -1744,7 +1744,7 @@ class NativePurchaseService {
 
       await store.initialize();
       await this.waitForStoreReady();
-      await store.update();
+      await store.refresh();
 
       // Get products state
       const productsState = (store.products || []).map((p: any) => ({ id: p.id, state: p.state }));

@@ -36,8 +36,8 @@ class UnifiedSubscriptionService {
   };
 
   private lastRefresh = 0;
-  private readonly REFRESH_DEBOUNCE_MS = 5000; 
-  private readonly CACHE_EXPIRY_MS = 30 * 60 * 1000; 
+  private readonly REFRESH_DEBOUNCE_MS = 1000; // Reduced from 5s to 1s for faster UI updates
+  private readonly CACHE_EXPIRY_MS = 30 * 60 * 1000;
 
   async initialize(): Promise<void> {
     if (this.isInitialized) return;
@@ -325,9 +325,22 @@ class UnifiedSubscriptionService {
     return await this.checkSubscriptionStatus(true);
   }
 
-  
+  // Clear cache to force fresh subscription check
+  clearCache(): void {
+    console.log('🗑️ Clearing subscription cache');
+    try {
+      localStorage.removeItem('unified_subscription');
+      this.lastRefresh = 0;
+      console.log('✅ Cache cleared successfully');
+    } catch (error) {
+      console.warn('❌ Failed to clear cache:', error);
+    }
+  }
+
+  // Called by purchase completion handlers
   async onPurchaseCompleted(): Promise<UnifiedSubscription> {
-    console.log('🛒 Purchase completed, checking subscription...');
+    console.log('🛒 Purchase completed, clearing cache and checking subscription...');
+    this.clearCache(); // Clear cache before checking
     return await this.checkSubscriptionStatus(true);
   }
 
