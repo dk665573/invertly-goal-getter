@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Crown, Check, X } from 'lucide-react';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 import TermsOfServiceModal from './TermsOfServiceModal';
+import { useSubscription } from "@/contexts/SubscriptionContext";
+import { logIAPEvent } from "@/services/iapLogger";
 
 interface PaywallProps {
   isOpen: boolean;
@@ -15,6 +17,15 @@ interface PaywallProps {
 const Paywall = ({ isOpen, onClose, onSubscribe }: PaywallProps) => {
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
   const [showTermsOfService, setShowTermsOfService] = useState(false);
+  const { refreshSubscription } = useSubscription();
+  
+  useEffect(() => {
+    if (isOpen) {
+      // Heartbeat + force a fresh subscription check when the paywall opens
+      logIAPEvent('paywall_open', { path: window.location.pathname }).catch(() => {});
+      refreshSubscription(true).catch((e) => console.warn('Paywall refreshSubscription failed', e));
+    }
+  }, [isOpen, refreshSubscription]);
   
   const premiumFeatures = [
     "Unlimited habits tracking",
