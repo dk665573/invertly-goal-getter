@@ -159,6 +159,12 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
   useEffect(() => {
     const handlePurchaseCompleted = async () => {
       console.log('🛒 Purchase completed event detected');
+      try {
+        // Clear caches and force fresh check via unified service
+        await unifiedSubscriptionService.onPurchaseCompleted();
+      } catch (e) {
+        console.warn('⚠️ onPurchaseCompleted failed, falling back to manual refresh', e);
+      }
       await refreshSubscription(true); // CRITICAL FIX: Force refresh after purchase
     };
 
