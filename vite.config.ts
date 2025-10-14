@@ -21,18 +21,10 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     rollupOptions: {
-      external: [
-        '@awesome-cordova-plugins/core',
-        '@awesome-cordova-plugins/in-app-purchase-2',
-        'cordova-plugin-purchase'
-      ]
+      external: []
     }
   },
   optimizeDeps: {
-    exclude: [
-      '@awesome-cordova-plugins/core',
-      '@awesome-cordova-plugins/in-app-purchase-2',
-      'cordova-plugin-purchase'
-    ]
+    exclude: []
   }
 }));
