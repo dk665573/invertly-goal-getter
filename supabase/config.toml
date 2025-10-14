@@ -23,3 +23,6 @@ verify_jwt = true
 
 [functions.debug-stripe]
 verify_jwt = false
+
+[functions.revenuecat-webhook]
+verify_jwt = false

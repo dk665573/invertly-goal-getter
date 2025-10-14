@@ -1,13 +1,11 @@
 
 import { Toaster } from "@/components/ui/toaster";
-
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { SubscriptionProvider } from "@/contexts/SubscriptionContext";
 import { DebugPanel } from "@/components/DebugPanel";
-import { IAPDiagnosticsBanner } from "@/components/IAPDiagnosticsBanner";
 import { BuildGuardModal } from "@/components/BuildGuardModal";
 import { useDebugPanel } from "@/hooks/useDebugPanel";
 import Index from "./pages/Index";
@@ -38,10 +36,7 @@ const AppContent = () => {
   return (
     <TooltipProvider>
       <Toaster />
-      <IAPDiagnosticsBanner />
       <BuildGuardModal />
-      {}
-      {}
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />

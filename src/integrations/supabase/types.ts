@@ -289,17 +289,24 @@ export type Database = {
       native_purchases: {
         Row: {
           apple_receipt_data: string | null
+          auto_resume_date: string | null
+          billing_issues_detected_at: string | null
           created_at: string
           expiration_date: string | null
           id: string
           is_active: boolean
           is_test: boolean
           original_transaction_id: string | null
+          period_type: string | null
           platform: string
           product_id: string
           purchase_date: string
           receipt_data: string | null
+          revenuecat_app_user_id: string | null
+          revenuecat_subscriber_attributes: Json | null
+          store: string | null
           transaction_id: string | null
+          unsubscribe_detected_at: string | null
           updated_at: string
           user_id: string
           verification_data: Json | null
@@ -308,17 +315,24 @@ export type Database = {
         }
         Insert: {
           apple_receipt_data?: string | null
+          auto_resume_date?: string | null
+          billing_issues_detected_at?: string | null
           created_at?: string
           expiration_date?: string | null
           id?: string
           is_active?: boolean
           is_test?: boolean
           original_transaction_id?: string | null
+          period_type?: string | null
           platform: string
           product_id: string
           purchase_date?: string
           receipt_data?: string | null
+          revenuecat_app_user_id?: string | null
+          revenuecat_subscriber_attributes?: Json | null
+          store?: string | null
           transaction_id?: string | null
+          unsubscribe_detected_at?: string | null
           updated_at?: string
           user_id: string
           verification_data?: Json | null
@@ -327,17 +341,24 @@ export type Database = {
         }
         Update: {
           apple_receipt_data?: string | null
+          auto_resume_date?: string | null
+          billing_issues_detected_at?: string | null
           created_at?: string
           expiration_date?: string | null
           id?: string
           is_active?: boolean
           is_test?: boolean
           original_transaction_id?: string | null
+          period_type?: string | null
           platform?: string
           product_id?: string
           purchase_date?: string
           receipt_data?: string | null
+          revenuecat_app_user_id?: string | null
+          revenuecat_subscriber_attributes?: Json | null
+          store?: string | null
           transaction_id?: string | null
+          unsubscribe_detected_at?: string | null
           updated_at?: string
           user_id?: string
           verification_data?: Json | null
@@ -497,6 +518,57 @@ export type Database = {
           id?: string
           show_debug_panel?: boolean
           updated_at?: string
+        }
+        Relationships: []
+      }
+      revenuecat_webhook_events: {
+        Row: {
+          app_user_id: string
+          created_at: string
+          entitlement_ids: string[] | null
+          environment: string | null
+          event_timestamp_ms: number
+          event_type: string
+          id: string
+          original_app_user_id: string | null
+          processed: boolean
+          processed_at: string | null
+          product_id: string | null
+          raw_event: Json
+          received_at: string
+          store: string | null
+        }
+        Insert: {
+          app_user_id: string
+          created_at?: string
+          entitlement_ids?: string[] | null
+          environment?: string | null
+          event_timestamp_ms: number
+          event_type: string
+          id?: string
+          original_app_user_id?: string | null
+          processed?: boolean
+          processed_at?: string | null
+          product_id?: string | null
+          raw_event?: Json
+          received_at?: string
+          store?: string | null
+        }
+        Update: {
+          app_user_id?: string
+          created_at?: string
+          entitlement_ids?: string[] | null
+          environment?: string | null
+          event_timestamp_ms?: number
+          event_type?: string
+          id?: string
+          original_app_user_id?: string | null
+          processed?: boolean
+          processed_at?: string | null
+          product_id?: string | null
+          raw_event?: Json
+          received_at?: string
+          store?: string | null
         }
         Relationships: []
       }

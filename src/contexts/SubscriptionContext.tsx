@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { unifiedSubscriptionService, UnifiedSubscription } from '../services/unifiedSubscriptionService';
 import { getTestModeConfig } from '../services/testModeConfig';
+import { revenueCatService } from '../services/revenueCatService';
+import { Capacitor } from '@capacitor/core';
 
 interface Subscription {
   id: string;
@@ -126,6 +128,26 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
     const initializeSubscription = async () => {
       try {
         console.log('🔄 FORCING IMMEDIATE NATIVE PURCHASE CHECK');
+        
+        // Initialize RevenueCat on native platforms
+        if (Capacitor.isNativePlatform()) {
+          try {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+              // TODO: Replace with your actual RevenueCat API key
+              const RC_API_KEY = 'YOUR_REVENUECAT_API_KEY_HERE';
+              console.log('🎫 Initializing RevenueCat for user:', user.id);
+              await revenueCatService.initialize({
+                apiKey: RC_API_KEY,
+                appUserId: user.id
+              });
+              console.log('✅ RevenueCat initialized successfully');
+            }
+          } catch (rcError) {
+            console.error('⚠️ RevenueCat initialization failed (non-blocking):', rcError);
+          }
+        }
+        
         await refreshSubscription();
       } catch (error) {
         console.error('❌ Failed to initialize subscription:', error);
@@ -136,14 +158,35 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
     initializeSubscription();
 
     
-    const { data: { subscription: authSubscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription: authSubscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log('Auth state changed in subscription context:', event);
       if (event === 'SIGNED_IN') {
+        // Initialize RevenueCat for new session
+        if (Capacitor.isNativePlatform() && session?.user) {
+          try {
+            const RC_API_KEY = 'YOUR_REVENUECAT_API_KEY_HERE';
+            await revenueCatService.initialize({
+              apiKey: RC_API_KEY,
+              appUserId: session.user.id
+            });
+          } catch (rcError) {
+            console.error('⚠️ RevenueCat initialization failed on sign in:', rcError);
+          }
+        }
         
         setTimeout(() => {
           refreshSubscription();
         }, 1000);
       } else if (event === 'SIGNED_OUT') {
+        // Log out of RevenueCat
+        if (Capacitor.isNativePlatform()) {
+          try {
+            await revenueCatService.logOut();
+          } catch (rcError) {
+            console.error('⚠️ RevenueCat logout failed:', rcError);
+          }
+        }
+        
         setIsSubscribed(false);
         setSubscription(null);
         setPlanType('none');
