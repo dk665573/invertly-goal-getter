@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Crown, Check, X, Loader2 } from 'lucide-react';
 import { revenueCatService } from '@/services/revenueCatService';
 import { useToast } from '@/hooks/use-toast';
+import { iapLogger } from '@/services/iapLogger';
 
 interface RevenueCatPaywallProps {
   isOpen: boolean;
@@ -27,10 +28,20 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({ isOpen, onClose, 
   const loadOfferings = async () => {
     try {
       setLoading(true);
+      await iapLogger.productLoad({ action: 'load_start' });
       const result = await revenueCatService.getOfferings();
       setOfferings(result);
+      await iapLogger.productLoad({ 
+        action: 'load_success', 
+        hasOfferings: !!result,
+        packageCount: result?.current?.availablePackages?.length || 0
+      });
     } catch (error) {
       console.error('Failed to load offerings:', error);
+      await iapLogger.purchaseError({ 
+        error: error instanceof Error ? error.message : 'Unknown error',
+        stage: 'load_offerings'
+      });
       toast({
         title: "Error",
         description: "Failed to load subscription options",
@@ -44,20 +55,38 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({ isOpen, onClose, 
   const handlePurchase = async (packageToPurchase: any) => {
     try {
       setPurchasing(true);
+      await iapLogger.purchaseStart({ 
+        productId: packageToPurchase.product?.identifier,
+        price: packageToPurchase.product?.priceString
+      });
+      
       const result = await revenueCatService.purchasePackage(packageToPurchase);
       
       if (result.success) {
+        await iapLogger.purchaseVerified({ 
+          productId: packageToPurchase.product?.identifier,
+          hasEntitlements: revenueCatService.getActiveSubscriptions().length > 0
+        });
         toast({
           title: "Success!",
           description: "You're now a Pro member 🎉",
         });
         onSuccess?.();
         onClose();
-      } else if (!result.error?.userCancelled) {
+      } else if (result.error?.userCancelled) {
+        await iapLogger.purchaseCancelled({ 
+          productId: packageToPurchase.product?.identifier
+        });
+      } else {
         throw result.error;
       }
     } catch (error: any) {
       console.error('Purchase failed:', error);
+      await iapLogger.purchaseError({ 
+        error: error.message || 'Unknown error',
+        stage: 'purchase',
+        productId: packageToPurchase.product?.identifier
+      });
       toast({
         title: "Purchase Failed",
         description: error.message || "Something went wrong",
@@ -71,10 +100,15 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({ isOpen, onClose, 
   const handleRestore = async () => {
     try {
       setPurchasing(true);
+      await iapLogger.restoreStart();
       const result = await revenueCatService.restorePurchases();
       
       if (result.success) {
         const hasActive = revenueCatService.getActiveSubscriptions().length > 0;
+        await iapLogger.restoreComplete({ 
+          hasActiveSubscriptions: hasActive,
+          subscriptionCount: revenueCatService.getActiveSubscriptions().length
+        });
         
         if (hasActive) {
           toast({
@@ -92,6 +126,10 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({ isOpen, onClose, 
         }
       }
     } catch (error: any) {
+      await iapLogger.purchaseError({ 
+        error: error.message || 'Unknown error',
+        stage: 'restore'
+      });
       toast({
         title: "Restore Failed",
         description: error.message || "Something went wrong",

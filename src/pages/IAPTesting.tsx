@@ -1,19 +1,24 @@
 import React from 'react';
 import { IAPDiagnosticPanel } from '@/components/IAPDiagnosticPanel';
 import { IAPTestingChecklist } from '@/components/IAPTestingChecklist';
+import { IAPErrorBoundary } from '@/components/IAPErrorBoundary';
+import { NetworkStatusIndicator } from '@/components/NetworkStatusIndicator';
 
 const IAPTesting: React.FC = () => {
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold mb-2">IAP Testing Dashboard</h1>
-        <p className="text-muted-foreground">
-          Comprehensive diagnostics and testing checklist for RevenueCat in-app purchases
-        </p>
-      </div>
+    <IAPErrorBoundary>
+      <div className="container mx-auto p-6 space-y-6">
+        <NetworkStatusIndicator />
+        
+        <div>
+          <h1 className="text-3xl font-bold mb-2">IAP Testing Dashboard</h1>
+          <p className="text-muted-foreground">
+            Comprehensive diagnostics and testing checklist for RevenueCat in-app purchases
+          </p>
+        </div>
 
-      <IAPDiagnosticPanel />
-      <IAPTestingChecklist />
+        <IAPDiagnosticPanel />
+        <IAPTestingChecklist />
 
       <div className="bg-muted p-4 rounded-lg">
         <h3 className="font-semibold mb-2">Quick Start Guide</h3>
@@ -26,7 +31,8 @@ const IAPTesting: React.FC = () => {
           <li>Test on TestFlight with sandbox account</li>
         </ol>
       </div>
-    </div>
+      </div>
+    </IAPErrorBoundary>
   );
 };
 
