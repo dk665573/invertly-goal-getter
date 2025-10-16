@@ -134,14 +134,22 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
           try {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
-              // TODO: Replace with your actual RevenueCat API key
+              // 🔑 IMPORTANT: Add your RevenueCat API key here
+              // Get it from: https://app.revenuecat.com/settings/api-keys
+              // iOS: Use key starting with "appl_"
+              // Android: Use key starting with "goog_"
               const RC_API_KEY = 'YOUR_REVENUECAT_API_KEY_HERE';
-              console.log('🎫 Initializing RevenueCat for user:', user.id);
-              await revenueCatService.initialize({
-                apiKey: RC_API_KEY,
-                appUserId: user.id
-              });
-              console.log('✅ RevenueCat initialized successfully');
+              
+              if (!RC_API_KEY || RC_API_KEY === 'YOUR_REVENUECAT_API_KEY_HERE') {
+                console.warn('⚠️ RevenueCat API key not configured. Update the RC_API_KEY constant in SubscriptionContext.tsx line 141');
+              } else {
+                console.log('🎫 Initializing RevenueCat for user:', user.id);
+                await revenueCatService.initialize({
+                  apiKey: RC_API_KEY,
+                  appUserId: user.id
+                });
+                console.log('✅ RevenueCat initialized successfully');
+              }
             }
           } catch (rcError) {
             console.error('⚠️ RevenueCat initialization failed (non-blocking):', rcError);
@@ -165,10 +173,12 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         if (Capacitor.isNativePlatform() && session?.user) {
           try {
             const RC_API_KEY = 'YOUR_REVENUECAT_API_KEY_HERE';
-            await revenueCatService.initialize({
-              apiKey: RC_API_KEY,
-              appUserId: session.user.id
-            });
+            if (RC_API_KEY !== 'YOUR_REVENUECAT_API_KEY_HERE') {
+              await revenueCatService.initialize({
+                apiKey: RC_API_KEY,
+                appUserId: session.user.id
+              });
+            }
           } catch (rcError) {
             console.error('⚠️ RevenueCat initialization failed on sign in:', rcError);
           }

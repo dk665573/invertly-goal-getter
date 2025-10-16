@@ -12,6 +12,7 @@ import Index from "./pages/Index";
 import Success from "./pages/Success";
 import ResetPassword from "./pages/ResetPassword";
 import EmailConfirmed from "./pages/EmailConfirmed";
+import IAPTesting from "./pages/IAPTesting";
 import NotFound from "./pages/NotFound";
 
 import "./App.css";
@@ -43,6 +44,7 @@ const AppContent = () => {
           <Route path="/success" element={<Success />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/email-confirmed" element={<EmailConfirmed />} />
+          <Route path="/iap-testing" element={<IAPTesting />} />
           <Route path="/cancel" element={<Index />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
