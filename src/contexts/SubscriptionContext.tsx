@@ -134,18 +134,20 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
           try {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
-              // 🔑 IMPORTANT: Add your RevenueCat API key here
-              // Get it from: https://app.revenuecat.com/settings/api-keys
-              // iOS: Use key starting with "appl_"
-              // Android: Use key starting with "goog_"
-              const RC_API_KEY = 'YOUR_REVENUECAT_API_KEY_HERE';
+              // 🔑 IMPORTANT: Add your RevenueCat API keys here
+              // Get them from: https://app.revenuecat.com/settings/api-keys
+              const RC_IOS_API_KEY = 'YOUR_IOS_API_KEY_HERE'; // Key starting with "appl_"
+              const RC_ANDROID_API_KEY = 'YOUR_ANDROID_API_KEY_HERE'; // Key starting with "goog_"
               
-              if (!RC_API_KEY || RC_API_KEY === 'YOUR_REVENUECAT_API_KEY_HERE') {
-                console.warn('⚠️ RevenueCat API key not configured. Update the RC_API_KEY constant in SubscriptionContext.tsx line 141');
+              const platform = Capacitor.getPlatform();
+              const apiKey = platform === 'ios' ? RC_IOS_API_KEY : RC_ANDROID_API_KEY;
+              
+              if (!apiKey || apiKey.includes('YOUR_')) {
+                console.warn(`⚠️ RevenueCat ${platform} API key not configured. Update the RC_${platform.toUpperCase()}_API_KEY constant in SubscriptionContext.tsx`);
               } else {
-                console.log('🎫 Initializing RevenueCat for user:', user.id);
+                console.log('🎫 Initializing RevenueCat for user:', user.id, 'on platform:', platform);
                 await revenueCatService.initialize({
-                  apiKey: RC_API_KEY,
+                  apiKey,
                   appUserId: user.id
                 });
                 console.log('✅ RevenueCat initialized successfully');
@@ -172,10 +174,15 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         // Initialize RevenueCat for new session
         if (Capacitor.isNativePlatform() && session?.user) {
           try {
-            const RC_API_KEY = 'YOUR_REVENUECAT_API_KEY_HERE';
-            if (RC_API_KEY !== 'YOUR_REVENUECAT_API_KEY_HERE') {
+            const RC_IOS_API_KEY = 'YOUR_IOS_API_KEY_HERE';
+            const RC_ANDROID_API_KEY = 'YOUR_ANDROID_API_KEY_HERE';
+            
+            const platform = Capacitor.getPlatform();
+            const apiKey = platform === 'ios' ? RC_IOS_API_KEY : RC_ANDROID_API_KEY;
+            
+            if (apiKey && !apiKey.includes('YOUR_')) {
               await revenueCatService.initialize({
-                apiKey: RC_API_KEY,
+                apiKey,
                 appUserId: session.user.id
               });
             }

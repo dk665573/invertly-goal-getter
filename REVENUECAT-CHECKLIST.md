@@ -13,11 +13,10 @@
 - [ ] Copy API key from Settings → API Keys
 
 ### 2. **Environment Variables**
-- [ ] Add RevenueCat API key to your local `.env` file:
-  ```
-  VITE_REVENUECAT_API_KEY=appl_YOUR_IOS_KEY_HERE
-  ```
-- [ ] For production, add the key to your hosting environment variables
+- [ ] Add platform-specific RevenueCat API keys in `SubscriptionContext.tsx`:
+  - Line 139: `RC_IOS_API_KEY` (starts with `appl_`)
+  - Line 140: `RC_ANDROID_API_KEY` (starts with `goog_`)
+- [ ] Get keys from Settings → API Keys in RevenueCat dashboard
 
 ### 3. **App Store Connect / Google Play Console**
 - [ ] Create in-app purchase products with matching IDs

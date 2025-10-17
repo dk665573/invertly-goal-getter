@@ -26,21 +26,24 @@ class RevenueCatService {
     try {
       console.log('[RevenueCat] 🚀 Initializing SDK...', {
         apiKey: config.apiKey?.substring(0, 10) + '...',
-        appUserId: config.appUserId
+        appUserId: config.appUserId,
+        platform: Capacitor.getPlatform()
       });
 
-      if (!config.apiKey || config.apiKey === 'YOUR_REVENUECAT_API_KEY_HERE') {
+      if (!config.apiKey || config.apiKey.includes('YOUR_')) {
         throw new Error('❌ Invalid RevenueCat API key. Please add your API key in SubscriptionContext.tsx');
       }
 
-      // Configure RevenueCat
+      // Set log level FIRST (as per RevenueCat docs)
+      await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
+      console.log('[RevenueCat] 📝 Log level set to DEBUG');
+
+      // Configure RevenueCat with platform-specific API key
       await Purchases.configure({
         apiKey: config.apiKey,
         appUserID: config.appUserId,
       });
-
-      // Set log level for debugging
-      await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
+      console.log('[RevenueCat] ⚙️ SDK configured');
 
       // Get initial customer info
       const info = await Purchases.getCustomerInfo();
