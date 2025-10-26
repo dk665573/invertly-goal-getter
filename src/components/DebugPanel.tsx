@@ -15,7 +15,20 @@ interface DebugPanelProps {
 }
 
 export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) => {
-  const { isSubscribed, subscription, planType, refreshSubscription } = useSubscription();
+  // Safe subscription context usage
+  let subscriptionContext;
+  try {
+    subscriptionContext = useSubscription();
+  } catch (e) {
+    subscriptionContext = {
+      isSubscribed: false,
+      subscription: null,
+      planType: 'none',
+      refreshSubscription: async () => {}
+    };
+  }
+  
+  const { isSubscribed, subscription, planType, refreshSubscription } = subscriptionContext;
   const [debugInfo, setDebugInfo] = useState<any>({});
   const [showLogsViewer, setShowLogsViewer] = useState(false);
   const [revenueCatInfo, setRevenueCatInfo] = useState<any>(null);
