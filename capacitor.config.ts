@@ -10,18 +10,6 @@ const config: CapacitorConfig = {
     url: undefined,  // Critical: Forces bundled app for TestFlight
     cleartext: false
   },
-  cordova: {
-    preferences: {
-      ScrollEnabled: 'false',
-      'android-minSdkVersion': '24',
-      BackupWebStorage: 'none',
-      SplashMaintainAspectRatio: 'true',
-      FadeSplashScreenDuration: '300',
-      SplashShowOnlyFirstTime: 'false',
-      SplashScreen: 'screen',
-      SplashScreenDelay: '3000'
-    }
-  },
   
   plugins: {
     SplashScreen: {
