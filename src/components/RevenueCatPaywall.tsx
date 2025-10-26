@@ -28,7 +28,8 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({ isOpen, onClose, 
   const loadOfferings = async () => {
     try {
       setLoading(true);
-      await iapLogger.productLoad({ action: 'load_start' });
+      // Non-blocking analytics (don't block UI if logging fails)
+      iapLogger.productLoad({ action: 'load_start' }).catch(() => {});
       
       // Check if RevenueCat is initialized
       if (!revenueCatService.getInitializationStatus()) {
@@ -42,12 +43,12 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({ isOpen, onClose, 
       console.log(`[Paywall] Offerings loaded in ${loadTime}ms`);
       
       setOfferings(result);
-      await iapLogger.productLoad({ 
+      iapLogger.productLoad({ 
         action: 'load_success', 
         hasOfferings: !!result,
         packageCount: result?.current?.availablePackages?.length || 0,
         loadTimeMs: loadTime
-      });
+      }).catch(() => {});
 
       if (!result?.current?.availablePackages?.length) {
         throw new Error('No subscription packages available. Please check RevenueCat dashboard configuration.');

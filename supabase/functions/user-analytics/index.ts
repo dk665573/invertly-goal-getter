@@ -11,6 +11,13 @@ const logStep = (step: string, details?: any) => {
   console.log(`[USER-ANALYTICS] ${step}${detailsStr}`);
 };
 
+// Validate UUID (v1-v5)
+const isValidUUID = (str: string | null | undefined) => {
+  if (!str) return false;
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(str);
+};
+
 interface AnalyticsEvent {
   event_type: string;
   event_data?: Record<string, any>;
@@ -44,29 +51,41 @@ serve(async (req) => {
     
     const { event_type, event_data, user_agent, referrer }: AnalyticsEvent = await req.json();
     
-    // For IAP events, allow anonymous logging with device fingerprint  
+    // For IAP events, allow anonymous logging with device fingerprint 
     const isIAPEvent = event_type.startsWith('iap_');
     if (!userId && isIAPEvent && event_data?.deviceFingerprint) {
-      // Use device fingerprint as anonymous user ID for IAP tracking
+      // Use device fingerprint as anonymous reference for IAP tracking
       userId = `anon_${event_data.deviceFingerprint}`;
       logStep("Using anonymous IAP tracking", { deviceFingerprint: event_data.deviceFingerprint });
     }
-    
+
     if (!event_type) {
       throw new Error("event_type is required");
     }
 
+    // Build safe payload: only set user_id if it's a valid UUID
+    const isUUID = isValidUUID(userId);
+    const payloadEventData = {
+      ...(event_data || {}),
+      ...(isUUID ? {} : { anon_user_id: userId || null })
+    };
+
     // Store analytics event
+    const insertPayload: any = {
+      event_type,
+      event_data: payloadEventData,
+      user_agent: user_agent || req.headers.get("user-agent"),
+      referrer: referrer || req.headers.get("referer"),
+      created_at: new Date().toISOString(),
+    };
+
+    if (isUUID) {
+      insertPayload.user_id = userId;
+    }
+
     const { error } = await supabaseClient
       .from('analytics_events')
-      .insert({
-        user_id: userId,
-        event_type,
-        event_data: event_data || {},
-        user_agent: user_agent || req.headers.get("user-agent"),
-        referrer: referrer || req.headers.get("referer"),
-        created_at: new Date().toISOString(),
-      });
+      .insert(insertPayload);
 
     if (error) {
       logStep("Error storing analytics event", { error: error.message });
