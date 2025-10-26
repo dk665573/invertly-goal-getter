@@ -5,7 +5,7 @@ import { getTestModeConfig } from './testModeConfig';
 
 export interface UnifiedSubscription {
   isActive: boolean;
-  type: 'native' | 'stripe' | 'none';
+  type: 'native' | 'none';
   tier: 'monthly' | 'annual' | null;
   endDate: Date | null;
   source: 'ios' | 'android' | 'web';
@@ -42,7 +42,7 @@ class UnifiedSubscriptionService {
   async initialize(): Promise<void> {
     if (this.isInitialized) return;
 
-    console.log('🔄 Initializing Unified Subscription Service (RevenueCat + Stripe)...');
+    console.log('🔄 Initializing Unified Subscription Service (RevenueCat Native Only)...');
     
     try {
       // RevenueCat is initialized in SubscriptionContext
@@ -97,20 +97,12 @@ class UnifiedSubscriptionService {
 
       
       if (testConfig.isTestMode || isNative) {
-        console.log('🔍 Checking native subscriptions...');
+        console.log('🔍 Checking native subscriptions (RevenueCat)...');
         const nativeResult = await this.checkNativeSubscription();
         if (nativeResult.isActive) {
           console.log('✅ Active native subscription found');
           return nativeResult;
         }
-      }
-
-      
-      console.log('🔍 Checking Stripe subscriptions...');
-      const stripeResult = await this.checkStripeSubscription();
-      if (stripeResult.isActive) {
-        console.log('✅ Active Stripe subscription found');
-        return stripeResult;
       }
 
       
@@ -196,51 +188,6 @@ class UnifiedSubscriptionService {
     };
   }
 
-  private async checkStripeSubscription(): Promise<UnifiedSubscription> {
-    try {
-      const { data, error } = await supabase.functions.invoke('check-subscription');
-      
-      if (error) {
-        console.error('❌ Stripe check failed:', error);
-        return {
-          isActive: false,
-          type: 'none',
-          tier: null,
-          endDate: null,
-          source: 'web'
-        };
-      }
-
-      if (data?.subscribed) {
-        const tier = data.subscription_tier === 'annual' ? 'annual' : 'monthly';
-        const endDate = data.subscription_end ? new Date(data.subscription_end) : null;
-
-        const subscription: UnifiedSubscription = {
-          isActive: true,
-          type: 'stripe',
-          tier,
-          endDate,
-          source: 'web',
-          metadata: {
-            stripeData: data
-          }
-        };
-
-        this.updateSubscription(subscription);
-        return subscription;
-      }
-    } catch (error) {
-      console.error('❌ Stripe subscription check failed:', error);
-    }
-
-    return {
-      isActive: false,
-      type: 'none',
-      tier: null,
-      endDate: null,
-      source: 'web'
-    };
-  }
 
   private updateSubscription(subscription: UnifiedSubscription): void {
     const previousState = { ...this.currentSubscription };
@@ -319,7 +266,7 @@ class UnifiedSubscriptionService {
     return this.currentSubscription.tier;
   }
 
-  getSubscriptionType(): 'native' | 'stripe' | 'none' {
+  getSubscriptionType(): 'native' | 'none' {
     return this.currentSubscription.type;
   }
 

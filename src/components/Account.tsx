@@ -147,12 +147,13 @@ const Account = () => {
     // Always show RevenueCat paywall on native platforms
     if (Capacitor.isNativePlatform()) {
       setShowRevenueCatPaywall(true);
-    } else if (!isSubscribed) {
-      setShowPaywall(true);
     } else {
-      // For web users with Stripe, show Stripe management
-      // TODO: Replace with actual Stripe customer portal URL from your Stripe dashboard
-      window.open('https://billing.stripe.com/p/login/YOUR_STRIPE_CUSTOMER_PORTAL', '_blank');
+      // Subscriptions are only available on native mobile apps
+      toast({
+        title: "Mobile Only Feature",
+        description: "Subscriptions are only available in our mobile apps. Please download the iOS or Android app to subscribe.",
+        duration: 6000,
+      });
     }
   };
 
