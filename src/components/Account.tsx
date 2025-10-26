@@ -9,7 +9,7 @@ import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useNotifications } from "@/hooks/useNotifications";
 import AuthModal from './AuthModal';
 import PaywallModal from './PaywallModal';
-import SubscriptionManager from './SubscriptionManager';
+import RevenueCatPaywallModal from './RevenueCatPaywallModal';
 import ContactSupportModal from './ContactSupportModal';
 import PrivacyPolicyModal from './PrivacyPolicyModal';
 import TermsOfServiceModal from './TermsOfServiceModal';
@@ -144,10 +144,14 @@ const Account = () => {
   };
 
   const handleManageSubscription = () => {
-    if (!isSubscribed) {
+    // Always show RevenueCat paywall on native platforms
+    if (Capacitor.isNativePlatform()) {
+      setShowSubscriptionManager(true);
+    } else if (!isSubscribed) {
       setShowPaywall(true);
     } else {
-      setShowSubscriptionManager(true);
+      // For web users with Stripe, show Stripe management
+      window.open('https://billing.stripe.com/p/login/YOUR_STRIPE_CUSTOMER_PORTAL', '_blank');
     }
   };
 
@@ -166,11 +170,10 @@ const Account = () => {
   const handleRestorePurchases = async () => {
     setLoading(true);
     try {
-      const { nativePurchaseService } = await import('@/services/nativePurchaseService');
-      await nativePurchaseService.initialize();
-      const hasActivePurchase = await nativePurchaseService.restorePurchases();
+      const { revenueCatService } = await import('@/services/revenueCatService');
+      const result = await revenueCatService.restorePurchases();
       
-      if (hasActivePurchase) {
+      if (result.success && revenueCatService.getActiveSubscriptions().length > 0) {
         toast({
           title: "Purchases restored!",
           description: "Your subscription has been restored successfully.",
@@ -465,7 +468,7 @@ const Account = () => {
 
       {}
       {showSubscriptionManager && !showPaywall && !showAuthModal && !showContactSupport && (
-        <SubscriptionManager
+        <RevenueCatPaywallModal
           isOpen={showSubscriptionManager}
           onClose={() => setShowSubscriptionManager(false)}
         />

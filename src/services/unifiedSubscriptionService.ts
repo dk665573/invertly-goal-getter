@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { nativePurchaseService, Entitlement } from './nativePurchaseService';
+import { revenueCatService } from './revenueCatService';
 import { isNativePlatform } from './platformDetection';
 import { getTestModeConfig } from './testModeConfig';
 
@@ -42,10 +42,10 @@ class UnifiedSubscriptionService {
   async initialize(): Promise<void> {
     if (this.isInitialized) return;
 
-    console.log('🔄 Initializing Unified Subscription Service...');
+    console.log('🔄 Initializing Unified Subscription Service (RevenueCat + Stripe)...');
     
     try {
-      await nativePurchaseService.initialize();
+      // RevenueCat is initialized in SubscriptionContext
       await this.checkSubscriptionStatus();
       this.isInitialized = true;
       console.log('✅ Unified Subscription Service initialized');
@@ -139,33 +139,52 @@ class UnifiedSubscriptionService {
 
   private async checkNativeSubscription(): Promise<UnifiedSubscription> {
     try {
-      await nativePurchaseService.restorePurchases();
-      const entitlement = nativePurchaseService.getEntitlement();
-      const isActive = nativePurchaseService.isSubscriptionActive();
+      console.log('🔍 Checking RevenueCat subscription status...');
+      
+      // Get customer info from RevenueCat
+      const customerInfo = await revenueCatService.getCustomerInfo();
+      
+      if (!customerInfo) {
+        console.log('❌ No RevenueCat customer info available');
+        return {
+          isActive: false,
+          type: 'none',
+          tier: null,
+          endDate: null,
+          source: 'web'
+        };
+      }
 
-      if (isActive) {
-        const tier = entitlement.currentPlan === 'pro_annual' ? 'annual' : 'monthly';
-        const isCanceled = nativePurchaseService.isCanceled();
-        const endDate = nativePurchaseService.getCancellationEndDate();
-
+      // Check for 'pro' entitlement
+      const hasProEntitlement = revenueCatService.hasActiveEntitlement('pro');
+      
+      if (hasProEntitlement) {
+        const activeEntitlements = Object.values(customerInfo.entitlements.active);
+        const proEntitlement = activeEntitlements[0] as any;
+        
+        // Determine tier from product ID
+        const productId = proEntitlement?.productIdentifier || '';
+        const tier = productId.includes('annual') || productId.includes('year') ? 'annual' : 'monthly';
+        
         const subscription: UnifiedSubscription = {
           isActive: true,
           type: 'native',
           tier,
-          endDate,
-          source: (entitlement.source === 'ios' || entitlement.source === 'android' || entitlement.source === 'web') ? entitlement.source : 'ios',
+          endDate: proEntitlement?.expirationDate ? new Date(proEntitlement.expirationDate) : null,
+          source: 'ios', // RevenueCat handles both iOS and Android
           metadata: {
-            plan: entitlement.currentPlan,
-            canceled: isCanceled,
-            lastChecked: entitlement.lastChecked
+            productId,
+            willRenew: proEntitlement?.willRenew,
+            store: proEntitlement?.store
           }
         };
 
+        console.log('✅ Active RevenueCat subscription found:', subscription);
         this.updateSubscription(subscription);
         return subscription;
       }
     } catch (error) {
-      console.error('❌ Native subscription check failed:', error);
+      console.error('❌ RevenueCat subscription check failed:', error);
     }
 
     return {
