@@ -185,6 +185,16 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
                 apiKey,
                 appUserId: session.user.id
               });
+              
+              // Log telemetry after successful initialization
+              const { iapLogger } = await import('@/services/iapLogger');
+              await iapLogger.init({
+                platform,
+                sdk: 'revenuecat-capacitor',
+                isNative: true,
+                bundleId: 'com.invertly.goaltracker',
+                appUserId: session.user.id
+              });
             }
           } catch (rcError) {
             console.error('⚠️ RevenueCat initialization failed on sign in:', rcError);

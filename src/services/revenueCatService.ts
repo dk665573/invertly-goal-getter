@@ -280,7 +280,7 @@ class RevenueCatService {
       for (const entitlement of activeEntitlements) {
         const purchase = {
           user_id: user.id,
-          platform: 'ios', // TODO: Detect platform
+          platform: Capacitor.getPlatform(),
           product_id: entitlement.productIdentifier,
           transaction_id: entitlement.latestPurchaseDate || new Date().toISOString(),
           purchase_date: entitlement.latestPurchaseDate || new Date().toISOString(),

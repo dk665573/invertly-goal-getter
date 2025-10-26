@@ -59,6 +59,21 @@ serve(async (req) => {
       logStep("Using anonymous IAP tracking", { deviceFingerprint: event_data.deviceFingerprint });
     }
 
+    // Sanitize IAP events: remove legacy fields and add telemetry
+    let sanitizedEventData = event_data || {};
+    if (isIAPEvent) {
+      const { cordovaExists, cdvPurchaseExists, storeExists, pluginsLoaded, ...cleanData } = sanitizedEventData;
+      sanitizedEventData = {
+        ...cleanData,
+        sdk: cleanData.sdk || 'revenuecat-capacitor'
+      };
+      if (cordovaExists !== undefined || cdvPurchaseExists !== undefined || storeExists !== undefined || pluginsLoaded !== undefined) {
+        logStep("Sanitized legacy IAP fields", { 
+          removed: { cordovaExists, cdvPurchaseExists, storeExists, pluginsLoaded }
+        });
+      }
+    }
+
     if (!event_type) {
       throw new Error("event_type is required");
     }
@@ -66,7 +81,7 @@ serve(async (req) => {
     // Build safe payload: only set user_id if it's a valid UUID
     const isUUID = isValidUUID(userId);
     const payloadEventData = {
-      ...(event_data || {}),
+      ...sanitizedEventData,
       ...(isUUID ? {} : { anon_user_id: userId || null })
     };
 

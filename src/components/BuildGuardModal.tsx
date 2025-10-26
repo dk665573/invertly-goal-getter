@@ -53,18 +53,18 @@ The SDK may be missing if the build was created before syncing Capacitor plugins
     if (!isNativePlatform() || hasChecked) return;
     
     try {
-      // Wait a bit for native to initialize
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      // Wait for RevenueCat to initialize
+      await new Promise(resolve => setTimeout(resolve, 5000));
       
-      // Check if RevenueCat is available
-      const hasRevenueCat = Capacitor.isNativePlatform();
+      // Check if RevenueCat actually initialized
+      const isRCInitialized = revenueCatService.getInitializationStatus();
       
       // Check if we've shown this modal before for this session
       const hasShownBuildGuard = sessionStorage.getItem('buildGuardShown');
       
-      // Only show if we're on native but something seems wrong
-      // In practice, if RevenueCat SDK is properly installed, this won't trigger
-      if (!hasRevenueCat && !hasShownBuildGuard) {
+      // Only show if we're on native but RC didn't initialize
+      if (!isRCInitialized && !hasShownBuildGuard) {
+        console.warn('[BuildGuard] RevenueCat failed to initialize - showing warning modal');
         setIsOpen(true);
         sessionStorage.setItem('buildGuardShown', 'true');
       }
