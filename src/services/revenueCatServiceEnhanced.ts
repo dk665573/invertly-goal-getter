@@ -162,7 +162,11 @@ class RevenueCatServiceEnhanced {
       }
 
       console.log('[RevenueCat] 📦 Loading offerings...');
-      await iapLogger.productLoad({ step: 'load_start' });
+      try {
+        await iapLogger.productLoad({ step: 'load_start' });
+      } catch (e) {
+        console.error('[RC-Enhanced] iapLogger.productLoad failed:', e);
+      }
       
       // Wrap with 15-second timeout
       const result = await withTimeout(
@@ -183,11 +187,15 @@ class RevenueCatServiceEnhanced {
         console.warn('  2. Added packages ($rc_monthly, $rc_annual) to the offering');
         console.warn('  3. Linked iOS products (pro_monthly, pro_annual) to the packages');
         
-        await iapLogger.productLoad({
-          step: 'load_complete',
-          status: 'no_current_offering',
-          duration: loadTime
-        });
+        try {
+          await iapLogger.productLoad({
+            step: 'load_complete',
+            status: 'no_current_offering',
+            duration: loadTime
+          });
+        } catch (e) {
+          console.error('[RC-Enhanced] iapLogger.productLoad failed:', e);
+        }
         
         diagnosticLogger.logMethodSuccess('Purchases.getOfferings', startTime, { noCurrentOffering: true });
         return null;
@@ -204,13 +212,17 @@ class RevenueCatServiceEnhanced {
         }))
       });
 
-      await iapLogger.productLoad({
-        step: 'load_complete',
-        status: 'success',
-        duration: loadTime,
-        offeringId: this.offerings.current.identifier,
-        packageCount: packages.length
-      });
+      try {
+        await iapLogger.productLoad({
+          step: 'load_complete',
+          status: 'success',
+          duration: loadTime,
+          offeringId: this.offerings.current.identifier,
+          packageCount: packages.length
+        });
+      } catch (e) {
+        console.error('[RC-Enhanced] iapLogger.productLoad failed:', e);
+      }
 
       diagnosticLogger.logMethodSuccess('Purchases.getOfferings', startTime, {
         offeringId: this.offerings.current.identifier,

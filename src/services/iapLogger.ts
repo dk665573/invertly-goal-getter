@@ -13,9 +13,11 @@ export interface IAPLogEvent {
  * This allows us to track IAP flow events from native devices
  */
 export const logIAPEvent = async (eventType: string, eventData?: Record<string, any>) => {
+  // ALWAYS log to console first (can't be blocked)
+  const logPrefix = `📊 [IAP-${eventType}]`;
+  console.log(`${logPrefix} START:`, eventData);
+  
   try {
-    console.log(`📊 [IAP-LOG] ${eventType}:`, eventData);
-    
     const { data, error } = await supabase.functions.invoke('user-analytics', {
       body: {
         event_type: `iap_${eventType}`,
@@ -31,12 +33,14 @@ export const logIAPEvent = async (eventType: string, eventData?: Record<string, 
     });
 
     if (error) {
-      console.error('❌ [IAP-LOG] Failed to log event:', error);
+      console.error(`${logPrefix} SUPABASE-ERROR:`, error);
+      // Don't throw - allow operation to continue
     } else {
-      console.log(`✅ [IAP-LOG] Event logged: ${eventType}`);
+      console.log(`${logPrefix} SUCCESS`);
     }
   } catch (error) {
-    console.error('❌ [IAP-LOG] Error logging event:', error);
+    // Log error but don't propagate - app should continue working even if analytics fail
+    console.error(`${logPrefix} EXCEPTION:`, error);
   }
 };
 

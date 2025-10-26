@@ -20,42 +20,74 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({ isOpen, onClose, 
   const { toast } = useToast();
 
   useEffect(() => {
+    console.log('[Paywall] Component mounted, isOpen:', isOpen);
     if (isOpen) {
+      console.log('[Paywall] Opening - will load offerings');
       loadOfferings();
     }
   }, [isOpen]);
 
   const loadOfferings = async () => {
+    console.log('[Paywall] loadOfferings() ENTRY');
+    let timeoutId: NodeJS.Timeout | null = null;
+    
     try {
       setLoading(true);
-      // Non-blocking analytics (don't block UI if logging fails)
-      iapLogger.productLoad({ action: 'load_start' }).catch(() => {});
+      console.log('[Paywall] Loading state set to TRUE');
       
-      // Check if RevenueCat is initialized
-      if (!revenueCatService.getInitializationStatus()) {
+      // Add a safety timeout that triggers after 20 seconds
+      timeoutId = setTimeout(() => {
+        console.error('[Paywall] TIMEOUT: Still loading after 20 seconds');
+        setLoading(false);
+        setOfferings(null);
+        toast({
+          title: "Loading timed out",
+          description: "Please check your connection and try again",
+          variant: "destructive"
+        });
+      }, 20000);
+      
+      console.log('[Paywall] Logging product_load start...');
+      await iapLogger.productLoad({ action: 'load_start' });
+      console.log('[Paywall] product_load logged');
+      
+      console.log('[Paywall] Checking RC initialization status...');
+      const isInitialized = revenueCatService.getInitializationStatus();
+      console.log('[Paywall] RC initialized:', isInitialized);
+      
+      if (!isInitialized) {
         throw new Error('RevenueCat not initialized. Please restart the app.');
       }
 
+      console.log('[Paywall] Calling getOfferings()...');
       const startTime = Date.now();
       const result = await revenueCatService.getOfferings();
       const loadTime = Date.now() - startTime;
+      console.log('[Paywall] getOfferings() returned in', loadTime, 'ms:', result);
       
-      console.log(`[Paywall] Offerings loaded in ${loadTime}ms`);
+      clearTimeout(timeoutId);
+      timeoutId = null;
       
       setOfferings(result);
-      iapLogger.productLoad({ 
+      await iapLogger.productLoad({ 
         action: 'load_success', 
         hasOfferings: !!result,
         packageCount: result?.current?.availablePackages?.length || 0,
         loadTimeMs: loadTime
-      }).catch(() => {});
+      });
 
       if (!result?.current?.availablePackages?.length) {
         throw new Error('No subscription packages available. Please check RevenueCat dashboard configuration.');
       }
+      
+      console.log('[Paywall] Offerings loaded successfully');
     } catch (error) {
-      console.error('[Paywall] Failed to load offerings:', error);
+      console.error('[Paywall] ERROR in loadOfferings:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
       
       await iapLogger.purchaseError({ 
         error: errorMessage,
@@ -86,6 +118,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({ isOpen, onClose, 
       
       setOfferings(null);
     } finally {
+      console.log('[Paywall] Setting loading to FALSE');
       setLoading(false);
     }
   };

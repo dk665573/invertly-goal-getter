@@ -37,8 +37,8 @@ serve(async (req) => {
       .select('*')
       .eq('user_id', userId)
       .ilike('event_type', 'iap_%')
-      .gte('timestamp', new Date(Date.now() - hoursBack * 60 * 60 * 1000).toISOString())
-      .order('timestamp', { ascending: true });
+      .gte('created_at', new Date(Date.now() - hoursBack * 60 * 60 * 1000).toISOString())
+      .order('created_at', { ascending: true });
 
     if (eventsError) {
       console.error('❌ Failed to fetch events:', eventsError);
