@@ -174,8 +174,8 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         // Initialize RevenueCat for new session
         if (Capacitor.isNativePlatform() && session?.user) {
           try {
-            const RC_IOS_API_KEY = 'YOUR_IOS_API_KEY_HERE';
-            const RC_ANDROID_API_KEY = 'YOUR_ANDROID_API_KEY_HERE';
+            const RC_IOS_API_KEY = 'appl_UvNPkyyoTQXjeeuHvYtctWyeyXg';
+            const RC_ANDROID_API_KEY = 'goog_BoBUIlEppUkdAPkHzOFAvFTLuVK';
             
             const platform = Capacitor.getPlatform();
             const apiKey = platform === 'ios' ? RC_IOS_API_KEY : RC_ANDROID_API_KEY;
