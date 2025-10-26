@@ -136,7 +136,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
             if (user) {
               // 🔑 IMPORTANT: Add your RevenueCat API keys here
               // Get them from: https://app.revenuecat.com/settings/api-keys
-              const RC_IOS_API_KEY = 'YOUR_IOS_API_KEY_HERE'; // Key starting with "appl_"
+              const RC_IOS_API_KEY = 'appl_UvNPkyyoTQXjeeuHvYtctWyeyXg';
               const RC_ANDROID_API_KEY = 'goog_BoBUIlEppUkdAPkHzOFAvFTLuVK';
               
               const platform = Capacitor.getPlatform();
