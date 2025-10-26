@@ -29,24 +29,61 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({ isOpen, onClose, 
     try {
       setLoading(true);
       await iapLogger.productLoad({ action: 'load_start' });
+      
+      // Check if RevenueCat is initialized
+      if (!revenueCatService.getInitializationStatus()) {
+        throw new Error('RevenueCat not initialized. Please restart the app.');
+      }
+
+      const startTime = Date.now();
       const result = await revenueCatService.getOfferings();
+      const loadTime = Date.now() - startTime;
+      
+      console.log(`[Paywall] Offerings loaded in ${loadTime}ms`);
+      
       setOfferings(result);
       await iapLogger.productLoad({ 
         action: 'load_success', 
         hasOfferings: !!result,
-        packageCount: result?.current?.availablePackages?.length || 0
+        packageCount: result?.current?.availablePackages?.length || 0,
+        loadTimeMs: loadTime
       });
+
+      if (!result?.current?.availablePackages?.length) {
+        throw new Error('No subscription packages available. Please check RevenueCat dashboard configuration.');
+      }
     } catch (error) {
-      console.error('Failed to load offerings:', error);
+      console.error('[Paywall] Failed to load offerings:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      
       await iapLogger.purchaseError({ 
-        error: error instanceof Error ? error.message : 'Unknown error',
-        stage: 'load_offerings'
+        error: errorMessage,
+        stage: 'load_offerings',
+        isTimeout: errorMessage.includes('timed out')
       });
+
+      let userMessage = "Failed to load subscription options";
+      let description = errorMessage;
+
+      // Provide specific guidance based on error type
+      if (errorMessage.includes('timed out')) {
+        userMessage = "Connection timeout";
+        description = "Loading took too long. Please check your internet connection and try again.";
+      } else if (errorMessage.includes('not initialized')) {
+        userMessage = "Service not ready";
+        description = "Please restart the app and try again.";
+      } else if (errorMessage.includes('No subscription packages')) {
+        userMessage = "No subscriptions available";
+        description = "Subscription options are being configured. Please try again later.";
+      }
+
       toast({
-        title: "Error",
-        description: "Failed to load subscription options",
+        title: userMessage,
+        description,
         variant: "destructive"
       });
+      
+      setOfferings(null);
     } finally {
       setLoading(false);
     }
@@ -243,13 +280,24 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({ isOpen, onClose, 
             </div>
           </div>
         ) : (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground mb-4">
-              No subscription options available right now
-            </p>
-            <Button onClick={onClose} variant="outline">
-              Close
-            </Button>
+          <div className="text-center py-12 space-y-4">
+            <X className="mx-auto text-destructive" size={48} />
+            <div>
+              <p className="text-muted-foreground mb-2">
+                Unable to load subscription options
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Please check your connection and try again
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Button onClick={loadOfferings} variant="default" className="w-full">
+                Retry
+              </Button>
+              <Button onClick={onClose} variant="outline" className="w-full">
+                Close
+              </Button>
+            </div>
           </div>
         )}
       </DialogContent>

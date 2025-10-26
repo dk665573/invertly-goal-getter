@@ -7,6 +7,16 @@ interface RevenueCatConfig {
   appUserId?: string;
 }
 
+// Timeout wrapper utility
+const withTimeout = <T>(promise: Promise<T>, timeoutMs: number, errorMessage: string): Promise<T> => {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => 
+      setTimeout(() => reject(new Error(errorMessage)), timeoutMs)
+    )
+  ]);
+};
+
 class RevenueCatService {
   private isInitialized = false;
   private offerings: PurchasesOfferings | null = null;
@@ -70,12 +80,31 @@ class RevenueCatService {
 
   async loadOfferings(): Promise<PurchasesOfferings | null> {
     try {
+      if (!this.isInitialized) {
+        throw new Error('RevenueCat is not initialized. Please ensure it is initialized before loading offerings.');
+      }
+
       console.log('[RevenueCat] 📦 Loading offerings...');
-      const result = await Purchases.getOfferings();
+      const startTime = Date.now();
+      
+      // Wrap with 15-second timeout
+      const result = await withTimeout(
+        Purchases.getOfferings(),
+        15000,
+        'Loading offerings timed out after 15 seconds. Please check your RevenueCat dashboard configuration.'
+      );
+      
+      const loadTime = Date.now() - startTime;
+      console.log(`[RevenueCat] ⏱️ Offerings loaded in ${loadTime}ms`);
+      
       this.offerings = result as any;
       
       if (!this.offerings?.current) {
         console.warn('[RevenueCat] ⚠️ No current offering available. Check RevenueCat dashboard configuration.');
+        console.warn('[RevenueCat] 💡 Ensure you have:');
+        console.warn('  1. Created an offering named "default" (or set a different current offering)');
+        console.warn('  2. Added packages ($rc_monthly, $rc_annual) to the offering');
+        console.warn('  3. Linked iOS products (pro_monthly, pro_annual) to the packages');
         return null;
       }
 
@@ -93,15 +122,24 @@ class RevenueCatService {
       return this.offerings;
     } catch (error) {
       console.error('[RevenueCat] ❌ Failed to load offerings:', error);
-      return null;
+      throw error; // Re-throw to allow caller to handle
     }
   }
 
   async getOfferings(): Promise<PurchasesOfferings | null> {
+    if (!this.isInitialized) {
+      console.error('[RevenueCat] ❌ Cannot get offerings: SDK not initialized');
+      throw new Error('RevenueCat is not initialized');
+    }
+    
     if (!this.offerings) {
       return await this.loadOfferings();
     }
     return this.offerings;
+  }
+
+  getInitializationStatus(): boolean {
+    return this.isInitialized;
   }
 
   async purchasePackage(packageToPurchase: any): Promise<{ success: boolean; customerInfo?: CustomerInfo; error?: any }> {
