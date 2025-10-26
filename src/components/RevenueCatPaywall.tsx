@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Crown, Check, X, Loader2 } from 'lucide-react';
-import { revenueCatService } from '@/services/revenueCatService';
+import { revenueCatServiceEnhanced as revenueCatService } from '@/services/revenueCatServiceEnhanced';
 import { useToast } from '@/hooks/use-toast';
 import { iapLogger } from '@/services/iapLogger';
 

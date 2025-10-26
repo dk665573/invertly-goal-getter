@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { BUILD_INFO } from '@/config/buildInfo';
 
 export interface IAPLogEvent {
   event_type: string;
@@ -21,7 +22,8 @@ export const logIAPEvent = async (eventType: string, eventData?: Record<string, 
         event_data: {
           ...eventData,
           timestamp: new Date().toISOString(),
-          source: 'native_iap_service'
+          source: 'native_iap_service',
+          buildInfo: BUILD_INFO
         },
         user_agent: navigator.userAgent,
         referrer: window.location.href

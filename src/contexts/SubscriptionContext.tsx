@@ -3,8 +3,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { unifiedSubscriptionService, UnifiedSubscription } from '../services/unifiedSubscriptionService';
 import { getTestModeConfig } from '../services/testModeConfig';
-import { revenueCatService } from '../services/revenueCatService';
+import { revenueCatServiceEnhanced } from '../services/revenueCatServiceEnhanced';
+import { diagnosticLogger } from '../services/diagnosticLogger';
+import { iapLogger } from '../services/iapLogger';
 import { Capacitor } from '@capacitor/core';
+import { BUILD_INFO } from '@/config/buildInfo';
 
 interface Subscription {
   id: string;
@@ -146,7 +149,12 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
                 console.warn(`⚠️ RevenueCat ${platform} API key not configured. Update the RC_${platform.toUpperCase()}_API_KEY constant in SubscriptionContext.tsx`);
               } else {
                 console.log('🎫 Initializing RevenueCat for user:', user.id, 'on platform:', platform);
-                await revenueCatService.initialize({
+                
+                // Capture diagnostic snapshot before initialization
+                const snapshot = await diagnosticLogger.captureSnapshot();
+                console.log('📊 Diagnostic snapshot captured:', snapshot);
+                
+                await revenueCatServiceEnhanced.initialize({
                   apiKey,
                   appUserId: user.id
                 });
@@ -181,13 +189,12 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
             const apiKey = platform === 'ios' ? RC_IOS_API_KEY : RC_ANDROID_API_KEY;
             
             if (apiKey && !apiKey.includes('YOUR_')) {
-              await revenueCatService.initialize({
+              await revenueCatServiceEnhanced.initialize({
                 apiKey,
                 appUserId: session.user.id
               });
               
               // Log telemetry after successful initialization
-              const { iapLogger } = await import('@/services/iapLogger');
               await iapLogger.init({
                 platform,
                 sdk: 'revenuecat-capacitor',
@@ -208,7 +215,7 @@ export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ chil
         // Log out of RevenueCat
         if (Capacitor.isNativePlatform()) {
           try {
-            await revenueCatService.logOut();
+            await revenueCatServiceEnhanced.logOut();
           } catch (rcError) {
             console.error('⚠️ RevenueCat logout failed:', rcError);
           }

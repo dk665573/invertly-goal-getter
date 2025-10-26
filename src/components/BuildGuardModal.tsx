@@ -3,7 +3,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Copy, CheckCircle } from 'lucide-react';
 import { isNativePlatform } from '@/services/platformDetection';
-import { revenueCatService } from '@/services/revenueCatService';
+import { revenueCatServiceEnhanced as revenueCatService } from '@/services/revenueCatServiceEnhanced';
 import { Capacitor } from '@capacitor/core';
 
 export const BuildGuardModal = () => {
