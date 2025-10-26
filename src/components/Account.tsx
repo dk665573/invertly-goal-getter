@@ -25,7 +25,7 @@ const Account = () => {
   const [autoGenerateHabits, setAutoGenerateHabits] = useState(true);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
-  const [showSubscriptionManager, setShowSubscriptionManager] = useState(false);
+  const [showRevenueCatPaywall, setShowRevenueCatPaywall] = useState(false);
   const [showContactSupport, setShowContactSupport] = useState(false);
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
   const [showTermsOfService, setShowTermsOfService] = useState(false);
@@ -146,11 +146,12 @@ const Account = () => {
   const handleManageSubscription = () => {
     // Always show RevenueCat paywall on native platforms
     if (Capacitor.isNativePlatform()) {
-      setShowSubscriptionManager(true);
+      setShowRevenueCatPaywall(true);
     } else if (!isSubscribed) {
       setShowPaywall(true);
     } else {
       // For web users with Stripe, show Stripe management
+      // TODO: Replace with actual Stripe customer portal URL from your Stripe dashboard
       window.open('https://billing.stripe.com/p/login/YOUR_STRIPE_CUSTOMER_PORTAL', '_blank');
     }
   };
@@ -448,8 +449,8 @@ const Account = () => {
         </Card>
       )}
 
-      {}
-      {showPaywall && !showAuthModal && !showSubscriptionManager && !showContactSupport && (
+      {/* PaywallModal for web users */}
+      {showPaywall && !showAuthModal && !showRevenueCatPaywall && !showContactSupport && (
         <PaywallModal
           isOpen={showPaywall}
           onClose={handlePaywallClose}
@@ -457,8 +458,8 @@ const Account = () => {
         />
       )}
 
-      {}
-      {showAuthModal && !showPaywall && !showSubscriptionManager && !showContactSupport && (
+      {/* AuthModal */}
+      {showAuthModal && !showPaywall && !showRevenueCatPaywall && !showContactSupport && (
         <AuthModal
           isOpen={showAuthModal}
           onClose={() => setShowAuthModal(false)}
@@ -466,23 +467,23 @@ const Account = () => {
         />
       )}
 
-      {}
-      {showSubscriptionManager && !showPaywall && !showAuthModal && !showContactSupport && (
+      {/* RevenueCat Paywall for native users */}
+      {showRevenueCatPaywall && !showPaywall && !showAuthModal && !showContactSupport && (
         <RevenueCatPaywallModal
-          isOpen={showSubscriptionManager}
-          onClose={() => setShowSubscriptionManager(false)}
+          isOpen={showRevenueCatPaywall}
+          onClose={() => setShowRevenueCatPaywall(false)}
         />
       )}
 
-      {}
-      {showContactSupport && !showPaywall && !showAuthModal && !showSubscriptionManager && !showPrivacyPolicy && !showTermsOfService && (
+      {/* ContactSupportModal */}
+      {showContactSupport && !showPaywall && !showAuthModal && !showRevenueCatPaywall && !showPrivacyPolicy && !showTermsOfService && (
         <ContactSupportModal
           isOpen={showContactSupport}
           onClose={() => setShowContactSupport(false)}
         />
       )}
 
-      {}
+      {/* PrivacyPolicyModal */}
       {showPrivacyPolicy && (
         <PrivacyPolicyModal
           isOpen={showPrivacyPolicy}

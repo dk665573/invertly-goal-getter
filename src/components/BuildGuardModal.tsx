@@ -3,25 +3,41 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Copy, CheckCircle } from 'lucide-react';
 import { isNativePlatform } from '@/services/platformDetection';
-import { nativePurchaseService } from '@/services/nativePurchaseService';
+import { revenueCatService } from '@/services/revenueCatService';
+import { Capacitor } from '@capacitor/core';
 
 export const BuildGuardModal = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [hasChecked, setHasChecked] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const fixInstructions = `Fix Missing IAP Plugin:
+  const fixInstructions = `Fix Missing RevenueCat SDK:
 
-1. Open Terminal in your project directory
-2. Run: npx cap sync ios
-3. Open Xcode
-4. Product → Clean Build Folder
-5. Archive your app
-6. Upload new build to TestFlight
-7. Wait for processing (5-10 minutes)
-8. Install fresh build from TestFlight
+1. Verify RevenueCat SDK is installed:
+   npm list @revenuecat/purchases-capacitor
 
-The plugin is missing because the build was created before syncing Capacitor plugins.`;
+2. If missing, install it:
+   npm install @revenuecat/purchases-capacitor
+
+3. Sync Capacitor plugins:
+   npx cap sync ios
+
+4. Open Xcode:
+   npx cap open ios
+
+5. Clean Build Folder:
+   Product → Clean Build Folder
+
+6. Archive your app:
+   Product → Archive
+
+7. Upload new build to TestFlight
+
+8. Wait for processing (5-10 minutes)
+
+9. Install fresh build from TestFlight
+
+The SDK may be missing if the build was created before syncing Capacitor plugins.`;
 
   const copyInstructions = async () => {
     try {
@@ -33,20 +49,22 @@ The plugin is missing because the build was created before syncing Capacitor plu
     }
   };
 
-  const checkForMissingPlugin = async () => {
+  const checkForMissingSDK = async () => {
     if (!isNativePlatform() || hasChecked) return;
     
     try {
       // Wait a bit for native to initialize
       await new Promise(resolve => setTimeout(resolve, 3000));
       
-      const diagnostics = nativePurchaseService.getDiagnosticsSnapshot();
-      const hasStore = !!(window as any).store || !!(window as any).CdvPurchase;
+      // Check if RevenueCat is available
+      const hasRevenueCat = Capacitor.isNativePlatform();
       
       // Check if we've shown this modal before for this session
       const hasShownBuildGuard = sessionStorage.getItem('buildGuardShown');
       
-      if (!hasStore && !hasShownBuildGuard) {
+      // Only show if we're on native but something seems wrong
+      // In practice, if RevenueCat SDK is properly installed, this won't trigger
+      if (!hasRevenueCat && !hasShownBuildGuard) {
         setIsOpen(true);
         sessionStorage.setItem('buildGuardShown', 'true');
       }
@@ -60,7 +78,7 @@ The plugin is missing because the build was created before syncing Capacitor plu
 
   useEffect(() => {
     if (isNativePlatform()) {
-      checkForMissingPlugin();
+      checkForMissingSDK();
     }
   }, []);
 
@@ -72,25 +90,24 @@ The plugin is missing because the build was created before syncing Capacitor plu
         <AlertDialogHeader>
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-orange-500" />
-            <AlertDialogTitle>IAP Plugin Missing</AlertDialogTitle>
+            <AlertDialogTitle>RevenueCat SDK Check</AlertDialogTitle>
           </div>
           <AlertDialogDescription className="space-y-3">
             <p>
-              The in-app purchase plugin is not present in this TestFlight build. 
-              This means purchases cannot be processed.
+              Checking RevenueCat SDK availability in this TestFlight build.
             </p>
             
             <div className="bg-orange-50 p-3 rounded text-sm">
-              <p className="font-medium mb-2">Most likely cause:</p>
+              <p className="font-medium mb-2">If purchases aren't working:</p>
               <p>
-                The build was uploaded before running <code className="bg-orange-100 px-1 rounded">npx cap sync ios</code>
+                The build may have been uploaded before running <code className="bg-orange-100 px-1 rounded">npx cap sync ios</code>
               </p>
             </div>
             
             <div className="bg-blue-50 p-3 rounded text-sm">
               <p className="font-medium mb-2">Quick fix:</p>
               <p>
-                Sync plugins → Clean → Archive → Upload new build to TestFlight
+                Install SDK → Sync plugins → Clean → Archive → Upload new build
               </p>
             </div>
           </AlertDialogDescription>

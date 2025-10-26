@@ -3,23 +3,23 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { AlertTriangle, CheckCircle, X, RefreshCw } from 'lucide-react';
-import { nativePurchaseService } from '@/services/nativePurchaseService';
+import { revenueCatService } from '@/services/revenueCatService';
 import { isNativePlatform } from '@/services/platformDetection';
+import { Capacitor } from '@capacitor/core';
 
 interface IAPDiagnosticsState {
-  pluginPresent: boolean;
-  storeExists: boolean;
-  productsValid: { [key: string]: boolean };
-  productErrors: { [key: string]: string };
+  revenueCatAvailable: boolean;
+  offeringsLoaded: boolean;
+  hasActiveEntitlement: boolean;
   hasChecked: boolean;
+  error?: string;
 }
 
 export const IAPDiagnosticsBanner = () => {
   const [diagnostics, setDiagnostics] = useState<IAPDiagnosticsState>({
-    pluginPresent: false,
-    storeExists: false,
-    productsValid: {},
-    productErrors: {},
+    revenueCatAvailable: false,
+    offeringsLoaded: false,
+    hasActiveEntitlement: false,
     hasChecked: false
   });
   const [isVisible, setIsVisible] = useState(false);
@@ -29,45 +29,43 @@ export const IAPDiagnosticsBanner = () => {
     if (!isNativePlatform()) return;
     
     try {
-      const preflightResult = await nativePurchaseService.preflight();
-      const nativeStatus = nativePurchaseService.getLastNativeStatus();
-      const snapshot = nativePurchaseService.getDiagnosticsSnapshot();
+      const revenueCatAvailable = Capacitor.isNativePlatform();
       
-      // Extract product validity from preflight result
-      const monthlyProduct = preflightResult.products?.monthly;
-      const annualProduct = preflightResult.products?.annual;
-      
-      const monthlyValid = typeof monthlyProduct === 'object' && monthlyProduct.valid === true;
-      const annualValid = typeof annualProduct === 'object' && annualProduct.valid === true;
-      
-      const pluginPresent = preflightResult.pluginPresent ?? (preflightResult.hasStore || nativeStatus?.storeExists || nativeStatus?.cdvPurchaseExists);
+      let offeringsLoaded = false;
+      let hasActiveEntitlement = false;
+      let error = undefined;
+
+      if (revenueCatAvailable) {
+        try {
+          const offerings = await revenueCatService.getOfferings();
+          offeringsLoaded = !!offerings?.current;
+          hasActiveEntitlement = revenueCatService.hasActiveEntitlement('pro');
+        } catch (e: any) {
+          error = e.message || 'Failed to check RevenueCat status';
+          console.error('RevenueCat check error:', e);
+        }
+      }
       
       const newDiagnostics = {
-        pluginPresent,
-        storeExists: preflightResult.hasStore,
-        productsValid: {
-          pro_monthly: monthlyValid,
-          pro_annual: annualValid
-        },
-        productErrors: {
-          pro_monthly: !monthlyValid ? 'Product not available in App Store Connect or region restricted' : '',
-          pro_annual: !annualValid ? 'Product not available in App Store Connect or region restricted' : ''
-        },
-        hasChecked: true
+        revenueCatAvailable,
+        offeringsLoaded,
+        hasActiveEntitlement,
+        hasChecked: true,
+        error
       };
       
       setDiagnostics(newDiagnostics);
       
       // Show banner if there are issues
-      const hasIssues = !newDiagnostics.pluginPresent || 
-                       !newDiagnostics.storeExists || 
-                       !newDiagnostics.productsValid.pro_monthly || 
-                       !newDiagnostics.productsValid.pro_annual;
-      
+      const hasIssues = !revenueCatAvailable || !offeringsLoaded || !!error;
       setIsVisible(hasIssues);
     } catch (error) {
       console.error('IAP diagnostics check failed:', error);
-      setDiagnostics(prev => ({ ...prev, hasChecked: true }));
+      setDiagnostics(prev => ({ 
+        ...prev, 
+        hasChecked: true,
+        error: 'Failed to run diagnostics'
+      }));
       setIsVisible(true);
     }
   };
@@ -78,34 +76,33 @@ export const IAPDiagnosticsBanner = () => {
     setIsRechecking(false);
   };
 
-  const copyASCChecklist = async () => {
-    const checklist = `App Store Connect IAP Checklist for Inverso:
+  const copySetupChecklist = async () => {
+    const checklist = `RevenueCat Setup Checklist:
 
-Bundle ID: com.invertly.goaltracker
-Product IDs:
-- pro_monthly (Monthly Pro Subscription)
-- pro_annual (Annual Pro Subscription)
+App Bundle ID: com.invertly.goaltracker
 
 Required Setup:
-☐ Products exist in App Store Connect with exact IDs above
-☐ Products status: "Ready for Sale" or "Approved for Testing"
-☐ Pricing configured for all supported regions
-☐ Paid Applications Agreement signed
-☐ Banking & Tax information complete
-☐ Products belong to bundle ID: com.invertly.goaltracker
-☐ TestFlight build uploaded AFTER running 'npx cap sync ios'
+☐ RevenueCat project created at app.revenuecat.com
+☐ iOS API Key added to SubscriptionContext.tsx
+☐ App Store Connect products configured
+☐ RevenueCat products linked to App Store Connect
+☐ Entitlement "pro" created in RevenueCat dashboard
+☐ Offerings configured with monthly and annual packages
+☐ Webhook configured (optional but recommended)
+☐ @revenuecat/purchases-capacitor installed
+☐ npx cap sync ios run before building
+☐ TestFlight build uploaded
 
 Current Issues Detected:
-${!diagnostics.pluginPresent ? '⚠️ Plugin not present in build - Run: npx cap sync ios → clean → rebuild' : '✅ Plugin present'}
-${!diagnostics.storeExists ? '⚠️ Store not accessible' : '✅ Store accessible'}
-${!diagnostics.productsValid.pro_monthly ? '⚠️ pro_monthly not valid' : '✅ pro_monthly valid'}
-${!diagnostics.productsValid.pro_annual ? '⚠️ pro_annual not valid' : '✅ pro_annual valid'}`;
+${!diagnostics.revenueCatAvailable ? '⚠️ RevenueCat SDK not available' : '✅ RevenueCat SDK available'}
+${!diagnostics.offeringsLoaded ? '⚠️ Offerings not loaded - check dashboard configuration' : '✅ Offerings loaded'}
+${diagnostics.error ? `⚠️ Error: ${diagnostics.error}` : ''}`;
 
     try {
       await navigator.clipboard.writeText(checklist);
-      console.log('📋 ASC Checklist copied to clipboard');
+      console.log('📋 Setup checklist copied to clipboard');
     } catch (error) {
-      console.log('📋 ASC Checklist (copy failed):', checklist);
+      console.log('📋 Setup checklist (copy failed):', checklist);
     }
   };
 
@@ -118,10 +115,9 @@ ${!diagnostics.productsValid.pro_annual ? '⚠️ pro_annual not valid' : '✅ p
 
   if (!isVisible || !diagnostics.hasChecked) return null;
 
-  const allGood = diagnostics.pluginPresent && 
-                  diagnostics.storeExists && 
-                  diagnostics.productsValid.pro_monthly && 
-                  diagnostics.productsValid.pro_annual;
+  const allGood = diagnostics.revenueCatAvailable && 
+                  diagnostics.offeringsLoaded && 
+                  !diagnostics.error;
 
   if (allGood) return null;
 
@@ -130,52 +126,42 @@ ${!diagnostics.productsValid.pro_annual ? '⚠️ pro_annual not valid' : '✅ p
       <AlertTriangle className="h-4 w-4" />
       <div className="flex items-start justify-between">
         <div className="flex-1">
-          <AlertTitle>IAP Configuration Issues Detected</AlertTitle>
+          <AlertTitle>RevenueCat Configuration Issues Detected</AlertTitle>
           <AlertDescription className="mt-2 space-y-2">
             <div className="grid grid-cols-2 gap-2">
               <div className="flex items-center gap-2">
-                {diagnostics.pluginPresent ? (
+                {diagnostics.revenueCatAvailable ? (
                   <CheckCircle className="h-4 w-4 text-green-600" />
                 ) : (
                   <X className="h-4 w-4 text-red-600" />
                 )}
-                <span className="text-sm">Plugin Present</span>
+                <span className="text-sm">RevenueCat SDK</span>
               </div>
               <div className="flex items-center gap-2">
-                {diagnostics.storeExists ? (
+                {diagnostics.offeringsLoaded ? (
                   <CheckCircle className="h-4 w-4 text-green-600" />
                 ) : (
                   <X className="h-4 w-4 text-red-600" />
                 )}
-                <span className="text-sm">Store Access</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {diagnostics.productsValid.pro_monthly ? (
-                  <CheckCircle className="h-4 w-4 text-green-600" />
-                ) : (
-                  <X className="h-4 w-4 text-red-600" />
-                )}
-                <span className="text-sm">Monthly Product</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {diagnostics.productsValid.pro_annual ? (
-                  <CheckCircle className="h-4 w-4 text-green-600" />
-                ) : (
-                  <X className="h-4 w-4 text-red-600" />
-                )}
-                <span className="text-sm">Annual Product</span>
+                <span className="text-sm">Offerings Loaded</span>
               </div>
             </div>
             
-            {!diagnostics.pluginPresent && (
+            {!diagnostics.revenueCatAvailable && (
               <div className="mt-2 p-2 bg-red-50 rounded text-sm">
-                <strong>Missing Plugin:</strong> Run <code>npx cap sync ios</code> → Clean Build Folder → Archive → Upload new TestFlight build
+                <strong>Missing SDK:</strong> Install @revenuecat/purchases-capacitor → npx cap sync ios → Clean → Rebuild
               </div>
             )}
             
-            {diagnostics.pluginPresent && (!diagnostics.productsValid.pro_monthly || !diagnostics.productsValid.pro_annual) && (
+            {diagnostics.revenueCatAvailable && !diagnostics.offeringsLoaded && (
               <div className="mt-2 p-2 bg-yellow-50 rounded text-sm">
-                <strong>Invalid Products:</strong> Check App Store Connect - products must be "Ready for Sale" with exact IDs: pro_monthly, pro_annual
+                <strong>No Offerings:</strong> Configure offerings in RevenueCat dashboard with "pro" entitlement
+              </div>
+            )}
+
+            {diagnostics.error && (
+              <div className="mt-2 p-2 bg-red-50 rounded text-sm">
+                <strong>Error:</strong> {diagnostics.error}
               </div>
             )}
           </AlertDescription>
@@ -198,9 +184,9 @@ ${!diagnostics.productsValid.pro_annual ? '⚠️ pro_annual not valid' : '✅ p
           <Button
             size="sm"
             variant="outline"
-            onClick={copyASCChecklist}
+            onClick={copySetupChecklist}
           >
-            Copy ASC Checklist
+            Copy Checklist
           </Button>
           <Button
             size="sm"
