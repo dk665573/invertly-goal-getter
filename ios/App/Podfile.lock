@@ -4,14 +4,23 @@ PODS:
   - CapacitorCordova (7.4.3)
   - CapacitorLocalNotifications (7.0.2):
     - Capacitor
-  - CordovaPlugins (7.4.3):
-    - CapacitorCordova
+  - PurchasesHybridCommon (17.10.0):
+    - RevenueCat (= 5.43.0)
+  - RevenueCat (5.43.0)
+  - RevenuecatPurchasesCapacitor (11.2.6):
+    - Capacitor
+    - PurchasesHybridCommon (= 17.10.0)
 
 DEPENDENCIES:
   - "Capacitor (from `../../node_modules/@capacitor/ios`)"
   - "CapacitorCordova (from `../../node_modules/@capacitor/ios`)"
   - "CapacitorLocalNotifications (from `../../node_modules/@capacitor/local-notifications`)"
-  - CordovaPlugins (from `../capacitor-cordova-ios-plugins`)
+  - "RevenuecatPurchasesCapacitor (from `../../node_modules/@revenuecat/purchases-capacitor`)"
+
+SPEC REPOS:
+  trunk:
+    - PurchasesHybridCommon
+    - RevenueCat
 
 EXTERNAL SOURCES:
   Capacitor:
@@ -20,15 +29,17 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor/ios"
   CapacitorLocalNotifications:
     :path: "../../node_modules/@capacitor/local-notifications"
-  CordovaPlugins:
-    :path: "../capacitor-cordova-ios-plugins"
+  RevenuecatPurchasesCapacitor:
+    :path: "../../node_modules/@revenuecat/purchases-capacitor"
 
 SPEC CHECKSUMS:
   Capacitor: 28d6c01026a9a3f7156529498ec1f389a2a28dbc
   CapacitorCordova: 435121e81a2df4d0034f0fb11fcefab5104cfdb5
   CapacitorLocalNotifications: 665188ae8accd40806129073896fb2b39322d858
-  CordovaPlugins: 32fa8833e41de121e3f185b0c033815b1be91a13
+  PurchasesHybridCommon: b7b4eafb55fbaaac19b4c36d4082657a3f0d8490
+  RevenueCat: a51003d4cb33820cc504cf177c627832b462a98e
+  RevenuecatPurchasesCapacitor: fc904c3f4da985cc3498f57f956cda169698a983
 
-PODFILE CHECKSUM: b046f35f8b608f84aca279424027ec27a01d350e
+PODFILE CHECKSUM: e6dbacf01d51cfeaead944cd509f9e04442eac3a
 
 COCOAPODS: 1.16.2

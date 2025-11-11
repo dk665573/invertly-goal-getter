@@ -1,355 +1,323 @@
-import { Purchases, LOG_LEVEL, PurchasesOfferings, CustomerInfo, PurchasesStoreProduct } from '@revenuecat/purchases-capacitor';
-import { Capacitor } from '@capacitor/core';
-import { supabase } from '@/integrations/supabase/client';
+// services/revenueCatService.ts
+import {
+	Purchases,
+	LOG_LEVEL,
+	PurchasesOfferings,
+	CustomerInfo,
+	PurchasesStoreProduct,
+} from "@revenuecat/purchases-capacitor";
+import { Capacitor } from "@capacitor/core";
+import { supabase } from "@/integrations/supabase/client";
 
-interface RevenueCatConfig {
-  apiKey: string;
-  appUserId?: string;
+const PRO_ENTITLEMENT_ID = "pro";
+
+export interface RevenueCatConfig {
+	apiKey: string;
+	appUserId?: string;
 }
 
-// Timeout wrapper utility
-const withTimeout = <T>(promise: Promise<T>, timeoutMs: number, errorMessage: string): Promise<T> => {
-  return Promise.race([
-    promise,
-    new Promise<T>((_, reject) => 
-      setTimeout(() => reject(new Error(errorMessage)), timeoutMs)
-    )
-  ]);
+type Tier = "monthly" | "annual" | null;
+type Status = "trial" | "active" | "grace" | "cancelled" | "expired" | "none";
+
+function inferTier(productId?: string | null): Tier {
+	const id = (productId || "").toLowerCase();
+	if (!id) return null;
+	if (id.includes("year") || id.includes("annual")) return "annual";
+	if (id.includes("month")) return "monthly";
+	return null;
+}
+
+function isActiveNow(expiresAt?: string | null) {
+	if (!expiresAt) return true;
+	return new Date(expiresAt).getTime() > Date.now();
+}
+
+function statusFromEntitlement(ent: any): Status {
+	const pt = String(ent?.periodType || "").toLowerCase(); // trial | intro | normal
+	const expISO = ent?.expirationDate || null;
+	const active = isActiveNow(expISO);
+
+	if (!active) return "expired";
+	if (pt === "trial") return "trial";
+	if (ent?.willRenew === false) return "grace"; // cancelled but not yet expired
+	return "active";
+}
+
+type ActiveSub = {
+	productId: string | null;
+	expiresAt: string | null;
+	willRenew: boolean | null;
+	status: Status;
+	tier: Tier;
+	store?: string | null;
 };
 
 class RevenueCatService {
-  private isInitialized = false;
-  private offerings: PurchasesOfferings | null = null;
-  private customerInfo: CustomerInfo | null = null;
+	private isInitialized = false;
+	private offerings: PurchasesOfferings | null = null;
+	private customerInfo: CustomerInfo | null = null;
+	private lastConfig: RevenueCatConfig | null = null;
+	private initPromise: Promise<void> | null = null;
 
-  async initialize(config: RevenueCatConfig) {
-    if (this.isInitialized) {
-      console.log('[RevenueCat] ✅ Already initialized');
-      return;
-    }
+	// ---------- Lifecycle ----------
+	isNativePlatform() {
+		return Capacitor.isNativePlatform();
+	}
+	getInitializationStatus() {
+		return this.isInitialized;
+	}
 
-    if (!Capacitor.isNativePlatform()) {
-      console.log('[RevenueCat] 🌐 Not on native platform, skipping initialization');
-      return;
-    }
+	async initialize(config: RevenueCatConfig) {
+		this.lastConfig = config;
+		if (!this.isNativePlatform()) return; // web: do nothing
+		if (this.isInitialized) return;
+		if (this.initPromise) return this.initPromise;
 
-    try {
-      console.log('[RevenueCat] 🚀 Initializing SDK...', {
-        apiKey: config.apiKey?.substring(0, 10) + '...',
-        appUserId: config.appUserId,
-        platform: Capacitor.getPlatform()
-      });
+		this.initPromise = (async () => {
+			if (!config.apiKey || String(config.apiKey).includes("YOUR_")) {
+				throw new Error("RevenueCat API key missing/invalid");
+			}
 
-      if (!config.apiKey || config.apiKey.includes('YOUR_')) {
-        throw new Error('❌ Invalid RevenueCat API key. Please add your API key in SubscriptionContext.tsx');
-      }
+			await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
+			await Purchases.configure({
+				apiKey: config.apiKey,
+				...(config.appUserId ? { appUserID: config.appUserId } : {}),
+			});
 
-      // Set log level FIRST (as per RevenueCat docs)
-      await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
-      console.log('[RevenueCat] 📝 Log level set to DEBUG');
+			const info = await Purchases.getCustomerInfo();
+			this.customerInfo = info.customerInfo;
+			this.isInitialized = true;
+			window.dispatchEvent(new CustomEvent("rc-initialized"));
+		})().finally(() => (this.initPromise = null));
 
-      // Configure RevenueCat with platform-specific API key
-      await Purchases.configure({
-        apiKey: config.apiKey,
-        appUserID: config.appUserId,
-      });
-      console.log('[RevenueCat] ⚙️ SDK configured');
+		return this.initPromise;
+	}
 
-      // Get initial customer info
-      const info = await Purchases.getCustomerInfo();
-      this.customerInfo = info.customerInfo;
-      
-      console.log('[RevenueCat] ✅ SDK initialized successfully');
-      console.log('[RevenueCat] 📊 Initial customer info:', {
-        originalAppUserId: this.customerInfo?.originalAppUserId,
-        activeSubscriptions: Object.keys(this.customerInfo?.entitlements.active || {}).length,
-        entitlements: Object.keys(this.customerInfo?.entitlements.active || {})
-      });
-      
-      this.isInitialized = true;
+	// ---------- Offerings ----------
+	async getOfferings() {
+		if (this.isNativePlatform()) {
+			if (!this.isInitialized) {
+				if (!this.lastConfig) throw new Error("RevenueCat not initialized");
+				await this.initialize(this.lastConfig);
+			}
+			const res = await Purchases.getOfferings();
+			this.offerings = res as any;
+			return this.offerings;
+		}
+		// web fallback
+		this.offerings = { all: {}, current: null } as any;
+		return this.offerings;
+	}
 
-      // Sync with Supabase if we have active purchases
-      if (this.customerInfo && Object.keys(this.customerInfo.entitlements.active).length > 0) {
-        await this.syncWithSupabase(this.customerInfo);
-      }
-    } catch (error) {
-      console.error('[RevenueCat] ❌ Initialization failed:', error);
-      throw error;
-    }
-  }
+	// ---------- Info ----------
+	async getCustomerInfo(): Promise<CustomerInfo | null> {
+		if (!this.isNativePlatform()) return this.customerInfo;
+		const res = await Purchases.getCustomerInfo();
+		this.customerInfo = res.customerInfo;
+		return this.customerInfo;
+	}
 
-  async loadOfferings(): Promise<PurchasesOfferings | null> {
-    try {
-      if (!this.isInitialized) {
-        throw new Error('RevenueCat is not initialized. Please ensure it is initialized before loading offerings.');
-      }
+	private pickActiveEntitlement(ci: CustomerInfo | null) {
+		const map = ci?.entitlements?.active || {};
+		if (PRO_ENTITLEMENT_ID in map) return (map as any)[PRO_ENTITLEMENT_ID];
+		const first = Object.values(map)[0] as any;
+		return first || null;
+	}
 
-      console.log('[RevenueCat] 📦 Loading offerings...');
-      const startTime = Date.now();
-      
-      // Wrap with 15-second timeout
-      const result = await withTimeout(
-        Purchases.getOfferings(),
-        15000,
-        'Loading offerings timed out after 15 seconds. Please check your RevenueCat dashboard configuration.'
-      );
-      
-      const loadTime = Date.now() - startTime;
-      console.log(`[RevenueCat] ⏱️ Offerings loaded in ${loadTime}ms`);
-      
-      this.offerings = result as any;
-      
-      if (!this.offerings?.current) {
-        console.warn('[RevenueCat] ⚠️ No current offering available. Check RevenueCat dashboard configuration.');
-        console.warn('[RevenueCat] 💡 Ensure you have:');
-        console.warn('  1. Created an offering named "default" (or set a different current offering)');
-        console.warn('  2. Added packages ($rc_monthly, $rc_annual) to the offering');
-        console.warn('  3. Linked iOS products (pro_monthly, pro_annual) to the packages');
-        return null;
-      }
+	// ---------- Public helper: active subs (sync, from cache) ----------
+	// Used by Account.tsx: revenueCatService.getActiveSubscriptions().length
+	getActiveSubscriptions(): ActiveSub[] {
+		const act = (this.customerInfo as any)?.entitlements?.active || {};
+		const ents = Object.values(act) as any[];
+		if (!ents?.length) return [];
+		return ents.map((ent) => ({
+			productId: ent?.productIdentifier ?? null,
+			expiresAt: ent?.expirationDate ?? null,
+			willRenew: typeof ent?.willRenew === "boolean" ? ent.willRenew : null,
+			status: statusFromEntitlement(ent),
+			tier: inferTier(ent?.productIdentifier),
+			store: ent?.store ?? null,
+		}));
+	}
 
-      const packages = this.offerings.current.availablePackages || [];
-      console.log('[RevenueCat] ✅ Offerings loaded:', {
-        current: this.offerings.current.identifier,
-        packages: packages.length,
-        packageDetails: packages.map((p: any) => ({
-          identifier: p.identifier,
-          product: p.product?.identifier,
-          price: p.product?.priceString
-        }))
-      });
+	// Optional async fetcher if you ever need it
+	async getActiveSubscriptionsAsync(): Promise<ActiveSub[]> {
+		await this.getCustomerInfo();
+		return this.getActiveSubscriptions();
+	}
 
-      return this.offerings;
-    } catch (error) {
-      console.error('[RevenueCat] ❌ Failed to load offerings:', error);
-      throw error; // Re-throw to allow caller to handle
-    }
-  }
+	// Convenience: cached pro flag
+	isProCached(): boolean {
+		return this.getActiveSubscriptions().some((s) =>
+			s.status === "active" || s.status === "trial" || s.status === "grace"
+		);
+	}
 
-  async getOfferings(): Promise<PurchasesOfferings | null> {
-    if (!this.isInitialized) {
-      console.error('[RevenueCat] ❌ Cannot get offerings: SDK not initialized');
-      throw new Error('RevenueCat is not initialized');
-    }
-    
-    if (!this.offerings) {
-      return await this.loadOfferings();
-    }
-    return this.offerings;
-  }
+	// ---------- DB Sync (device) ----------
+	/**
+	 * Drop-in method name expected by your context / code.
+	 * If a CustomerInfo argument is provided, uses it; otherwise fetches it.
+	 * Upserts into public.subscriptions (1 row per user).
+	 */
+	async syncWithSupabase(ci?: CustomerInfo, source: "device" | "webhook" = "device") {
+		const { data: { user } } = await supabase.auth.getUser();
+		if (!user) return;
 
-  getInitializationStatus(): boolean {
-    return this.isInitialized;
-  }
+		// refresh if not provided
+		const customerInfo = ci ?? (await this.getCustomerInfo());
+		this.customerInfo = customerInfo;
 
-  async purchasePackage(packageToPurchase: any): Promise<{ success: boolean; customerInfo?: CustomerInfo; error?: any }> {
-    try {
-      console.log('[RevenueCat] 💳 Starting purchase:', {
-        package: packageToPurchase.identifier,
-        product: packageToPurchase.product?.identifier
-      });
-      
-      const result = await Purchases.purchasePackage({ aPackage: packageToPurchase });
-      this.customerInfo = result.customerInfo;
-      
-      console.log('[RevenueCat] ✅ Purchase successful:', {
-        originalAppUserId: this.customerInfo?.originalAppUserId,
-        activeSubscriptions: Object.keys(this.customerInfo?.entitlements.active || {}),
-        entitlements: Object.keys(this.customerInfo?.entitlements.active || {})
-      });
-      
-      // Sync with Supabase
-      await this.syncWithSupabase(result.customerInfo);
-      console.log('[RevenueCat] 💾 Purchase synced to Supabase');
-      
-      return { success: true, customerInfo: result.customerInfo };
-    } catch (error: any) {
-      console.error('[RevenueCat] ❌ Purchase failed:', {
-        code: error.code,
-        message: error.message,
-        userCancelled: error.userCancelled
-      });
-      
-      if (error.userCancelled) {
-        console.log('[RevenueCat] ℹ️ User cancelled the purchase');
-      }
-      
-      return { success: false, error };
-    }
-  }
+		const ent = this.pickActiveEntitlement(customerInfo);
+		// No entitlement: mark as none/expired (non-pro)
+		if (!ent) {
+			await supabase.from("subscriptions").upsert({
+				user_id: user.id,
+				rc_app_user_id: (customerInfo as any)?.originalAppUserId || user.id,
+				store: null,
+				platform: Capacitor.getPlatform(),
+				product_id: null,
+				tier: null,
+				status: "none",
+				is_pro: false,
+				will_renew: null,
+				cancel_at_period_end: null,
+				purchase_date: null,
+				expires_at: null,
+				trial_end: null,
+				transaction_id: null,
+				original_transaction_id: null,
+				last_event: "DEVICE_SYNC_EMPTY",
+				last_sync_source: source,
+				raw: customerInfo as any,
+				updated_at: new Date().toISOString(),
+			}, { onConflict: "user_id" });
+			return;
+		}
 
-  async purchaseProduct(product: PurchasesStoreProduct): Promise<{ success: boolean; customerInfo?: CustomerInfo; error?: any }> {
-    try {
-      console.log('🛒 Purchasing product:', product);
-      
-      const result = await Purchases.purchaseStoreProduct({ product });
-      this.customerInfo = result.customerInfo;
-      
-      console.log('✅ Purchase successful!');
-      console.log('📊 Updated Customer Info:', this.customerInfo);
-      
-      // Sync with Supabase
-      await this.syncWithSupabase(result.customerInfo);
-      
-      return { success: true, customerInfo: result.customerInfo };
-    } catch (error: any) {
-      console.error('❌ Purchase failed:', error);
-      
-      if (error.userCancelled) {
-        console.log('ℹ️ User cancelled the purchase');
-      }
-      
-      return { success: false, error };
-    }
-  }
+		const expiresAt = ent.expirationDate || null;
+		const status: Status = statusFromEntitlement(ent);
+		const tier: Tier = inferTier(ent.productIdentifier);
 
-  async restorePurchases(): Promise<{ success: boolean; customerInfo?: CustomerInfo; error?: any }> {
-    try {
-      console.log('[RevenueCat] 🔄 Restoring purchases...');
-      
-      const result = await Purchases.restorePurchases();
-      this.customerInfo = result.customerInfo;
-      
-      const hasActiveContent = Object.keys(this.customerInfo?.entitlements.active || {}).length > 0;
-      
-      console.log('[RevenueCat] ✅ Restore complete:', {
-        originalAppUserId: this.customerInfo?.originalAppUserId,
-        activeEntitlements: Object.keys(this.customerInfo?.entitlements.active || {}),
-        hasActiveContent
-      });
+		await supabase.from("subscriptions").upsert({
+			user_id: user.id,
+			rc_app_user_id: (customerInfo as any)?.originalAppUserId || user.id,
+			store: ent.store || null,
+			platform: Capacitor.getPlatform(),
+			product_id: ent.productIdentifier || null,
+			tier,
+			status,
+			is_pro: isActiveNow(expiresAt),
+			will_renew: typeof ent.willRenew === "boolean" ? ent.willRenew : null,
+			cancel_at_period_end:
+				typeof ent.willRenew === "boolean" ? !ent.willRenew : null,
+			purchase_date: ent.latestPurchaseDate || null,
+			expires_at: expiresAt,
+			trial_end: status === "trial" ? expiresAt : null,
+			transaction_id: ent.transactionIdentifier || null,
+			original_transaction_id: ent.originalTransactionIdentifier || null,
+			last_event: "DEVICE_SYNC",
+			last_sync_source: source,
+			raw: customerInfo as any,
+			updated_at: new Date().toISOString(),
+		}, { onConflict: "user_id" });
+	}
 
-      if (!hasActiveContent) {
-        console.log('[RevenueCat] ℹ️ No active purchases found to restore');
-      }
-      
-      // Sync with Supabase
-      await this.syncWithSupabase(result.customerInfo);
-      console.log('[RevenueCat] 💾 Restored purchases synced to Supabase');
-      
-      return { success: true, customerInfo: result.customerInfo };
-    } catch (error) {
-      console.error('[RevenueCat] ❌ Restore failed:', error);
-      return { success: false, error };
-    }
-  }
+	/**
+	 * Back-compat alias used in some places in your codebase.
+	 * Calls syncWithSupabase() after fetching fresh CustomerInfo.
+	 */
+	async syncFromCustomerInfo(source: "device" | "webhook" = "device") {
+		const ci = await this.getCustomerInfo();
+		await this.syncWithSupabase(ci ?? undefined, source);
+	}
 
-  async getCustomerInfo(): Promise<CustomerInfo | null> {
-    try {
-      const result = await Purchases.getCustomerInfo();
-      this.customerInfo = result.customerInfo;
-      return result.customerInfo;
-    } catch (error) {
-      console.error('❌ Failed to get customer info:', error);
-      return null;
-    }
-  }
+	/**
+	 * Convenience for "refresh from RC then sync to DB"
+	 */
+	async refreshFromRevenueCat() {
+		const ci = await this.getCustomerInfo();
+		await this.syncWithSupabase(ci ?? undefined, "device");
+		return { isPro: this.isProCached(), activeSubs: this.getActiveSubscriptions() };
+	}
 
-  hasActiveEntitlement(entitlementId: string = 'pro'): boolean {
-    if (!this.customerInfo) return false;
-    
-    const entitlements = this.customerInfo.entitlements.active;
-    return entitlementId in entitlements;
-  }
+	// ---------- Purchasing ----------
+	async purchasePackage(pkg: any) {
+		if (!this.isNativePlatform()) {
+			return { success: false, error: "Purchases not supported on web." };
+		}
+		const result = await Purchases.purchasePackage({ aPackage: pkg });
+		this.customerInfo = result.customerInfo;
 
-  getActiveSubscriptions(): any[] {
-    if (!this.customerInfo) return [];
-    
-    const active = this.customerInfo.entitlements.active;
-    return Object.values(active);
-  }
+		window.dispatchEvent(
+			new CustomEvent("purchase-completed", {
+				detail: { productId: pkg?.product?.identifier },
+			})
+		);
 
-  async syncWithSupabase(customerInfo: CustomerInfo) {
-    try {
-      console.log('[RevenueCat] 💾 Syncing with Supabase...');
-      
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        console.warn('[RevenueCat] ⚠️ No authenticated user, skipping Supabase sync');
-        return;
-      }
+		await this.syncWithSupabase(result.customerInfo, "device");
+		return { success: true, customerInfo: result.customerInfo };
+	}
 
-      const activeEntitlements = Object.values(customerInfo.entitlements.active);
-      
-      if (activeEntitlements.length === 0) {
-        console.log('[RevenueCat] ℹ️ No active entitlements to sync');
-        return;
-      }
+	async purchaseProduct(product: PurchasesStoreProduct) {
+		if (!this.isNativePlatform()) {
+			return { success: false, error: "Purchases not supported on web." };
+		}
+		const result = await Purchases.purchaseStoreProduct({ product });
+		this.customerInfo = result.customerInfo;
 
-      console.log(`[RevenueCat] 🔄 Syncing ${activeEntitlements.length} entitlement(s)...`);
-      
-      for (const entitlement of activeEntitlements) {
-        const purchase = {
-          user_id: user.id,
-          platform: Capacitor.getPlatform(),
-          product_id: entitlement.productIdentifier,
-          transaction_id: entitlement.latestPurchaseDate || new Date().toISOString(),
-          purchase_date: entitlement.latestPurchaseDate || new Date().toISOString(),
-          expiration_date: entitlement.expirationDate,
-          is_active: true,
-          revenuecat_app_user_id: customerInfo.originalAppUserId,
-          store: entitlement.store,
-          period_type: entitlement.periodType,
-          verification_status: 'verified',
-          verification_data: {
-            entitlement: entitlement,
-            synced_at: new Date().toISOString(),
-            will_renew: entitlement.willRenew
-          }
-        };
+		window.dispatchEvent(
+			new CustomEvent("purchase-completed", {
+				detail: { productId: product?.identifier },
+			})
+		);
 
-        console.log('[RevenueCat] 💾 Upserting purchase:', {
-          product_id: entitlement.productIdentifier,
-          user_id: user.id.substring(0, 8) + '...',
-          is_active: true,
-          expiration_date: entitlement.expirationDate
-        });
+		await this.syncWithSupabase(result.customerInfo, "device");
+		return { success: true, customerInfo: result.customerInfo };
+	}
 
-        const { error } = await supabase
-          .from('native_purchases')
-          .upsert([purchase] as any, {
-            onConflict: 'transaction_id'
-          });
+	async restorePurchases() {
+		if (!this.isNativePlatform()) {
+			return { success: false, error: "Restore is only available on mobile." };
+		}
+		const result = await Purchases.restorePurchases();
+		this.customerInfo = result.customerInfo;
 
-        if (error) {
-          console.error('[RevenueCat] ❌ Failed to sync purchase to Supabase:', error);
-        } else {
-          console.log('[RevenueCat] ✅ Purchase synced successfully:', entitlement.productIdentifier);
-        }
-      }
-      
-      console.log('[RevenueCat] ✅ Supabase sync complete');
-    } catch (error) {
-      console.error('[RevenueCat] ❌ Supabase sync error:', error);
-    }
-  }
+		window.dispatchEvent(
+			new CustomEvent("purchase-completed", { detail: { action: "restore" } })
+		);
 
-  async logIn(appUserId: string) {
-    try {
-      const result = await Purchases.logIn({ appUserID: appUserId });
-      this.customerInfo = result.customerInfo;
-      console.log('✅ Logged in to RevenueCat:', appUserId);
-      return result;
-    } catch (error) {
-      console.error('❌ RevenueCat login failed:', error);
-      throw error;
-    }
-  }
+		await this.syncWithSupabase(result.customerInfo, "device");
+		return { success: true, customerInfo: result.customerInfo };
+	}
 
-  async logOut() {
-    try {
-      const result = await Purchases.logOut();
-      this.customerInfo = result.customerInfo;
-      console.log('✅ Logged out of RevenueCat');
-      return result;
-    } catch (error) {
-      console.error('❌ RevenueCat logout failed:', error);
-      throw error;
-    }
-  }
+	// ---------- Identity ----------
+	async logIn(appUserId: string) {
+		if (!this.isNativePlatform()) {
+			// Allow web to proceed and just cache a pseudo state
+			return { customerInfo: this.customerInfo, created: false };
+		}
+		const res = await Purchases.logIn({ appUserID: appUserId });
+		this.customerInfo = res.customerInfo;
+		await this.syncWithSupabase(res.customerInfo, "device");
+		return res;
+	}
 
-  isNativePlatform(): boolean {
-    return Capacitor.isNativePlatform();
-  }
+	async logOut() {
+		if (!this.isNativePlatform()) {
+			this.customerInfo = null;
+			await this.syncWithSupabase(null as unknown as CustomerInfo, "device");
+			return { customerInfo: null };
+		}
+		const res = await Purchases.logOut();
+		this.customerInfo = res.customerInfo;
+		await this.syncWithSupabase(res.customerInfo, "device");
+		return res;
+	}
+
+	// ---------- Optional helpers ----------
+	validatePremiumAccess(): boolean {
+		return this.isProCached();
+	}
 }
 
 export const revenueCatService = new RevenueCatService();

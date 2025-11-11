@@ -1,275 +1,212 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  ReactNode,
+} from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { unifiedSubscriptionService, UnifiedSubscription } from '../services/unifiedSubscriptionService';
-import { getTestModeConfig } from '../services/testModeConfig';
-import { revenueCatServiceEnhanced } from '../services/revenueCatServiceEnhanced';
-import { diagnosticLogger } from '../services/diagnosticLogger';
-import { iapLogger } from '../services/iapLogger';
-import { Capacitor } from '@capacitor/core';
-import { BUILD_INFO } from '@/config/buildInfo';
+import { revenueCatService as rc } from "@/services/revenueCatService";
+import { Capacitor } from "@capacitor/core";
 
-interface Subscription {
-  id: string;
-  status: string;
-  price_id: string;
-  current_period_end: string;
-  interval: string;
-  unit_amount: number;
-  currency: string;
-  product_name: string;
-  cancel_at_period_end: boolean;
-}
-
-interface SubscriptionContextType {
-  isSubscribed: boolean;
-  subscription: Subscription | null;
-  planType: string;
-  isLoading: boolean;
-  refreshSubscription: (forceRefresh?: boolean) => Promise<void>;
-}
-
-const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
-
-export const useSubscription = () => {
-  console.log('🔄 useSubscription hook called...');
-  const context = useContext(SubscriptionContext);
-  console.log('🔄 useSubscription context:', context);
-  
-  if (context === undefined) {
-    console.error('❌ useSubscription called outside of SubscriptionProvider!');
-    throw new Error('useSubscription must be used within a SubscriptionProvider');
-  }
-  return context;
+type UiSubscription = {
+  isPro: boolean;
+  status: "trial" | "active" | "grace" | "cancelled" | "expired" | "none";
+  tier: "monthly" | "annual" | null;
+  expiresAt: string | null;
+  trialEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+  productId?: string | null;
+  store?: string | null;
 };
 
-interface SubscriptionProviderProps {
-  children: ReactNode;
+type Ctx = {
+  isSubscribed: boolean;
+  subscription: UiSubscription | null;
+  planType: "none" | "month" | "year";
+  trialDaysLeft: number | null;
+  isLoading: boolean;
+  refreshSubscription: (forceRcSync?: boolean) => Promise<void>;
+};
+
+const SubscriptionContext = createContext<Ctx | undefined>(undefined);
+export const useSubscription = () => {
+  const ctx = useContext(SubscriptionContext);
+  if (!ctx) throw new Error("useSubscription must be used inside provider");
+  return ctx;
+};
+
+function daysLeft(iso?: string | null) {
+  if (!iso) return null;
+  const ms = new Date(iso).getTime() - Date.now();
+  const d = Math.ceil(ms / (24 * 3600 * 1000));
+  return d < 0 ? 0 : d;
 }
 
-export const SubscriptionProvider: React.FC<SubscriptionProviderProps> = ({ children }) => {
-  console.log('🔄 SubscriptionProvider rendering...');
-  
-  const [isSubscribed, setIsSubscribed] = useState(false);
-  const [subscription, setSubscription] = useState<Subscription | null>(null);
-  const [planType, setPlanType] = useState('none');
+export const SubscriptionProvider: React.FC<{ children: ReactNode }> = ({
+  children,
+}) => {
+  const [subscription, setSubscription] = useState<UiSubscription | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  
-  
-  let toast: any;
-  try {
-    toast = useToast().toast;
-  } catch (error) {
-    console.warn('Toast not available, using fallback');
-    toast = () => {};
-  }
+  const { toast } = useToast();
+  const booted = useRef(false);
 
-  console.log('🔄 SubscriptionProvider state initialized:', { isSubscribed, planType, isLoading });
-
-  const refreshSubscription = async (forceRefresh = false) => {
-    console.log('🔄 refreshSubscription called with forceRefresh:', forceRefresh);
-    setIsLoading(true);
-    
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      console.log('🔍 Session Check:', {
-        hasSession: !!session,
-        userId: session?.user?.id,
-        email: session?.user?.email
-      });
-      
-      if (!session) {
-        console.log('❌ No session found, setting to free plan');
-        setIsSubscribed(false);
-        setSubscription(null);
-        setPlanType('none');
-        return;
-      }
-
-      
-      await unifiedSubscriptionService.initialize();
-      const unifiedSub = await unifiedSubscriptionService.checkSubscriptionStatus(forceRefresh);
-      
-      // Get subscription in UI-compatible format
-      const uiSubscription = unifiedSubscriptionService.getSubscriptionStatus();
-      
-      setIsSubscribed(unifiedSub.isActive);
-      setSubscription(uiSubscription);
-      setPlanType(unifiedSub.isActive ? (unifiedSub.tier === 'annual' ? 'year' : 'month') : 'none');
-      
-      console.log('🔄 Unified subscription state updated:', { 
-        isSubscribed: unifiedSub.isActive,
-        type: unifiedSub.type,
-        tier: unifiedSub.tier,
-        planType: unifiedSub.isActive ? (unifiedSub.tier === 'annual' ? 'year' : 'month') : 'none',
-        subscription: uiSubscription,
-        source: unifiedSub.source
-      });
-      
-    } catch (error) {
-      console.error('❌ Error in unified subscription refresh:', error);
-      setIsSubscribed(false);
+  const readFromDb = async (): Promise<UiSubscription | null> => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.user) {
       setSubscription(null);
-      setPlanType('none');
-      
-      if (toast) {
-        toast({
-          title: "Subscription Check Failed",
-          description: "Unable to verify subscription status. Please try again.",
-          variant: "destructive",
-        });
+      return null;
+    }
+    const { data, error } = await supabase
+      .from("subscriptions")
+      .select("*")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+
+    console.log("subscription", data);
+
+    if (error) {
+      console.warn("subscriptions select error:", error);
+      setSubscription(null);
+      return null;
+    }
+    if (!data) {
+      setSubscription(null);
+      return null;
+    }
+
+    const ui: UiSubscription = {
+      isPro: !!data.is_pro,
+      status: data.status || "none",
+      tier: data.tier ?? null,
+      expiresAt: data.expires_at,
+      trialEnd: data.trial_end,
+      cancelAtPeriodEnd: !!data.cancel_at_period_end,
+      productId: data.product_id,
+      store: data.store,
+    };
+    setSubscription(ui);
+    return ui;
+  };
+
+  const ensureRc = async (userId?: string) => {
+    if (!Capacitor.isNativePlatform()) return;
+    const isIOS = Capacitor.getPlatform() === "ios";
+    const apiKey = isIOS
+      ? (import.meta as any).env.VITE_REVENUECAT_IOS_API_KEY
+      : (import.meta as any).env.VITE_REVENUECAT_ANDROID_API_KEY;
+    if (!apiKey || String(apiKey).includes("YOUR_")) return;
+    if (!rc.getInitializationStatus()) {
+      await rc.initialize({ apiKey, ...(userId ? { appUserId: userId } : {}) });
+    } else if (userId) {
+      try {
+        await rc.logIn(userId);
+      } catch {
+        /* noop */
       }
+    }
+  };
+
+  const refreshSubscription = async (forceRcSync = false) => {
+    setIsLoading(true);
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      await ensureRc(session?.user?.id);
+
+      // 1) DB first
+      const first = await readFromDb();
+      if (first?.isPro && !forceRcSync) return;
+
+      // 2) If not pro (or forced), ask RC on device then write DB, then DB read
+      if (Capacitor.isNativePlatform()) {
+        try {
+          const ci = await rc.getCustomerInfo();
+          if (ci) await rc.syncWithSupabase(ci);
+        } catch {
+          /* ignore */
+        }
+      }
+      await readFromDb();
+    } catch (e) {
+      console.error("refreshSubscription error:", e);
+      setSubscription(null);
+      toast({
+        title: "Subscription check failed",
+        description: "Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    console.log('🔄 SubscriptionProvider useEffect running...');
-    
-    const initializeSubscription = async () => {
+    if (booted.current) return;
+    booted.current = true;
+    (async () => {
       try {
-        console.log('🔄 FORCING IMMEDIATE NATIVE PURCHASE CHECK');
-        
-        // Initialize RevenueCat on native platforms
-        if (Capacitor.isNativePlatform()) {
-          try {
-            const { data: { user } } = await supabase.auth.getUser();
-            if (user) {
-              // 🔑 IMPORTANT: Add your RevenueCat API keys here
-              // Get them from: https://app.revenuecat.com/settings/api-keys
-              const RC_IOS_API_KEY = 'appl_UvNPkyyoTQXjeeuHvYtctWyeyXg';
-              const RC_ANDROID_API_KEY = 'goog_BoBUIlEppUkdAPkHzOFAvFTLuVK';
-              
-              const platform = Capacitor.getPlatform();
-              const apiKey = platform === 'ios' ? RC_IOS_API_KEY : RC_ANDROID_API_KEY;
-              
-              if (!apiKey || apiKey.includes('YOUR_')) {
-                console.warn(`⚠️ RevenueCat ${platform} API key not configured. Update the RC_${platform.toUpperCase()}_API_KEY constant in SubscriptionContext.tsx`);
-              } else {
-                console.log('🎫 Initializing RevenueCat for user:', user.id, 'on platform:', platform);
-                
-                // Capture diagnostic snapshot before initialization
-                const snapshot = await diagnosticLogger.captureSnapshot();
-                console.log('📊 Diagnostic snapshot captured:', snapshot);
-                
-                await revenueCatServiceEnhanced.initialize({
-                  apiKey,
-                  appUserId: user.id
-                });
-                console.log('✅ RevenueCat initialized successfully');
-              }
-            }
-          } catch (rcError) {
-            console.error('⚠️ RevenueCat initialization failed (non-blocking):', rcError);
-          }
-        }
-        
-        await refreshSubscription();
-      } catch (error) {
-        console.error('❌ Failed to initialize subscription:', error);
-        setIsLoading(false);
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        await ensureRc(session?.user?.id);
+      } finally {
+        await refreshSubscription(false);
       }
-    };
-    
-    initializeSubscription();
+    })();
 
-    
-    const { data: { subscription: authSubscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('Auth state changed in subscription context:', event);
-      if (event === 'SIGNED_IN') {
-        // Initialize RevenueCat for new session
-        if (Capacitor.isNativePlatform() && session?.user) {
-          try {
-            const RC_IOS_API_KEY = 'appl_UvNPkyyoTQXjeeuHvYtctWyeyXg';
-            const RC_ANDROID_API_KEY = 'goog_BoBUIlEppUkdAPkHzOFAvFTLuVK';
-            
-            const platform = Capacitor.getPlatform();
-            const apiKey = platform === 'ios' ? RC_IOS_API_KEY : RC_ANDROID_API_KEY;
-            
-            if (apiKey && !apiKey.includes('YOUR_')) {
-              await revenueCatServiceEnhanced.initialize({
-                apiKey,
-                appUserId: session.user.id
-              });
-              
-              // Log telemetry after successful initialization
-              await iapLogger.init({
-                platform,
-                sdk: 'revenuecat-capacitor',
-                isNative: true,
-                bundleId: 'com.invertly.goaltracker',
-                appUserId: session.user.id
-              });
-            }
-          } catch (rcError) {
-            console.error('⚠️ RevenueCat initialization failed on sign in:', rcError);
-          }
-        }
-        
-        setTimeout(() => {
-          refreshSubscription();
-        }, 1000);
-      } else if (event === 'SIGNED_OUT') {
-        // Log out of RevenueCat
-        if (Capacitor.isNativePlatform()) {
-          try {
-            await revenueCatServiceEnhanced.logOut();
-          } catch (rcError) {
-            console.error('⚠️ RevenueCat logout failed:', rcError);
-          }
-        }
-        
-        setIsSubscribed(false);
+    const {
+      data: { subscription: authSub },
+    } = supabase.auth.onAuthStateChange(async (ev, s) => {
+      if (ev === "SIGNED_OUT") {
         setSubscription(null);
-        setPlanType('none');
+        return;
+      }
+      if (ev === "INITIAL_SESSION" || ev === "SIGNED_IN") {
+        await ensureRc(s?.user?.id);
+        setTimeout(() => {
+          refreshSubscription(true);
+        }, 250);
       }
     });
 
+    const onPurchase = () => refreshSubscription(true);
+    const onRcInit = () => refreshSubscription(true);
+    window.addEventListener("purchase-completed", onPurchase);
+    window.addEventListener("rc-initialized", onRcInit);
+
     return () => {
-      authSubscription.unsubscribe();
+      authSub.unsubscribe();
+      window.removeEventListener("purchase-completed", onPurchase);
+      window.removeEventListener("rc-initialized", onRcInit);
     };
   }, []);
 
-  
-  useEffect(() => {
-    const handlePurchaseCompleted = async () => {
-      console.log('🛒 Purchase completed event detected');
-      try {
-        // Clear caches and force fresh check via unified service
-        await unifiedSubscriptionService.onPurchaseCompleted();
-      } catch (e) {
-        console.warn('⚠️ onPurchaseCompleted failed, falling back to manual refresh', e);
-      }
-      await refreshSubscription(true); // CRITICAL FIX: Force refresh after purchase
-    };
-
-    
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('checkout_success')) {
-      handlePurchaseCompleted();
-    }
-
-    
-    if (window.addEventListener) {
-      window.addEventListener('purchase-completed', handlePurchaseCompleted);
-      return () => window.removeEventListener('purchase-completed', handlePurchaseCompleted);
-    }
-  }, []);
-
-  const value = {
-    isSubscribed,
-    subscription,
-    planType,
-    isLoading,
-    refreshSubscription,
-  };
-
-  console.log('🔄 SubscriptionProvider providing value:', value);
+  const isSubscribed = !!subscription?.isPro;
+  const planType: Ctx["planType"] = !subscription?.tier
+    ? "none"
+    : subscription.tier === "annual"
+    ? "year"
+    : "month";
+  const trialDaysLeft =
+    subscription?.status === "trial" ? daysLeft(subscription.trialEnd) : null;
 
   return (
-    <SubscriptionContext.Provider value={value}>
+    <SubscriptionContext.Provider
+      value={{
+        isSubscribed,
+        subscription,
+        planType,
+        trialDaysLeft,
+        isLoading,
+        refreshSubscription,
+      }}
+    >
       {children}
     </SubscriptionContext.Provider>
   );

@@ -1,10 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-import { AlertTriangle, Copy, CheckCircle } from 'lucide-react';
-import { isNativePlatform } from '@/services/platformDetection';
-import { revenueCatServiceEnhanced as revenueCatService } from '@/services/revenueCatServiceEnhanced';
-import { Capacitor } from '@capacitor/core';
+import React, { useState, useEffect } from "react";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { AlertTriangle, Copy, CheckCircle } from "lucide-react";
+import { isNativePlatform } from "@/services/platformDetection";
+import { revenueCatService } from "@/services/revenueCatService";
+import { Capacitor } from "@capacitor/core";
 
 export const BuildGuardModal = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -45,37 +52,40 @@ The SDK may be missing if the build was created before syncing Capacitor plugins
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
-      console.log('Copy failed, logging instructions:', fixInstructions);
+      console.log("Copy failed, logging instructions:", fixInstructions);
     }
   };
+
+  const waitForRcInit = () =>
+    new Promise<boolean>((resolve) => {
+      if (revenueCatService.getInitializationStatus()) return resolve(true);
+      const onInit = () => {
+        window.removeEventListener("rc-initialized", onInit);
+        resolve(true);
+      };
+      window.addEventListener("rc-initialized", onInit, { once: true });
+      setTimeout(() => {
+        window.removeEventListener("rc-initialized", onInit);
+        resolve(revenueCatService.getInitializationStatus());
+      }, 15000); // give RC enough time on cold starts
+    });
 
   const checkForMissingSDK = async () => {
     if (!isNativePlatform() || hasChecked) return;
-    
     try {
-      // Wait for RevenueCat to initialize
-      await new Promise(resolve => setTimeout(resolve, 5000));
-      
-      // Check if RevenueCat actually initialized
-      const isRCInitialized = revenueCatService.getInitializationStatus();
-      
-      // Check if we've shown this modal before for this session
-      const hasShownBuildGuard = sessionStorage.getItem('buildGuardShown');
-      
-      // Only show if we're on native but RC didn't initialize
-      if (!isRCInitialized && !hasShownBuildGuard) {
-        console.warn('[BuildGuard] RevenueCat failed to initialize - showing warning modal');
+      const initialized = await waitForRcInit();
+      const shown = sessionStorage.getItem("buildGuardShown") === "true";
+      if (!initialized && !shown) {
+        console.warn(
+          "[BuildGuard] RevenueCat failed to initialize - showing warning modal"
+        );
         setIsOpen(true);
-        sessionStorage.setItem('buildGuardShown', 'true');
+        sessionStorage.setItem("buildGuardShown", "true");
       }
-      
-      setHasChecked(true);
-    } catch (error) {
-      console.error('Build guard check failed:', error);
+    } finally {
       setHasChecked(true);
     }
   };
-
   useEffect(() => {
     if (isNativePlatform()) {
       checkForMissingSDK();
@@ -96,14 +106,17 @@ The SDK may be missing if the build was created before syncing Capacitor plugins
             <p>
               Checking RevenueCat SDK availability in this TestFlight build.
             </p>
-            
+
             <div className="bg-orange-50 p-3 rounded text-sm">
               <p className="font-medium mb-2">If purchases aren't working:</p>
               <p>
-                The build may have been uploaded before running <code className="bg-orange-100 px-1 rounded">npx cap sync ios</code>
+                The build may have been uploaded before running{" "}
+                <code className="bg-orange-100 px-1 rounded">
+                  npx cap sync ios
+                </code>
               </p>
             </div>
-            
+
             <div className="bg-blue-50 p-3 rounded text-sm">
               <p className="font-medium mb-2">Quick fix:</p>
               <p>
@@ -112,7 +125,7 @@ The SDK may be missing if the build was created before syncing Capacitor plugins
             </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
-        
+
         <AlertDialogFooter className="flex-col gap-2">
           <Button
             onClick={copyInstructions}
@@ -132,11 +145,8 @@ The SDK may be missing if the build was created before syncing Capacitor plugins
               </>
             )}
           </Button>
-          
-          <Button
-            onClick={() => setIsOpen(false)}
-            className="w-full"
-          >
+
+          <Button onClick={() => setIsOpen(false)} className="w-full">
             Got It
           </Button>
         </AlertDialogFooter>

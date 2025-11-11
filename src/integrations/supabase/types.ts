@@ -291,6 +291,7 @@ export type Database = {
           apple_receipt_data: string | null
           auto_resume_date: string | null
           billing_issues_detected_at: string | null
+          cancel_at_period_end: boolean | null
           created_at: string
           expiration_date: string | null
           id: string
@@ -306,17 +307,20 @@ export type Database = {
           revenuecat_subscriber_attributes: Json | null
           store: string | null
           transaction_id: string | null
+          trial_end: string | null
           unsubscribe_detected_at: string | null
           updated_at: string
           user_id: string
           verification_data: Json | null
           verification_status: string | null
           verified_at: string | null
+          will_renew: boolean | null
         }
         Insert: {
           apple_receipt_data?: string | null
           auto_resume_date?: string | null
           billing_issues_detected_at?: string | null
+          cancel_at_period_end?: boolean | null
           created_at?: string
           expiration_date?: string | null
           id?: string
@@ -332,17 +336,20 @@ export type Database = {
           revenuecat_subscriber_attributes?: Json | null
           store?: string | null
           transaction_id?: string | null
+          trial_end?: string | null
           unsubscribe_detected_at?: string | null
           updated_at?: string
           user_id: string
           verification_data?: Json | null
           verification_status?: string | null
           verified_at?: string | null
+          will_renew?: boolean | null
         }
         Update: {
           apple_receipt_data?: string | null
           auto_resume_date?: string | null
           billing_issues_detected_at?: string | null
+          cancel_at_period_end?: boolean | null
           created_at?: string
           expiration_date?: string | null
           id?: string
@@ -358,12 +365,14 @@ export type Database = {
           revenuecat_subscriber_attributes?: Json | null
           store?: string | null
           transaction_id?: string | null
+          trial_end?: string | null
           unsubscribe_detected_at?: string | null
           updated_at?: string
           user_id?: string
           verification_data?: Json | null
           verification_status?: string | null
           verified_at?: string | null
+          will_renew?: boolean | null
         }
         Relationships: []
       }
@@ -572,43 +581,7 @@ export type Database = {
         }
         Relationships: []
       }
-      subscribers: {
-        Row: {
-          created_at: string
-          email: string
-          id: string
-          stripe_customer_id: string | null
-          subscribed: boolean
-          subscription_end: string | null
-          subscription_tier: string | null
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          email: string
-          id?: string
-          stripe_customer_id?: string | null
-          subscribed?: boolean
-          subscription_end?: string | null
-          subscription_tier?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          email?: string
-          id?: string
-          stripe_customer_id?: string | null
-          subscribed?: boolean
-          subscription_end?: string | null
-          subscription_tier?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      subscriptions: {
+      stripe_subscriptions_legacy: {
         Row: {
           cancel_at: string | null
           cancel_at_period_end: boolean | null
@@ -671,6 +644,108 @@ export type Database = {
           trial_start?: string | null
           updated_at?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      subscribers: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          stripe_customer_id: string | null
+          subscribed: boolean
+          subscription_end: string | null
+          subscription_tier: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          stripe_customer_id?: string | null
+          subscribed?: boolean
+          subscription_end?: string | null
+          subscription_tier?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          stripe_customer_id?: string | null
+          subscribed?: boolean
+          subscription_end?: string | null
+          subscription_tier?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean | null
+          expires_at: string | null
+          is_pro: boolean
+          last_event: string | null
+          last_sync_source: string | null
+          original_transaction_id: string | null
+          platform: string | null
+          product_id: string | null
+          purchase_date: string | null
+          raw: Json | null
+          rc_app_user_id: string | null
+          status: string | null
+          store: string | null
+          tier: string | null
+          transaction_id: string | null
+          trial_end: string | null
+          updated_at: string
+          user_id: string
+          will_renew: boolean | null
+        }
+        Insert: {
+          cancel_at_period_end?: boolean | null
+          expires_at?: string | null
+          is_pro?: boolean
+          last_event?: string | null
+          last_sync_source?: string | null
+          original_transaction_id?: string | null
+          platform?: string | null
+          product_id?: string | null
+          purchase_date?: string | null
+          raw?: Json | null
+          rc_app_user_id?: string | null
+          status?: string | null
+          store?: string | null
+          tier?: string | null
+          transaction_id?: string | null
+          trial_end?: string | null
+          updated_at?: string
+          user_id: string
+          will_renew?: boolean | null
+        }
+        Update: {
+          cancel_at_period_end?: boolean | null
+          expires_at?: string | null
+          is_pro?: boolean
+          last_event?: string | null
+          last_sync_source?: string | null
+          original_transaction_id?: string | null
+          platform?: string | null
+          product_id?: string | null
+          purchase_date?: string | null
+          raw?: Json | null
+          rc_app_user_id?: string | null
+          status?: string | null
+          store?: string | null
+          tier?: string | null
+          transaction_id?: string | null
+          trial_end?: string | null
+          updated_at?: string
+          user_id?: string
+          will_renew?: boolean | null
         }
         Relationships: []
       }
@@ -821,7 +896,7 @@ export type Database = {
         Returns: string
       }
       get_active_subscriptions: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           cancel_at: string
           cancel_at_period_end: boolean
