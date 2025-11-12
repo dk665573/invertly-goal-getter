@@ -10,7 +10,8 @@ android {
 apply from: "../capacitor-cordova-android-plugins/cordova.variables.gradle"
 dependencies {
     implementation project(':capacitor-local-notifications')
-    implementation "com.android.billingclient:billing:7.1.1"
+    implementation project(':revenuecat-purchases-capacitor')
+
 }
 
 

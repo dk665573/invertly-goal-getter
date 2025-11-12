@@ -2,17 +2,8 @@
 	"appId": "com.invertly.goaltracker",
 	"appName": "Inverso",
 	"webDir": "dist",
-	"cordova": {
-		"preferences": {
-			"ScrollEnabled": "false",
-			"android-minSdkVersion": "24",
-			"BackupWebStorage": "none",
-			"SplashMaintainAspectRatio": "true",
-			"FadeSplashScreenDuration": "300",
-			"SplashShowOnlyFirstTime": "false",
-			"SplashScreen": "screen",
-			"SplashScreenDelay": "3000"
-		}
+	"server": {
+		"cleartext": false
 	},
 	"plugins": {
 		"SplashScreen": {
@@ -27,7 +18,8 @@
 		},
 		"StatusBar": {
 			"style": "LIGHT",
-			"backgroundColor": "#ffffff"
+			"backgroundColor": "#ffffff",
+			"overlaysWebView": true
 		},
 		"Keyboard": {
 			"resize": "body",
@@ -52,7 +44,8 @@
 	},
 	"ios": {
 		"minVersion": "13.0",
-		"contentInset": "automatic"
+		"contentInset": "never",
+		"scrollEnabled": false
 	},
 	"android": {
 		"minSdkVersion": 24,
