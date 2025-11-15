@@ -21,7 +21,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useToast } from "@/hooks/use-toast";
-import type { User } from "@supabase/supabase-js";
+import { Capacitor } from "@capacitor/core";
+import { useAuth } from "@/contexts/AuthContext";
 
 export interface GoalSession {
   id?: string;
@@ -33,7 +34,6 @@ export interface GoalSession {
 }
 
 const Index = () => {
-  console.log("🔥 INDEX COMPONENT RENDERING - THIS ALWAYS SHOWS ON REFRESH");
   const [currentView, setCurrentView] = useState<
     "auth" | "goals" | "history" | "habits" | "account"
   >("auth");
@@ -43,7 +43,6 @@ const Index = () => {
   const [successes, setSuccesses] = useState<string[]>(["", "", "", "", ""]);
   const [goalHistory, setGoalHistory] = useState<GoalSession[]>([]);
   const [habitCount, setHabitCount] = useState(0);
-  const [user, setUser] = useState<User | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
   const [pendingHabitSave, setPendingHabitSave] = useState(false);
@@ -52,6 +51,9 @@ const Index = () => {
 
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
   const { toast } = useToast();
+
+  const { user, loading: authLoading } = useAuth();
+  const [hasBootstrapped, setHasBootstrapped] = useState(false);
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -83,71 +85,51 @@ const Index = () => {
   }, []);
 
   useEffect(() => {
-    console.log("🚀 [DEBUG] App useEffect triggered - this should always show");
-    console.log("Initializing app...");
-
-    let mounted = true;
-
-    const initializeApp = async () => {
+    const initNotifications = async () => {
+      if (!Capacitor.isNativePlatform()) return;
       try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        if (!mounted) return;
-
-        if (session?.user) {
-          console.log("User found, setting up authenticated state");
-          setUser(session.user);
-          setCurrentView("goals");
-
-          loadUserData(session.user.id);
-        } else {
-          console.log("No user found, showing auth view");
-          setUser(null);
-          setCurrentView("auth");
-          loadLocalHistory();
-        }
-
-        setIsLoading(false);
-      } catch (error) {
-        console.error("App initialization failed:", error);
-        if (mounted) {
-          setIsLoading(false);
-          setCurrentView("auth");
-        }
+        const { nativeNotificationService } = await import(
+          "@/services/nativeNotifications"
+        );
+        await nativeNotificationService.requestPermission();
+      } catch (e) {
+        console.error("Notification init failed:", e);
       }
     };
+    initNotifications();
+  }, []);
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!mounted) return;
+  useEffect(() => {
+    if (authLoading) return;
 
-      console.log("Auth state changed:", event);
-
-      if (event === "SIGNED_IN" && session?.user) {
-        setUser(session.user);
+    // First time we know auth state → bootstrap view
+    if (!hasBootstrapped) {
+      console.log("[Index] Bootstrapping with user:", user?.id);
+      if (user) {
         setCurrentView("goals");
-        setShowAuthModal(false);
-        loadUserData(session.user.id);
-      } else if (event === "SIGNED_OUT") {
-        setUser(null);
+        loadUserData(user.id);
+      } else {
         setCurrentView("auth");
-        setGoalHistory([]);
-        setHabitCount(0);
-        resetFlow();
         loadLocalHistory();
       }
-    });
+      setIsLoading(false);
+      setHasBootstrapped(true);
+      return;
+    }
 
-    initializeApp();
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
+    // Subsequent auth changes (sign-in / sign-out)
+    console.log("[Index] Auth changed, updating view. hasUser:", !!user);
+    if (user) {
+      setCurrentView("goals");
+      setShowAuthModal(false);
+      loadUserData(user.id);
+    } else {
+      setCurrentView("auth");
+      setGoalHistory([]);
+      setHabitCount(0);
+      loadLocalHistory();
+    }
+  }, [authLoading, user?.id, hasBootstrapped]);
 
   const loadUserData = async (userId: string) => {
     try {
@@ -537,7 +519,7 @@ const Index = () => {
     );
   };
 
-  if (isLoading) {
+  if (isLoading || authLoading) {
     return (
       <div className="min-h-dvh bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 flex items-center justify-center safe-area-all">
         <div className="text-center">

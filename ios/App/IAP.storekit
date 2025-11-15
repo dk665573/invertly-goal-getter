@@ -9,7 +9,7 @@
       }
     ]
   },
-  "identifier" : "4CCD792D",
+  "identifier" : "B0D12405",
   "nonRenewingSubscriptions" : [
 
   ],
@@ -32,11 +32,11 @@
   },
   "subscriptionGroups" : [
     {
-      "id" : "E616A0A0",
+      "id" : "D4CD115B",
       "localizations" : [
 
       ],
-      "name" : "Pro",
+      "name" : "Premium",
       "subscriptions" : [
         {
           "adHocOffers" : [
@@ -45,15 +45,11 @@
           "codeOffers" : [
 
           ],
-          "displayPrice" : "2.99",
+          "displayPrice" : "0.99",
           "familyShareable" : false,
           "groupNumber" : 1,
-          "internalID" : "93A5F7BF",
-          "introductoryOffer" : {
-            "internalID" : "38069F35",
-            "paymentMode" : "free",
-            "subscriptionPeriod" : "P3D"
-          },
+          "internalID" : "4ACDD8F3",
+          "introductoryOffer" : null,
           "localizations" : [
             {
               "description" : "",
@@ -64,7 +60,7 @@
           "productID" : "pro_monthly",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Pro Monthly",
-          "subscriptionGroupID" : "E616A0A0",
+          "subscriptionGroupID" : "D4CD115B",
           "type" : "RecurringSubscription",
           "winbackOffers" : [
 
@@ -80,12 +76,8 @@
           "displayPrice" : "9.99",
           "familyShareable" : false,
           "groupNumber" : 1,
-          "internalID" : "B7EA9A83",
-          "introductoryOffer" : {
-            "internalID" : "16E6DDEE",
-            "paymentMode" : "free",
-            "subscriptionPeriod" : "P3D"
-          },
+          "internalID" : "FB23FBD3",
+          "introductoryOffer" : null,
           "localizations" : [
             {
               "description" : "",
@@ -96,7 +88,7 @@
           "productID" : "pro_annual",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Pro Annual",
-          "subscriptionGroupID" : "E616A0A0",
+          "subscriptionGroupID" : "D4CD115B",
           "type" : "RecurringSubscription",
           "winbackOffers" : [
 

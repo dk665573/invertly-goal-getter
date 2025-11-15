@@ -1,12 +1,18 @@
-import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import React, { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, Send } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface ContactSupportModalProps {
   isOpen: boolean;
@@ -15,17 +21,17 @@ interface ContactSupportModalProps {
 
 const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [subject, setSubject] = useState('');
-  const [message, setMessage] = useState('');
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    
+
     const trimmedSubject = subject.trim();
     const trimmedMessage = message.trim();
-    
+
     if (!trimmedSubject || !trimmedMessage) {
       toast({
         title: "Please fill in all fields",
@@ -52,13 +58,11 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
       });
       return;
     }
-    
+
     setIsLoading(true);
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session?.user) {
+      if (!user) {
         toast({
           title: "Authentication required",
           description: "Please sign in to submit a support request.",
@@ -68,24 +72,23 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
         return;
       }
 
-      
       const requestData = {
-        user_id: session.user.id,
+        user_id: user.id,
         subject: trimmedSubject,
         message: trimmedMessage,
-        status: 'open'
+        status: "open",
       };
 
-      console.log('Submitting request:', requestData);
+      console.log("Submitting request:", requestData);
 
       const { data, error } = await supabase
-        .from('user_requests')
+        .from("user_requests")
         .insert(requestData)
         .select()
         .single();
 
       if (error) {
-        console.error('Error submitting support request:', error);
+        console.error("Error submitting support request:", error);
         toast({
           title: "Failed to submit request",
           description: `Error: ${error.message}`,
@@ -95,18 +98,18 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
         return;
       }
 
-      console.log('Request submitted successfully:', data);
+      console.log("Request submitted successfully:", data);
 
       toast({
         title: "Request submitted successfully",
         description: "We'll get back to you as soon as possible.",
       });
-      
-      setSubject('');
-      setMessage('');
+
+      setSubject("");
+      setMessage("");
       onClose();
     } catch (error) {
-      console.error('Unexpected error submitting support request:', error);
+      console.error("Unexpected error submitting support request:", error);
       toast({
         title: "Failed to submit request",
         description: "An unexpected error occurred.",
@@ -118,8 +121,8 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
   };
 
   const handleClose = () => {
-    setSubject('');
-    setMessage('');
+    setSubject("");
+    setMessage("");
     onClose();
   };
 
@@ -131,10 +134,13 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
             Contact Support
           </DialogTitle>
         </DialogHeader>
-        
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="subject" className="text-sm font-medium text-foreground">
+            <Label
+              htmlFor="subject"
+              className="text-sm font-medium text-foreground"
+            >
               Subject
             </Label>
             <Input
@@ -148,9 +154,12 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
               maxLength={200}
             />
           </div>
-          
+
           <div className="space-y-2">
-            <Label htmlFor="message" className="text-sm font-medium text-foreground">
+            <Label
+              htmlFor="message"
+              className="text-sm font-medium text-foreground"
+            >
               Message
             </Label>
             <Textarea
@@ -163,7 +172,7 @@ const ContactSupportModal = ({ isOpen, onClose }: ContactSupportModalProps) => {
               maxLength={2000}
             />
           </div>
-          
+
           <div className="flex gap-3 pt-4">
             <Button
               type="button"

@@ -18,6 +18,7 @@ export interface RevenueCatConfig {
 
 type Tier = "monthly" | "annual" | null;
 type Status = "trial" | "active" | "grace" | "cancelled" | "expired" | "none";
+const SYNC_DB_FROM_DEVICE = false; // keep false: webhook owns the DB
 
 function inferTier(productId?: string | null): Tier {
 	const id = (productId || "").toLowerCase();
@@ -58,6 +59,7 @@ class RevenueCatService {
 	private customerInfo: CustomerInfo | null = null;
 	private lastConfig: RevenueCatConfig | null = null;
 	private initPromise: Promise<void> | null = null;
+	private hasCustomerInfoListener = false;
 
 	// ---------- Lifecycle ----------
 	isNativePlatform() {
@@ -66,6 +68,40 @@ class RevenueCatService {
 	getInitializationStatus() {
 		return this.isInitialized;
 	}
+
+	// ---------- Internal: customer info listener ----------
+	private attachCustomerInfoUpdateListener() {
+		if (!this.isNativePlatform()) return;
+		if (this.hasCustomerInfoListener) return;
+
+		console.log("[RC] Attaching customerInfoUpdateListener");
+
+		Purchases.addCustomerInfoUpdateListener((info: CustomerInfo) => {
+			console.log("[RC] customerInfoUpdateListener fired");
+			// Cache latest CustomerInfo in the service
+			this.customerInfo = info;
+
+			// Broadcast to the rest of the app (SubscriptionContext, Account, etc.)
+			window.dispatchEvent(
+				new CustomEvent("rc-customer-info-updated", {
+					detail: { customerInfo: info },
+				})
+			);
+
+			// Optional: if you ever flip this to true, device can sync DB
+			if (SYNC_DB_FROM_DEVICE) {
+				this.syncWithSupabase(info, "device").catch((err) => {
+					console.warn(
+						"[RC] syncWithSupabase from customerInfoUpdateListener failed",
+						err
+					);
+				});
+			}
+		});
+
+		this.hasCustomerInfoListener = true;
+	}
+
 
 	async initialize(config: RevenueCatConfig) {
 		this.lastConfig = config;
@@ -87,6 +123,8 @@ class RevenueCatService {
 			const info = await Purchases.getCustomerInfo();
 			this.customerInfo = info.customerInfo;
 			this.isInitialized = true;
+			this.attachCustomerInfoUpdateListener();
+			console.log('rc-init');
 			window.dispatchEvent(new CustomEvent("rc-initialized"));
 		})().finally(() => (this.initPromise = null));
 
@@ -228,7 +266,9 @@ class RevenueCatService {
 	 */
 	async syncFromCustomerInfo(source: "device" | "webhook" = "device") {
 		const ci = await this.getCustomerInfo();
-		await this.syncWithSupabase(ci ?? undefined, source);
+		if (SYNC_DB_FROM_DEVICE) {
+			await this.syncWithSupabase(ci ?? undefined, source);
+		}
 	}
 
 	/**
@@ -236,7 +276,9 @@ class RevenueCatService {
 	 */
 	async refreshFromRevenueCat() {
 		const ci = await this.getCustomerInfo();
-		await this.syncWithSupabase(ci ?? undefined, "device");
+		if (SYNC_DB_FROM_DEVICE) {
+			await this.syncWithSupabase(ci ?? undefined, "device");
+		}
 		return { isPro: this.isProCached(), activeSubs: this.getActiveSubscriptions() };
 	}
 
@@ -245,16 +287,19 @@ class RevenueCatService {
 		if (!this.isNativePlatform()) {
 			return { success: false, error: "Purchases not supported on web." };
 		}
+		console.log('pkg', pkg);
 		const result = await Purchases.purchasePackage({ aPackage: pkg });
-		this.customerInfo = result.customerInfo;
+		Purchases.invalidateCustomerInfoCache();
+		this.customerInfo = (await Purchases.getCustomerInfo()).customerInfo;
 
 		window.dispatchEvent(
 			new CustomEvent("purchase-completed", {
 				detail: { productId: pkg?.product?.identifier },
 			})
 		);
-
-		await this.syncWithSupabase(result.customerInfo, "device");
+		if (SYNC_DB_FROM_DEVICE) {
+			await this.syncWithSupabase(result.customerInfo, "device");
+		}
 		return { success: true, customerInfo: result.customerInfo };
 	}
 
@@ -270,8 +315,11 @@ class RevenueCatService {
 				detail: { productId: product?.identifier },
 			})
 		);
+		if (SYNC_DB_FROM_DEVICE) {
 
-		await this.syncWithSupabase(result.customerInfo, "device");
+
+			await this.syncWithSupabase(result.customerInfo, "device");
+		}
 		return { success: true, customerInfo: result.customerInfo };
 	}
 
@@ -280,13 +328,18 @@ class RevenueCatService {
 			return { success: false, error: "Restore is only available on mobile." };
 		}
 		const result = await Purchases.restorePurchases();
-		this.customerInfo = result.customerInfo;
+		Purchases.invalidateCustomerInfoCache();
+
+		this.customerInfo = (await Purchases.getCustomerInfo()).customerInfo;
 
 		window.dispatchEvent(
 			new CustomEvent("purchase-completed", { detail: { action: "restore" } })
 		);
 
-		await this.syncWithSupabase(result.customerInfo, "device");
+		if (SYNC_DB_FROM_DEVICE) {
+
+			await this.syncWithSupabase(result.customerInfo, "device");
+		}
 		return { success: true, customerInfo: result.customerInfo };
 	}
 
@@ -298,19 +351,27 @@ class RevenueCatService {
 		}
 		const res = await Purchases.logIn({ appUserID: appUserId });
 		this.customerInfo = res.customerInfo;
-		await this.syncWithSupabase(res.customerInfo, "device");
+		if (SYNC_DB_FROM_DEVICE) {
+
+			await this.syncWithSupabase(res.customerInfo, "device");
+		}
 		return res;
 	}
 
 	async logOut() {
 		if (!this.isNativePlatform()) {
 			this.customerInfo = null;
-			await this.syncWithSupabase(null as unknown as CustomerInfo, "device");
+			if (SYNC_DB_FROM_DEVICE) {
+
+				await this.syncWithSupabase(null as unknown as CustomerInfo, "device");
+			}
 			return { customerInfo: null };
 		}
 		const res = await Purchases.logOut();
 		this.customerInfo = res.customerInfo;
-		await this.syncWithSupabase(res.customerInfo, "device");
+		if (SYNC_DB_FROM_DEVICE) {
+			await this.syncWithSupabase(res.customerInfo, "device");
+		}
 		return res;
 	}
 

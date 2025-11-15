@@ -84,7 +84,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
   const [offerings, setOfferings] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState(false);
-
+  const { refreshSubscription } = useSubscription();
   // RC-derived, immediate, source-of-truth active state
   const [rcActive, setRcActive] = useState<{
     tier: "monthly" | "annual" | null;
@@ -289,8 +289,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
             revenueCatService.getActiveSubscriptions().length > 0,
         });
         // Refresh local RC snapshot so the sheet shows "Subscribed" instantly (even before parent refreshes)
-        await refreshActiveFromRC();
-        await computeActiveTrialMap();
+        await refreshSubscription(true);
 
         // Bubble up success so the app syncs DB / context
         onSuccess?.();
@@ -330,8 +329,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
           subscriptionCount: revenueCatService.getActiveSubscriptions().length,
         });
         // Update local RC view immediately
-        await refreshActiveFromRC();
-        await computeActiveTrialMap();
+        await refreshSubscription(true);
 
         if (hasActive) {
           toast({

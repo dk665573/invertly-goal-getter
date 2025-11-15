@@ -48,7 +48,7 @@ serve(async (req) => {
 		const webhook = await req.json();
 		const { event } = webhook;
 
-		// best-effort log
+		// best-effort log (keep as is, but fine to extend later)
 		await supabase.from("revenuecat_webhook_events").insert({
 			event_type: event.type,
 			app_user_id: event.app_user_id,
@@ -62,36 +62,58 @@ serve(async (req) => {
 			processed: false,
 		});
 
+		// Normalize type and handle product changes
+		const eventType = String(event.type || "").toUpperCase();
+		const isProductChange = eventType === "PRODUCT_CHANGE";
+
+		// For PRODUCT_CHANGE the *new* product is in new_product_id
+		const currentProductId =
+			isProductChange && event.new_product_id
+				? event.new_product_id
+				: event.product_id ?? null;
+
 		const platform =
-			event.store === "APP_STORE" ? "ios" :
-				event.store === "PLAY_STORE" ? "android" :
-					"native";
+			event.store === "APP_STORE"
+				? "ios"
+				: event.store === "PLAY_STORE"
+					? "android"
+					: "native";
 
 		const expirationISO = asISO(event.expiration_at_ms);
 		const status = toStatus(event);
-		const tier = toTier(event.product_id);
+		const tier = toTier(currentProductId);
+
+		// For product changes, treat the event time as the "purchase" of the new plan.
+		// For everything else, use purchased_at_ms (falling back to event_timestamp_ms).
+		const purchaseISO = isProductChange
+			? asISO(event.event_timestamp_ms)
+			: asISO(event.purchased_at_ms) || asISO(event.event_timestamp_ms);
 
 		const upsertRow = {
-			user_id: event.app_user_id,                 // <- your RC app_user_id == auth user id
+			user_id: event.app_user_id,
 			rc_app_user_id: event.app_user_id,
 			store: event.store || "UNKNOWN",
 			platform,
-			product_id: event.product_id || null,
+			product_id: currentProductId,
 			tier,
 			status,
 			is_pro: status === "active" || status === "trial" || status === "grace",
 			will_renew: event.will_renew ?? true,
 			cancel_at_period_end: event.will_renew === false,
-			purchase_date: asISO(event.purchased_at_ms) || asISO(event.event_timestamp_ms),
+			purchase_date: purchaseISO,
 			expires_at: expirationISO,
-			trial_end: (String(event.period_type || "").toLowerCase() === "trial") ? expirationISO : null,
+			trial_end:
+				String(event.period_type || "").toLowerCase() === "trial"
+					? expirationISO
+					: null,
 			transaction_id: event.transaction_id || String(event.event_timestamp_ms),
 			original_transaction_id: event.original_transaction_id || null,
-			last_event: event.type,
+			last_event: eventType,
 			last_sync_source: "webhook",
 			raw: webhook,
 			updated_at: new Date().toISOString(),
 		};
+
 
 		// upsert on user_id
 		const { error: upsertErr } = await supabase

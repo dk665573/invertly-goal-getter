@@ -22,6 +22,15 @@ interface RevenueCatPaywallProps {
 
 /* ======================== helpers ======================== */
 
+const APPLE_EULA_URL =
+  "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
+
+// Replace these with your real URLs or env variables:
+const PRIVACY_POLICY_URL =
+  "https://www.notion.so/Privacy-Policy-Inverso-24fb622ddbf6800c8eedd1e015b3745c";
+
+const TERMS_PAGE_PATH = "/terms-of-service";
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 function parseISOPeriod(p?: string | null) {
@@ -90,7 +99,11 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
 }) => {
   const [offerings, setOfferings] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [purchasing, setPurchasing] = useState(false);
+  const [purchasingProductId, setPurchasingProductId] = useState<string | null>(
+    null
+  );
+  const [isRestoring, setIsRestoring] = useState(false);
+  const isAnyProcessing = purchasingProductId !== null || isRestoring;
 
   // productId -> { daysLeft, until, kind }
   const [activeTrials, setActiveTrials] = useState<
@@ -100,12 +113,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
   const { toast } = useToast();
   const { subscription } = useSubscription();
 
-  const activeTier =
-    subscription?.interval === "year"
-      ? "annual"
-      : subscription?.interval === "month"
-      ? "monthly"
-      : null;
+  const activeTier = subscription?.tier ?? null; // "annual" | "monthly" | null
 
   const platform = Capacitor.getPlatform();
   const storeName =
@@ -119,6 +127,55 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
     if (isOpen) loadOfferings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
+
+  function formatUnitPrice(product: any): string | null {
+    const period = parseISOPeriod(product?.subscriptionPeriod);
+    const price = typeof product?.price === "number" ? product.price : null;
+    if (!period || price == null) return null;
+
+    let units = 1;
+    let unitLabel = "";
+
+    switch (period.unit) {
+      case "Y":
+        units = period.count * 12;
+        unitLabel = "month";
+        break;
+      case "M":
+        units = period.count;
+        unitLabel = "month";
+        break;
+      case "W":
+        units = period.count;
+        unitLabel = "week";
+        break;
+      case "D":
+        units = period.count;
+        unitLabel = "day";
+        break;
+    }
+
+    if (!units || !unitLabel) return null;
+
+    const perUnit = price / units;
+    const currencyCode = product?.currencyCode;
+
+    // Best-effort currency formatting
+    if (currencyCode) {
+      try {
+        const fmt = new Intl.NumberFormat(undefined, {
+          style: "currency",
+          currency: currencyCode,
+          maximumFractionDigits: 2,
+        });
+        return `${fmt.format(perUnit)} per ${unitLabel}`;
+      } catch {
+        // fall through to generic
+      }
+    }
+
+    return `${perUnit.toFixed(2)} per ${unitLabel}`;
+  }
 
   const isMonthlyPkg = (pkg: any) => {
     const period = pkg?.product?.subscriptionPeriod as string | undefined;
@@ -230,8 +287,11 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
   };
 
   const handlePurchase = async (pkg: any) => {
+    const productId = pkg.product?.identifier ?? pkg.identifier;
+
     try {
-      setPurchasing(true);
+      setPurchasingProductId(productId);
+
       await iapLogger.purchaseStart({
         productId: pkg.product?.identifier,
         price: pkg.product?.priceString,
@@ -245,15 +305,15 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
           hasEntitlements:
             revenueCatService.getActiveSubscriptions().length > 0,
         });
-        toast({ title: "Success!", description: "You're now a Pro member 🎉" });
+
         onSuccess?.();
-        onClose();
-      } else if (result.error?.userCancelled) {
+        onClose?.();
+      } else if ((result as any).error?.userCancelled) {
         await iapLogger.purchaseCancelled({
           productId: pkg.product?.identifier,
         });
       } else {
-        throw result.error;
+        throw (result as any).error;
       }
     } catch (err: any) {
       await iapLogger.purchaseError({
@@ -267,28 +327,33 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
         variant: "destructive",
       });
     } finally {
-      setPurchasing(false);
+      setPurchasingProductId(null);
     }
   };
 
   const handleRestore = async () => {
     try {
-      setPurchasing(true);
+      setIsRestoring(true);
       await iapLogger.restoreStart();
+
       const result = await revenueCatService.restorePurchases();
+
       if (result.success) {
         const hasActive = revenueCatService.getActiveSubscriptions().length > 0;
+
         await iapLogger.restoreComplete({
           hasActiveSubscriptions: hasActive,
           subscriptionCount: revenueCatService.getActiveSubscriptions().length,
         });
+
         if (hasActive) {
           toast({
             title: "Restored!",
             description: "Your subscription has been restored",
           });
+
+          // Let parent handle DB sync + closing
           onSuccess?.();
-          onClose();
         } else {
           toast({
             title: "No Purchases Found",
@@ -308,10 +373,9 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
         variant: "destructive",
       });
     } finally {
-      setPurchasing(false);
+      setIsRestoring(false);
     }
   };
-
   if (!revenueCatService.isNativePlatform()) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
@@ -339,6 +403,11 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
     }) || [];
 
   const headerTitle = activeTier ? "Your Subscription" : "Choose a Plan";
+
+  const isIOS = platform === "ios";
+  const termsHref = isIOS ? APPLE_EULA_URL : TERMS_PAGE_PATH;
+  const termsTarget = isIOS ? "_blank" : undefined;
+  const termsRel = isIOS ? "noopener noreferrer" : undefined;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -388,15 +457,24 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
               const periodHuman = humanizePeriod(
                 pkg.product?.subscriptionPeriod
               );
-
-              // Trial available from product metadata (e.g., introPrice.period = "P7D")
               const productTrialLabel = getProductTrialLabel(pkg.product);
-
-              // Trial/intro active for THIS user on THIS product?
               const activeTrial = activeTrials[pkg.product?.identifier];
-
               const showSubscribedTrial =
                 isActiveHere && activeTrial && activeTrial.daysLeft > 0;
+
+              const unitPriceLabel = formatUnitPrice(pkg.product);
+              const isMonthly = isMonthlyPkg(pkg);
+              const shouldShowUnitPrice = unitPriceLabel && !isMonthly;
+              const productId = pkg.product?.identifier ?? pkg.identifier;
+              const isThisProcessing = purchasingProductId === productId;
+
+              const displayTitle =
+                pkg.product?.title ||
+                (isAnnualPkg(pkg)
+                  ? "Annual Premium Subscription"
+                  : isMonthlyPkg(pkg)
+                  ? "Monthly Premium Subscription"
+                  : `${pkg.packageType} Subscription`);
 
               return (
                 <Card
@@ -410,20 +488,23 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                   <CardContent className="p-6">
                     <div className="flex justify-between items-start mb-4">
                       <div>
-                        <h4 className="font-bold text-lg">
-                          {isAnnualPkg(pkg)
-                            ? "Annual Plan"
-                            : isMonthlyPkg(pkg)
-                            ? "Monthly Plan"
-                            : pkg.packageType}
-                        </h4>
+                        {/* Title of auto-renewing subscription */}
+                        <h4 className="font-bold text-lg">{displayTitle}</h4>
 
+                        {/* Price + length */}
                         <p className="text-sm text-muted-foreground">
                           {pkg.product.priceString}
                           {periodHuman ? ` / ${periodHuman}` : ""}
                         </p>
 
-                        {/* Priority: show user's active trial/intro; otherwise product's available trial */}
+                        {/* Price per unit, if appropriate */}
+                        {shouldShowUnitPrice && (
+                          <p className="text-xs text-muted-foreground mt-1">
+                            ~ {unitPriceLabel}
+                          </p>
+                        )}
+
+                        {/* Trial / intro text */}
                         {showSubscribedTrial ? (
                           <p className="mt-1 text-xs font-semibold text-amber-700">
                             {activeTrial.kind === "intro"
@@ -438,20 +519,31 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                           </p>
                         ) : null}
 
+                        {/* Subscribed badge */}
                         {isActiveHere && !showSubscribedTrial && (
                           <p className="mt-2 text-xs font-semibold text-green-700">
                             Subscribed
                           </p>
                         )}
+
+                        {/* Auto-renew info */}
+                        {/* <p className="mt-2 text-[11px] text-muted-foreground">
+                          Auto-renewing{" "}
+                          {periodHuman
+                            ? `${periodHuman} subscription`
+                            : "subscription"}
+                          . You can cancel anytime in your {storeName} account
+                          settings.
+                        </p> */}
                       </div>
 
                       {canPurchase && (
                         <Button
                           onClick={() => handlePurchase(pkg)}
-                          disabled={purchasing}
+                          disabled={isAnyProcessing}
                           className="ml-4"
                         >
-                          {purchasing ? (
+                          {isThisProcessing ? (
                             <>
                               <Loader2
                                 className="animate-spin mr-2"
@@ -474,14 +566,43 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
               <Button
                 variant="ghost"
                 onClick={handleRestore}
-                disabled={purchasing}
+                disabled={isRestoring || isAnyProcessing}
                 className="w-full"
               >
-                Restore Purchases
+                {isRestoring ? (
+                  <>
+                    <Loader2 className="animate-spin mr-2" size={16} />{" "}
+                    Restoring...
+                  </>
+                ) : (
+                  "Restore Purchases"
+                )}
               </Button>
               <p className="text-xs text-center text-muted-foreground">
                 Manage your subscription using {storeName}. Subscriptions
                 automatically renew; you can cancel anytime in your account.
+              </p>
+
+              <p className="text-[11px] text-center text-muted-foreground mt-2 space-x-1">
+                <span>By subscribing, you agree to our</span>
+                <a
+                  href={PRIVACY_POLICY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  Privacy Policy
+                </a>
+                <span>and</span>
+                <a
+                  href={termsHref}
+                  target={termsTarget}
+                  rel={termsRel}
+                  className="underline"
+                >
+                  Terms of Use (EULA)
+                </a>
+                <span>.</span>
               </p>
             </div>
           </div>

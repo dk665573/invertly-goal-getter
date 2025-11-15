@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -16,17 +15,21 @@ import IAPTesting from "./pages/IAPTesting";
 import NotFound from "./pages/NotFound";
 
 import "./App.css";
+import TermsOfServicePage from "./pages/TermsOfService";
+import { AuthProvider } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient();
 
 const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <SubscriptionProvider>
-          <AppContent />
-        </SubscriptionProvider>
-      </ThemeProvider>
+      <AuthProvider>
+        <ThemeProvider>
+          <SubscriptionProvider>
+            <AppContent />
+          </SubscriptionProvider>
+        </ThemeProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 };
@@ -37,22 +40,20 @@ const AppContent = () => {
   return (
     <TooltipProvider>
       <Toaster />
-      <BuildGuardModal />
+      {/* <BuildGuardModal /> */}
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/success" element={<Success />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/terms-of-service" element={<TermsOfServicePage />} />
           <Route path="/email-confirmed" element={<EmailConfirmed />} />
           <Route path="/iap-testing" element={<IAPTesting />} />
           <Route path="/cancel" element={<Index />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
-      <DebugPanel 
-        isVisible={debugPanel.isVisible} 
-        onClose={debugPanel.hide} 
-      />
+      <DebugPanel isVisible={debugPanel.isVisible} onClose={debugPanel.hide} />
     </TooltipProvider>
   );
 };

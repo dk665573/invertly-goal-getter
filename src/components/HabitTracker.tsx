@@ -11,6 +11,7 @@ import AddHabitForm from "./habit-tracker/AddHabitForm";
 import { NotificationDebugPanel } from "./NotificationDebugPanel";
 import { Plus, Target, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface HabitTrackerProps {
   onPaywallTrigger?: () => void;
@@ -32,6 +33,7 @@ const HabitTracker = ({
     refreshSubscription,
   } = useSubscription();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const [isCheckingSubscription, setIsCheckingSubscription] = useState(false);
 
@@ -274,25 +276,14 @@ const HabitTracker = ({
       retryCount
     );
     try {
-      const {
-        data: { session },
-        error: sessionError,
-      } = await supabase.auth.getSession();
-
-      if (sessionError) {
-        console.error("Session error:", sessionError);
-        setIsLoading(false);
-        return;
-      }
-
-      if (!session?.user) {
+      if (!user) {
         console.log("No authenticated user");
         setHabits([]);
         setIsLoading(false);
         return;
       }
 
-      console.log("Loading habits for user:", session.user.id);
+      console.log("Loading habits for user:", user.id);
 
       const today = new Date();
       const todayString = today.toISOString().split("T")[0];
@@ -316,7 +307,7 @@ const HabitTracker = ({
           original_habit_id
         `
         )
-        .eq("user_id", session.user.id)
+        .eq("user_id", user.id)
 
         .order("created_at", { ascending: false });
 
@@ -395,11 +386,7 @@ const HabitTracker = ({
 
   const loadCompletions = async (retryCount = 0) => {
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session?.user) {
+      if (!user) {
         setCompletions([]);
         return;
       }

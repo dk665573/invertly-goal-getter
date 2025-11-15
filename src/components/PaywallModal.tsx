@@ -1,5 +1,5 @@
-import React from 'react';
-import RevenueCatPaywall from './RevenueCatPaywall';
+import React from "react";
+import RevenueCatPaywall from "./RevenueCatPaywall";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 
 interface PaywallModalProps {

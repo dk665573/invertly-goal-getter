@@ -30,6 +30,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+
 import { Capacitor } from "@capacitor/core";
 type Tier = "monthly" | "annual" | null;
 type Status = "trial" | "active" | "grace" | "cancelled" | "expired" | "none";
@@ -51,7 +53,7 @@ const formatDate = (iso?: string | null) =>
     : null;
 
 const Account = () => {
-  const [user, setUser] = useState<any>(null);
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
   const [autoGenerateHabits, setAutoGenerateHabits] = useState(true);
@@ -154,67 +156,69 @@ const Account = () => {
   };
 
   useEffect(() => {
-    const getUser = async () => {
-      setLoading(true);
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      setUser(session?.user ?? null);
-      setLoading(false);
-      if (session?.user) {
-        await refreshSubscription(true); // DB read (keeps context correct)
-        await refreshLocalTrialAndInfo(); // RC snapshot for UI
-      }
-      setLoading(false);
+    const resetSubInfo = () => {
+      setIsTrial(false);
+      setSubInfo({
+        tier: null,
+        status: "none",
+        willRenew: null,
+        endDate: null,
+        store: null,
+        productId: null,
+      });
     };
-    getUser();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
-      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-        setLoading(true);
-        (async () => {
-          await Promise.all([
-            refreshSubscription(true),
-            refreshLocalTrialAndInfo(),
-          ]);
-          setLoading(false);
-        })();
-      }
-    });
-
-    // reflect purchases instantly
-    const onPurchased = async () => {
-      try {
-        const ci = await revenueCatService.getCustomerInfo();
-        if (ci && (revenueCatService as any).syncWithSupabase) {
-          await (revenueCatService as any).syncWithSupabase(ci);
-        }
-      } finally {
-        setLoading(true);
-        await Promise.all([
-          refreshSubscription(true),
-          refreshLocalTrialAndInfo(),
-        ]);
-        setLoading(false);
-      }
-    };
-    window.addEventListener("purchase-completed", onPurchased as EventListener);
 
     const savedPreference = localStorage.getItem("autoGenerateHabits");
     if (savedPreference !== null)
       setAutoGenerateHabits(JSON.parse(savedPreference));
 
+    const init = async () => {
+      if (!user) {
+        resetSubInfo();
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      try {
+        await refreshLocalTrialAndInfo();
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    init();
+
+    const onPurchasedOrUpdated = async () => {
+      setLoading(true);
+      try {
+        await refreshLocalTrialAndInfo();
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    window.addEventListener(
+      "purchase-completed",
+      onPurchasedOrUpdated as EventListener
+    );
+    // 👇 NEW: also refresh when RC notifies us of any customerInfo change
+    window.addEventListener(
+      "rc-customer-info-updated",
+      onPurchasedOrUpdated as EventListener
+    );
+
     return () => {
-      subscription.unsubscribe();
       window.removeEventListener(
         "purchase-completed",
-        onPurchased as EventListener
+        onPurchasedOrUpdated as EventListener
+      );
+      window.removeEventListener(
+        "rc-customer-info-updated",
+        onPurchasedOrUpdated as EventListener
       );
     };
-  }, []);
+  }, [user?.id]);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -232,7 +236,6 @@ const Account = () => {
           variant: "destructive",
         });
       } else {
-        setUser(null);
         setAutoGenerateHabits(true);
 
         toast({
@@ -305,11 +308,11 @@ const Account = () => {
   };
 
   const handlePaywallClose = () => {
-    setShowPaywall(false);
+    setShowRevenueCatPaywall(false);
   };
 
   const handlePaywallUpgrade = async () => {
-    setShowPaywall(false);
+    setShowRevenueCatPaywall(false);
 
     setTimeout(() => {
       refreshSubscription();
@@ -465,13 +468,13 @@ const Account = () => {
                         {isSubscribed && (
                           <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {planLabel && (
-                              <div className="text-xs bg-white/70 dark:bg-white/5 border border-blue-200/60 dark:border-blue-800/50 rounded-md px-2 py-1 text-blue-800 dark:text-blue-200">
+                              <div className="text-xs    px-2 py-1 text-blue-800 dark:text-blue-200">
                                 <span className="font-medium">Plan:</span>{" "}
                                 {planLabel}
                               </div>
                             )}
                             {subInfo.status && subInfo.status !== "none" && (
-                              <div className="text-xs bg-white/70 dark:bg-white/5 border border-blue-200/60 dark:border-blue-800/50 rounded-md px-2 py-1 text-blue-800 dark:text-blue-200">
+                              <div className="text-xs   px-2 py-1 text-blue-800 dark:text-blue-200">
                                 <span className="font-medium">Status:</span>{" "}
                                 {subInfo.status === "trial"
                                   ? "Trial"
@@ -485,13 +488,13 @@ const Account = () => {
                               </div>
                             )}
                             {endDatePretty && (
-                              <div className="text-xs bg-white/70 dark:bg-white/5 border border-blue-200/60 dark:border-blue-800/50 rounded-md px-2 py-1 text-blue-800 dark:text-blue-200 sm:col-span-2">
+                              <div className="text-xs   px-2 py-1 text-blue-800 dark:text-blue-200 sm:col-span-2">
                                 <span className="font-medium">{endLabel}:</span>{" "}
                                 {endDatePretty}
                               </div>
                             )}
                             {storePretty && (
-                              <div className="text-[11px] text-blue-700/80 dark:text-blue-300/80 sm:col-span-2">
+                              <div className="text-[11px] px-2 py-1 text-blue-700/80 dark:text-blue-300/80 sm:col-span-2">
                                 Managed via {storePretty}
                               </div>
                             )}
@@ -631,6 +634,19 @@ const Account = () => {
                   >
                     Terms of Service
                   </button>
+                  {Capacitor.getPlatform() === "ios" && (
+                    <button
+                      onClick={() =>
+                        window.open(
+                          "https://www.apple.com/legal/internet-services/itunes/dev/stdeula",
+                          "_blank"
+                        )
+                      }
+                      className="text-xs text-gray-400 dark:text-gray-500 hover:text-blue-500 transition-colors"
+                    >
+                      Apple Standard EULA
+                    </button>
+                  )}
                   <button
                     onClick={() => setShowDeleteAccount(true)}
                     className="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors"
@@ -711,20 +727,10 @@ const Account = () => {
         !showPaywall &&
         !showAuthModal &&
         !showContactSupport && (
-          <RevenueCatPaywallModal
+          <PaywallModal
             isOpen={showRevenueCatPaywall}
-            onClose={async () => {
-              setShowRevenueCatPaywall(false);
-              try {
-                const ci = await revenueCatService.getCustomerInfo();
-                if (ci && (revenueCatService as any).syncWithSupabase) {
-                  await (revenueCatService as any).syncWithSupabase(ci);
-                }
-              } finally {
-                await refreshSubscription(true);
-                await refreshLocalTrialAndInfo();
-              }
-            }}
+            onClose={handlePaywallClose}
+            onUpgrade={handlePaywallUpgrade}
           />
         )}
 
