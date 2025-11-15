@@ -23,6 +23,7 @@ import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useToast } from "@/hooks/use-toast";
 import { Capacitor } from "@capacitor/core";
 import { useAuth } from "@/contexts/AuthContext";
+import { LocalNotifications } from "@capacitor/local-notifications";
 
 export interface GoalSession {
   id?: string;
@@ -92,6 +93,9 @@ const Index = () => {
           "@/services/nativeNotifications"
         );
         await nativeNotificationService.requestPermission();
+
+        const pendingNotifications = await LocalNotifications.getPending();
+        console.log("pending", pendingNotifications);
       } catch (e) {
         console.error("Notification init failed:", e);
       }
