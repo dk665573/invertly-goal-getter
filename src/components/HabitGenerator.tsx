@@ -1,16 +1,41 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Sparkles, Edit3, Save, X, Plus, Clock, CalendarIcon, CheckCircle2, Circle } from 'lucide-react';
-import { format } from 'date-fns';
+import {
+  Loader2,
+  Sparkles,
+  Edit3,
+  Save,
+  X,
+  Plus,
+  Clock,
+  CalendarIcon,
+  CheckCircle2,
+  Circle,
+} from "lucide-react";
+import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { generateTimeOptions, convertTo24Hour, formatTime12Hour } from './habit-tracker/utils';
+import {
+  generateTimeOptions,
+  convertTo24Hour,
+  formatTime12Hour,
+} from "./habit-tracker/utils";
 
 interface HabitGeneratorProps {
   successes: string[];
@@ -31,168 +56,204 @@ function getCurrentTimeRoundedUp() {
   const now = new Date();
   const nextHour = new Date(now);
   nextHour.setHours(now.getHours() + 1, 0, 0, 0);
-  
+
   let hours = nextHour.getHours();
-  const ampm = hours >= 12 ? 'PM' : 'AM';
+  const ampm = hours >= 12 ? "PM" : "AM";
   hours = hours % 12;
   hours = hours ? hours : 12;
-  
+
   return `${hours.toString()}:00 ${ampm}`;
 }
 
-
 function determineFrequency(habitText: string): string {
   const text = habitText.toLowerCase();
-  
-  
-  if (text.includes('quarterly') || text.includes('quarter') || text.includes('annual') || text.includes('yearly') || text.includes('year')) {
-    return 'quarterly';
+
+  if (
+    text.includes("quarterly") ||
+    text.includes("quarter") ||
+    text.includes("annual") ||
+    text.includes("yearly") ||
+    text.includes("year")
+  ) {
+    return "quarterly";
   }
-  
-  
-  if (text.includes('monthly') || text.includes('month')) {
-    return 'monthly';
+
+  if (text.includes("monthly") || text.includes("month")) {
+    return "monthly";
   }
-  
-  
-  if (text.includes('weekly') || text.includes('week') || text.includes('weekend')) {
-    return 'weekly';
+
+  if (
+    text.includes("weekly") ||
+    text.includes("week") ||
+    text.includes("weekend")
+  ) {
+    return "weekly";
   }
-  
-  
-  if (text.includes('daily') || text.includes('day') || text.includes('morning') || text.includes('evening') || 
-      text.includes('minute') || text.includes('hour') || text.includes('before') || text.includes('after') ||
-      text.includes('every') || text.includes('each') || text.includes('practice') || text.includes('do') ||
-      text.includes('take') || text.includes('spend') || text.includes('write') || text.includes('read') ||
-      text.includes('exercise') || text.includes('meditat') || text.includes('stretch') || text.includes('walk') ||
-      text.includes('check') || text.includes('review') || text.includes('plan') || text.includes('track')) {
-    return 'daily';
+
+  if (
+    text.includes("daily") ||
+    text.includes("day") ||
+    text.includes("morning") ||
+    text.includes("evening") ||
+    text.includes("minute") ||
+    text.includes("hour") ||
+    text.includes("before") ||
+    text.includes("after") ||
+    text.includes("every") ||
+    text.includes("each") ||
+    text.includes("practice") ||
+    text.includes("do") ||
+    text.includes("take") ||
+    text.includes("spend") ||
+    text.includes("write") ||
+    text.includes("read") ||
+    text.includes("exercise") ||
+    text.includes("meditat") ||
+    text.includes("stretch") ||
+    text.includes("walk") ||
+    text.includes("check") ||
+    text.includes("review") ||
+    text.includes("plan") ||
+    text.includes("track")
+  ) {
+    return "daily";
   }
-  
-  
-  return 'daily';
+
+  return "daily";
 }
 
-const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: HabitGeneratorProps) => {
+const HabitGenerator = ({
+  successes,
+  onComplete,
+  onSaveAttempt,
+  testMode,
+}: HabitGeneratorProps) => {
   const [habits, setHabits] = useState<GeneratedHabit[]>([]);
   const [selectedHabits, setSelectedHabits] = useState<Set<string>>(new Set());
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editText, setEditText] = useState('');
+  const [editText, setEditText] = useState("");
   const [hasGenerated, setHasGenerated] = useState(false);
-  const [customHabit, setCustomHabit] = useState('');
+  const [customHabit, setCustomHabit] = useState("");
   const [showCustomInput, setShowCustomInput] = useState(false);
-  const textareaRefs = useRef<{ [key: string]: HTMLTextAreaElement | null }>({});
+  const textareaRefs = useRef<{ [key: string]: HTMLTextAreaElement | null }>(
+    {}
+  );
 
   const generateHabits = async () => {
     if (testMode) {
       const mockHabits: GeneratedHabit[] = [
         {
-          id: 'habit-1',
+          id: "habit-1",
           text: "Review your daily schedule every morning to stay organized",
           frequency: "daily",
           startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
+          notificationTime: getCurrentTimeRoundedUp(),
         },
         {
-          id: 'habit-2',
+          id: "habit-2",
           text: "Conduct a weekly review of your progress",
           frequency: "weekly",
           startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
+          notificationTime: getCurrentTimeRoundedUp(),
         },
         {
-          id: 'habit-3',
+          id: "habit-3",
           text: "Practice meditation for 10 minutes daily",
           frequency: "daily",
           startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
+          notificationTime: getCurrentTimeRoundedUp(),
         },
         {
-          id: 'habit-4',
+          id: "habit-4",
           text: "Review your monthly budget and financial goals",
           frequency: "monthly",
           startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
+          notificationTime: getCurrentTimeRoundedUp(),
         },
         {
-          id: 'habit-5',
+          id: "habit-5",
           text: "Take a quarterly assessment of your career progress",
           frequency: "quarterly",
           startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
-        }
+          notificationTime: getCurrentTimeRoundedUp(),
+        },
       ];
       setHabits(mockHabits);
-      setSelectedHabits(new Set(mockHabits.map(habit => habit.id)));
+      setSelectedHabits(new Set(mockHabits.map((habit) => habit.id)));
       setHasGenerated(true);
       return;
     }
 
     setIsGenerating(true);
     try {
-      const { data, error } = await supabase.functions.invoke('generate-habits', {
-        body: { successes }
-      });
+      const { data, error } = await supabase.functions.invoke(
+        "generate-habits",
+        {
+          body: { successes },
+        }
+      );
 
       if (error) throw error;
 
       if (data?.habits && Array.isArray(data.habits)) {
-        const generatedHabits: GeneratedHabit[] = data.habits.map((habitText: string, index: number) => ({
-          id: `habit-${Date.now()}-${index}`,
-          text: habitText,
-          frequency: determineFrequency(habitText),
-          startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
-        }));
+        const generatedHabits: GeneratedHabit[] = data.habits.map(
+          (habitText: string, index: number) => ({
+            id: `habit-${Date.now()}-${index}`,
+            text: habitText,
+            frequency: determineFrequency(habitText),
+            startDate: new Date(),
+            notificationTime: getCurrentTimeRoundedUp(),
+          })
+        );
         setHabits(generatedHabits);
-        setSelectedHabits(new Set(generatedHabits.map(habit => habit.id)));
+        setSelectedHabits(new Set(generatedHabits.map((habit) => habit.id)));
         setHasGenerated(true);
       } else {
-        throw new Error('Invalid response format');
+        throw new Error("Invalid response format");
       }
     } catch (error) {
-      console.error('Error generating habits:', error);
+      console.error("Error generating habits:", error);
       const fallbackHabits: GeneratedHabit[] = [
         {
-          id: 'fallback-1',
+          id: "fallback-1",
           text: "Review and update your daily priorities each morning",
           frequency: "daily",
           startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
+          notificationTime: getCurrentTimeRoundedUp(),
         },
         {
-          id: 'fallback-2',
+          id: "fallback-2",
           text: "Conduct a weekly skills assessment and plan learning activities",
           frequency: "weekly",
           startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
+          notificationTime: getCurrentTimeRoundedUp(),
         },
         {
-          id: 'fallback-3',
+          id: "fallback-3",
           text: "Practice regular breaks to maintain focus throughout the day",
           frequency: "daily",
           startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
+          notificationTime: getCurrentTimeRoundedUp(),
         },
         {
-          id: 'fallback-4',
+          id: "fallback-4",
           text: "Monthly review of work-life balance and boundaries",
           frequency: "monthly",
           startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
+          notificationTime: getCurrentTimeRoundedUp(),
         },
         {
-          id: 'fallback-5',
+          id: "fallback-5",
           text: "Quarterly evaluation of long-term goals and career progress",
           frequency: "quarterly",
           startDate: new Date(),
-          notificationTime: getCurrentTimeRoundedUp()
-        }
+          notificationTime: getCurrentTimeRoundedUp(),
+        },
       ];
       setHabits(fallbackHabits);
-      setSelectedHabits(new Set(fallbackHabits.map(habit => habit.id)));
+      setSelectedHabits(new Set(fallbackHabits.map((habit) => habit.id)));
       setHasGenerated(true);
     } finally {
       setIsGenerating(false);
@@ -209,8 +270,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
     setSelectedHabits(newSelected);
   };
 
-  const updateHabitField = (habitId: string, field: keyof Omit<GeneratedHabit, 'id'>, value: any) => {
-    const newHabits = habits.map(habit => 
+  const updateHabitField = (
+    habitId: string,
+    field: keyof Omit<GeneratedHabit, "id">,
+    value: any
+  ) => {
+    const newHabits = habits.map((habit) =>
       habit.id === habitId ? { ...habit, [field]: value } : habit
     );
     setHabits(newHabits);
@@ -223,12 +288,12 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         text: customHabit.trim(),
         frequency: determineFrequency(customHabit.trim()),
         startDate: new Date(),
-        notificationTime: getCurrentTimeRoundedUp()
+        notificationTime: getCurrentTimeRoundedUp(),
       };
       const newHabits = [...habits, newHabit];
       setHabits(newHabits);
-      setSelectedHabits(prev => new Set([...prev, newHabit.id]));
-      setCustomHabit('');
+      setSelectedHabits((prev) => new Set([...prev, newHabit.id]));
+      setCustomHabit("");
       setShowCustomInput(false);
     }
   };
@@ -239,18 +304,18 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
   };
 
   const saveEdit = (habitId: string) => {
-    updateHabitField(habitId, 'text', editText.trim());
+    updateHabitField(habitId, "text", editText.trim());
     setEditingId(null);
-    setEditText('');
+    setEditText("");
   };
 
   const cancelEdit = () => {
     setEditingId(null);
-    setEditText('');
+    setEditText("");
   };
 
   const adjustTextareaHeight = (textarea: HTMLTextAreaElement) => {
-    textarea.style.height = 'auto';
+    textarea.style.height = "auto";
     textarea.style.height = `${textarea.scrollHeight}px`;
   };
 
@@ -260,61 +325,72 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
       if (textarea) {
         adjustTextareaHeight(textarea);
         textarea.focus();
-        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+        textarea.setSelectionRange(
+          textarea.value.length,
+          textarea.value.length
+        );
       }
     }
   }, [editingId, editText]);
 
   const saveSelectedHabits = async () => {
-    console.log('=== HABIT SAVE PROCESS START ===');
-    console.log('1. Checking save attempt permission...');
-    
+    console.log("=== HABIT SAVE PROCESS START ===");
+    console.log("1. Checking save attempt permission...");
+
     const selectedHabitTexts = habits
-      .filter(habit => selectedHabits.has(habit.id))
-      .map(habit => habit.text);
-    console.log('2. Selected habits to save:', selectedHabitTexts);
-    
+      .filter((habit) => selectedHabits.has(habit.id))
+      .map((habit) => habit.text);
+    console.log("2. Selected habits to save:", selectedHabitTexts);
+
     const canSave = await onSaveAttempt(selectedHabitTexts);
     if (!canSave) {
-      console.log('❌ Save attempt denied by onSaveAttempt()');
+      console.log("❌ Save attempt denied by onSaveAttempt()");
       return;
     }
-    
-    console.log('✅ Save attempt approved');
+
+    console.log("✅ Save attempt approved");
 
     setIsSaving(true);
     try {
       if (testMode) {
-        console.log('🧪 Test mode: Would save habits:', selectedHabitTexts);
+        console.log("🧪 Test mode: Would save habits:", selectedHabitTexts);
         onComplete();
         return;
       }
 
-      console.log('3. Getting current user...');
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
-      
+      console.log("3. Getting current user...");
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
       if (userError) {
-        console.error('❌ Error getting user:', userError);
+        console.error("❌ Error getting user:", userError);
         throw userError;
       }
-      
+
       if (!user) {
-        console.error('❌ No user found');
-        throw new Error('User not authenticated');
+        console.error("❌ No user found");
+        throw new Error("User not authenticated");
       }
-      
-      console.log('✅ User found:', user.id);
+
+      console.log("✅ User found:", user.id);
 
       const habitsToSave = habits
-        .filter(habit => selectedHabits.has(habit.id))
-        .map(habit => {
-          console.log('🔨 Creating habit with startDate:', habit.startDate);
-          console.log('🔨 startDate toString:', habit.startDate.toString());
-          console.log('🔨 startDate getDate():', habit.startDate.getDate());
-          
-          const formattedDate = habit.startDate.getFullYear() + '-' + (habit.startDate.getMonth() + 1).toString().padStart(2, '0') + '-' + habit.startDate.getDate().toString().padStart(2, '0');
-          console.log('🔨 Formatted date for database:', formattedDate);
-          
+        .filter((habit) => selectedHabits.has(habit.id))
+        .map((habit) => {
+          console.log("🔨 Creating habit with startDate:", habit.startDate);
+          console.log("🔨 startDate toString:", habit.startDate.toString());
+          console.log("🔨 startDate getDate():", habit.startDate.getDate());
+
+          const formattedDate =
+            habit.startDate.getFullYear() +
+            "-" +
+            (habit.startDate.getMonth() + 1).toString().padStart(2, "0") +
+            "-" +
+            habit.startDate.getDate().toString().padStart(2, "0");
+          console.log("🔨 Formatted date for database:", formattedDate);
+
           return {
             user_id: user.id,
             title: habit.text,
@@ -323,34 +399,76 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
             is_active: true,
             next_due_date: formattedDate,
             start_date: formattedDate,
-            notification_time: convertTo24Hour(habit.notificationTime) + ':00'
+            notification_time: convertTo24Hour(habit.notificationTime) + ":00",
           };
         });
 
-      console.log('5. Prepared habits for database insert:', habitsToSave);
+      console.log("5. Prepared habits for database insert:", habitsToSave);
 
       const { data, error } = await supabase
-        .from('habits')
+        .from("habits")
         .insert(habitsToSave)
         .select();
 
+      // ✅ Immediately schedule the inserted habits
+      if (!error && Array.isArray(data)) {
+        const { nativeNotificationService } = await import(
+          "@/services/nativeNotifications"
+        );
+
+        for (const saved of data) {
+          // ensure notification_timestamp exists; if not, compute it safely in local time
+          if (
+            !saved.notification_timestamp &&
+            saved.notification_time &&
+            saved.next_due_date
+          ) {
+            const [h, m] = saved.notification_time.split(":").map(Number);
+            const dt = new Date(
+              Number(saved.next_due_date.slice(0, 4)), // YYYY
+              Number(saved.next_due_date.slice(5, 7)) - 1, // MM-1
+              Number(saved.next_due_date.slice(8, 10)), // DD
+              h,
+              m,
+              0,
+              0
+            );
+            saved.notification_timestamp = dt.toISOString();
+          }
+
+          // pass a human-readable time too (defensive fallback inside scheduler)
+          const timeString = saved.notification_time
+            ? `${String(
+                Number(saved.notification_time.slice(0, 2)) % 12 || 12
+              )}:${saved.notification_time.slice(3, 5)} ${
+                Number(saved.notification_time.slice(0, 2)) >= 12 ? "PM" : "AM"
+              }`
+            : undefined;
+
+          await nativeNotificationService.scheduleHabitNotification(
+            saved,
+            timeString
+          );
+        }
+      }
+
       if (error) {
-        console.error('❌ Database insert error:', error);
-        console.error('Error details:', {
+        console.error("❌ Database insert error:", error);
+        console.error("Error details:", {
           message: error.message,
           details: error.details,
-          hint: error.hint
+          hint: error.hint,
         });
         throw error;
       }
 
-      console.log('✅ Habits saved successfully to database:', data);
-      console.log('6. Calling onComplete()...');
+      console.log("✅ Habits saved successfully to database:", data);
+      console.log("6. Calling onComplete()...");
       onComplete();
-      console.log('=== HABIT SAVE PROCESS COMPLETE ===');
+      console.log("=== HABIT SAVE PROCESS COMPLETE ===");
     } catch (error) {
-      console.error('❌ HABIT SAVE FAILED:', error);
-      console.error('Error stack:', error.stack);
+      console.error("❌ HABIT SAVE FAILED:", error);
+      console.error("Error stack:", error.stack);
     } finally {
       setIsSaving(false);
     }
@@ -363,14 +481,17 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
           <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-200 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl flex items-center justify-center mx-auto">
             <Sparkles className="w-6 h-6 text-green-600 dark:text-green-400" />
           </div>
-          <h3 className="text-lg font-semibold text-foreground">Ready to Build Habits!</h3>
+          <h3 className="text-lg font-semibold text-foreground">
+            Ready to Build Habits!
+          </h3>
           <p className="text-sm text-muted-foreground px-4">
-            Now let's transform your success strategies into daily habits that will make achievement automatic.
+            Now let's transform your success strategies into daily habits that
+            will make achievement automatic.
           </p>
         </div>
 
         <div className="px-4">
-          <Button 
+          <Button
             onClick={generateHabits}
             disabled={isGenerating}
             className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-xl py-3 text-base font-semibold"
@@ -398,15 +519,21 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-200 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl flex items-center justify-center mx-auto mb-4">
           <Sparkles className="w-6 h-6 text-green-600 dark:text-green-400" />
         </div>
-        <h3 className="text-lg font-semibold text-foreground mb-3">Your Personalized Habits</h3>
+        <h3 className="text-lg font-semibold text-foreground mb-3">
+          Your Personalized Habits
+        </h3>
         <p className="text-sm text-muted-foreground mb-4">
-          Select and customize the habits you want to track. All fields are editable.
+          Select and customize the habits you want to track. All fields are
+          editable.
         </p>
       </div>
 
       <div className="space-y-4">
         {habits.map((habit) => (
-          <Card key={habit.id} className="border border-border hover:border-indigo-300 dark:hover:border-indigo-600 transition-all">
+          <Card
+            key={habit.id}
+            className="border border-border hover:border-indigo-300 dark:hover:border-indigo-600 transition-all"
+          >
             <CardContent className="p-4">
               <div className="flex items-center gap-4 sm:gap-3">
                 <Button
@@ -416,7 +543,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                   className={cn(
                     "w-6 h-6 p-0 rounded-full transition-all flex-shrink-0",
                     selectedHabits.has(habit.id)
-                      ? "text-green-600 hover:text-green-700 hover:bg-green-100" 
+                      ? "text-green-600 hover:text-green-700 hover:bg-green-100"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
@@ -431,7 +558,9 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                   {editingId === habit.id ? (
                     <div className="space-y-3">
                       <Textarea
-                        ref={(el) => {textareaRefs.current[habit.id] = el}}
+                        ref={(el) => {
+                          textareaRefs.current[habit.id] = el;
+                        }}
                         value={editText}
                         onChange={(e) => {
                           setEditText(e.target.value);
@@ -476,10 +605,14 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
                     {}
                     <div className="space-y-2">
-                      <label className="text-xs font-medium text-muted-foreground block">Frequency</label>
-                      <Select 
-                        value={habit.frequency} 
-                        onValueChange={(value) => updateHabitField(habit.id, 'frequency', value)}
+                      <label className="text-xs font-medium text-muted-foreground block">
+                        Frequency
+                      </label>
+                      <Select
+                        value={habit.frequency}
+                        onValueChange={(value) =>
+                          updateHabitField(habit.id, "frequency", value)
+                        }
                       >
                         <SelectTrigger className="text-sm">
                           <SelectValue />
@@ -495,7 +628,9 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
                     {}
                     <div>
-                      <label className="text-xs font-medium text-muted-foreground mb-1 block">Start Date</label>
+                      <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                        Start Date
+                      </label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button
@@ -506,14 +641,19 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                             )}
                           >
                             <CalendarIcon className="mr-2 h-3 w-3" />
-                            {habit.startDate ? format(habit.startDate, "MMM d") : "Pick date"}
+                            {habit.startDate
+                              ? format(habit.startDate, "MMM d")
+                              : "Pick date"}
                           </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
                             mode="single"
                             selected={habit.startDate}
-                            onSelect={(date) => date && updateHabitField(habit.id, 'startDate', date)}
+                            onSelect={(date) =>
+                              date &&
+                              updateHabitField(habit.id, "startDate", date)
+                            }
                             initialFocus
                             className="p-3 pointer-events-auto"
                           />
@@ -523,18 +663,24 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
 
                     {}
                     <div>
-                      <label className="text-xs font-medium text-muted-foreground mb-1 block">Time</label>
-                      <Select 
-                        value={habit.notificationTime} 
-                        onValueChange={(value) => updateHabitField(habit.id, 'notificationTime', value)}
+                      <label className="text-xs font-medium text-muted-foreground mb-1 block">
+                        Time
+                      </label>
+                      <Select
+                        value={habit.notificationTime}
+                        onValueChange={(value) =>
+                          updateHabitField(habit.id, "notificationTime", value)
+                        }
                       >
                         <SelectTrigger className="text-sm">
                           <Clock className="mr-2 h-3 w-3" />
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="max-h-48">
-                          {generateTimeOptions().map(time => (
-                            <SelectItem key={time} value={time}>{time}</SelectItem>
+                          {generateTimeOptions().map((time) => (
+                            <SelectItem key={time} value={time}>
+                              {time}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -572,7 +718,7 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                     variant="outline"
                     onClick={() => {
                       setShowCustomInput(false);
-                      setCustomHabit('');
+                      setCustomHabit("");
                     }}
                     className="border-border rounded-lg px-3 py-1.5 text-xs"
                   >
@@ -599,10 +745,11 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
         <div className="space-y-3">
           <div className="text-center">
             <p className="text-sm text-indigo-600 dark:text-indigo-400 font-medium">
-              {selectedHabits.size} habit{selectedHabits.size !== 1 ? 's' : ''} selected
+              {selectedHabits.size} habit{selectedHabits.size !== 1 ? "s" : ""}{" "}
+              selected
             </p>
           </div>
-          
+
           <Button
             onClick={saveSelectedHabits}
             disabled={isSaving}
@@ -614,7 +761,9 @@ const HabitGenerator = ({ successes, onComplete, onSaveAttempt, testMode }: Habi
                 Saving Habits...
               </>
             ) : (
-              `Save ${selectedHabits.size} Selected Habit${selectedHabits.size !== 1 ? 's' : ''}`
+              `Save ${selectedHabits.size} Selected Habit${
+                selectedHabits.size !== 1 ? "s" : ""
+              }`
             )}
           </Button>
         </div>

@@ -644,7 +644,7 @@ const Account = () => {
                       }
                       className="text-xs text-gray-400 dark:text-gray-500 hover:text-blue-500 transition-colors"
                     >
-                      Apple Standard EULA
+                      Terms of Use
                     </button>
                   )}
                   <button

@@ -6,11 +6,15 @@ import { Habit } from '@/components/habit-tracker/types';
 import { supabase } from '@/integrations/supabase/client';
 import { createLocalDateTime } from '@/utils/timezoneUtils';
 
+const ANDROID_CHANNEL_ID = 'habit-reminders';
+
+
 export class NativeNotificationService {
 	private static instance: NativeNotificationService;
 	private notificationIds: Map<string, number[]> = new Map();
 	private occurrenceToNotificationMap: Map<string, number> = new Map();
 	private nextId = 1;
+
 	private isInitialized = false;
 
 	static getInstance(): NativeNotificationService {
@@ -567,6 +571,8 @@ export class NativeNotificationService {
 				},
 				sound: 'default',
 				actionTypeId: 'HABIT_REMINDER',
+				// ✅ ensure Android uses your high-importance channel
+				...(Capacitor.getPlatform() === 'android' ? { channelId: ANDROID_CHANNEL_ID } : {}),
 				extra: {
 					habitId: habit.id,
 					scheduledFor: notificationDate.toISOString(),
@@ -574,6 +580,7 @@ export class NativeNotificationService {
 					dueDate: habit.next_due_date
 				}
 			};
+
 
 			try {
 				await LocalNotifications.schedule({
