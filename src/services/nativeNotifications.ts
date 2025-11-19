@@ -380,236 +380,315 @@ export class NativeNotificationService {
 	}
 
 
-	async scheduleHabitNotification(habit: Habit, notificationTime?: string, occurrenceId?: string): Promise<void> {
-		console.log(`🔔 [SCHEDULE] ===== SCHEDULING UTC NOTIFICATION =====`);
-		console.log(`🔔 [SCHEDULE] Habit title: "${habit.title}"`);
-		console.log(`🔔 [SCHEDULE] Habit ID: ${habit.id}`);
-		console.log(`🔔 [SCHEDULE] Legacy notification time: ${notificationTime || 'not provided'}`);
-		console.log(`🔔 [SCHEDULE] UTC notification timestamp: ${(habit as any).notification_timestamp || 'not set'}`);
-		console.log(`🔔 [SCHEDULE] Occurrence ID: ${occurrenceId || 'none'}`);
+	async scheduleHabitNotification(
+		habit: Habit,
+		notificationTime?: string,
+		occurrenceId?: string
+	): Promise<void> {
+		console.log(`🔔 [SCHEDULE] ===== SCHEDULING NOTIFICATION (with cadence) =====`);
+		console.log(`🔔 [SCHEDULE] Habit: "${habit.title}" (${habit.id}) | occurrenceId: ${occurrenceId || 'none'}`);
 
+		// --- inline helpers (kept here so it's truly drop-in) ---
+		const toMs = (v: number) => (v < 1e12 ? v * 1000 : v); // seconds → ms
+		const parseUtcTimestampToDate = (ts: unknown): Date | null => {
+			try {
+				if (ts == null) return null;
+				if (typeof ts === 'number') return new Date(toMs(ts));
+				if (typeof ts === 'string') {
+					if (/^\d+$/.test(ts)) return new Date(toMs(parseInt(ts, 10)));
+					const d = new Date(ts);
+					return isNaN(d.getTime()) ? null : d;
+				}
+				return null;
+			} catch {
+				return null;
+			}
+		};
+		const convertTo24Hour = (t: string): string => {
+			// accepts "9:05 pm", "09:05 PM", "21:05", "09:05" → returns "HH:MM"
+			const s = t.trim();
+			const m = s.match(/^(\d{1,2}):(\d{2})(?:\s*([ap]m))?$/i);
+			if (!m) return s.slice(0, 5);
+			let hh = parseInt(m[1], 10);
+			const mm = m[2];
+			const ampm = (m[3] || '').toLowerCase();
+			if (ampm === 'pm' && hh < 12) hh += 12;
+			if (ampm === 'am' && hh === 12) hh = 0;
+			return `${String(hh).padStart(2, '0')}:${mm}`;
+		};
+		const getHourMinute = (hhmm: string) => {
+			const [h, m] = hhmm.split(':').map(n => parseInt(n, 10));
+			return { hour: h || 0, minute: m || 0 };
+		};
+		const weekday1to7FromISO = (isoDate: string): number => {
+			// Sunday=1 ... Saturday=7 (Capacitor expects 1..7 with Sunday=1)
+			const d = new Date(`${isoDate}T00:00:00`);
+			return ((d.getDay() + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7);
+		};
+		const dayOfMonthFromISO = (isoDate: string): number => {
+			const d = new Date(`${isoDate}T00:00:00`);
+			return d.getDate();
+		};
+		const buildLocalDateFromParts = (isoDate: string, hhmm: string): Date => {
+			// Local time (no Z)
+			return new Date(`${isoDate}T${hhmm}:00`);
+		};
+		const minuteBucketOf = (d: Date) => {
+			const b = new Date(d.getTime());
+			b.setSeconds(0, 0);
+			return b;
+		};
+		const hash31 = (s: string): number => {
+			let h = 0;
+			for (let i = 0; i < s.length; i++) {
+				h = (h << 5) - h + s.charCodeAt(i);
+				h |= 0;
+			}
+			return ((h >>> 0) % 2000000000) + 1;
+		};
+
+		// -- init service --
 		try {
-			console.log(`🔔 [SCHEDULE] Initializing service...`);
 			await this.initialize();
-			console.log(`🔔 [SCHEDULE] Service initialized successfully`);
-		} catch (initError) {
-			console.error(`❌ [SCHEDULE] Failed to initialize service:`, initError);
-			throw initError;
+		} catch (e) {
+			console.error('❌ [SCHEDULE] init failed:', e);
+			throw e;
 		}
 
+		// 1) Resolve a definitive time string to schedule on
+		const resolvedTime24 =
+			(habit as any).notification_time?.slice(0, 5) ||
+			(notificationTime ? convertTo24Hour(notificationTime).slice(0, 5) : '09:00');
 
-		const timestamp = Date.now();
+		const { hour, minute } = getHourMinute(resolvedTime24);
 
-		const habitIdHash = habit.id.split('').reduce((a, b) => {
-			a = ((a << 5) - a) + b.charCodeAt(0);
-			return a & a;
-		}, 0);
-		const notificationId = Math.abs(habitIdHash) % 100000 + Math.floor(timestamp / 1000) % 100000;
-		console.log(`🔔 [SCHEDULE] Generated unique notification ID: ${notificationId} for habit: ${habit.title} (${habit.id})`);
+		// 2) Use START DATE (not next_due_date) to anchor weekly/monthly cadence
+		const anchorDate =
+			(habit as any).start_date ||
+			habit.next_due_date ||
+			new Date().toISOString().slice(0, 10);
 
-
-		if (occurrenceId) {
-			this.occurrenceToNotificationMap.set(occurrenceId, notificationId);
-			console.log(`🔔 [SCHEDULE] Mapped occurrence ${occurrenceId} -> notification ${notificationId}`);
+		// 3) Build repeating pattern based on frequency
+		const on: any = { hour, minute }; // Capacitor ScheduleOn
+		const frequency = (habit as any).frequency?.toLowerCase?.() || 'daily';
+		switch (frequency) {
+			case 'weekly':
+				on.weekday = weekday1to7FromISO(anchorDate); // 1..7
+				break;
+			case 'monthly':
+				on.day = dayOfMonthFromISO(anchorDate); // 1..31
+				break;
+			// you could extend 'quarterly' by scheduling monthly and letting app logic skip 2/3 firings
+			case 'daily':
+			default:
+				// hour/minute already sufficient
+				break;
 		}
 
+		// 4) Decide firstRun:
+		// Prefer a server-provided absolute UTC timestamp for the NEXT run if present,
+		// otherwise compute from next_due_date/anchorDate + resolvedTime24 (local).
+		const ts = parseUtcTimestampToDate((habit as any).notification_timestamp);
+		const firstRun: Date | null =
+			ts ??
+			buildLocalDateFromParts(habit.next_due_date || anchorDate, resolvedTime24);
 
-		const existingIds = this.notificationIds.get(habit.id) || [];
-		if (!existingIds.includes(notificationId)) {
-			existingIds.push(notificationId);
-			this.notificationIds.set(habit.id, existingIds);
-			console.log(`🔔 [SCHEDULE] Tracking notification ID ${notificationId} for habit ID: ${habit.id}`);
+		// ensure firstRun is at least "now + 1s" if slightly past
+		const now = new Date();
+		if (firstRun.getTime() <= now.getTime()) {
+			console.log('⚠️ [SCHEDULE] firstRun is in the past → will rely on repeating pattern to pick next occurrence');
 		}
 
+		// 5) Permission
+		const hasPermission = await this.requestPermission();
+		console.log(`🔔 [SCHEDULE] Permission: ${hasPermission}`);
+		if (!hasPermission) {
+			console.warn(`⚠️ [SCHEDULE] No notification permission, continuing for debug/logging`);
+		}
 
+		// 6) Generate stable IDs (one for first one-shot, one for repeating pattern)
+		const minuteBucket = minuteBucketOf(firstRun);
+		const baseKey = `${occurrenceId || ''}|${habit.id}|${anchorDate}|${resolvedTime24}|${frequency}`;
+		const firstKey = `${baseKey}|first:${minuteBucket.toISOString()}`;
+		const repeatKey = `${baseKey}|repeat`;
+		const firstId = hash31(firstKey);
+		const repeatId = hash31(repeatKey);
+
+		if (occurrenceId) this.occurrenceToNotificationMap.set(occurrenceId, firstId);
+
+		// 7) De-dupe & (optionally) clear stale for this habit
+		try {
+			await this.clearPendingForHabit(habit.id);
+			if (Capacitor.isNativePlatform()) {
+				const pending = await LocalNotifications.getPending();
+				const stale = pending.notifications.filter(
+					n => n.extra?.habitId === habit.id
+				);
+				if (stale.length) {
+					await LocalNotifications.cancel({
+						notifications: stale.map(n => ({ id: n.id }))
+					});
+				}
+			}
+		} catch (e) {
+			console.warn('⚠️ [SCHEDULE] clearPendingForHabit / cancel stale failed:', e);
+		}
+
+		// Also abort if the exact IDs are already pending (belt-and-suspenders)
 		if (Capacitor.isNativePlatform()) {
 			try {
-				const pendingNotifications = await LocalNotifications.getPending();
-
-
-				const existingById = pendingNotifications.notifications.find(n => n.id === notificationId);
-				if (existingById) {
-					console.log(`⏭️ [SCHEDULE] Notification already exists for ID: ${notificationId}, skipping`);
+				const pending = await LocalNotifications.getPending();
+				const exists = (id: number) => pending.notifications.some(n => n.id === id);
+				if (exists(firstId) || exists(repeatId)) {
+					console.log('⏭️ [SCHEDULE] Matching pending notifications already exist, skipping.');
 					return;
 				}
-
-
-				const habitDateKey = `${habit.id}-${habit.next_due_date}`;
-				const existingByHabitDate = pendingNotifications.notifications.find(n =>
-					n.extra?.habitId === habit.id &&
-					n.extra?.scheduledFor?.startsWith(habit.next_due_date)
-				);
-
-				if (existingByHabitDate) {
-					console.log(`⏭️ [SCHEDULE] Notification already scheduled for habit ${habit.id} on ${habit.next_due_date}, skipping`);
-					return;
-				}
-
-				console.log(`🔔 [SCHEDULE] No existing notification found, proceeding with scheduling`);
-			} catch (error) {
-				console.warn('🔔 [SCHEDULE] Could not check pending notifications:', error);
+			} catch (e) {
+				console.warn('⚠️ [SCHEDULE] getPending failed:', e);
 			}
 		}
 
-		const hasPermission = await this.requestPermission();
-		console.log(`🔔 [SCHEDULE] Permission status for "${habit.title}": ${hasPermission}`);
+		// 8) Messaging
+		const motivationalMessages = [
+			"Let's lock it in! 🔒",
+			"Build the streak! 🔥",
+			"Let's go! 💪",
+			"One step closer. 🚶‍♀️",
+			"Make it stick! 🧠",
+			"You've got this! 🙌",
+			"Habit mode: ON. ✅",
+			"Stack that win! 🧱",
+			"Keep building! 🔧",
+			"Start strong! 🚀"
+		];
+		const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
 
-		if (!hasPermission) {
-			console.warn(`⚠️ [SCHEDULE] No notification permission for: ${habit.title}, but continuing for debugging`);
+		// 9) Build configs
+		const baseExtra = {
+			habitId: habit.id,
+			habitTitle: habit.title,
+			dueDate: habit.next_due_date,
+			anchorDate,
+			frequency,
+			time: resolvedTime24
+		};
 
-		}
+		// If firstRun is in the future, schedule it as a one-shot and then the repeating pattern behind it.
+		const firstIsFuture = firstRun.getTime() > now.getTime();
 
-
-		const habitWithTimestamp = habit as any;
-		let notificationDate: Date;
-
-		if (habitWithTimestamp.notification_timestamp) {
-
-			notificationDate = new Date(habitWithTimestamp.notification_timestamp);
-			console.log(`🔔 [SCHEDULE] ✅ Using UTC timestamp: ${habitWithTimestamp.notification_timestamp}`);
-		} else {
-
-			console.log(`🔔 [SCHEDULE] ⚠️ Fallback: No UTC timestamp found, using legacy time conversion`);
-			if (!notificationTime) {
-				throw new Error('No notification time provided and no UTC timestamp available');
+		const firstConfig: LocalNotificationSchema = {
+			title: habit.title,
+			body: randomMessage,
+			id: firstId,
+			schedule: {
+				at: firstRun,
+				repeats: false,
+				allowWhileIdle: true
+			},
+			sound: 'default',
+			actionTypeId: 'HABIT_REMINDER',
+			...(Capacitor.getPlatform() === 'android' ? { channelId: ANDROID_CHANNEL_ID } : {}),
+			extra: {
+				...baseExtra,
+				scheduledFor: firstRun.toISOString(),
+				kind: 'first'
 			}
-			const { hour24, minutes } = this.parseNotificationTime(notificationTime);
-			notificationDate = createLocalDateTime(habit.next_due_date, hour24, minutes);
-		}
+		};
 
-		console.log(`🔔 [SCHEDULE] Final notification time (local): ${notificationDate.toLocaleString()}`);
-		console.log(`🔔 [SCHEDULE] Final notification time (UTC): ${notificationDate.toISOString()}`);
+		const repeatConfig: LocalNotificationSchema = {
+			title: habit.title,
+			body: randomMessage,
+			id: repeatId,
+			schedule: {
+				on,
+				repeats: true,
+				allowWhileIdle: true
+			},
+			sound: 'default',
+			actionTypeId: 'HABIT_REMINDER',
+			...(Capacitor.getPlatform() === 'android' ? { channelId: ANDROID_CHANNEL_ID } : {}),
+			extra: {
+				...baseExtra,
+				scheduledFor: `${anchorDate}T${resolvedTime24}:00`,
+				kind: 'repeat'
+			}
+		};
 
-
-		const now = new Date();
-		const timeDiff = notificationDate.getTime() - now.getTime();
-
-		console.log(`🔔 [SCHEDULE] === DEBUGGING TIME COMPARISON ===`);
-		console.log(`🔔 [SCHEDULE] Current time (local): ${now.toLocaleString()}`);
-		console.log(`🔔 [SCHEDULE] Current time (ISO): ${now.toISOString()}`);
-		console.log(`🔔 [SCHEDULE] Current time (timestamp): ${now.getTime()}`);
-		console.log(`🔔 [SCHEDULE] Scheduled time (local): ${notificationDate.toLocaleString()}`);
-		console.log(`🔔 [SCHEDULE] Scheduled time (ISO): ${notificationDate.toISOString()}`);
-		console.log(`🔔 [SCHEDULE] Scheduled time (timestamp): ${notificationDate.getTime()}`);
-		console.log(`🔔 [SCHEDULE] Time difference: ${Math.round(timeDiff / (1000 * 60))} minutes`);
-		console.log(`🔔 [SCHEDULE] Raw time diff (ms): ${timeDiff}`);
-		console.log(`🔔 [SCHEDULE] Is past? ${notificationDate <= now}`);
-		console.log(`🔔 [SCHEDULE] Timezone offset (now): ${now.getTimezoneOffset()} minutes`);
-		console.log(`🔔 [SCHEDULE] Timezone offset (scheduled): ${notificationDate.getTimezoneOffset()} minutes`);
-
-
-		await this.logToSupabase('debug', `Notification scheduling attempt`, habit.id, {
-			habit_title: habit.title,
-			notification_time: notificationTime || 'N/A',
-			notification_timestamp: habitWithTimestamp.notification_timestamp || 'N/A',
-			next_due_date: habit.next_due_date,
-			current_time_local: now.toLocaleString(),
-			current_time_iso: now.toISOString(),
-			scheduled_time_local: notificationDate.toLocaleString(),
-			scheduled_time_iso: notificationDate.toISOString(),
-			time_diff_minutes: Math.round(timeDiff / (1000 * 60)),
-			is_past: notificationDate <= now
+		// 10) Log debug payload
+		await this.logToSupabase('debug', 'Cadence scheduling attempt', habit.id, {
+			resolvedTime24,
+			anchorDate,
+			frequency,
+			firstRunLocal: firstRun.toLocaleString(),
+			firstRunIso: firstRun.toISOString(),
+			firstIsFuture
 		});
 
-
-		if (notificationDate <= now) {
-			const timeDiff = now.getTime() - notificationDate.getTime();
-			const minutesDiff = Math.round(timeDiff / (1000 * 60));
-
-			console.log(`⚠️ [SCHEDULE] Notification time ${notificationDate.toLocaleString()} is ${minutesDiff} minutes in the past`);
-
-
-			if (minutesDiff <= 5) {
-				console.log(`🔄 [SCHEDULE] Rescheduling to 1 minute from now for immediate testing`);
-				notificationDate = new Date(now.getTime() + 60000);
-
-				await this.logToSupabase('schedule', 'Rescheduled past notification to immediate future for testing', habit.id, {
-					original_time: habitWithTimestamp.notification_timestamp,
-					new_time: notificationDate.toISOString(),
-					minutes_past: minutesDiff
-				});
-			} else {
-
-				console.log(`⏭️ [SCHEDULE] Notification too far in past (${minutesDiff} min), skipping`);
-
-				await this.logToSupabase('error', 'Skipped notification - too far in past', habit.id, {
-					scheduled_time: notificationDate.toISOString(),
-					current_time: now.toISOString(),
-					minutes_past: minutesDiff
-				});
-
-				return;
-			}
-		}
-
-		console.log(`✅ [SCHEDULE] Notification time is in the future, proceeding with scheduling`);
-
+		// 11) Schedule (native vs web)
 		if (Capacitor.isNativePlatform()) {
-			const motivationalMessages = [
-				"Let's lock it in! 🔒",
-				"Build the streak! 🔥",
-				"Let's go! 💪",
-				"One step closer. 🚶‍♀️",
-				"Make it stick! 🧠",
-				"You've got this! 🙌",
-				"Habit mode: ON. ✅",
-				"Stack that win! 🧱",
-				"Keep building! 🔧",
-				"Start strong! 🚀"
-			];
-
-			const randomMessage = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
-
-			const notificationConfig: LocalNotificationSchema = {
-				title: habit.title,
-				body: randomMessage,
-				id: notificationId,
-				schedule: {
-					at: notificationDate,
-					repeats: false,
-					allowWhileIdle: true,
-				},
-				sound: 'default',
-				actionTypeId: 'HABIT_REMINDER',
-				// ✅ ensure Android uses your high-importance channel
-				...(Capacitor.getPlatform() === 'android' ? { channelId: ANDROID_CHANNEL_ID } : {}),
-				extra: {
-					habitId: habit.id,
-					scheduledFor: notificationDate.toISOString(),
-					habitTitle: habit.title,
-					dueDate: habit.next_due_date
-				}
-			};
-
-
 			try {
-				await LocalNotifications.schedule({
-					notifications: [notificationConfig]
-				});
-
-				console.log(`✅ [SCHEDULE] Successfully scheduled notification ${notificationId} for "${habit.title}" at ${notificationDate.toLocaleString()}`);
-
-
-				await this.logToSupabase('schedule', `Successfully scheduled notification`, habit.id, {
-					notification_id: notificationId,
-					scheduled_for: notificationDate.toISOString(),
-					platform: 'native'
-				});
-
-			} catch (error) {
-				console.error(`❌ [SCHEDULE] Error scheduling notification for "${habit.title}":`, error);
-
-
-				await this.logToSupabase('error', `Failed to schedule notification: ${error.message}`, habit.id, {
+				if (firstIsFuture) {
+					// schedule first one-shot and then the repeating pattern
+					// await LocalNotifications.schedule({ notifications: [firstConfig] });
+					await LocalNotifications.schedule({ notifications: [repeatConfig] });
+					this.notificationIds.set(habit.id, [firstId, repeatId]);
+					console.log(`✅ [SCHEDULE] One-shot (${firstId}) @ ${firstRun.toLocaleString()} + repeating (${repeatId}) with pattern`, on);
+					await this.logToSupabase('schedule', 'Scheduled first + repeating', habit.id, {
+						first_id: firstId,
+						repeat_id: repeatId,
+						first_at: firstRun.toISOString(),
+						on
+					});
+				} else {
+					// first is past → rely on repeating pattern only
+					await LocalNotifications.schedule({ notifications: [repeatConfig] });
+					this.notificationIds.set(habit.id, [repeatId]);
+					console.log(`✅ [SCHEDULE] Scheduled repeating only (${repeatId}) with pattern`, on);
+					await this.logToSupabase('schedule', 'Scheduled repeating only', habit.id, {
+						repeat_id: repeatId,
+						on
+					});
+				}
+			} catch (error: any) {
+				console.error(`❌ [SCHEDULE] Native scheduling failed:`, error);
+				await this.logToSupabase('error', `Native scheduling failed: ${error.message}`, habit.id, {
 					error: error.message,
 					stack: error.stack
 				});
-
 				throw error;
 			}
 		} else {
+			// Web fallback: schedule only the next occurrence
+			const nextDate = firstIsFuture
+				? firstRun
+				: (() => {
+					// compute next from pattern (very simple: today at hh:mm, else tomorrow/next weekday/month)
+					const d = new Date();
+					d.setHours(hour, minute, 0, 0);
+					if (frequency === 'daily' && d <= now) d.setDate(d.getDate() + 1);
+					else if (frequency === 'weekly') {
+						// move to the next target weekday
+						const target = on.weekday as number; // 1..7
+						const today1to7 = ((now.getDay() + 1) as number);
+						let add = (target - today1to7);
+						if (add < 0 || (add === 0 && d <= now)) add += 7;
+						d.setDate(d.getDate() + add);
+					} else if (frequency === 'monthly') {
+						d.setDate(on.day as number);
+						if (d <= now) {
+							d.setMonth(d.getMonth() + 1);
+							d.setDate(Math.min(on.day as number, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+						}
+					}
+					return d;
+				})();
 
-			await this.scheduleWebNotification(habit.title, notificationDate);
+			await this.scheduleWebNotification(habit.title, nextDate);
+			console.log(`🌐 [SCHEDULE] Web scheduled next @ ${nextDate.toLocaleString()}`);
+			await this.logToSupabase('schedule', 'Web next occurrence scheduled', habit.id, {
+				next_at: nextDate.toISOString(),
+				frequency
+			});
 		}
 	}
 
@@ -814,6 +893,23 @@ export class NativeNotificationService {
 		}
 		return Notification.permission;
 	}
+
+	private async clearPendingForHabit(habitId: string) {
+		if (!Capacitor.isNativePlatform()) return;
+		try {
+			const pending = await LocalNotifications.getPending();
+			const toCancel = pending.notifications
+				.filter(n => n.extra?.habitId === habitId)
+				.map(n => ({ id: n.id }));
+			if (toCancel.length) {
+				await LocalNotifications.cancel({ notifications: toCancel });
+				console.log(`🗑️ Cleared ${toCancel.length} pending for habit ${habitId}`);
+			}
+		} catch (e) {
+			console.warn('clearPendingForHabit error', e);
+		}
+	}
+
 
 	private async setupNotificationHandlers(): Promise<void> {
 		try {

@@ -70,6 +70,70 @@ const HabitTracker = ({
     return `${hour12}:${minutes.toString().padStart(2, "0")} ${ampm}`;
   };
 
+  useEffect(() => {
+    if (!user) return;
+    const channel = supabase
+      .channel("habits-realtime")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "habits",
+          filter: `user_id=eq.${user.id}`,
+        },
+        async (payload) => {
+          const { nativeNotificationService } = await import(
+            "@/services/nativeNotifications"
+          );
+          await nativeNotificationService.scheduleHabitNotification(
+            payload.new as Habit
+          );
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "habits",
+          filter: `user_id=eq.${user.id}`,
+        },
+        async (payload) => {
+          const { nativeNotificationService } = await import(
+            "@/services/nativeNotifications"
+          );
+          await nativeNotificationService.cancelHabitNotification(
+            payload.new.id
+          );
+          await nativeNotificationService.scheduleHabitNotification(
+            payload.new as Habit
+          );
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "habits",
+          filter: `user_id=eq.${user.id}`,
+        },
+        async (payload) => {
+          const { nativeNotificationService } = await import(
+            "@/services/nativeNotifications"
+          );
+          await nativeNotificationService.cancelHabitNotification(
+            payload.old.id
+          );
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id]);
+
   const scheduleNotifications = async (habitsList: Habit[]) => {
     try {
       console.log("🔔 [DEBUG] ===== NOTIFICATION SCHEDULING DEBUG =====");
