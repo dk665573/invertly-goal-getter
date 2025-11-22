@@ -2,6 +2,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { Habit, HabitCompletion } from './types';
 import { convertTo24Hour } from './utils';
+import { HabitNotifications } from "@/services/habitNotifications";
 
 export const useHabitOperations = (
 	setHabits: React.Dispatch<React.SetStateAction<Habit[]>>,
@@ -90,48 +91,19 @@ export const useHabitOperations = (
 
 
 			if (shouldRescheduleNotifications) {
-				console.log(`🔄 [RESCHEDULE] Should reschedule: ${shouldRescheduleNotifications}`);
-				console.log(`🔄 [RESCHEDULE] Has notification_time: ${!!updatedHabit.notification_time}`);
-				console.log(`🔄 [RESCHEDULE] Notification time value: "${updatedHabit.notification_time}"`);
-
-				if (updatedHabit.notification_time) {
-					try {
-						console.log(`🔄 [RESCHEDULE] Importing notification service...`);
-						const { nativeNotificationService } = await import('@/services/nativeNotifications');
-
-						console.log(`🔄 [RESCHEDULE] Cancelling old notifications for habit: ${updatedHabit.title}`);
-						await nativeNotificationService.cancelHabitNotification(updatedHabit.id);
-						console.log(`🗑️ [RESCHEDULE] Cancelled old notifications for habit ID: ${updatedHabit.id} (${updatedHabit.title})`);
 
 
-						if (updatedHabit.is_active && updatedHabit.notification_time) {
-							console.log(`🔄 [RESCHEDULE] Conditions met - scheduling new notification`);
+				try {
+					await HabitNotifications.rescheduleForHabit(updatedHabit);
 
-							const timeString = updatedHabit.notification_time.substring(0, 5);
-							console.log(`🔄 [RESCHEDULE] Time string for scheduling: ${timeString}`);
+				} catch (notificationError) {
+					console.error('❌ [RESCHEDULE] Error rescheduling notifications:', notificationError);
+					console.error('❌ [RESCHEDULE] Error type:', notificationError?.constructor?.name);
+					console.error('❌ [RESCHEDULE] Error message:', notificationError?.message);
+					console.error('❌ [RESCHEDULE] Full error:', notificationError);
 
-							console.log(`🔄 [RESCHEDULE] Calling scheduleHabitNotification with:`);
-							console.log(`  - habit: ${updatedHabit.title}`);
-							console.log(`  - timeString: ${timeString}`);
-							console.log(`  - habitId: ${updatedHabit.id}`);
-
-							await nativeNotificationService.scheduleHabitNotification(updatedHabit, timeString);
-							console.log(`✅ [RESCHEDULE] Scheduled new notification for: ${updatedHabit.title} at ${timeString}`);
-						} else {
-							console.log(`⏭️ [RESCHEDULE] Skipping scheduling - habit inactive or no notification time`);
-							console.log(`⏭️ [RESCHEDULE] Details: is_active=${updatedHabit.is_active}, notification_time="${updatedHabit.notification_time}"`);
-						}
-
-					} catch (notificationError) {
-						console.error('❌ [RESCHEDULE] Error rescheduling notifications:', notificationError);
-						console.error('❌ [RESCHEDULE] Error type:', notificationError?.constructor?.name);
-						console.error('❌ [RESCHEDULE] Error message:', notificationError?.message);
-						console.error('❌ [RESCHEDULE] Full error:', notificationError);
-
-					}
-				} else {
-					console.log(`⏭️ [RESCHEDULE] No notification_time on updated habit - can't reschedule`);
 				}
+
 			} else {
 				console.log(`⏭️ [RESCHEDULE] No rescheduling needed - no trigger fields changed`);
 			}
@@ -161,9 +133,8 @@ export const useHabitOperations = (
 
 
 			try {
-				const { nativeNotificationService } = await import('@/services/nativeNotifications');
-				await nativeNotificationService.cancelHabitNotification(habitId);
-				console.log(`Cancelled notifications for deleted habit ID: ${habitId}`);
+				await HabitNotifications.cancelForHabit(habitId);
+
 			} catch (error) {
 				console.error('Error cancelling notifications for deleted habit:', error);
 			}

@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { generateTimeOptions, convertTo24Hour } from "./utils";
 import { useAuth } from "@/contexts/AuthContext";
+import { HabitNotifications } from "@/services/habitNotifications";
 
 interface AddHabitFormProps {
   onClose: () => void;
@@ -141,43 +142,10 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
 
       // ✅ Immediately schedule the inserted habits
       if (!error && Array.isArray(newHabitData)) {
-        const { nativeNotificationService } = await import(
-          "@/services/nativeNotifications"
-        );
-
         for (const saved of newHabitData) {
           // ensure notification_timestamp exists; if not, compute it safely in local time
-          if (
-            !saved.notification_timestamp &&
-            saved.notification_time &&
-            saved.next_due_date
-          ) {
-            const [h, m] = saved.notification_time.split(":").map(Number);
-            const dt = new Date(
-              Number(saved.next_due_date.slice(0, 4)), // YYYY
-              Number(saved.next_due_date.slice(5, 7)) - 1, // MM-1
-              Number(saved.next_due_date.slice(8, 10)), // DD
-              h,
-              m,
-              0,
-              0
-            );
-            saved.notification_timestamp = dt.toISOString();
-          }
 
-          // pass a human-readable time too (defensive fallback inside scheduler)
-          const timeString = saved.notification_time
-            ? `${String(
-                Number(saved.notification_time.slice(0, 2)) % 12 || 12
-              )}:${saved.notification_time.slice(3, 5)} ${
-                Number(saved.notification_time.slice(0, 2)) >= 12 ? "PM" : "AM"
-              }`
-            : undefined;
-
-          await nativeNotificationService.scheduleHabitNotification(
-            saved,
-            timeString
-          );
+          await HabitNotifications.scheduleForHabit(saved);
         }
       }
 
@@ -189,27 +157,6 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
           variant: "destructive",
         });
         return;
-      }
-
-      if (newHabitData && newHabitData[0]) {
-        try {
-          const { nativeNotificationService } = await import(
-            "@/services/nativeNotifications"
-          );
-          await nativeNotificationService.scheduleHabitNotification(
-            newHabitData[0],
-            habit.notificationTime
-          );
-          console.log(
-            "✅ Scheduled notification for new habit:",
-            newHabitData[0].title
-          );
-        } catch (notificationError) {
-          console.error(
-            "❌ Error scheduling notification for new habit:",
-            notificationError
-          );
-        }
       }
 
       toast({
