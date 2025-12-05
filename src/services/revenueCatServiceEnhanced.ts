@@ -5,6 +5,16 @@ import { diagnosticLogger } from './diagnosticLogger';
 import { iapLogger } from './iapLogger';
 import { BUILD_INFO } from '@/config/buildInfo';
 
+const PRO_ENTITLEMENT_ID = "pro";
+
+const GUESS_TIER = (productId?: string | null): "monthly" | "annual" | null => {
+	const id = (productId || "").toLowerCase();
+	if (!id) return null;
+	if (id.includes("year") || id.includes("annual")) return "annual";
+	if (id.includes("month")) return "monthly";
+	return null;
+};
+
 interface RevenueCatConfig {
 	apiKey: string;
 	appUserId?: string;

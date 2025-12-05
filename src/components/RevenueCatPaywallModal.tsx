@@ -102,9 +102,9 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
 
   // Fallback to context if RC not yet ready
   const ctxTier =
-    subscription?.interval === "year"
+    subscription?.tier === "annual"
       ? "annual"
-      : subscription?.interval === "month"
+      : subscription?.tier === "monthly"
       ? "monthly"
       : null;
 

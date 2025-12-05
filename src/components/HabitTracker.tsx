@@ -387,8 +387,8 @@ const HabitTracker = ({
 
       {}
       {showNotificationDebug && (
-        <div className="mt-6">
-          <NotificationDebugPanel />
+        <div className="mt-6 p-4 bg-muted rounded-lg">
+          <p className="text-sm text-muted-foreground">Notification debug panel placeholder</p>
         </div>
       )}
     </div>
