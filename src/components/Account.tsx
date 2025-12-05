@@ -35,7 +35,7 @@ import { HabitNotifications } from "@/services/habitNotifications";
 import { Capacitor } from "@capacitor/core";
 type Tier = "monthly" | "annual" | null;
 type Status = "trial" | "active" | "grace" | "cancelled" | "expired" | "none";
-type Perm = "granted" | "denied" | "prompt";
+type Perm = "granted" | "denied" | "prompt" | "prompt-with-rationale";
 
 // local helpers (mirrors the ones used in the RC service)
 const inferTier = (productId?: string | null): Tier => {
@@ -90,7 +90,7 @@ const Account = () => {
 
   useEffect(() => {
     (async () => {
-      const p = await HabitNotifications.notifPerm();
+      const p = await HabitNotifications.permission();
       setNotifPerm(p);
     })();
   }, []);
@@ -284,7 +284,7 @@ const Account = () => {
       return;
     }
 
-    const ok = await HabitNotifications.ensurenotifPerm();
+    const ok = await HabitNotifications.ensurePermission();
     setNotifPerm(ok ? "granted" : "denied");
     toast({
       title: ok ? "Notifications enabled" : "Notifications blocked",
