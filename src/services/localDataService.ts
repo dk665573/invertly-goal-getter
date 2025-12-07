@@ -15,8 +15,13 @@ export const localDataService = {
    * Save goal session to both localStorage AND Supabase (with device_id as user_id)
    */
   async saveGoalSession(session: LocalGoalSession, deviceId: string): Promise<string | null> {
+    console.log('[LocalData] saveGoalSession called with deviceId:', deviceId);
+    console.log('[LocalData] Session to save:', session);
+    
     // 1. Save to localStorage
     const localHistory = this.getLocalGoals();
+    console.log('[LocalData] Current local history length:', localHistory.length);
+    
     const localId = crypto.randomUUID();
     const sessionWithMeta = {
       ...session,
@@ -25,16 +30,22 @@ export const localDataService = {
     };
     localHistory.unshift(sessionWithMeta);
     localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(localHistory));
+    console.log('[LocalData] Saved to localStorage, new length:', localHistory.length);
 
     // 2. Also save to Supabase with device_id as user_id
     try {
-      await supabase.from('goal_sessions').insert({
+      const { data, error } = await supabase.from('goal_sessions').insert({
         user_id: deviceId,
         goal: session.goal,
         failures: session.failures.filter(f => f.trim()),
         successes: session.successes.filter(s => s.trim()),
-      });
-      console.log('[LocalData] Saved to Supabase with deviceId:', deviceId);
+      }).select();
+      
+      if (error) {
+        console.error('[LocalData] Supabase insert error:', error);
+      } else {
+        console.log('[LocalData] Saved to Supabase with deviceId:', deviceId, 'data:', data);
+      }
     } catch (e) {
       console.warn('[LocalData] Failed to save to Supabase:', e);
     }
