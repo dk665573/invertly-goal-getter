@@ -12,7 +12,7 @@ const LOCAL_HISTORY_KEY = 'inverso-history';
 
 export const localDataService = {
   /**
-   * Save goal session to both localStorage AND Supabase (with device_id as user_id)
+   * Save goal session to both localStorage AND Supabase (with device_id column)
    */
   async saveGoalSession(session: LocalGoalSession, deviceId: string): Promise<string | null> {
     console.log('[LocalData] saveGoalSession called with deviceId:', deviceId);
@@ -32,19 +32,19 @@ export const localDataService = {
     localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(localHistory));
     console.log('[LocalData] Saved to localStorage, new length:', localHistory.length);
 
-    // 2. Also save to Supabase with device_id as user_id
+    // 2. Also save to Supabase with device_id (no user_id for anonymous)
     try {
       const { data, error } = await supabase.from('goal_sessions').insert({
-        user_id: deviceId,
+        device_id: deviceId,
         goal: session.goal,
         failures: session.failures.filter(f => f.trim()),
         successes: session.successes.filter(s => s.trim()),
-      }).select();
+      } as any).select();
       
       if (error) {
         console.error('[LocalData] Supabase insert error:', error);
       } else {
-        console.log('[LocalData] Saved to Supabase with deviceId:', deviceId, 'data:', data);
+        console.log('[LocalData] Saved to Supabase with device_id:', deviceId, 'data:', data);
       }
     } catch (e) {
       console.warn('[LocalData] Failed to save to Supabase:', e);
