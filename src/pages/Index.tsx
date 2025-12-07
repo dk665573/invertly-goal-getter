@@ -24,6 +24,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Capacitor } from "@capacitor/core";
 import { useAuth } from "@/contexts/AuthContext";
 import { LocalNotifications } from "@capacitor/local-notifications";
+import { deviceIdService } from "@/services/deviceIdService";
+import { localDataService } from "@/services/localDataService";
 
 export interface GoalSession {
   id?: string;
@@ -49,6 +51,7 @@ const Index = () => {
   const [pendingHabitSave, setPendingHabitSave] = useState(false);
   const [testMode, setTestMode] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [postPurchaseContext, setPostPurchaseContext] = useState(false);
 
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
   const { toast } = useToast();
@@ -103,18 +106,48 @@ const Index = () => {
     initNotifications();
   }, []);
 
+  // Listen for post-purchase auth prompt (anonymous users who just purchased)
+  useEffect(() => {
+    const handler = () => {
+      if (!user) {
+        setPostPurchaseContext(true);
+        setShowAuthModal(true);
+      }
+    };
+    window.addEventListener('show-auth-after-purchase', handler);
+    return () => window.removeEventListener('show-auth-after-purchase', handler);
+  }, [user]);
+
   useEffect(() => {
     if (authLoading) return;
 
     // First time we know auth state → bootstrap view
     if (!hasBootstrapped) {
       console.log("[Index] Bootstrapping with user:", user?.id);
+      // Always start at goals (no auth gating)
+      setCurrentView("goals");
+      
       if (user) {
-        setCurrentView("goals");
+        // Migrate anonymous data if we have a deviceId
+        const deviceId = deviceIdService.getDeviceId();
+        if (deviceId) {
+          console.log("[Index] Migrating anonymous data to user:", user.id);
+          localDataService.migrateToUser(user.id, deviceId).then((result) => {
+            if (result.migratedGoals > 0 || result.migratedHabits > 0) {
+              toast({
+                title: "Data synced!",
+                description: `Migrated ${result.migratedGoals} goals and ${result.migratedHabits} habits to your account.`,
+              });
+            }
+            deviceIdService.clearDeviceId();
+          });
+        }
         loadUserData(user.id);
       } else {
-        setCurrentView("auth");
         loadLocalHistory();
+        // Get or create device ID for anonymous tracking
+        const deviceId = deviceIdService.getOrCreateDeviceId();
+        console.log("[Index] Anonymous user with deviceId:", deviceId);
       }
       setIsLoading(false);
       setHasBootstrapped(true);
@@ -126,12 +159,29 @@ const Index = () => {
     if (user) {
       setCurrentView("goals");
       setShowAuthModal(false);
+      
+      // Migrate anonymous data on sign-in
+      const deviceId = deviceIdService.getDeviceId();
+      if (deviceId) {
+        console.log("[Index] Migrating anonymous data on sign-in:", user.id);
+        localDataService.migrateToUser(user.id, deviceId).then((result) => {
+          if (result.migratedGoals > 0 || result.migratedHabits > 0) {
+            toast({
+              title: "Data synced!",
+              description: `Migrated ${result.migratedGoals} goals and ${result.migratedHabits} habits to your account.`,
+            });
+          }
+          deviceIdService.clearDeviceId();
+        });
+      }
       loadUserData(user.id);
     } else {
-      setCurrentView("auth");
+      // User signed out - stay on goals, don't redirect to auth
       setGoalHistory([]);
       setHabitCount(0);
       loadLocalHistory();
+      // Create new device ID for anonymous usage
+      deviceIdService.getOrCreateDeviceId();
     }
   }, [authLoading, user?.id, hasBootstrapped]);
 
@@ -189,16 +239,22 @@ const Index = () => {
     const userIdToUse = userId || user?.id;
 
     if (!userIdToUse) {
-      const savedHistory = JSON.parse(
-        localStorage.getItem("inverso-history") || "[]"
-      );
-      const sessionWithDate = {
-        ...session,
+      // Anonymous user: save to localStorage AND Supabase with device_id
+      const deviceId = deviceIdService.getOrCreateDeviceId();
+      await localDataService.saveGoalSession({
+        goal: session.goal,
+        failures: session.failures,
+        successes: session.successes,
         date: session.date || new Date().toISOString(),
-      };
-      const newHistory = [sessionWithDate, ...savedHistory];
-      localStorage.setItem("inverso-history", JSON.stringify(newHistory));
-      setGoalHistory(newHistory);
+      }, deviceId);
+      
+      // Update local state
+      const localHistory = localDataService.getLocalGoals();
+      setGoalHistory(localHistory.map(s => ({
+        ...s,
+        failures: s.failures || [],
+        successes: s.successes || [],
+      })));
       return null;
     }
 
@@ -576,10 +632,13 @@ const Index = () => {
           onClose={() => {
             setShowAuthModal(false);
             setPendingHabitSave(false);
+            setPostPurchaseContext(false);
           }}
           onSuccess={() => {
             setShowAuthModal(false);
+            setPostPurchaseContext(false);
           }}
+          postPurchaseContext={postPurchaseContext}
         />
       )}
 

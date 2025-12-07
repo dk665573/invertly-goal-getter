@@ -131,9 +131,9 @@ serve(async (req) => {
 		return new Response(JSON.stringify({ ok: true }), {
 			headers: { ...corsHeaders, "Content-Type": "application/json" },
 		});
-	} catch (e) {
+	} catch (e: unknown) {
 		console.error("Webhook error:", e);
-		return new Response(JSON.stringify({ ok: false, error: String(e?.message || e) }), {
+		return new Response(JSON.stringify({ ok: false, error: e instanceof Error ? e.message : String(e) }), {
 			status: 500,
 			headers: { ...corsHeaders, "Content-Type": "application/json" },
 		});
