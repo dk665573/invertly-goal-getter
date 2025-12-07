@@ -4,13 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { Habit, HabitCompletion } from "./habit-tracker/types";
 import { useHabitCompletion } from "./habit-tracker/useHabitCompletion";
 import { useHabitOperations } from "./habit-tracker/useHabitOperations";
+import { useNotifications } from "@/hooks/useNotifications";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import HabitCard from "./habit-tracker/HabitCard";
 import AddHabitForm from "./habit-tracker/AddHabitForm";
+import { NotificationDebugPanel } from "./NotificationDebugPanel";
 import { Plus, Target, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { HabitNotifications } from "@/services/habitNotifications";
 
 interface HabitTrackerProps {
   onPaywallTrigger?: () => void;
@@ -25,6 +26,7 @@ const HabitTracker = ({
   const [completions, setCompletions] = useState<HabitCompletion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
+  const { scheduleHabitNotification, permission } = useNotifications();
   const {
     isSubscribed,
     isLoading: subscriptionLoading,
@@ -70,12 +72,251 @@ const HabitTracker = ({
 
   useEffect(() => {
     if (!user) return;
-    (async () => {
-      const ok = await HabitNotifications.ensurePermission();
-      if (!ok) return;
-    })();
-    // run only once per user
+    const channel = supabase
+      .channel("habits-realtime")
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "habits",
+          filter: `user_id=eq.${user.id}`,
+        },
+        async (payload) => {
+          const { nativeNotificationService } = await import(
+            "@/services/nativeNotifications"
+          );
+          await nativeNotificationService.scheduleHabitNotification(
+            payload.new as Habit
+          );
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "habits",
+          filter: `user_id=eq.${user.id}`,
+        },
+        async (payload) => {
+          const { nativeNotificationService } = await import(
+            "@/services/nativeNotifications"
+          );
+          await nativeNotificationService.cancelHabitNotification(
+            payload.new.id
+          );
+          await nativeNotificationService.scheduleHabitNotification(
+            payload.new as Habit
+          );
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "habits",
+          filter: `user_id=eq.${user.id}`,
+        },
+        async (payload) => {
+          const { nativeNotificationService } = await import(
+            "@/services/nativeNotifications"
+          );
+          await nativeNotificationService.cancelHabitNotification(
+            payload.old.id
+          );
+        }
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [user?.id]);
+
+  const scheduleNotifications = async (habitsList: Habit[]) => {
+    try {
+      console.log("🔔 [DEBUG] ===== NOTIFICATION SCHEDULING DEBUG =====");
+      console.log("🔔 [DEBUG] Total habits received:", habitsList.length);
+      console.log(
+        "🔔 [DEBUG] Today is:",
+        new Date().toISOString().split("T")[0]
+      );
+
+      habitsList.forEach((habit, index) => {
+        console.log(`🔔 [DEBUG] Habit ${index + 1}: "${habit.title}"`);
+        console.log(`  - ID: ${habit.id}`);
+        console.log(`  - Due date: ${habit.next_due_date}`);
+        console.log(
+          `  - Notification time: ${habit.notification_time || "NONE"}`
+        );
+        console.log(`  - Is active: ${habit.is_active}`);
+      });
+
+      const { nativeNotificationService } = await import(
+        "@/services/nativeNotifications"
+      );
+
+      console.log("🔔 [SIMPLE] Requesting notification permissions...");
+      const hasPermission = await nativeNotificationService.requestPermission();
+      console.log("🔔 [SIMPLE] Permission result:", hasPermission);
+
+      if (!hasPermission) {
+        console.log("🔔 [SIMPLE] Permission denied, showing toast");
+        toast({
+          title: "Notification Permission Needed",
+          description: "Enable notifications to get reminders for your habits.",
+          variant: "default",
+        });
+        return;
+      }
+
+      await nativeNotificationService.cancelAllNotifications();
+      console.log("🔔 [SIMPLE] Cancelled all existing notifications");
+
+      let successCount = 0;
+      let errorCount = 0;
+      let skippedCount = 0;
+      let filteredOutCount = 0;
+      let pastDueCount = 0;
+
+      const today = new Date();
+      const todayString = today.toISOString().split("T")[0];
+      const sevenDaysFromNow = new Date();
+      sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
+
+      console.log("🔔 [DEBUG] Date filtering:");
+      console.log(`  - Today: ${todayString}`);
+      console.log(
+        `  - Seven days from now: ${
+          sevenDaysFromNow.toISOString().split("T")[0]
+        }`
+      );
+
+      for (let i = 0; i < habitsList.length; i++) {
+        const habit = habitsList[i];
+        console.log(
+          `\n🔔 [PROCESS ${i + 1}/${habitsList.length}] Processing habit: "${
+            habit.title
+          }"`
+        );
+        console.log(`🔔 [PROCESS ${i + 1}] ID: ${habit.id}`);
+        console.log(
+          `🔔 [PROCESS ${i + 1}] Notification time: ${habit.notification_time}`
+        );
+        console.log(`🔔 [PROCESS ${i + 1}] Due date: ${habit.next_due_date}`);
+        console.log(`🔔 [PROCESS ${i + 1}] Is active: ${habit.is_active}`);
+
+        if (!habit.is_active) {
+          console.log(`⏭️ [SKIP ${i + 1}] Habit is inactive (completed)`);
+          skippedCount++;
+          continue;
+        }
+
+        if (!habit.notification_time) {
+          console.log(`⏭️ [SKIP ${i + 1}] No notification time set`);
+          skippedCount++;
+          continue;
+        }
+
+        if (habit.next_due_date < todayString) {
+          console.log(
+            `📅 [SKIP ${i + 1}] Habit is past due: ${
+              habit.next_due_date
+            } < ${todayString}`
+          );
+          pastDueCount++;
+          continue;
+        }
+
+        const thirtyDaysFromNow = new Date();
+        thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
+        if (
+          habit.next_due_date > thirtyDaysFromNow.toISOString().split("T")[0]
+        ) {
+          console.log(
+            `📅 [SKIP ${i + 1}] Habit is too far in future: ${
+              habit.next_due_date
+            }`
+          );
+          filteredOutCount++;
+          continue;
+        }
+
+        const timeString = convertTimeFormat(habit.notification_time);
+        console.log(
+          `🔥 [ATTEMPT ${i + 1}] Converting time: ${
+            habit.notification_time
+          } -> ${timeString}`
+        );
+        console.log(
+          `🔥 [ATTEMPT ${i + 1}] About to call scheduleHabitNotification`
+        );
+        console.log(
+          `🔥 [ATTEMPT ${i + 1}] Service available:`,
+          !!nativeNotificationService
+        );
+
+        try {
+          console.log(`🔥 [CALLING ${i + 1}] scheduleHabitNotification with:`);
+          console.log(`  - habit title: "${habit.title}"`);
+          console.log(`  - timeString: "${timeString}"`);
+          console.log(`  - habitId: "${habit.id}"`);
+
+          const result =
+            await nativeNotificationService.scheduleHabitNotification(
+              habit,
+              timeString
+            );
+          console.log(
+            `✅ [SUCCESS ${i + 1}] Scheduled: ${habit.title}, result:`,
+            result
+          );
+          successCount++;
+        } catch (error) {
+          console.error(
+            `❌ [ERROR ${i + 1}] Failed to schedule ${habit.title}:`
+          );
+          console.error(
+            `❌ [ERROR ${i + 1}] Error type:`,
+            error?.constructor?.name || "Unknown"
+          );
+          console.error(
+            `❌ [ERROR ${i + 1}] Error message:`,
+            error?.message || "No message"
+          );
+          console.error(
+            `❌ [ERROR ${i + 1}] Error stack:`,
+            error?.stack || "No stack"
+          );
+          console.error(`❌ [ERROR ${i + 1}] Full error object:`, error);
+          errorCount++;
+        }
+
+        if (i < habitsList.length - 1) {
+          console.log(`⏱️ [DELAY ${i + 1}] Waiting 100ms before next habit...`);
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+      }
+
+      console.log("\n🔔 [SUMMARY] ===== SCHEDULING SUMMARY =====");
+      console.log(`✅ Successfully scheduled: ${successCount}`);
+      console.log(`❌ Failed to schedule: ${errorCount}`);
+      console.log(`⏭️ Skipped (no time): ${skippedCount}`);
+      console.log(`📅 Skipped (past due): ${pastDueCount}`);
+      console.log(`📅 Skipped (>7 days): ${filteredOutCount}`);
+      console.log(`📊 Total habits processed: ${habitsList.length}`);
+      console.log("🔔 [SUMMARY] ===== END SUMMARY =====\n");
+
+      if (errorCount > 0) {
+        console.warn(
+          `⚠️ [WARNING] ${errorCount} habits failed to schedule. Check individual error logs above.`
+        );
+      }
+    } catch (error) {
+      console.error("❌ [SIMPLE] Error in scheduleNotifications:", error);
+    }
+  };
 
   useEffect(() => {
     const handleMessage = async (event: MessageEvent) => {
@@ -94,11 +335,10 @@ const HabitTracker = ({
   }, []);
 
   const loadHabits = async (retryCount = 0) => {
-    console.log("🔄 [HABIT TRACKER] loadHabits", { retryCount });
-
-    // Only show the spinner on the very first call
-    if (retryCount === 0) setIsLoading(true);
-
+    console.log(
+      "🔄 [HABIT TRACKER] loadHabits called with retryCount:",
+      retryCount
+    );
     try {
       if (!user) {
         console.log("No authenticated user");
@@ -109,38 +349,39 @@ const HabitTracker = ({
 
       console.log("Loading habits for user:", user.id);
 
+      const today = new Date();
+      const todayString = today.toISOString().split("T")[0];
+
       const { data, error } = await supabase
         .from("habits")
         .select(
           `
-        id,
-        title,
-        description,
-        frequency,
-        notification_time,
-        is_active,
-        created_at,
-        next_due_date,
-        start_date,
-        streak_count,
-        generation_count,
-        parent_habit_id,
-        original_habit_id
-      `
+          id,
+          title,
+          description,
+          frequency,
+          notification_time,
+		  notification_timestamp,
+          is_active,
+          created_at,
+          next_due_date,
+          start_date,
+          streak_count,
+          generation_count,
+          parent_habit_id,
+          original_habit_id
+        `
         )
         .eq("user_id", user.id)
+
         .order("created_at", { ascending: false });
 
       if (error) {
         console.error("Error loading habits:", error);
 
-        // simple network retry
-        if (error.message?.includes("Failed to fetch") && retryCount < 3) {
-          const delay = 1000 * (retryCount + 1);
-          console.log(
-            `Retrying habit load (attempt ${retryCount + 1}/3) in ${delay}ms...`
-          );
-          setTimeout(() => loadHabits(retryCount + 1), delay);
+        if (error.message.includes("Failed to fetch") && retryCount < 3) {
+          console.log(`Retrying habit load (attempt ${retryCount + 1}/3)...`);
+          setTimeout(() => loadHabits(retryCount + 1), 1000 * (retryCount + 1));
           return;
         }
 
@@ -152,23 +393,46 @@ const HabitTracker = ({
         return;
       }
 
+      console.log("Loaded habits:", data?.length || 0, "habits");
       const habitsList = data || [];
-      console.log("Loaded habits:", habitsList.length);
-      await HabitNotifications.reconcileAllForUser(habitsList);
       setHabits(habitsList);
 
-      // ✅ IMPORTANT:
-      // No scheduling here anymore. Reconciliation happens in a separate effect on mount,
-      // and scheduling/canceling happens at create/edit/delete/next-occurrence.
-    } catch (error: any) {
+      console.log("🔥 [CRITICAL DEBUG] About to check scheduling conditions:");
+      console.log("🔥 [CRITICAL DEBUG] retryCount:", retryCount);
+      console.log("🔥 [CRITICAL DEBUG] habitsList.length:", habitsList.length);
+      console.log("🔥 [CRITICAL DEBUG] retryCount === 0:", retryCount === 0);
+      console.log(
+        "🔥 [CRITICAL DEBUG] habitsList.length > 0:",
+        habitsList.length > 0
+      );
+      console.log(
+        "🔥 [CRITICAL DEBUG] Will schedule?",
+        retryCount === 0 && habitsList.length > 0
+      );
+
+      if (retryCount === 0 && habitsList.length > 0) {
+        console.log(
+          "📱 [HABIT TRACKER] Attempting to schedule notifications for",
+          habitsList.length,
+          "habits"
+        );
+        console.log(
+          "📱 [HABIT TRACKER] Habits with notification times:",
+          habitsList.filter((h) => h.notification_time)
+        );
+        scheduleNotifications(habitsList);
+      } else {
+        console.log("📱 [HABIT TRACKER] Skipping notification scheduling:", {
+          retryCount,
+          habitsLength: habitsList.length,
+        });
+      }
+    } catch (error) {
       console.error("Error loading habits:", error);
 
       if (error.message?.includes("Failed to fetch") && retryCount < 3) {
-        const delay = 1000 * (retryCount + 1);
-        console.log(
-          `Retrying habit load (attempt ${retryCount + 1}/3) in ${delay}ms...`
-        );
-        setTimeout(() => loadHabits(retryCount + 1), delay);
+        console.log(`Retrying habit load (attempt ${retryCount + 1}/3)...`);
+        setTimeout(() => loadHabits(retryCount + 1), 1000 * (retryCount + 1));
         return;
       }
 
@@ -179,7 +443,9 @@ const HabitTracker = ({
         variant: "destructive",
       });
     } finally {
-      if (retryCount === 0) setIsLoading(false);
+      if (retryCount === 0) {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -387,8 +653,8 @@ const HabitTracker = ({
 
       {}
       {showNotificationDebug && (
-        <div className="mt-6 p-4 bg-muted rounded-lg">
-          <p className="text-sm text-muted-foreground">Notification debug panel placeholder</p>
+        <div className="mt-6">
+          <NotificationDebugPanel />
         </div>
       )}
     </div>

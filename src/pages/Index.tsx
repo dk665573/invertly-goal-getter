@@ -24,7 +24,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Capacitor } from "@capacitor/core";
 import { useAuth } from "@/contexts/AuthContext";
 import { LocalNotifications } from "@capacitor/local-notifications";
-import { HabitNotifications } from "@/services/habitNotifications";
 
 export interface GoalSession {
   id?: string;
@@ -87,13 +86,44 @@ const Index = () => {
   }, []);
 
   useEffect(() => {
+    const initNotifications = async () => {
+      if (!Capacitor.isNativePlatform()) return;
+      try {
+        const { nativeNotificationService } = await import(
+          "@/services/nativeNotifications"
+        );
+        await nativeNotificationService.requestPermission();
+
+        const pendingNotifications = await LocalNotifications.getPending();
+        console.log("pending", pendingNotifications);
+      } catch (e) {
+        console.error("Notification init failed:", e);
+      }
+    };
+    initNotifications();
+  }, []);
+
+  useEffect(() => {
     if (authLoading) return;
 
     // First time we know auth state → bootstrap view
+    if (!hasBootstrapped) {
+      console.log("[Index] Bootstrapping with user:", user?.id);
+      if (user) {
+        setCurrentView("goals");
+        loadUserData(user.id);
+      } else {
+        setCurrentView("auth");
+        loadLocalHistory();
+      }
+      setIsLoading(false);
+      setHasBootstrapped(true);
+      return;
+    }
+
     // Subsequent auth changes (sign-in / sign-out)
     console.log("[Index] Auth changed, updating view. hasUser:", !!user);
     if (user) {
-      loadHabits();
       setCurrentView("goals");
       setShowAuthModal(false);
       loadUserData(user.id);
@@ -102,61 +132,8 @@ const Index = () => {
       setGoalHistory([]);
       setHabitCount(0);
       loadLocalHistory();
-      setIsLoading(false);
     }
-  }, [authLoading, user?.id]);
-
-  const loadHabits = async (retryCount = 0) => {
-    console.log("🔄 [HABIT TRACKER] loadHabits", { retryCount });
-
-    // Only show the spinner on the very first call
-
-    try {
-      if (!user) {
-        return;
-      }
-
-      console.log("Loading habits for user:", user.id);
-
-      const { data, error } = await supabase
-        .from("habits")
-        .select(
-          `
-		  id,
-		  title,
-		  description,
-		  frequency,
-		  notification_time,
-		  is_active,
-		  created_at,
-		  next_due_date,
-		  start_date,
-		  streak_count,
-		  generation_count,
-		  parent_habit_id,
-		  original_habit_id
-		`
-        )
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error("Error loading habits:", error);
-        return;
-        // simple network retry
-      }
-
-      const habitsList = data || [];
-      console.log("Loaded habits:", habitsList.length);
-      await HabitNotifications.reconcileAllForUser(habitsList);
-
-      // ✅ IMPORTANT:
-      // No scheduling here anymore. Reconciliation happens in a separate effect on mount,
-      // and scheduling/canceling happens at create/edit/delete/next-occurrence.
-    } catch (error: any) {
-      console.error("Error loading habits:", error);
-    }
-  };
+  }, [authLoading, user?.id, hasBootstrapped]);
 
   const loadUserData = async (userId: string) => {
     try {
@@ -192,8 +169,6 @@ const Index = () => {
       }
     } catch (error) {
       console.error("Error loading user data:", error);
-    } finally {
-      setIsLoading(false);
     }
   };
 

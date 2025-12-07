@@ -57,7 +57,7 @@ export const IAPDebugPanel: React.FC<IAPDebugPanelProps> = ({ isOpen, onClose })
       methodLogs: methodLogs.slice(-20),
       revenueCatStatus: {
         isInitialized: revenueCatService.getInitializationStatus(),
-        hasActiveEntitlement: revenueCatService.isProCached()
+        hasActiveEntitlement: revenueCatService.hasActiveEntitlement('pro')
       },
       timestamp: new Date().toISOString()
     };
@@ -233,7 +233,7 @@ export const IAPDebugPanel: React.FC<IAPDebugPanelProps> = ({ isOpen, onClose })
                 </div>
                 <div className="flex items-center justify-between p-3 bg-muted rounded">
                   <span className="font-semibold">Pro Entitlement</span>
-                  {revenueCatService.isProCached() ? (
+                  {revenueCatService.hasActiveEntitlement('pro') ? (
                     <CheckCircle className="h-5 w-5 text-green-600" />
                   ) : (
                     <XCircle className="h-5 w-5 text-red-600" />

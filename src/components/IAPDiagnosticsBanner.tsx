@@ -39,7 +39,7 @@ export const IAPDiagnosticsBanner = () => {
         try {
           const offerings = await revenueCatService.getOfferings();
           offeringsLoaded = !!offerings?.current;
-          hasActiveEntitlement = revenueCatService.isProCached();
+          hasActiveEntitlement = revenueCatService.hasActiveEntitlement('pro');
         } catch (e: any) {
           error = e.message || 'Failed to check RevenueCat status';
           console.error('RevenueCat check error:', e);

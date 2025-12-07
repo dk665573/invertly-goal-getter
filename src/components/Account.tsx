@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
+import { useNotifications } from "@/hooks/useNotifications";
 import AuthModal from "./AuthModal";
 import PaywallModal from "./PaywallModal";
 import { revenueCatService } from "@/services/revenueCatService";
@@ -30,12 +31,10 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { HabitNotifications } from "@/services/habitNotifications";
 
 import { Capacitor } from "@capacitor/core";
 type Tier = "monthly" | "annual" | null;
 type Status = "trial" | "active" | "grace" | "cancelled" | "expired" | "none";
-type Perm = "granted" | "denied" | "prompt" | "prompt-with-rationale";
 
 // local helpers (mirrors the ones used in the RC service)
 const inferTier = (productId?: string | null): Tier => {
@@ -66,10 +65,9 @@ const Account = () => {
   const [showTermsOfService, setShowTermsOfService] = useState(false);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const { permission, requestPermission, isSupported } = useNotifications();
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
   const { toast } = useToast();
-
-  const [notifPerm, setNotifPerm] = useState<Perm>("prompt");
 
   const [isTrial, setIsTrial] = useState(false);
   const [subInfo, setSubInfo] = useState<{
@@ -87,13 +85,6 @@ const Account = () => {
     store: null,
     productId: null,
   });
-
-  useEffect(() => {
-    (async () => {
-      const p = await HabitNotifications.permission();
-      setNotifPerm(p);
-    })();
-  }, []);
 
   const deriveFromRC = async () => {
     // get fresh RC snapshot, then derive a single active entitlement
@@ -265,34 +256,29 @@ const Account = () => {
       setSigningOut(false);
     }
   };
+
   const handleNotificationToggle = async () => {
-    if (notifPerm === "granted") {
+    if (permission === "granted") {
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
       const isAndroid = /Android/.test(navigator.userAgent);
+
       let instructions = "Go to your device settings to disable notifications.";
       if (isIOS) {
         instructions =
-          "Settings → Notifications → Inverso → turn off notifications.";
+          "Go to Settings > Notifications > Inverso and turn off notifications.";
       } else if (isAndroid) {
-        instructions = "Settings → Apps → Inverso → Notifications → turn off.";
+        instructions =
+          "Go to Settings > Apps > Inverso > Notifications and turn them off.";
       }
+
       toast({
         title: "To disable notifications",
         description: instructions,
         duration: 6000,
       });
-      return;
+    } else {
+      await requestPermission();
     }
-
-    const ok = await HabitNotifications.ensurePermission();
-    setNotifPerm(ok ? "granted" : "denied");
-    toast({
-      title: ok ? "Notifications enabled" : "Notifications blocked",
-      description: ok
-        ? "You’ll get habit reminders at your scheduled times."
-        : "Please allow notifications from system settings.",
-      duration: 5000,
-    });
   };
 
   const handleAutoGenerateToggle = (enabled: boolean) => {
@@ -582,7 +568,7 @@ const Account = () => {
               {/* Notifications */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  {notifPerm === "granted" ? (
+                  {permission === "granted" ? (
                     <Bell className="w-5 h-5 text-muted-foreground flex-shrink-0" />
                   ) : (
                     <BellOff className="w-5 h-5 text-muted-foreground flex-shrink-0" />
@@ -592,19 +578,19 @@ const Account = () => {
                       Push Notifications
                     </Label>
                     <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                      {notifPerm === "granted"
+                      {permission === "granted"
                         ? "Enabled - Get habit reminders"
                         : "Get reminders for your habits"}
                     </p>
                   </div>
                 </div>
                 <Button
-                  variant={notifPerm === "granted" ? "secondary" : "outline"}
+                  variant={permission === "granted" ? "secondary" : "outline"}
                   size="sm"
                   onClick={handleNotificationToggle}
                   className="flex-shrink-0"
                 >
-                  {notifPerm === "granted" ? "Disable" : "Enable"}
+                  {permission === "granted" ? "Disable" : "Enable"}
                 </Button>
               </div>
 

@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/components/ui/use-toast";
 import { Habit, HabitCompletion } from './types';
 import { useAuth } from "@/contexts/AuthContext";
-import { HabitNotifications } from '@/services/habitNotifications';
 
 export const useHabitCompletion = (
 	habits: Habit[],
@@ -160,9 +159,9 @@ export const useHabitCompletion = (
 
 
 								try {
-									await HabitNotifications.scheduleForHabit(newHabitData[0]);
-									// optional: make sure old habit’s repeat (if any) is gone
-									await HabitNotifications.cancelForHabit(habit.id);
+									const { nativeNotificationService } = await import('@/services/nativeNotifications');
+									await nativeNotificationService.scheduleHabitNotification(newHabitData[0]);
+									console.log('✅ Scheduled notification for new habit occurrence:', newHabitData[0].title);
 								} catch (notificationError) {
 									console.error('❌ Error scheduling notification for new habit occurrence:', notificationError);
 								}

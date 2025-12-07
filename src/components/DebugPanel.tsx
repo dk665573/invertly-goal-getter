@@ -49,7 +49,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({ isVisible, onClose }) =>
       try {
         const customerInfo = await revenueCatService.getCustomerInfo();
         rcInfo = {
-          hasActiveEntitlement: revenueCatService.isProCached(),
+          hasActiveEntitlement: revenueCatService.hasActiveEntitlement('pro'),
           activeSubscriptions: revenueCatService.getActiveSubscriptions().length,
           customerInfo: customerInfo ? {
             originalAppUserId: customerInfo.originalAppUserId,

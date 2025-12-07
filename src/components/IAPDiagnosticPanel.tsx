@@ -63,7 +63,7 @@ export const IAPDiagnosticPanel: React.FC = () => {
 
     // Check 3: Offerings Available
     try {
-      const offerings = await revenueCatService.getOfferings();
+      const offerings = await revenueCatService.loadOfferings();
       const hasOfferings = offerings?.current?.availablePackages?.length > 0;
       results.push({
         name: 'Product Offerings',
@@ -86,7 +86,7 @@ export const IAPDiagnosticPanel: React.FC = () => {
 
     // Check 4: Active Entitlements
     try {
-      const hasEntitlement = revenueCatService.isProCached();
+      const hasEntitlement = await revenueCatService.hasActiveEntitlement('pro');
       results.push({
         name: 'Active Entitlements',
         status: hasEntitlement ? 'pass' : 'warning',
@@ -247,12 +247,12 @@ export const IAPDiagnosticPanel: React.FC = () => {
               <h4 className="font-semibold mb-2">Current Subscription</h4>
               <div className="text-sm space-y-1">
                 <p>Status: <Badge>{subscription.status}</Badge></p>
-                {subscription.productId && <p>Product: {subscription.productId}</p>}
-                {subscription.tier && (
-                  <p>Plan: {subscription.tier}</p>
+                {subscription.product_name && <p>Product: {subscription.product_name}</p>}
+                {subscription.unit_amount && subscription.currency && (
+                  <p>Price: {subscription.currency.toUpperCase()} {(subscription.unit_amount / 100).toFixed(2)}/{subscription.interval}</p>
                 )}
-                {subscription.expiresAt && (
-                  <p>Expires: {new Date(subscription.expiresAt).toLocaleDateString()}</p>
+                {subscription.current_period_end && (
+                  <p>Expires: {new Date(subscription.current_period_end).toLocaleDateString()}</p>
                 )}
               </div>
             </div>

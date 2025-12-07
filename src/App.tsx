@@ -17,7 +17,6 @@ import NotFound from "./pages/NotFound";
 import "./App.css";
 import TermsOfServicePage from "./pages/TermsOfService";
 import { AuthProvider } from "./contexts/AuthContext";
-import NotificationsProvider from "./contexts/NotificationProvider";
 
 const queryClient = new QueryClient();
 
@@ -25,13 +24,11 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <NotificationsProvider>
-          <ThemeProvider>
-            <SubscriptionProvider>
-              <AppContent />
-            </SubscriptionProvider>
-          </ThemeProvider>
-        </NotificationsProvider>
+        <ThemeProvider>
+          <SubscriptionProvider>
+            <AppContent />
+          </SubscriptionProvider>
+        </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
