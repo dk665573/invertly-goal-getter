@@ -128,15 +128,15 @@ const Index = () => {
       setCurrentView("goals");
       
       if (user) {
-        // Migrate anonymous data if we have a deviceId
+        // Link device to user (trigger handles data migration)
         const deviceId = deviceIdService.getDeviceId();
         if (deviceId) {
-          console.log("[Index] Migrating anonymous data to user:", user.id);
-          localDataService.migrateToUser(user.id, deviceId).then((result) => {
-            if (result.migratedGoals > 0 || result.migratedHabits > 0) {
+          console.log("[Index] Linking device to user:", user.id);
+          deviceIdService.linkToUser(user.id).then((linked) => {
+            if (linked) {
               toast({
                 title: "Data synced!",
-                description: `Migrated ${result.migratedGoals} goals and ${result.migratedHabits} habits to your account.`,
+                description: "Your anonymous data has been linked to your account.",
               });
             }
             deviceIdService.clearDeviceId();
@@ -146,8 +146,9 @@ const Index = () => {
       } else {
         loadLocalHistory();
         // Get or create device ID for anonymous tracking
-        const deviceId = deviceIdService.getOrCreateDeviceId();
-        console.log("[Index] Anonymous user with deviceId:", deviceId);
+        deviceIdService.getOrCreateDeviceId().then((deviceId) => {
+          console.log("[Index] Anonymous user with deviceId:", deviceId);
+        });
       }
       setIsLoading(false);
       setHasBootstrapped(true);
@@ -160,15 +161,15 @@ const Index = () => {
       setCurrentView("goals");
       setShowAuthModal(false);
       
-      // Migrate anonymous data on sign-in
+      // Link device to user on sign-in (trigger handles data migration)
       const deviceId = deviceIdService.getDeviceId();
       if (deviceId) {
-        console.log("[Index] Migrating anonymous data on sign-in:", user.id);
-        localDataService.migrateToUser(user.id, deviceId).then((result) => {
-          if (result.migratedGoals > 0 || result.migratedHabits > 0) {
+        console.log("[Index] Linking device on sign-in:", user.id);
+        deviceIdService.linkToUser(user.id).then((linked) => {
+          if (linked) {
             toast({
               title: "Data synced!",
-              description: `Migrated ${result.migratedGoals} goals and ${result.migratedHabits} habits to your account.`,
+              description: "Your anonymous data has been linked to your account.",
             });
           }
           deviceIdService.clearDeviceId();
@@ -240,7 +241,7 @@ const Index = () => {
 
     if (!userIdToUse) {
       // Anonymous user: save to localStorage AND Supabase with device_id
-      const deviceId = deviceIdService.getOrCreateDeviceId();
+      const deviceId = await deviceIdService.getOrCreateDeviceId();
       await localDataService.saveGoalSession({
         goal: session.goal,
         failures: session.failures,
