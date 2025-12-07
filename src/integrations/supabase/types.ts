@@ -71,6 +71,33 @@ export type Database = {
         }
         Relationships: []
       }
+      device_ids: {
+        Row: {
+          created_at: string
+          device_id: string
+          id: string
+          platform: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          device_id: string
+          id?: string
+          platform?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          id?: string
+          platform?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       goal_sessions: {
         Row: {
           created_at: string
