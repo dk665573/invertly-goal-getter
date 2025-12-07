@@ -14,9 +14,10 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  postPurchaseContext?: boolean;
 }
 
-const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
+const AuthModal = ({ isOpen, onClose, onSuccess, postPurchaseContext = false }: AuthModalProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -283,8 +284,13 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       <DialogContent className="sm:max-w-md max-w-[90vw] bg-background border-border rounded-xl shadow-lg p-4 gap-2">
         <DialogHeader className="relative z-10">
           <DialogTitle className="text-2xl font-bold text-center text-foreground">
-            Welcome to Inverso
+            {postPurchaseContext ? "Create Account to Sync Data" : "Welcome to Inverso"}
           </DialogTitle>
+          {postPurchaseContext && (
+            <p className="text-sm text-muted-foreground text-center mt-2">
+              Your subscription is active! Create an account to sync your habits across devices.
+            </p>
+          )}
         </DialogHeader>
         
         {showEmailSent ? (

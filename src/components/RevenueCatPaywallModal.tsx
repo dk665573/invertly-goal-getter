@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { iapLogger } from "@/services/iapLogger";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { Capacitor } from "@capacitor/core";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface RevenueCatPaywallProps {
   isOpen: boolean;
@@ -99,12 +100,13 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
 
   const { toast } = useToast();
   const { subscription } = useSubscription(); // still supported (fallback)
+  const { user } = useAuth();
 
   // Fallback to context if RC not yet ready
   const ctxTier =
-    subscription?.interval === "year"
+    subscription?.tier === "annual"
       ? "annual"
-      : subscription?.interval === "month"
+      : subscription?.tier === "monthly"
       ? "monthly"
       : null;
 
@@ -290,6 +292,13 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
         });
         // Refresh local RC snapshot so the sheet shows "Subscribed" instantly (even before parent refreshes)
         await refreshSubscription(true);
+
+        // If anonymous user, prompt them to create an account
+        if (!user) {
+          setTimeout(() => {
+            window.dispatchEvent(new CustomEvent('show-auth-after-purchase'));
+          }, 500);
+        }
 
         // Bubble up success so the app syncs DB / context
         onSuccess?.();

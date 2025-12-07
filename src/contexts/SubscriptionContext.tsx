@@ -155,8 +155,8 @@ export const SubscriptionProvider: React.FC<{ children: ReactNode }> = ({
 
       const ui: UiSubscription = {
         isPro: !!data.is_pro,
-        status: data.status || "none",
-        tier: data.tier ?? null,
+        status: (data.status as UiSubscription["status"]) || "none",
+        tier: (data.tier as UiSubscription["tier"]) ?? null,
         expiresAt: data.expires_at,
         trialEnd: data.trial_end,
         cancelAtPeriodEnd: !!data.cancel_at_period_end,
