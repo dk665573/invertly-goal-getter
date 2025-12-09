@@ -128,18 +128,54 @@ const HabitGenerator = ({
   onSaveAttempt,
   testMode,
 }: HabitGeneratorProps) => {
-  const [habits, setHabits] = useState<GeneratedHabit[]>([]);
-  const [selectedHabits, setSelectedHabits] = useState<Set<string>>(new Set());
+  const HABITS_STORAGE_KEY = 'inverso-generated-habits';
+  
+  // Restore habits from localStorage on mount
+  const getStoredHabits = (): { habits: GeneratedHabit[]; selected: string[] } | null => {
+    try {
+      const stored = localStorage.getItem(HABITS_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        // Restore Date objects
+        if (parsed.habits) {
+          parsed.habits = parsed.habits.map((h: any) => ({
+            ...h,
+            startDate: new Date(h.startDate)
+          }));
+        }
+        return parsed;
+      }
+    } catch (e) {
+      console.warn('[HabitGenerator] Failed to parse stored habits:', e);
+    }
+    return null;
+  };
+
+  const storedData = getStoredHabits();
+  const [habits, setHabits] = useState<GeneratedHabit[]>(storedData?.habits || []);
+  const [selectedHabits, setSelectedHabits] = useState<Set<string>>(
+    new Set(storedData?.selected || [])
+  );
   const [isGenerating, setIsGenerating] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
-  const [hasGenerated, setHasGenerated] = useState(false);
+  const [hasGenerated, setHasGenerated] = useState(storedData?.habits?.length > 0);
   const [customHabit, setCustomHabit] = useState("");
   const [showCustomInput, setShowCustomInput] = useState(false);
   const textareaRefs = useRef<{ [key: string]: HTMLTextAreaElement | null }>(
     {}
   );
+
+  // Persist habits to localStorage whenever they change
+  useEffect(() => {
+    if (habits.length > 0) {
+      localStorage.setItem(HABITS_STORAGE_KEY, JSON.stringify({
+        habits,
+        selected: Array.from(selectedHabits)
+      }));
+    }
+  }, [habits, selectedHabits]);
 
   const generateHabits = async () => {
     if (testMode) {
@@ -463,6 +499,8 @@ const HabitGenerator = ({
       }
 
       console.log("✅ Habits saved successfully to database:", data);
+      // Clear stored habits after successful save
+      localStorage.removeItem(HABITS_STORAGE_KEY);
       console.log("6. Calling onComplete()...");
       onComplete();
       console.log("=== HABIT SAVE PROCESS COMPLETE ===");
