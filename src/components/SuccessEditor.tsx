@@ -113,13 +113,15 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
         </div>
       )}
 
-      <Button 
-        onClick={handleSubmit}
-        disabled={filledSuccessesCount === 0}
-        className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl py-4 sm:py-6 h-auto shadow-lg transition-all text-sm sm:text-base touch-manipulation"
-      >
-        Create habits from {filledSuccessesCount} ways to succeed →
-      </Button>
+      {!isGenerating && (
+        <Button 
+          onClick={handleSubmit}
+          disabled={filledSuccessesCount === 0}
+          className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl py-4 sm:py-6 h-auto shadow-lg transition-all text-sm sm:text-base touch-manipulation"
+        >
+          Create habits from {filledSuccessesCount} ways to succeed →
+        </Button>
+      )}
     </div>
   );
 };

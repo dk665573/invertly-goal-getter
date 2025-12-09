@@ -121,13 +121,15 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
         </div>
       )}
 
-      <Button 
-        onClick={handleSubmit}
-        disabled={filledFailuresCount === 0}
-        className="w-full bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white rounded-xl py-4 sm:py-6 h-auto shadow-lg transition-all text-sm sm:text-base touch-manipulation"
-      >
-        Continue with {filledFailuresCount} ways to fail →
-      </Button>
+      {!isGenerating && (
+        <Button 
+          onClick={handleSubmit}
+          disabled={filledFailuresCount === 0}
+          className="w-full bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white rounded-xl py-4 sm:py-6 h-auto shadow-lg transition-all text-sm sm:text-base touch-manipulation"
+        >
+          Continue with {filledFailuresCount} ways to fail →
+        </Button>
+      )}
     </div>
   );
 };
