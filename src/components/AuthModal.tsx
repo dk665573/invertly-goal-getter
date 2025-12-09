@@ -392,7 +392,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess, postPurchaseContext = false }: 
             </form>
           </div>
         ) : (
-          <Tabs defaultValue="signin" className="w-full" onValueChange={resetForm}>
+          <Tabs defaultValue="signup" className="w-full" onValueChange={resetForm}>
             <TabsList className="grid w-full grid-cols-2 bg-transparent rounded-xl gap-2 p-0 mb-6 h-auto">
               <TabsTrigger 
                 value="signin" 
