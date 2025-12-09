@@ -652,7 +652,7 @@ const HabitGenerator = ({
                           updateHabitField(habit.id, "frequency", value)
                         }
                       >
-                        <SelectTrigger className="text-sm">
+                        <SelectTrigger className="text-sm border-transparent">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -674,7 +674,7 @@ const HabitGenerator = ({
                           <Button
                             variant="outline"
                             className={cn(
-                              "w-full justify-start text-left font-normal text-sm",
+                              "w-full justify-start text-left font-normal text-sm border-transparent",
                               !habit.startDate && "text-muted-foreground"
                             )}
                           >
@@ -710,7 +710,7 @@ const HabitGenerator = ({
                           updateHabitField(habit.id, "notificationTime", value)
                         }
                       >
-                        <SelectTrigger className="text-sm">
+                        <SelectTrigger className="text-sm border-transparent">
                           <Clock className="mr-2 h-3 w-3" />
                           <SelectValue />
                         </SelectTrigger>
