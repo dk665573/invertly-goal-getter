@@ -674,7 +674,7 @@ const HabitGenerator = ({
                           <Button
                             variant="outline"
                             className={cn(
-                              "w-full justify-start text-left font-normal text-sm border-transparent",
+                              "w-full justify-start text-left text-sm border-transparent",
                               !habit.startDate && "text-muted-foreground"
                             )}
                           >
