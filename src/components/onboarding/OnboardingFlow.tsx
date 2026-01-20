@@ -139,7 +139,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
             className="space-y-8"
           >
             {/* Headline */}
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-light tracking-tight text-foreground leading-snug">
+            <h1 className="text-2xl sm:text-3xl font-light tracking-tight text-foreground leading-snug min-h-[2.5em]">
               {textPhase === 'headline' ? (
                 <TypewriterText
                   text={screen.headline}
@@ -154,26 +154,27 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
 
             {/* Subtext */}
             {screen.subtext && (
-              <motion.p
-                initial={{ opacity: 0, y: 8 }}
+              <motion.div
+                initial={{ opacity: 0 }}
                 animate={{ 
-                  opacity: textPhase !== 'headline' ? 1 : 0, 
-                  y: textPhase !== 'headline' ? 0 : 8 
+                  opacity: textPhase !== 'headline' ? 1 : 0
                 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
-                className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed"
+                className="min-h-[1.75em]"
               >
-                {textPhase === 'subtext' ? (
-                  <TypewriterText
-                    text={screen.subtext}
-                    speed={30}
-                    onComplete={handleSubtextComplete}
-                    cursor={true}
-                  />
-                ) : textPhase === 'complete' ? (
-                  screen.subtext
-                ) : null}
-              </motion.p>
+                <p className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed">
+                  {textPhase === 'subtext' ? (
+                    <TypewriterText
+                      text={screen.subtext}
+                      speed={30}
+                      onComplete={handleSubtextComplete}
+                      cursor={true}
+                    />
+                  ) : textPhase === 'complete' ? (
+                    screen.subtext
+                  ) : null}
+                </p>
+              </motion.div>
             )}
 
             {/* CTA Button */}
@@ -187,7 +188,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
                   size="lg"
                   className="mt-8 px-10 py-6 text-base font-medium rounded-full bg-primary/90 hover:bg-primary text-primary-foreground transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] group"
                 >
-                  Begin
+                  Start
                   <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
                 </Button>
               </FadeIn>
