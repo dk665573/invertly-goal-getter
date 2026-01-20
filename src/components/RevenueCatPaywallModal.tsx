@@ -401,9 +401,9 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto bg-card border-border rounded-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
+          <DialogTitle className="flex items-center gap-2 text-xl font-light tracking-tight text-foreground">
             <Crown className="text-primary" /> {headerTitle}
           </DialogTitle>
         </DialogHeader>
@@ -414,9 +414,9 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
           </div>
         ) : offerings?.current ? (
           <div className="space-y-6">
-            <Card className="border-primary/20">
+            <Card className="border border-primary/20 bg-primary/5">
               <CardContent className="p-6">
-                <h3 className="font-semibold text-lg mb-4">Premium Features</h3>
+                <h3 className="font-medium text-foreground mb-4 text-sm uppercase tracking-wide">Premium Features</h3>
                 <ul className="space-y-3">
                   {[
                     "Unlimited habits tracking",
@@ -426,12 +426,12 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                     "Priority support",
                     "Ad-free experience",
                   ].map((f, i) => (
-                    <li key={i} className="flex items-start gap-2">
+                    <li key={i} className="flex items-start gap-2.5">
                       <Check
                         className="text-primary mt-0.5 flex-shrink-0"
-                        size={20}
+                        size={18}
                       />
-                      <span>{f}</span>
+                      <span className="text-foreground/80">{f}</span>
                     </li>
                   ))}
                 </ul>
@@ -460,16 +460,16 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
               return (
                 <Card
                   key={pkg.identifier}
-                  className={`border-2 ${
+                  className={`border ${
                     isActiveHere
-                      ? "border-green-500 bg-green-50/50 dark:bg-green-900/10"
-                      : "border-primary/30"
+                      ? "border-primary bg-primary/10"
+                      : "border-border bg-muted/30"
                   }`}
                 >
                   <CardContent className="p-6">
                     <div className="flex justify-between items-start mb-4">
                       <div>
-                        <h4 className="font-bold text-lg">
+                        <h4 className="font-medium text-lg text-foreground">
                           {thisIsAnnual
                             ? "Annual Plan"
                             : thisIsMonthly
@@ -484,7 +484,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
 
                         {/* Priority: user's active trial/intro; otherwise product's available trial */}
                         {showSubscribedTrial ? (
-                          <p className="mt-1 text-xs font-semibold text-amber-700">
+                          <p className="mt-1 text-xs font-medium text-primary/80">
                             {activeTrial.kind === "intro"
                               ? "Intro price active — "
                               : "Trial active — "}
@@ -492,13 +492,13 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                             {activeTrial.daysLeft === 1 ? "day" : "days"} left
                           </p>
                         ) : !isActiveHere && productTrialLabel ? (
-                          <p className="mt-1 text-xs font-medium text-amber-600">
+                          <p className="mt-1 text-xs font-medium text-primary/70">
                             {productTrialLabel}
                           </p>
                         ) : null}
 
                         {isActiveHere && !showSubscribedTrial && (
-                          <p className="mt-2 text-xs font-semibold text-green-700">
+                          <p className="mt-2 text-xs font-medium text-primary">
                             Subscribed
                           </p>
                         )}
@@ -534,7 +534,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                 variant="ghost"
                 onClick={handleRestore}
                 disabled={purchasing}
-                className="w-full"
+                className="w-full text-muted-foreground hover:text-foreground hover:bg-muted/50"
               >
                 Restore Purchases
               </Button>
