@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { useTheme } from "@/contexts/ThemeContext";
+
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useNotifications } from "@/hooks/useNotifications";
 import AuthModal from "./AuthModal";
@@ -18,8 +18,6 @@ import DeleteAccountModal from "./DeleteAccountModal";
 import {
   User,
   LogOut,
-  Moon,
-  Sun,
   Bell,
   BellOff,
   Bot,
@@ -64,7 +62,7 @@ const Account = () => {
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
   const [showTermsOfService, setShowTermsOfService] = useState(false);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  
   const { permission, requestPermission, isSupported } = useNotifications();
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
   const { toast } = useToast();
@@ -513,24 +511,6 @@ const Account = () => {
                 </div>
               </div>
 
-              {/* Dark mode */}
-              <div className="flex items-center justify-between py-2">
-                <div className="flex items-center gap-3">
-                  {theme === "dark" ? (
-                    <Moon className="w-4 h-4 text-muted-foreground" />
-                  ) : (
-                    <Sun className="w-4 h-4 text-muted-foreground" />
-                  )}
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Dark Mode</p>
-                    <p className="text-xs text-muted-foreground">Toggle theme</p>
-                  </div>
-                </div>
-                <Switch
-                  checked={theme === "dark"}
-                  onCheckedChange={toggleTheme}
-                />
-              </div>
 
               {/* Notifications */}
               <div className="flex items-center justify-between py-2">

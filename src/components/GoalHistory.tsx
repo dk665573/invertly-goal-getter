@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { GoalSession } from '@/pages/Index';
-import { ArrowLeft, Plus, Target, Calendar } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowLeft, Plus, Target, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface GoalHistoryProps {
   history: GoalSession[];
@@ -12,12 +12,18 @@ interface GoalHistoryProps {
 }
 
 const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistoryProps) => {
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', { 
       month: 'short', 
       day: 'numeric'
     });
+  };
+
+  const toggleExpand = (index: number) => {
+    setExpandedIndex(expandedIndex === index ? null : index);
   };
 
   return (
@@ -88,79 +94,108 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
             </motion.div>
 
             {/* Goal Cards */}
-            {history.map((session, index) => (
-              <motion.div 
-                key={index} 
-                className="inverso-glass rounded-2xl overflow-hidden hover-lift cursor-pointer group"
-                onClick={() => onSelectGoal(session)}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1, duration: 0.4 }}
-              >
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-medium text-foreground group-hover:text-primary transition-colors leading-tight mb-2">
-                        {session.goal}
-                      </h3>
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <Calendar className="w-3 h-3" />
-                        <span className="text-xs">{formatDate(session.date)}</span>
+            {history.map((session, index) => {
+              const isExpanded = expandedIndex === index;
+              
+              return (
+                <motion.div 
+                  key={index} 
+                  className="inverso-glass rounded-2xl overflow-hidden"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1, duration: 0.4 }}
+                >
+                  {/* Header - Always visible */}
+                  <button
+                    onClick={() => toggleExpand(index)}
+                    className="w-full p-5 text-left group"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-base font-medium text-foreground group-hover:text-primary transition-colors leading-tight mb-2">
+                          {session.goal}
+                        </h3>
+                        <div className="flex items-center gap-3 text-muted-foreground">
+                          <div className="flex items-center gap-1.5">
+                            <Calendar className="w-3 h-3" />
+                            <span className="text-xs">{formatDate(session.date)}</span>
+                          </div>
+                          <span className="text-xs">·</span>
+                          <span className="text-xs">{session.failures.length} obstacles</span>
+                          <span className="text-xs">·</span>
+                          <span className="text-xs">{session.successes.length} strategies</span>
+                        </div>
+                      </div>
+                      <div className="flex-shrink-0 mt-1">
+                        {isExpanded ? (
+                          <ChevronUp className="w-4 h-4 text-muted-foreground" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                        )}
                       </div>
                     </div>
-                    <Button
-                      size="sm"
-                      className="bg-primary/10 hover:bg-primary/20 text-primary rounded-xl px-3 py-2 text-xs flex-shrink-0 border-0"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectGoal(session);
-                      }}
-                    >
-                      <Target size={12} className="mr-1" />
-                      Habits
-                    </Button>
-                  </div>
+                  </button>
 
-                  {/* Failures */}
-                  <div className="mb-3">
-                    <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-                      Obstacles ({session.failures.length})
-                    </p>
-                    <div className="space-y-1.5">
-                      {session.failures.slice(0, 2).map((failure, failIndex) => (
-                        <div key={failIndex} className="text-xs text-foreground/70 bg-muted/30 px-3 py-2 rounded-lg leading-relaxed truncate">
-                          {failure}
-                        </div>
-                      ))}
-                      {session.failures.length > 2 && (
-                        <p className="text-xs text-muted-foreground pl-3">
-                          +{session.failures.length - 2} more
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                  {/* Expanded Content */}
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: 'easeInOut' }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-5 pb-5 space-y-4 border-t border-border/30 pt-4">
+                          {/* Failures */}
+                          <div>
+                            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-3">
+                              Obstacles
+                            </p>
+                            <div className="space-y-2">
+                              {session.failures.map((failure, failIndex) => (
+                                <div 
+                                  key={failIndex} 
+                                  className="text-sm text-foreground/80 bg-muted/30 px-4 py-3 rounded-xl leading-relaxed"
+                                >
+                                  {failure}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
 
-                  {/* Successes */}
-                  <div>
-                    <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
-                      Strategies ({session.successes.length})
-                    </p>
-                    <div className="space-y-1.5">
-                      {session.successes.slice(0, 2).map((success, successIndex) => (
-                        <div key={successIndex} className="text-xs text-foreground/80 bg-primary/5 px-3 py-2 rounded-lg leading-relaxed truncate">
-                          {success}
+                          {/* Successes */}
+                          <div>
+                            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-3">
+                              Strategies
+                            </p>
+                            <div className="space-y-2">
+                              {session.successes.map((success, successIndex) => (
+                                <div 
+                                  key={successIndex} 
+                                  className="text-sm text-foreground/90 bg-primary/5 px-4 py-3 rounded-xl leading-relaxed"
+                                >
+                                  {success}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Generate Habits Button */}
+                          <Button
+                            onClick={() => onSelectGoal(session)}
+                            className="w-full bg-primary/10 hover:bg-primary/20 text-primary rounded-xl py-4 h-auto border-0 transition-all duration-300"
+                          >
+                            <Target size={14} className="mr-2" />
+                            Generate Habits from This Goal
+                          </Button>
                         </div>
-                      ))}
-                      {session.successes.length > 2 && (
-                        <p className="text-xs text-muted-foreground pl-3">
-                          +{session.successes.length - 2} more
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              );
+            })}
           </div>
         )}
       </div>
