@@ -106,23 +106,25 @@ serve(async (req) => {
       rendered_html: renderedHtml
     };
 
-    // Log only non-PII metadata for debugging (redact user info)
     logStep("Email template generated", { 
+      to: finalEmail.to, 
+      subject: finalEmail.subject,
       request_id,
-      has_user_email: !!userEmail,
-      has_user_name: !!userName,
-      subject_length: subject?.length,
-      message_length: message?.length
+      user_name: userName 
     });
+
+    // Log the complete email for manual sending or integration with email service
+    console.log("=== EMAIL TEMPLATE ===");
+    console.log(`To: ${finalEmail.to}`);
+    console.log(`Subject: ${finalEmail.subject}`);
+    console.log("Variables:", JSON.stringify(finalEmail.variables, null, 2));
+    console.log("Rendered HTML:", finalEmail.rendered_html);
+    console.log("=== END EMAIL TEMPLATE ===");
 
     return new Response(JSON.stringify({ 
       success: true, 
-      message: "Email template generated successfully",
-      // Only return non-sensitive metadata
-      metadata: {
-        request_id,
-        generated_at: new Date().toISOString()
-      }
+      message: "Email template generated and logged successfully",
+      email_template: finalEmail
     }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,

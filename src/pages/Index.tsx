@@ -21,7 +21,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { deviceIdService } from "@/services/deviceIdService";
 import { localDataService } from "@/services/localDataService";
-import { sessionTrackingService } from "@/services/sessionTrackingService";
 
 export interface GoalSession {
   id?: string;
@@ -126,11 +125,7 @@ const Index = () => {
       
       setCurrentView("goals");
       
-      // Start session tracking
-      sessionTrackingService.startSession(showOnboarding ? 'onboarding' : 'goals');
-      
       if (user) {
-        sessionTrackingService.setUserId(user.id);
         const deviceId = deviceIdService.getDeviceId();
         if (deviceId) {
           console.log("[Index] Linking device to user:", user.id);
@@ -160,7 +155,6 @@ const Index = () => {
     if (user) {
       setCurrentView("goals");
       setShowAuthModal(false);
-      sessionTrackingService.setUserId(user.id);
       
       const deviceId = deviceIdService.getDeviceId();
       if (deviceId) {
@@ -187,7 +181,6 @@ const Index = () => {
   const handleOnboardingComplete = () => {
     localStorage.setItem("inverso-onboarding-complete", "true");
     setShowOnboarding(false);
-    sessionTrackingService.updateScreen('goals');
   };
 
   const loadUserData = async (userId: string) => {
@@ -638,10 +631,7 @@ const Index = () => {
         {currentView !== "auth" && (
           <Navigation
             currentView={currentView}
-            onViewChange={(view) => {
-              sessionTrackingService.updateScreen(view);
-              setCurrentView(view);
-            }}
+            onViewChange={setCurrentView}
             goalCount={goalHistory.length}
             habitCount={habitCount}
           />
