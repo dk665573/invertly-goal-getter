@@ -34,19 +34,100 @@ function toStatus(event: any): "trial" | "active" | "grace" | "cancelled" | "exp
 	return "active";
 }
 
+// Verify RevenueCat webhook signature using HMAC-SHA256
+async function verifySignature(body: string, signature: string | null, secret: string): Promise<boolean> {
+	if (!signature || !secret) {
+		return false;
+	}
+
+	try {
+		const encoder = new TextEncoder();
+		const key = await crypto.subtle.importKey(
+			"raw",
+			encoder.encode(secret),
+			{ name: "HMAC", hash: "SHA-256" },
+			false,
+			["sign"]
+		);
+
+		const signatureBytes = await crypto.subtle.sign("HMAC", key, encoder.encode(body));
+		const expectedSignature = Array.from(new Uint8Array(signatureBytes))
+			.map(b => b.toString(16).padStart(2, '0'))
+			.join('');
+
+		// Constant-time comparison to prevent timing attacks
+		if (signature.length !== expectedSignature.length) {
+			return false;
+		}
+
+		let result = 0;
+		for (let i = 0; i < signature.length; i++) {
+			result |= signature.charCodeAt(i) ^ expectedSignature.charCodeAt(i);
+		}
+		return result === 0;
+	} catch (error) {
+		console.error('Signature verification error:', error);
+		return false;
+	}
+}
+
 serve(async (req) => {
 	if (req.method === "OPTIONS") {
 		return new Response(null, { headers: corsHeaders });
 	}
 
 	try {
+		// Get the raw body for signature verification
+		const body = await req.text();
+		
+		// Verify webhook signature
+		const signature = req.headers.get('X-RevenueCat-Signature');
+		const webhookSecret = Deno.env.get('REVENUECAT_WEBHOOK_SECRET');
+		
+		// If webhook secret is configured, verify signature
+		if (webhookSecret) {
+			const isValid = await verifySignature(body, signature, webhookSecret);
+			if (!isValid) {
+				console.error('Invalid RevenueCat webhook signature');
+				return new Response(
+					JSON.stringify({ error: 'Invalid signature' }),
+					{ status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+				);
+			}
+			console.log('RevenueCat webhook signature verified successfully');
+		} else {
+			console.warn('REVENUECAT_WEBHOOK_SECRET not configured - skipping signature verification (NOT RECOMMENDED FOR PRODUCTION)');
+		}
+
 		const supabase = createClient(
 			Deno.env.get("SUPABASE_URL")!,
 			Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
 		);
 
-		const webhook = await req.json();
+		const webhook = JSON.parse(body);
 		const { event } = webhook;
+
+		// Validate event structure
+		if (!event || !event.type || !event.app_user_id) {
+			console.error('Invalid webhook event structure');
+			return new Response(
+				JSON.stringify({ error: 'Invalid event structure' }),
+				{ status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+			);
+		}
+
+		// Validate event timestamp (reject events older than 5 minutes)
+		if (event.event_timestamp_ms) {
+			const eventAge = Date.now() - event.event_timestamp_ms;
+			const maxAgeMs = 5 * 60 * 1000; // 5 minutes
+			if (eventAge > maxAgeMs) {
+				console.warn(`Rejecting stale webhook event (${eventAge}ms old)`);
+				return new Response(
+					JSON.stringify({ error: 'Event too old' }),
+					{ status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+				);
+			}
+		}
 
 		// best-effort log (keep as is, but fine to extend later)
 		await supabase.from("revenuecat_webhook_events").insert({
@@ -133,7 +214,7 @@ serve(async (req) => {
 		});
 	} catch (e: unknown) {
 		console.error("Webhook error:", e);
-		return new Response(JSON.stringify({ ok: false, error: e instanceof Error ? e.message : String(e) }), {
+		return new Response(JSON.stringify({ ok: false, error: "Internal server error" }), {
 			status: 500,
 			headers: { ...corsHeaders, "Content-Type": "application/json" },
 		});
