@@ -129,9 +129,6 @@ const Index = () => {
       console.log("[Index] Bootstrapping with user:", user?.id);
       
       // Check if user has seen onboarding
-      // TODO: Remove this line after testing - forces onboarding to show
-      localStorage.removeItem("inverso-onboarding-complete");
-      
       const hasSeenOnboarding = localStorage.getItem("inverso-onboarding-complete");
       if (!hasSeenOnboarding) {
         setShowOnboarding(true);

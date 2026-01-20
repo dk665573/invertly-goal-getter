@@ -111,13 +111,6 @@
     line-height: 1.5;
   }
 
-  /* Handwritten font for onboarding */
-  @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&display=swap');
-  
-  .font-handwritten {
-    font-family: 'Caveat', cursive;
-  }
-
   .dark body {
     background: linear-gradient(135deg, hsl(222.2 84% 4.9%) 0%, hsl(217.2 32.6% 17.5%) 100%) !important;
     color: hsl(210 40% 98%) !important;
