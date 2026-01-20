@@ -112,12 +112,12 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
             <div className="overflow-hidden">
               <motion.h1 
                 className="text-2xl sm:text-3xl font-light tracking-tight text-foreground leading-relaxed"
-                initial={{ opacity: 0, y: 20 }}
-                animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 24 }}
+                animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
                 transition={{ 
-                  duration: 0.8, 
-                  delay: 0.1,
-                  ease: [0.22, 1, 0.36, 1] 
+                  duration: 1.2, 
+                  delay: 0.3,
+                  ease: [0.25, 0.1, 0.25, 1] 
                 }}
               >
                 {screen.headline}
@@ -129,12 +129,12 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
               <div className="overflow-hidden">
                 <motion.p
                   className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed"
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
                   transition={{ 
-                    duration: 0.8, 
-                    delay: 0.4,
-                    ease: [0.22, 1, 0.36, 1] 
+                    duration: 1.2, 
+                    delay: 0.8,
+                    ease: [0.25, 0.1, 0.25, 1] 
                   }}
                 >
                   {screen.subtext}
@@ -148,9 +148,9 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
                 initial={{ opacity: 0, y: 16 }}
                 animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
                 transition={{ 
-                  duration: 0.6, 
-                  delay: 0.6,
-                  ease: [0.22, 1, 0.36, 1] 
+                  duration: 1.0, 
+                  delay: 1.2,
+                  ease: [0.25, 0.1, 0.25, 1] 
                 }}
                 className="pt-4"
               >
