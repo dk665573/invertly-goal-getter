@@ -9,25 +9,22 @@ interface OnboardingFlowProps {
 
 interface Screen {
   id: number;
-  headline: string;
-  subtext?: string;
+  text: string;
   showCta?: boolean;
 }
 
 const screens: Screen[] = [
   {
     id: 1,
-    headline: "Have you ever set a goal",
-    subtext: "and watched it slip away?",
+    text: "Have you ever set a goal and watched it slip away?",
   },
   {
     id: 2,
-    headline: "What if you could see exactly how you'll fail",
-    subtext: "before it happens?",
+    text: "What if you could see exactly how you'll fail before it happens?",
   },
   {
     id: 3,
-    headline: "Inverso flips your failures into bulletproof habits.",
+    text: "Inverso flips your failures into bulletproof habits.",
     showCta: true,
   },
 ];
@@ -108,10 +105,10 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
             transition={{ duration: 0.4, ease: 'easeOut' }}
             className="space-y-6"
           >
-            {/* Headline */}
+            {/* Single text block */}
             <div className="overflow-hidden">
-              <motion.h1 
-                className="text-2xl sm:text-3xl font-light tracking-tight text-foreground leading-relaxed"
+              <motion.p 
+                className="text-xl sm:text-2xl font-light tracking-tight text-foreground leading-relaxed"
                 initial={{ opacity: 0, y: 24 }}
                 animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
                 transition={{ 
@@ -120,27 +117,9 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
                   ease: [0.25, 0.1, 0.25, 1] 
                 }}
               >
-                {screen.headline}
-              </motion.h1>
+                {screen.text}
+              </motion.p>
             </div>
-
-            {/* Subtext */}
-            {screen.subtext && (
-              <div className="overflow-hidden">
-                <motion.p
-                  className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-                  transition={{ 
-                    duration: 1.2, 
-                    delay: 0.8,
-                    ease: [0.25, 0.1, 0.25, 1] 
-                  }}
-                >
-                  {screen.subtext}
-                </motion.p>
-              </div>
-            )}
 
             {/* CTA Button */}
             {screen.showCta && (
