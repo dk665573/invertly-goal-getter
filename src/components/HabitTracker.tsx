@@ -12,6 +12,7 @@ import { NotificationDebugPanel } from "./NotificationDebugPanel";
 import { Plus, Target, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { cn } from "@/lib/utils";
 
 interface HabitTrackerProps {
   onPaywallTrigger?: () => void;
@@ -546,7 +547,7 @@ const HabitTracker = ({
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
         <div className="relative">
-          <div className="w-6 h-6 border-2 border-violet-200 rounded-full animate-spin border-t-violet-500"></div>
+          <div className="w-6 h-6 border border-primary/30 rounded-full animate-spin" style={{ borderTopColor: 'hsl(var(--primary))' }} />
         </div>
       </div>
     );
@@ -554,28 +555,27 @@ const HabitTracker = ({
 
   if (habits.length === 0 && !showAddForm) {
     return (
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="w-full max-w-lg mx-auto">
         <div className="flex items-center justify-center min-h-[50vh]">
-          <div className="text-center space-y-3 max-w-md w-full">
-            <div className="w-10 h-10 bg-gradient-to-br from-violet-100 to-purple-200 dark:from-violet-900/30 dark:to-purple-900/30 rounded-xl flex items-center justify-center mx-auto">
-              <Target className="w-5 h-5 text-violet-600 dark:text-violet-400" />
+          <div className="text-center space-y-4 max-w-md w-full">
+            <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto">
+              <Target className="w-5 h-5 text-primary" />
             </div>
-            <p className="text-slate-600 dark:text-slate-300 !text-xs !font-medium">
-              No habits yet
-            </p>
-            <p className="text-slate-500 dark:text-slate-400 !text-xs">
-              Create some goals first to generate personalized habits, or add
-              custom habits below
-            </p>
-            <div className="space-y-2">
-              <Button
-                onClick={handleAddHabitClick}
-                className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-4 py-2 text-sm"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add Custom Habit
-              </Button>
+            <div>
+              <p className="text-foreground font-light text-lg mb-2">
+                No habits yet
+              </p>
+              <p className="text-muted-foreground text-sm">
+                Create goals to generate personalized habits, or add custom habits
+              </p>
             </div>
+            <Button
+              onClick={handleAddHabitClick}
+              className="bg-primary/90 hover:bg-primary text-primary-foreground rounded-2xl px-6 py-5 h-auto transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))]"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Habit
+            </Button>
           </div>
         </div>
       </div>
@@ -583,13 +583,12 @@ const HabitTracker = ({
   }
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 space-y-3 sm:space-y-4">
-      <div className="flex items-start sm:items-center justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <h1 className="!text-base sm:!text-base !font-bold text-foreground leading-tight">
-            Your Habits
-          </h1>
-          <p className="!text-xs text-muted-foreground mt-0.5">
+    <div className="w-full max-w-lg mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-light text-foreground">Habits</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             Track your daily progress
           </p>
         </div>
@@ -597,41 +596,38 @@ const HabitTracker = ({
           <Button
             onClick={handleAddHabitClick}
             disabled={subscriptionLoading}
-            className={`flex-shrink-0 ${
+            size="sm"
+            className={cn(
+              "rounded-xl transition-all",
               !isSubscribed && habits.length >= 5 && !subscriptionLoading
-                ? "bg-gradient-to-r from-muted to-muted hover:from-muted hover:to-muted text-foreground rounded-lg px-2.5 py-2 text-xs sm:text-sm"
-                : "bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg px-2.5 py-2 text-xs sm:text-sm"
-            }`}
+                ? "bg-muted text-muted-foreground"
+                : "bg-primary/90 hover:bg-primary text-primary-foreground"
+            )}
           >
             {!isSubscribed && habits.length >= 5 && !subscriptionLoading ? (
-              <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" />
+              <>
+                <Lock className="w-3.5 h-3.5 mr-1" />
+                Upgrade
+              </>
             ) : (
-              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" />
+              <>
+                <Plus className="w-3.5 h-3.5 mr-1" />
+                Add
+              </>
             )}
-            <span className="hidden sm:inline whitespace-nowrap ml-1">
-              {!isSubscribed && habits.length >= 5 && !subscriptionLoading
-                ? "Upgrade for More"
-                : "Add Habit"}
-            </span>
-            <span className="sm:hidden ml-1">
-              {!isSubscribed && habits.length >= 5 && !subscriptionLoading
-                ? "Upgrade"
-                : "Add"}
-            </span>
           </Button>
         )}
       </div>
 
       {showAddForm && (
-        <div>
-          <AddHabitForm
-            onClose={() => setShowAddForm(false)}
-            onHabitAdded={handleHabitAdded}
-          />
-        </div>
+        <AddHabitForm
+          onClose={() => setShowAddForm(false)}
+          onHabitAdded={handleHabitAdded}
+        />
       )}
 
-      <div className="bg-card rounded-lg border border-border overflow-hidden shadow-sm">
+      {/* Habit List */}
+      <div className="inverso-glass rounded-2xl overflow-hidden">
         {habits.map((habit, index) => (
           <div
             key={habit.id}
@@ -651,7 +647,6 @@ const HabitTracker = ({
         ))}
       </div>
 
-      {}
       {showNotificationDebug && (
         <div className="mt-6">
           <NotificationDebugPanel />

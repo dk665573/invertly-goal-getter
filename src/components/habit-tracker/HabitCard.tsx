@@ -243,8 +243,8 @@ const HabitCard = ({
 
   return (
     <div className={cn(
-      "border-b border-border py-3 hover:bg-muted transition-all",
-      isHabitCompleted && "bg-green-50/30"
+      "border-b border-border/50 py-3 hover:bg-muted/30 transition-all",
+      isHabitCompleted && "bg-primary/5"
     )}>
       <div className="px-4 space-y-2">
         {}
