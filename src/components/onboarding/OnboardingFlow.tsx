@@ -16,15 +16,15 @@ interface Screen {
 const screens: Screen[] = [
   {
     id: 1,
-    text: "Have you ever set a goal and watched it slip away?",
+    text: "Have you ever set a goal and repeated the same year again?",
   },
   {
     id: 2,
-    text: "What if you could see exactly how you'll fail before it happens?",
+    text: "If so, you're not alone. It shouldn't take constant willpower to live the life you want.",
   },
   {
     id: 3,
-    text: "Inverso flips your failures into bulletproof habits.",
+    text: "Name the goal. Watch AI identify the behavior that causes failure. Invert it into habits that work.",
     showCta: true,
   },
 ];

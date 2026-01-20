@@ -883,6 +883,45 @@ export type Database = {
         }
         Relationships: []
       }
+      user_sessions: {
+        Row: {
+          created_at: string
+          device_id: string
+          duration_seconds: number | null
+          ended_at: string | null
+          id: string
+          last_screen: string | null
+          platform: string | null
+          session_id: string
+          started_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          device_id: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          last_screen?: string | null
+          platform?: string | null
+          session_id: string
+          started_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          last_screen?: string | null
+          platform?: string | null
+          session_id?: string
+          started_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       zapier_triggers: {
         Row: {
           created_at: string
