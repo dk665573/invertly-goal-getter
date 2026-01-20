@@ -295,8 +295,8 @@ const AuthModal = ({ isOpen, onClose, onSuccess, postPurchaseContext = false }: 
         
         {showEmailSent ? (
           <div className="space-y-6 text-center p-2">
-            <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto">
-              <Mail className="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto" />
+            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto border border-primary/20">
+              <Mail className="w-8 h-8 text-primary mx-auto" />
             </div>
             
             <div className="space-y-3">
@@ -306,13 +306,13 @@ const AuthModal = ({ isOpen, onClose, onSuccess, postPurchaseContext = false }: 
               <p className="text-sm text-muted-foreground">
                 We sent a confirmation link to:
               </p>
-              <p className="text-sm font-medium text-blue-600 dark:text-blue-400 break-all px-2">
+              <p className="text-sm font-medium text-primary break-all px-2">
                 {sentToEmail}
               </p>
             </div>
             
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 mx-2 border border-blue-100 dark:border-blue-800">
-              <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
+            <div className="bg-primary/5 rounded-xl p-4 mx-2 border border-primary/20">
+              <p className="text-sm text-foreground/80 leading-relaxed">
                 Click the link in your email to confirm your account and start using Inverso!
               </p>
             </div>
@@ -324,7 +324,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess, postPurchaseContext = false }: 
                   resetForm();
                 }}
                 variant="outline"
-                className="w-full rounded-xl py-3"
+                className="w-full rounded-xl py-3 border-border hover:bg-primary/10 hover:border-primary/30"
               >
                 Sign In
               </Button>
@@ -369,7 +369,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess, postPurchaseContext = false }: 
                   type="button"
                   variant="outline"
                   onClick={() => setShowForgotPassword(false)}
-                  className="flex-1 rounded-xl"
+                  className="flex-1 rounded-xl border-border hover:bg-primary/10 hover:border-primary/30"
                   disabled={isResetting}
                 >
                   Back
@@ -377,7 +377,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess, postPurchaseContext = false }: 
                 <Button
                   type="submit"
                   disabled={isResetting}
-                  className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl"
+                  className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl"
                 >
                   {isResetting ? (
                     <>
@@ -457,7 +457,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess, postPurchaseContext = false }: 
                 <Button
                   type="submit"
                   disabled={isLoading || !!emailError}
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl py-3 h-auto"
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl py-3 h-auto"
                 >
                 {isLoading ? (
                   <>
@@ -475,7 +475,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess, postPurchaseContext = false }: 
                   type="button"
                   variant="link"
                   onClick={() => setShowForgotPassword(true)}
-                  className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 p-0 h-auto"
+                  className="text-sm text-muted-foreground hover:text-primary p-0 h-auto"
                   disabled={isLoading}
                 >
                   Forgot your password?
@@ -535,7 +535,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess, postPurchaseContext = false }: 
                 <Button
                   type="submit"
                   disabled={isLoading || !!emailError}
-                  className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl py-3 h-auto"
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl py-3 h-auto"
               >
                 {isLoading ? (
                   <>
