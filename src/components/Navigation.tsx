@@ -1,7 +1,7 @@
-
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Target, History, Calendar, User } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface NavigationProps {
   currentView: 'goals' | 'history' | 'habits' | 'account';
@@ -35,7 +35,7 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-lg border-t border-border px-2 py-1.5 z-50 safe-area-inset-bottom">
+    <div className="fixed bottom-0 left-0 right-0 bg-card/80 backdrop-blur-xl border-t border-border/50 px-2 py-2 z-50 safe-area-inset-bottom">
       <div className="flex justify-around items-center max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -46,14 +46,21 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
               key={item.id}
               variant="ghost"
               onClick={() => onViewChange(item.id)}
-              className={`flex flex-col items-center gap-0.5 p-2 h-auto min-h-[44px] transition-all relative touch-manipulation ${
+              className={`relative flex flex-col items-center gap-1 p-3 h-auto min-h-[52px] transition-all duration-300 rounded-xl touch-manipulation ${
                 isActive 
-                  ? 'text-accent-foreground bg-accent/80 dark:text-primary dark:bg-accent' 
-                  : 'text-foreground hover:text-primary hover:bg-accent/50'
+                  ? 'text-primary' 
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <Icon size={18} className="flex-shrink-0" />
-              <span className="text-[10px] font-medium leading-none">{item.label}</span>
+              {isActive && (
+                <motion.div
+                  layoutId="nav-indicator"
+                  className="absolute inset-0 bg-primary/10 rounded-xl"
+                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                />
+              )}
+              <Icon size={20} className="relative z-10 flex-shrink-0" />
+              <span className="relative z-10 text-[10px] font-medium tracking-wide">{item.label}</span>
             </Button>
           );
         })}

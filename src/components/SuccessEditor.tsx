@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Loader2, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Loader2, RotateCcw, ArrowRight } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
+import { motion } from 'framer-motion';
 
 interface SuccessEditorProps {
   goal: string;
@@ -66,48 +66,53 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
   const filledSuccessesCount = successes.filter(s => s.trim() !== '').length;
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="text-center space-y-2 sm:space-y-3">
-        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-green-200 to-emerald-300 dark:from-green-800 dark:to-emerald-900 rounded-xl sm:rounded-2xl flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-green-800 dark:text-green-200" />
-        </div>
-        <div>
-          <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1 sm:mb-2">Your Ways to Succeed</h3>
-          <p className="text-gray-700 dark:text-gray-300 text-xs sm:text-sm leading-relaxed">
-            We've inverted your obstacles into actionable strategies. These are your personalized ways to succeed.
-          </p>
-        </div>
+    <motion.div 
+      className="space-y-6"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div className="text-center space-y-3">
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          Your obstacles have been inverted into actionable strategies.
+        </p>
       </div>
 
       {isGenerating ? (
-        <div className="flex items-center justify-center py-6 sm:py-8">
-          <div className="text-center space-y-3 sm:space-y-4">
-            <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin text-green-600 dark:text-green-400 mx-auto" />
-            <p className="text-gray-700 dark:text-gray-300 text-sm">Inverting obstacles into success strategies...</p>
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center space-y-4">
+            <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto" />
+            <p className="text-muted-foreground text-sm">Generating success strategies...</p>
           </div>
         </div>
       ) : (
-        <div className="space-y-3 sm:space-y-4">
+        <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs sm:text-sm font-medium text-gray-800 dark:text-gray-200 flex-1">
-              Your personalized ways to succeed:
-            </h4>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground">
+              Your success strategies
+            </p>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={handleRegenerate}
-              className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 border-gray-300 dark:border-gray-600 rounded-lg px-2 py-1.5 text-xs flex-shrink-0"
+              className="text-muted-foreground hover:text-foreground rounded-lg px-3 py-2 text-xs"
             >
-              <RotateCcw className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
-              <span className="hidden sm:inline">Regenerate</span>
+              <RotateCcw className="w-3 h-3 mr-2" />
+              Regenerate
             </Button>
           </div>
           
-          <div className="space-y-2 sm:space-y-3">
+          <div className="space-y-3">
             {successes.filter(s => s.trim() !== '').map((success, index) => (
-              <div key={index} className="text-xs bg-green-50/80 dark:bg-green-900/20 px-3 py-2 rounded-lg border border-green-200 dark:border-green-800 break-words leading-relaxed text-gray-900 dark:text-gray-100">
+              <motion.div 
+                key={index} 
+                className="text-sm text-foreground/90 bg-primary/5 px-4 py-3 rounded-xl border border-primary/10 leading-relaxed"
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1, duration: 0.4 }}
+              >
                 {success}
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -117,12 +122,13 @@ const SuccessEditor = ({ goal, failures, onSubmit, testMode = false }: SuccessEd
         <Button 
           onClick={handleSubmit}
           disabled={filledSuccessesCount === 0}
-          className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl py-4 sm:py-6 h-auto shadow-lg transition-all text-sm sm:text-base touch-manipulation"
+          className="w-full bg-primary/90 hover:bg-primary text-primary-foreground rounded-2xl py-6 h-auto transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] text-sm group"
         >
-          Create habits from {filledSuccessesCount} ways to succeed →
+          Create habits from {filledSuccessesCount} strategies
+          <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
         </Button>
       )}
-    </div>
+    </motion.div>
   );
 };
 
