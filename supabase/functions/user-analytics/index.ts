@@ -51,6 +51,11 @@ serve(async (req) => {
     
     const { event_type, event_data, user_agent, referrer }: AnalyticsEvent = await req.json();
     
+    // Handle session tracking events
+    if (event_type === 'session_start' || event_type === 'session_heartbeat' || event_type === 'session_end') {
+      return await handleSessionEvent(supabaseClient, event_type, event_data, userId, req);
+    }
+    
     // For IAP events, allow anonymous logging with device fingerprint 
     const isIAPEvent = event_type.startsWith('iap_');
     if (!userId && isIAPEvent && event_data?.deviceFingerprint) {
@@ -127,3 +132,102 @@ serve(async (req) => {
     });
   }
 });
+
+// Handle session tracking events (session_start, session_heartbeat, session_end)
+async function handleSessionEvent(
+  supabaseClient: any, 
+  eventType: string, 
+  eventData: Record<string, any> | undefined,
+  userId: string | null,
+  req: Request
+): Promise<Response> {
+  const sessionId = eventData?.session_id;
+  const deviceId = eventData?.device_id;
+  const platform = eventData?.platform;
+  const screen = eventData?.screen;
+
+  if (!sessionId || !deviceId) {
+    return new Response(JSON.stringify({ error: "session_id and device_id are required" }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 400,
+    });
+  }
+
+  logStep(`Session event: ${eventType}`, { sessionId, deviceId, screen });
+
+  try {
+    if (eventType === 'session_start') {
+      // Insert new session
+      const { error } = await supabaseClient
+        .from('user_sessions')
+        .insert({
+          session_id: sessionId,
+          device_id: deviceId,
+          user_id: isValidUUID(userId) ? userId : null,
+          platform: platform || 'unknown',
+          last_screen: screen || 'unknown',
+          started_at: new Date().toISOString(),
+        });
+
+      if (error) {
+        logStep("Error creating session", { error: error.message });
+        throw error;
+      }
+      logStep("Session started", { sessionId });
+
+    } else if (eventType === 'session_heartbeat') {
+      // Update last_screen and optionally user_id
+      const updateData: any = {
+        last_screen: screen || 'unknown',
+      };
+      
+      if (isValidUUID(userId) || isValidUUID(eventData?.user_id)) {
+        updateData.user_id = isValidUUID(userId) ? userId : eventData?.user_id;
+      }
+
+      const { error } = await supabaseClient
+        .from('user_sessions')
+        .update(updateData)
+        .eq('session_id', sessionId);
+
+      if (error) {
+        logStep("Error updating session heartbeat", { error: error.message });
+        // Don't throw - heartbeat failures are not critical
+      }
+
+    } else if (eventType === 'session_end') {
+      // Calculate duration and update session
+      const durationSeconds = eventData?.duration_seconds;
+      const trigger = eventData?.trigger || 'unknown';
+
+      const { error } = await supabaseClient
+        .from('user_sessions')
+        .update({
+          ended_at: new Date().toISOString(),
+          duration_seconds: durationSeconds,
+          last_screen: screen || 'unknown',
+          user_id: isValidUUID(userId) ? userId : (isValidUUID(eventData?.user_id) ? eventData?.user_id : null),
+        })
+        .eq('session_id', sessionId);
+
+      if (error) {
+        logStep("Error ending session", { error: error.message });
+        throw error;
+      }
+      logStep("Session ended", { sessionId, durationSeconds, lastScreen: screen, trigger });
+    }
+
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 200,
+    });
+
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    logStep("ERROR in session handling", { message: errorMessage });
+    return new Response(JSON.stringify({ error: errorMessage }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500,
+    });
+  }
+}
