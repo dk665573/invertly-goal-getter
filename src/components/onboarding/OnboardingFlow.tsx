@@ -1,7 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { FadeIn, TypewriterText } from '@/components/animations';
 import { ArrowRight } from 'lucide-react';
 
 interface OnboardingFlowProps {
@@ -10,7 +9,6 @@ interface OnboardingFlowProps {
 
 interface Screen {
   id: number;
-  type: 'hook' | 'empathy' | 'insight' | 'solution';
   headline: string;
   subtext?: string;
   showCta?: boolean;
@@ -19,25 +17,16 @@ interface Screen {
 const screens: Screen[] = [
   {
     id: 1,
-    type: 'hook',
-    headline: "Have you ever set a goal...",
-    subtext: "...and watched it slip away?",
+    headline: "Have you ever set a goal",
+    subtext: "and watched it slip away?",
   },
   {
     id: 2,
-    type: 'empathy',
-    headline: "You're not alone.",
-    subtext: "Most goals fail because we focus only on what to do—not what could go wrong.",
+    headline: "What if you could see exactly how you'll fail",
+    subtext: "before it happens?",
   },
   {
     id: 3,
-    type: 'insight',
-    headline: "What if you could see exactly how you'll fail...",
-    subtext: "...before it happens?",
-  },
-  {
-    id: 4,
-    type: 'solution',
     headline: "Inverso flips your failures into bulletproof habits.",
     showCta: true,
   },
@@ -45,44 +34,37 @@ const screens: Screen[] = [
 
 const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
   const [currentScreen, setCurrentScreen] = useState(0);
-  const [textPhase, setTextPhase] = useState<'headline' | 'subtext' | 'complete'>('headline');
+  const [isReady, setIsReady] = useState(false);
 
-  const handleNext = useCallback(() => {
+  useEffect(() => {
+    // Small delay before starting animations
+    const timer = setTimeout(() => setIsReady(true), 100);
+    return () => clearTimeout(timer);
+  }, [currentScreen]);
+
+  const handleNext = () => {
     if (currentScreen < screens.length - 1) {
-      setCurrentScreen(prev => prev + 1);
-      setTextPhase('headline');
+      setIsReady(false);
+      setTimeout(() => {
+        setCurrentScreen(prev => prev + 1);
+      }, 300);
     } else {
       onComplete();
     }
-  }, [currentScreen, onComplete]);
-
-  const handleHeadlineComplete = () => {
-    const screen = screens[currentScreen];
-    if (screen.subtext) {
-      setTimeout(() => setTextPhase('subtext'), 400);
-    } else {
-      setTextPhase('complete');
-    }
-  };
-
-  const handleSubtextComplete = () => {
-    setTextPhase('complete');
   };
 
   const screen = screens[currentScreen];
 
-  const handleTap = () => {
-    if (textPhase !== 'complete') {
-      setTextPhase('complete');
-      return;
-    }
+  const handleTap = (e: React.MouseEvent) => {
+    // Don't advance if clicking on button
+    if ((e.target as HTMLElement).closest('button')) return;
     if (screen.showCta) return;
     handleNext();
   };
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center overflow-hidden"
+      className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center overflow-hidden cursor-pointer"
       onClick={handleTap}
     >
       {/* Ambient flowing gradient orbs */}
@@ -90,21 +72,8 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
         <motion.div
           className="absolute -top-1/3 -left-1/4 w-2/3 h-2/3 rounded-full bg-gradient-to-br from-primary/8 to-transparent blur-3xl"
           animate={{
-            x: [0, 80, 0],
-            y: [0, 40, 0],
-            scale: [1, 1.2, 1],
-          }}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-        />
-        <motion.div
-          className="absolute -bottom-1/3 -right-1/4 w-2/3 h-2/3 rounded-full bg-gradient-to-tl from-primary/6 to-transparent blur-3xl"
-          animate={{
-            x: [0, -60, 0],
-            y: [0, -30, 0],
+            x: [0, 60, 0],
+            y: [0, 30, 0],
             scale: [1, 1.15, 1],
           }}
           transition={{
@@ -114,124 +83,132 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
           }}
         />
         <motion.div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1/2 h-1/2 rounded-full bg-gradient-to-r from-primary/4 via-transparent to-primary/4 blur-3xl"
+          className="absolute -bottom-1/3 -right-1/4 w-2/3 h-2/3 rounded-full bg-gradient-to-tl from-primary/6 to-transparent blur-3xl"
           animate={{
-            rotate: [0, 360],
-            scale: [0.8, 1.1, 0.8],
+            x: [0, -40, 0],
+            y: [0, -20, 0],
+            scale: [1, 1.1, 1],
           }}
           transition={{
-            duration: 30,
+            duration: 18,
             repeat: Infinity,
-            ease: 'linear',
+            ease: 'easeInOut',
           }}
         />
       </div>
 
       {/* Content */}
-      <div className="relative z-10 max-w-lg mx-auto px-8 text-center">
+      <div className="relative z-10 max-w-md mx-auto px-8 text-center">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentScreen}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -24 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className="space-y-6"
           >
             {/* Headline */}
-            <h1 className="text-2xl sm:text-3xl font-light tracking-tight text-foreground leading-snug min-h-[2.5em]">
-              {textPhase === 'headline' ? (
-                <TypewriterText
-                  text={screen.headline}
-                  speed={35}
-                  onComplete={handleHeadlineComplete}
-                  cursor={true}
-                />
-              ) : (
-                screen.headline
-              )}
-            </h1>
+            <div className="overflow-hidden">
+              <motion.h1 
+                className="text-2xl sm:text-3xl font-light tracking-tight text-foreground leading-relaxed"
+                initial={{ opacity: 0, y: 20 }}
+                animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                transition={{ 
+                  duration: 0.8, 
+                  delay: 0.1,
+                  ease: [0.22, 1, 0.36, 1] 
+                }}
+              >
+                {screen.headline}
+              </motion.h1>
+            </div>
 
             {/* Subtext */}
             {screen.subtext && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ 
-                  opacity: textPhase !== 'headline' ? 1 : 0
-                }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-                className="min-h-[1.75em]"
-              >
-                <p className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed">
-                  {textPhase === 'subtext' ? (
-                    <TypewriterText
-                      text={screen.subtext}
-                      speed={30}
-                      onComplete={handleSubtextComplete}
-                      cursor={true}
-                    />
-                  ) : textPhase === 'complete' ? (
-                    screen.subtext
-                  ) : null}
-                </p>
-              </motion.div>
+              <div className="overflow-hidden">
+                <motion.p
+                  className="text-lg sm:text-xl text-muted-foreground font-light leading-relaxed"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                  transition={{ 
+                    duration: 0.8, 
+                    delay: 0.4,
+                    ease: [0.22, 1, 0.36, 1] 
+                  }}
+                >
+                  {screen.subtext}
+                </motion.p>
+              </div>
             )}
 
             {/* CTA Button */}
             {screen.showCta && (
-              <FadeIn delay={textPhase === 'complete' ? 0 : 1.5} duration={0.6}>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                transition={{ 
+                  duration: 0.6, 
+                  delay: 0.6,
+                  ease: [0.22, 1, 0.36, 1] 
+                }}
+                className="pt-4"
+              >
                 <Button
                   onClick={(e) => {
                     e.stopPropagation();
                     onComplete();
                   }}
                   size="lg"
-                  className="mt-8 px-10 py-6 text-base font-medium rounded-full bg-primary/90 hover:bg-primary text-primary-foreground transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] group"
+                  className="px-10 py-6 text-base font-medium rounded-full bg-primary/90 hover:bg-primary text-primary-foreground transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] group"
                 >
                   Start
                   <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
                 </Button>
-              </FadeIn>
+              </motion.div>
             )}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Progress bar */}
-      <div className="absolute bottom-16 left-1/2 -translate-x-1/2 w-24">
-        <div className="h-px bg-border/40 rounded-full overflow-hidden">
+      {/* Progress indicator - subtle dots */}
+      <div className="absolute bottom-16 left-1/2 -translate-x-1/2 flex gap-2">
+        {screens.map((_, index) => (
           <motion.div
-            className="h-full bg-primary/60 rounded-full"
-            initial={false}
+            key={index}
+            className="w-1.5 h-1.5 rounded-full"
             animate={{
-              width: `${((currentScreen + 1) / screens.length) * 100}%`,
+              backgroundColor: index === currentScreen 
+                ? 'hsl(var(--primary) / 0.8)' 
+                : 'hsl(var(--muted-foreground) / 0.3)',
+              scale: index === currentScreen ? 1.2 : 1,
             }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
+            transition={{ duration: 0.3 }}
           />
-        </div>
+        ))}
       </div>
 
       {/* Skip button */}
       <motion.button
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1 }}
+        transition={{ delay: 0.8 }}
         onClick={(e) => {
           e.stopPropagation();
           onComplete();
         }}
-        className="absolute top-8 right-8 text-xs uppercase tracking-[0.2em] text-muted-foreground/50 hover:text-muted-foreground transition-colors duration-300"
+        className="absolute top-8 right-8 text-xs uppercase tracking-[0.2em] text-muted-foreground/40 hover:text-muted-foreground transition-colors duration-300"
       >
         Skip
       </motion.button>
 
       {/* Tap indicator */}
-      {!screen.showCta && textPhase === 'complete' && (
+      {!screen.showCta && (
         <motion.p
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="absolute bottom-28 text-xs uppercase tracking-[0.15em] text-muted-foreground/40"
+          animate={{ opacity: isReady ? 0.4 : 0 }}
+          transition={{ delay: 1.2, duration: 0.5 }}
+          className="absolute bottom-28 text-xs uppercase tracking-[0.15em] text-muted-foreground"
         >
           Tap to continue
         </motion.p>
