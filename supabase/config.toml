@@ -8,12 +8,3 @@ verify_jwt = false
 
 [functions.iap-diagnostics-report]
 verify_jwt = false
-
-[functions.generate-failures]
-verify_jwt = false
-
-[functions.generate-successes]
-verify_jwt = false
-
-[functions.generate-habits]
-verify_jwt = false

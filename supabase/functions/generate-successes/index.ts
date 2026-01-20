@@ -1,12 +1,10 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
-
-const MAX_GOAL_LENGTH = 500;
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -14,34 +12,6 @@ serve(async (req) => {
   }
 
   try {
-    // Authenticate the user
-    const authHeader = req.headers.get('authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } }
-    );
-
-    const token = authHeader.replace('Bearer ', '');
-    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
-    
-    if (claimsError || !claimsData?.claims) {
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const userId = claimsData.claims.sub;
-    console.log('Authenticated user:', userId);
-
     const { goal, failures } = await req.json()
     console.log('Received goal:', goal)
     console.log('Received failures:', failures)
@@ -49,17 +19,6 @@ serve(async (req) => {
     if (!goal) {
       return new Response(
         JSON.stringify({ error: 'Goal is required' }),
-        { 
-          status: 400, 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-        }
-      )
-    }
-
-    // Validate input length to prevent abuse
-    if (goal.length > MAX_GOAL_LENGTH) {
-      return new Response(
-        JSON.stringify({ error: `Goal must be less than ${MAX_GOAL_LENGTH} characters` }),
         { 
           status: 400, 
           headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
@@ -212,12 +171,13 @@ Return exactly 5 success actions, one per line, without numbering.`
     )
   } catch (error) {
     console.error('Error in generate-successes:', error)
+    const { goal: errorGoal } = await req.json().catch(() => ({ goal: 'your goal' }));
     const fallbackSuccesses = [
-      `Set daily routine for your goal`,
-      `Create accountability for your goal`,
-      `Break down your goal into tasks`,
-      `Track progress on your goal`,
-      `Build habits for your goal`
+      `Set daily routine for: ${errorGoal}`,
+      `Create accountability for: ${errorGoal}`,
+      `Break down ${errorGoal} into tasks`,
+      `Track progress on: ${errorGoal}`,
+      `Build habits for: ${errorGoal}`
     ];
     
     return new Response(
