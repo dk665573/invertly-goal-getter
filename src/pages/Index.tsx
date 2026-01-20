@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import GoalInput from "@/components/GoalInput";
 import FailureInput from "@/components/FailureInput";
 import SuccessEditor from "@/components/SuccessEditor";
@@ -13,13 +12,7 @@ import AuthModal from "@/components/AuthModal";
 import PaywallModal from "@/components/PaywallModal";
 import { OnboardingFlow } from "@/components/onboarding";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Plus,
-  Target,
-  CheckCircle2,
-  Beaker,
-  AlertTriangle,
-} from "lucide-react";
+import { Plus, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { useToast } from "@/hooks/use-toast";
@@ -69,9 +62,7 @@ const Index = () => {
 
     if (payment === "success" && plan) {
       console.log("Payment success detected, refreshing subscription...");
-
       window.history.replaceState({}, "", window.location.pathname);
-
       setTimeout(() => {
         refreshSubscription();
       }, 2000);
@@ -109,7 +100,6 @@ const Index = () => {
     initNotifications();
   }, []);
 
-  // Listen for post-purchase auth prompt (anonymous users who just purchased)
   useEffect(() => {
     const handler = () => {
       if (!user) {
@@ -124,23 +114,18 @@ const Index = () => {
   useEffect(() => {
     if (authLoading) return;
 
-    // First time we know auth state → bootstrap view
     if (!hasBootstrapped) {
       console.log("[Index] Bootstrapping with user:", user?.id);
       
-      // Check if user has seen onboarding
-      // Always show onboarding in development/TestFlight for testing
       const isDevOrTestFlight = window.location.hostname.includes('localhost') || window.location.hostname.includes('lovable') || window.location.search.includes('forceHideBadge');
       const hasSeenOnboarding = localStorage.getItem("inverso-onboarding-complete");
       if (!hasSeenOnboarding || isDevOrTestFlight) {
         setShowOnboarding(true);
       }
       
-      // Always start at goals (no auth gating)
       setCurrentView("goals");
       
       if (user) {
-        // Link device to user (trigger handles data migration)
         const deviceId = deviceIdService.getDeviceId();
         if (deviceId) {
           console.log("[Index] Linking device to user:", user.id);
@@ -157,7 +142,6 @@ const Index = () => {
         loadUserData(user.id);
       } else {
         loadLocalHistory();
-        // Get or create device ID for anonymous tracking
         deviceIdService.getOrCreateDeviceId().then((deviceId) => {
           console.log("[Index] Anonymous user with deviceId:", deviceId);
         });
@@ -167,13 +151,11 @@ const Index = () => {
       return;
     }
 
-    // Subsequent auth changes (sign-in / sign-out)
     console.log("[Index] Auth changed, updating view. hasUser:", !!user);
     if (user) {
       setCurrentView("goals");
       setShowAuthModal(false);
       
-      // Link device to user on sign-in (trigger handles data migration)
       const deviceId = deviceIdService.getDeviceId();
       if (deviceId) {
         console.log("[Index] Linking device on sign-in:", user.id);
@@ -189,11 +171,9 @@ const Index = () => {
       }
       loadUserData(user.id);
     } else {
-      // User signed out - stay on goals, don't redirect to auth
       setGoalHistory([]);
       setHabitCount(0);
       loadLocalHistory();
-      // Create new device ID for anonymous usage
       deviceIdService.getOrCreateDeviceId();
     }
   }, [authLoading, user?.id, hasBootstrapped]);
@@ -257,7 +237,6 @@ const Index = () => {
     const userIdToUse = userId || user?.id;
 
     if (!userIdToUse) {
-      // Anonymous user: save to localStorage AND Supabase with device_id
       const deviceId = await deviceIdService.getOrCreateDeviceId();
       await localDataService.saveGoalSession({
         goal: session.goal,
@@ -266,7 +245,6 @@ const Index = () => {
         date: session.date || new Date().toISOString(),
       }, deviceId);
       
-      // Update local state
       const localHistory = localDataService.getLocalGoals();
       setGoalHistory(localHistory.map(s => ({
         ...s,
@@ -385,35 +363,23 @@ const Index = () => {
 
   const handlePaywallClose = async () => {
     setShowPaywall(false);
-
     console.log("🔄 Index: Paywall closed, refreshing subscription status");
     try {
       await refreshSubscription(true);
-      console.log(
-        "✅ Index: Subscription status refreshed after paywall close"
-      );
+      console.log("✅ Index: Subscription status refreshed after paywall close");
     } catch (error) {
-      console.error(
-        "❌ Index: Failed to refresh subscription after paywall close:",
-        error
-      );
+      console.error("❌ Index: Failed to refresh subscription after paywall close:", error);
     }
   };
 
   const handleUpgrade = async () => {
     setShowPaywall(false);
-
-    console.log(
-      "🔄 Index: Processing upgrade, refreshing subscription immediately"
-    );
+    console.log("🔄 Index: Processing upgrade, refreshing subscription immediately");
     try {
       await refreshSubscription(true);
       console.log("✅ Index: Subscription refreshed after upgrade");
     } catch (error) {
-      console.error(
-        "❌ Index: Failed to refresh subscription after upgrade:",
-        error
-      );
+      console.error("❌ Index: Failed to refresh subscription after upgrade:", error);
     }
   };
 
@@ -426,172 +392,168 @@ const Index = () => {
   };
 
   const stepTitles = [
-    "What's your goal?",
-    "What would it take to fail?",
-    "Your action plan",
+    "Set your goal",
+    "Identify obstacles",
+    "Success strategies",
     "Build habits",
-    "You're all set! 🎉",
+    "Complete",
   ];
-
-  const renderAuthView = () => {
-    return (
-      <div className="min-h-dvh bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 flex items-center justify-center safe-area-top safe-area-all">
-        <div className="max-w-md w-full">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent mb-4">
-              Welcome to Inverso
-            </h1>
-            <p className="text-muted-foreground mb-8">
-              Transform ways to fail into habits using the inversion method
-            </p>
-          </div>
-
-          <Card className="bg-card/95 backdrop-blur-xl border-0 shadow-xl rounded-2xl">
-            <CardContent className="p-8 text-center">
-              <h3 className="text-xl font-semibold text-card-foreground mb-2">
-                Get Started
-              </h3>
-              <p className="text-muted-foreground mb-6">
-                Sign in or create an account to start building better habits
-              </p>
-              <Button
-                onClick={() => setShowAuthModal(true)}
-                className="w-full bg-gradient-to-r from-primary to-primary hover:from-primary/90 hover:to-primary/90 text-primary-foreground rounded-xl py-3"
-              >
-                Continue
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    );
-  };
 
   const renderGoalsFlow = () => {
     return (
-      <div className="min-h-dvh safe-area-top">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 pb-20 sm:pb-24">
-          <div className="text-center mb-8 sm:mb-8">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-3">
-              <h1 className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
-                Inverso
-              </h1>
-            </div>
-            <p className="text-sm sm:text-base text-muted-foreground mb-6">
-              Transform ways to fail into habits using the inversion method
+      <div className="min-h-dvh safe-area-top inverso-bg">
+        {/* Ambient background */}
+        <div className="inverso-ambient" />
+        
+        <div className="relative z-10 max-w-lg mx-auto px-5 pb-28 pt-8">
+          {/* Header */}
+          <motion.div 
+            className="text-center mb-10"
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <h1 className="text-3xl font-light tracking-tight text-gradient mb-2">
+              Inverso
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Transform obstacles into habits
             </p>
+          </motion.div>
 
-            <div className="mt-0 sm:mt-6 p-4 sm:p-4 bg-accent rounded-xl sm:rounded-2xl border border-border">
-              <div className="flex items-start gap-2 sm:gap-3">
-                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 sm:mt-1">
-                  <AlertTriangle
-                    size={12}
-                    className="text-primary-foreground sm:w-4 sm:h-4"
-                  />
-                </div>
-                <div className="text-left">
-                  <h3 className="font-semibold text-accent-foreground mb-1 sm:mb-2 text-sm sm:text-base">
-                    Why This Method Works
-                  </h3>
-                  <p className="text-xs sm:text-sm text-accent-foreground leading-relaxed font-medium">
-                    Our brains are naturally wired to spot danger and avoid
-                    failure. By first identifying what could go wrong, we
-                    activate this powerful instinct. Then we flip those ways to
-                    fail into positive habits that prevent them - creating a
-                    bulletproof path to success.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex justify-center mb-8 sm:mb-8">
-            {[1, 2, 3, 4, 5].map((step) => (
-              <div key={step} className="flex items-center">
-                <div
-                  className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold transition-all ${
-                    step <= currentStep
-                      ? "bg-blue-500 text-white shadow-md"
-                      : "bg-white text-gray-900 dark:bg-gray-800 dark:text-white border-2 border-gray-300 dark:border-gray-600"
-                  }`}
-                >
-                  {step}
-                </div>
-                {step < 5 && (
-                  <div
-                    className={`w-4 sm:w-6 h-0.5 transition-all ${
-                      step < currentStep
-                        ? "bg-gradient-to-r from-primary to-primary"
+          {/* Progress Steps */}
+          <motion.div 
+            className="flex justify-center mb-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+          >
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((step) => (
+                <div key={step} className="flex items-center">
+                  <motion.div
+                    className={`w-2 h-2 rounded-full transition-all duration-500 ${
+                      step <= currentStep
+                        ? "bg-primary"
                         : "bg-border"
                     }`}
+                    animate={{
+                      scale: step === currentStep ? 1.5 : 1,
+                    }}
+                    transition={{ duration: 0.3 }}
+                  />
+                  {step < 5 && (
+                    <div
+                      className={`w-8 h-px transition-all duration-500 ${
+                        step < currentStep
+                          ? "bg-primary/50"
+                          : "bg-border/30"
+                      }`}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Step Title */}
+          <motion.div
+            key={currentStep}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="text-center mb-8"
+          >
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
+              Step {currentStep} of 5
+            </p>
+            <h2 className="text-xl font-light text-foreground">
+              {stepTitles[currentStep - 1]}
+            </h2>
+          </motion.div>
+
+          {/* Content Card */}
+          <motion.div
+            className="inverso-glass rounded-3xl p-6 inverso-glow"
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentStep}
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -16 }}
+                transition={{ duration: 0.4 }}
+              >
+                {currentStep === 1 && <GoalInput onSubmit={handleGoalSubmit} />}
+                {currentStep === 2 && (
+                  <FailureInput
+                    goal={goal}
+                    onSubmit={handleFailuresSubmit}
+                    testMode={testMode}
                   />
                 )}
-              </div>
-            ))}
-          </div>
-
-          <Card className="bg-transparent border-0 shadow-lg sm:shadow-xl rounded-xl sm:rounded-2xl overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-card/20 to-secondary/20 border-b border-border p-4 sm:p-6">
-              <CardTitle className="text-center text-base sm:text-lg font-semibold text-card-foreground">
-                {stepTitles[currentStep - 1]}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 sm:p-6">
-              {currentStep === 1 && <GoalInput onSubmit={handleGoalSubmit} />}
-              {currentStep === 2 && (
-                <FailureInput
-                  goal={goal}
-                  onSubmit={handleFailuresSubmit}
-                  testMode={testMode}
-                />
-              )}
-              {currentStep === 3 && (
-                <SuccessEditor
-                  goal={goal}
-                  failures={failures}
-                  onSubmit={handleSuccessesSubmit}
-                  testMode={testMode}
-                />
-              )}
-              {currentStep === 4 && (
-                <HabitGenerator
-                  successes={successes}
-                  onComplete={handleHabitsComplete}
-                  onSaveAttempt={handleHabitSaveAttempt}
-                  testMode={testMode}
-                />
-              )}
-              {currentStep === 5 && (
-                <div className="text-center space-y-4 sm:space-y-6">
-                  <CheckCircle2 className="w-12 h-12 sm:w-16 sm:h-16 text-primary mx-auto" />
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2">
-                      Success!
-                    </h3>
-                    <p className="text-sm sm:text-base text-muted-foreground">
-                      Your habits are ready to track!
-                    </p>
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <Button
-                      onClick={resetFlow}
-                      className="bg-gradient-to-r from-primary to-primary hover:from-primary/90 hover:to-primary/90 text-primary-foreground rounded-xl px-4 sm:px-6 text-sm sm:text-base"
+                {currentStep === 3 && (
+                  <SuccessEditor
+                    goal={goal}
+                    failures={failures}
+                    onSubmit={handleSuccessesSubmit}
+                    testMode={testMode}
+                  />
+                )}
+                {currentStep === 4 && (
+                  <HabitGenerator
+                    successes={successes}
+                    onComplete={handleHabitsComplete}
+                    onSaveAttempt={handleHabitSaveAttempt}
+                    testMode={testMode}
+                  />
+                )}
+                {currentStep === 5 && (
+                  <motion.div 
+                    className="text-center space-y-6 py-4"
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.5 }}
+                  >
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: "spring", bounce: 0.4, delay: 0.2 }}
                     >
-                      <Plus size={14} className="mr-2 sm:w-4 sm:h-4" />
-                      New Goal
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setCurrentView("habits")}
-                      className="rounded-xl px-4 sm:px-6 text-sm sm:text-base"
-                    >
-                      View Habits
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                      <CheckCircle2 className="w-16 h-16 text-primary mx-auto" />
+                    </motion.div>
+                    <div>
+                      <h3 className="text-xl font-light text-foreground mb-2">
+                        You're all set
+                      </h3>
+                      <p className="text-sm text-muted-foreground">
+                        Your habits are ready to track
+                      </p>
+                    </div>
+                    <div className="flex flex-col gap-3 pt-4">
+                      <Button
+                        onClick={resetFlow}
+                        className="w-full bg-primary/90 hover:bg-primary text-primary-foreground rounded-2xl py-5 h-auto transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))]"
+                      >
+                        <Plus size={16} className="mr-2" />
+                        New Goal
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => setCurrentView("habits")}
+                        className="w-full text-muted-foreground hover:text-foreground rounded-2xl py-5 h-auto"
+                      >
+                        View Habits
+                      </Button>
+                    </div>
+                  </motion.div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
         </div>
       </div>
     );
@@ -599,10 +561,16 @@ const Index = () => {
 
   if (isLoading || authLoading) {
     return (
-      <div className="min-h-dvh bg-white dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700 flex items-center justify-center safe-area-all">
-        <div className="text-center">
-          <div className="w-8 h-8 border-2 border-muted rounded-full animate-spin border-t-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading...</p>
+      <div className="min-h-dvh bg-background flex items-center justify-center safe-area-all">
+        <div className="inverso-ambient" />
+        <div className="relative z-10 text-center">
+          <motion.div 
+            className="w-8 h-8 border border-primary/30 rounded-full mx-auto mb-4"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+            style={{ borderTopColor: 'hsl(var(--primary))' }}
+          />
+          <p className="text-muted-foreground text-sm">Loading...</p>
         </div>
       </div>
     );
@@ -617,21 +585,18 @@ const Index = () => {
         )}
       </AnimatePresence>
 
-      <motion.div 
-        className="min-h-screen bg-transparent dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="pb-20">
-          {currentView === "auth" && renderAuthView()}
+      <div className="min-h-screen bg-background">
+        {/* Ambient background for all views */}
+        <div className="inverso-ambient" />
+        
+        <div className="relative z-10 pb-20">
           {currentView === "goals" && renderGoalsFlow()}
           {currentView === "history" && (
             <motion.div 
               className="safe-area-top"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
               <GoalHistory
                 history={goalHistory}
@@ -643,20 +608,20 @@ const Index = () => {
           )}
           {currentView === "habits" && (
             <motion.div 
-              className="max-w-4xl mx-auto px-4 pb-24 safe-area-top"
+              className="max-w-4xl mx-auto px-4 pb-24 pt-8 safe-area-top"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
               <HabitTracker onPaywallTrigger={() => setShowPaywall(true)} />
             </motion.div>
           )}
           {currentView === "account" && (
             <motion.div 
-              className="max-w-2xl mx-auto px-4 sm:px-6 pb-24 safe-area-top"
+              className="max-w-lg mx-auto px-5 pb-24 pt-8 safe-area-top"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             >
               <Account />
             </motion.div>
@@ -695,7 +660,7 @@ const Index = () => {
             onUpgrade={handleUpgrade}
           />
         )}
-      </motion.div>
+      </div>
     </>
   );
 };

@@ -1,8 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Loader2, AlertTriangle, RotateCcw } from 'lucide-react';
+import { Loader2, RotateCcw, ArrowRight } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
+import { motion } from 'framer-motion';
 
 interface FailureInputProps {
   goal: string;
@@ -65,58 +65,60 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
   const filledFailuresCount = failures.filter(f => f.trim() !== '').length;
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="text-center space-y-2 sm:space-y-3">
-        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-200 to-orange-300 dark:from-amber-800 dark:to-orange-900 rounded-xl sm:rounded-2xl flex items-center justify-center mx-auto">
-          <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-800 dark:text-amber-200" />
-        </div>
-        <div>
-          <h3 className="text-base sm:text-lg font-semibold text-foreground mb-1 sm:mb-2">Ways You Could Fail</h3>
-          <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed">
-            Here are the most common ways people fail at this goal. Understanding these helps us create a bulletproof plan.
-          </p>
-        </div>
+    <motion.div 
+      className="space-y-6"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <div className="text-center space-y-3">
+        <p className="text-muted-foreground text-sm leading-relaxed">
+          Understanding potential obstacles helps us create a stronger plan.
+        </p>
       </div>
 
       {isGenerating ? (
-        <div className="flex items-center justify-center py-6 sm:py-8">
-          <div className="text-center space-y-3 sm:space-y-4">
-            <Loader2 className="w-6 h-6 sm:w-8 sm:h-8 animate-spin text-amber-600 dark:text-amber-400 mx-auto" />
+        <div className="flex items-center justify-center py-12">
+          <div className="text-center space-y-4">
+            <Loader2 className="w-6 h-6 animate-spin text-primary mx-auto" />
             <p className="text-muted-foreground text-sm">Analyzing potential obstacles...</p>
           </div>
         </div>
       ) : (
-        <div className="space-y-3 sm:space-y-4">
+        <div className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-xs sm:text-sm font-medium text-foreground flex-1">
-              Common ways people fail at this goal:
-            </h4>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground">
+              Ways this could fail
+            </p>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={handleRegenerate}
-              className="text-muted-foreground hover:text-foreground border-border rounded-lg px-2 py-1.5 text-xs flex-shrink-0"
+              className="text-muted-foreground hover:text-foreground rounded-lg px-3 py-2 text-xs"
             >
-              <RotateCcw className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
-              <span className="hidden sm:inline">Regenerate</span>
+              <RotateCcw className="w-3 h-3 mr-2" />
+              Regenerate
             </Button>
           </div>
           
-          <div className="space-y-2 sm:space-y-3">
+          <div className="space-y-3">
             {failures.filter(f => f.trim() !== '').map((failure, index) => (
-              <div key={index} className="text-xs text-yellow-800 dark:text-yellow-200 bg-yellow-50/80 dark:bg-yellow-900/20 px-3 py-2 rounded-lg border border-yellow-200 dark:border-yellow-800 break-words leading-relaxed">
+              <motion.div 
+                key={index} 
+                className="text-sm text-foreground/80 bg-muted/30 px-4 py-3 rounded-xl border border-border/30 leading-relaxed"
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1, duration: 0.4 }}
+              >
                 {failure}
-              </div>
+              </motion.div>
             ))}
           </div>
 
-          <div className="mt-4 sm:mt-6 p-3 sm:p-4 bg-muted rounded-xl sm:rounded-2xl border border-border">
-            <div className="text-center">
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Don't worry - everyone faces these challenges. The difference is that now you're prepared for them. 
-                In the next step, we'll transform each potential failure into a powerful success strategy.
-              </p>
-            </div>
+          <div className="mt-6 p-4 inverso-glass rounded-2xl">
+            <p className="text-sm text-muted-foreground leading-relaxed text-center">
+              Next, we'll transform each obstacle into a success strategy.
+            </p>
           </div>
         </div>
       )}
@@ -125,12 +127,13 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
         <Button 
           onClick={handleSubmit}
           disabled={filledFailuresCount === 0}
-          className="w-full bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-700 hover:to-orange-700 text-white rounded-xl py-4 sm:py-6 h-auto shadow-lg transition-all text-sm sm:text-base touch-manipulation"
+          className="w-full bg-primary/90 hover:bg-primary text-primary-foreground rounded-2xl py-6 h-auto transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] text-sm group"
         >
-          Continue with {filledFailuresCount} ways to fail →
+          Continue with {filledFailuresCount} obstacles
+          <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
         </Button>
       )}
-    </div>
+    </motion.div>
   );
 };
 
