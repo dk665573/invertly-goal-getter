@@ -16,7 +16,7 @@ interface Screen {
 const screens: Screen[] = [
   {
     id: 1,
-    text: "Have you ever set a goal and repeated the same year again?",
+    text: "Have you ever set a goal and repeated the same month or year again?",
   },
   {
     id: 2,
