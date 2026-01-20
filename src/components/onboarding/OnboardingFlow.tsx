@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { FadeIn, TypewriterText } from '@/components/animations';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface OnboardingFlowProps {
   onComplete: () => void;
@@ -20,17 +20,25 @@ const screens: Screen[] = [
   {
     id: 1,
     type: 'hook',
-    headline: "Goals fail.",
+    headline: "Have you ever set a goal...",
+    subtext: "...and watched it slip away?",
   },
   {
     id: 2,
     type: 'empathy',
-    headline: "Usually because we don't plan for failure.",
+    headline: "You're not alone.",
+    subtext: "Most goals fail because we focus only on what to do—not what could go wrong.",
   },
   {
     id: 3,
     type: 'insight',
-    headline: "Inverso helps you do that.",
+    headline: "What if you could see exactly how you'll fail...",
+    subtext: "...before it happens?",
+  },
+  {
+    id: 4,
+    type: 'solution',
+    headline: "Inverso flips your failures into bulletproof habits.",
     showCta: true,
   },
 ];
@@ -51,7 +59,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
   const handleHeadlineComplete = () => {
     const screen = screens[currentScreen];
     if (screen.subtext) {
-      setTimeout(() => setTextPhase('subtext'), 300);
+      setTimeout(() => setTextPhase('subtext'), 400);
     } else {
       setTextPhase('complete');
     }
@@ -64,14 +72,11 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
   const screen = screens[currentScreen];
 
   const handleTap = () => {
-    // If animation is still playing, skip to complete
     if (textPhase !== 'complete') {
       setTextPhase('complete');
       return;
     }
-    // If on last screen with CTA, don't auto-advance
     if (screen.showCta) return;
-    // Otherwise advance
     handleNext();
   };
 
@@ -80,65 +85,53 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
       className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center overflow-hidden"
       onClick={handleTap}
     >
-      {/* Animated background gradient */}
-      <motion.div
-        className="absolute inset-0 opacity-30"
-        animate={{
-          background: [
-            'radial-gradient(circle at 20% 80%, hsl(var(--primary) / 0.15) 0%, transparent 50%)',
-            'radial-gradient(circle at 80% 20%, hsl(var(--primary) / 0.15) 0%, transparent 50%)',
-            'radial-gradient(circle at 50% 50%, hsl(var(--primary) / 0.15) 0%, transparent 50%)',
-            'radial-gradient(circle at 20% 80%, hsl(var(--primary) / 0.15) 0%, transparent 50%)',
-          ],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: 'linear',
-        }}
-      />
-
-      {/* Floating particles */}
+      {/* Subtle animated gradient orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(6)].map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-2 h-2 bg-primary/20 rounded-full"
-            initial={{
-              x: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 400),
-              y: typeof window !== 'undefined' ? window.innerHeight + 50 : 900,
-            }}
-            animate={{
-              y: -50,
-              x: `+=${Math.sin(i) * 100}`,
-            }}
-            transition={{
-              duration: 8 + Math.random() * 4,
-              repeat: Infinity,
-              delay: i * 1.5,
-              ease: 'linear',
-            }}
-          />
-        ))}
+        <motion.div
+          className="absolute -top-1/4 -left-1/4 w-1/2 h-1/2 rounded-full bg-gradient-to-br from-primary/8 to-transparent blur-3xl"
+          animate={{
+            x: [0, 50, 0],
+            y: [0, 30, 0],
+            scale: [1, 1.1, 1],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+        />
+        <motion.div
+          className="absolute -bottom-1/4 -right-1/4 w-1/2 h-1/2 rounded-full bg-gradient-to-tl from-primary/6 to-transparent blur-3xl"
+          animate={{
+            x: [0, -40, 0],
+            y: [0, -20, 0],
+            scale: [1, 1.15, 1],
+          }}
+          transition={{
+            duration: 25,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+        />
       </div>
 
       {/* Content */}
-      <div className="relative z-10 max-w-lg mx-auto px-8 text-center">
+      <div className="relative z-10 max-w-md mx-auto px-6 text-center">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentScreen}
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -30 }}
-            transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="space-y-6"
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-8"
           >
             {/* Headline */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-foreground leading-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight text-foreground leading-snug">
               {textPhase === 'headline' ? (
                 <TypewriterText
                   text={screen.headline}
-                  speed={40}
+                  speed={35}
                   onComplete={handleHeadlineComplete}
                   cursor={true}
                 />
@@ -150,18 +143,18 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
             {/* Subtext */}
             {screen.subtext && (
               <motion.p
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ 
                   opacity: textPhase !== 'headline' ? 1 : 0, 
-                  y: textPhase !== 'headline' ? 0 : 10 
+                  y: textPhase !== 'headline' ? 0 : 8 
                 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
-                className="text-xl sm:text-2xl text-muted-foreground font-light"
+                className="text-lg sm:text-xl text-muted-foreground/80 font-normal leading-relaxed"
               >
                 {textPhase === 'subtext' ? (
                   <TypewriterText
                     text={screen.subtext}
-                    speed={35}
+                    speed={30}
                     onComplete={handleSubtextComplete}
                     cursor={true}
                   />
@@ -173,18 +166,17 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
 
             {/* CTA Button */}
             {screen.showCta && (
-              <FadeIn delay={textPhase === 'complete' ? 0 : 2} duration={0.8}>
+              <FadeIn delay={textPhase === 'complete' ? 0 : 1.5} duration={0.6}>
                 <Button
                   onClick={(e) => {
                     e.stopPropagation();
                     onComplete();
                   }}
                   size="lg"
-                  className="mt-8 px-8 py-6 text-lg rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300 group"
+                  className="mt-6 px-8 py-6 text-base font-medium rounded-full bg-foreground hover:bg-foreground/90 text-background shadow-sm hover:shadow-md transition-all duration-300 group"
                 >
-                  <Sparkles className="w-5 h-5 mr-2 group-hover:rotate-12 transition-transform" />
                   Get Started
-                  <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-0.5 transition-transform" />
                 </Button>
               </FadeIn>
             )}
@@ -192,36 +184,30 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
         </AnimatePresence>
       </div>
 
-      {/* Progress dots */}
-      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex gap-2">
-        {screens.map((_, index) => (
+      {/* Progress bar */}
+      <div className="absolute bottom-16 left-1/2 -translate-x-1/2 w-32">
+        <div className="h-0.5 bg-muted/40 rounded-full overflow-hidden">
           <motion.div
-            key={index}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              index === currentScreen 
-                ? 'bg-primary w-8' 
-                : index < currentScreen 
-                  ? 'bg-primary/50 w-1.5' 
-                  : 'bg-muted w-1.5'
-            }`}
+            className="h-full bg-foreground/60 rounded-full"
             initial={false}
             animate={{
-              scale: index === currentScreen ? 1 : 0.8,
+              width: `${((currentScreen + 1) / screens.length) * 100}%`,
             }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
           />
-        ))}
+        </div>
       </div>
 
       {/* Skip button */}
       <motion.button
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1 }}
+        transition={{ delay: 0.8 }}
         onClick={(e) => {
           e.stopPropagation();
           onComplete();
         }}
-        className="absolute top-8 right-8 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="absolute top-8 right-8 text-xs uppercase tracking-widest text-muted-foreground/60 hover:text-foreground/80 transition-colors"
       >
         Skip
       </motion.button>
@@ -230,9 +216,9 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
       {!screen.showCta && textPhase === 'complete' && (
         <motion.p
           initial={{ opacity: 0 }}
-          animate={{ opacity: 0.6 }}
-          transition={{ delay: 0.5 }}
-          className="absolute bottom-24 text-sm text-muted-foreground"
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+          className="absolute bottom-28 text-xs uppercase tracking-widest text-muted-foreground/50"
         >
           Tap to continue
         </motion.p>
