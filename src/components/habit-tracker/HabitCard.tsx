@@ -251,9 +251,9 @@ const HabitCard = ({
         <div className="flex items-center justify-between">
            <div className="flex items-center gap-2">
              {streakCount > 0 && (
-               <div className="flex items-center gap-1 bg-orange-100 dark:bg-orange-900/30 px-2 py-1 rounded-full">
-                 <Flame className="w-3 h-3 text-orange-500" />
-                 <span className="text-xs font-medium text-orange-700 dark:text-orange-200">{streakCount}</span>
+               <div className="flex items-center gap-1.5 bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
+                 <Flame className="w-3 h-3 text-primary/80" />
+                 <span className="text-xs font-medium text-primary/90">{streakCount}</span>
                </div>
              )}
           </div>
@@ -325,7 +325,7 @@ const HabitCard = ({
               <span className="text-muted-foreground">•</span>
               <Badge 
                 variant="secondary" 
-                className="bg-violet-600 dark:bg-violet-500 text-white dark:text-white border-violet-700 dark:border-violet-400 capitalize text-xs font-semibold"
+                className="bg-muted text-muted-foreground border-border capitalize text-xs font-medium"
               >
                 {habit.frequency}
               </Badge>
