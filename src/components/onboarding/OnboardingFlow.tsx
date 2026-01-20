@@ -30,7 +30,7 @@ const screens: Screen[] = [
 ];
 
 // Reading time in ms for each screen (based on text length)
-const screenDurations = [3500, 4500, 5500];
+const screenDurations = [2800, 3600, 4400];
 
 const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
   const [currentScreen, setCurrentScreen] = useState(0);
