@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.invertly.goaltracker.app-mergeReleaseResources-28:/values-sl/values-sl.xml",
+            "outputFile": "com.invertly.goaltracker.app-mergeReleaseResources-29:/values-sl/values-sl.xml",
             "map": [
                 {
                     "source": "/Users/dianakravtsova/.gradle/caches/8.13/transforms/8b137ec704de94909f5bd359b7d4c232/transformed/play-services-base-18.5.0/res/values-sl/values.xml",
