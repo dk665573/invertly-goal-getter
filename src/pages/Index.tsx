@@ -129,8 +129,10 @@ const Index = () => {
       console.log("[Index] Bootstrapping with user:", user?.id);
       
       // Check if user has seen onboarding
+      // Always show onboarding in development/TestFlight for testing
+      const isDevOrTestFlight = window.location.hostname.includes('localhost') || window.location.hostname.includes('lovable') || window.location.search.includes('forceHideBadge');
       const hasSeenOnboarding = localStorage.getItem("inverso-onboarding-complete");
-      if (!hasSeenOnboarding) {
+      if (!hasSeenOnboarding || isDevOrTestFlight) {
         setShowOnboarding(true);
       }
       
