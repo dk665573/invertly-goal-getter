@@ -233,26 +233,26 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
   };
 
   return (
-    <Card className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200 dark:border-gray-700 rounded-2xl shadow-lg">
-      <CardHeader>
+    <div className="inverso-glass rounded-2xl overflow-hidden">
+      <div className="p-5 border-b border-border/50">
         <div className="flex items-center justify-between">
-          <CardTitle className="!text-sm !font-semibold text-gray-800 dark:text-gray-200">
-            Add New Habit
-          </CardTitle>
+          <h3 className="text-base font-light text-foreground">
+            Add Habit
+          </h3>
           <Button
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            className="text-muted-foreground hover:text-foreground w-8 h-8 p-0 rounded-lg"
           >
             <X className="w-4 h-4" />
           </Button>
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <div className="p-5">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+            <label className="text-xs uppercase tracking-widest text-muted-foreground mb-2 block">
               Habit Title
             </label>
             <Input
@@ -261,7 +261,7 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
                 setHabit((prev) => ({ ...prev, title: e.target.value }))
               }
               placeholder="Enter habit title"
-              className="rounded-xl bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600"
+              className="rounded-xl bg-muted/50 border-border/50 focus:border-primary/50"
             />
           </div>
 
@@ -345,30 +345,30 @@ const AddHabitForm = ({ onClose, onHabitAdded }: AddHabitFormProps) => {
             </div>
           </div>
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-2">
             <Button
               type="submit"
               disabled={isSubmitting || !habit.title.trim()}
-              className="flex-1 bg-green-600 hover:bg-green-700 text-white rounded-xl"
+              className="flex-1 bg-primary/90 hover:bg-primary text-primary-foreground rounded-xl"
             >
               <Plus className="w-4 h-4 mr-2" />
-              {isSubmitting ? "Adding..." : "Add Habit"}
+              {isSubmitting ? "Adding..." : "Add"}
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => {
                 clearCache();
                 onClose();
               }}
-              className="flex-1 border-gray-300 dark:border-gray-600 rounded-xl"
+              className="flex-1 rounded-xl"
             >
               Cancel
             </Button>
           </div>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 };
 

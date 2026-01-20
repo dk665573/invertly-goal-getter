@@ -514,305 +514,260 @@ const HabitGenerator = ({
 
   if (!hasGenerated) {
     return (
-      <div className="space-y-8">
-        <div className="text-center space-y-4">
-          <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-200 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl flex items-center justify-center mx-auto">
-            <Sparkles className="w-6 h-6 text-green-600 dark:text-green-400" />
-          </div>
-          <h3 className="text-lg font-semibold text-foreground">
-            Ready to Build Habits!
+      <div className="space-y-6">
+        <div className="text-center space-y-3">
+          <h3 className="text-lg font-light text-foreground">
+            Ready to build habits
           </h3>
-          <p className="text-sm text-muted-foreground px-4">
-            Now let's transform your success strategies into daily habits that
-            will make achievement automatic.
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Transform your success strategies into daily habits that make achievement automatic.
           </p>
         </div>
 
-        <div className="px-4">
-          <Button
-            onClick={generateHabits}
-            disabled={isGenerating}
-            className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-xl py-3 text-base font-semibold"
-          >
-            {isGenerating ? (
-              <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Generating Your Habits...
-              </>
-            ) : (
-              <>
-                <Sparkles className="mr-2 h-5 w-5" />
-                Generate Personalized Habits
-              </>
-            )}
-          </Button>
-        </div>
+        <Button
+          onClick={generateHabits}
+          disabled={isGenerating}
+          className="w-full bg-primary/90 hover:bg-primary text-primary-foreground rounded-2xl py-6 h-auto transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] text-sm group"
+        >
+          {isGenerating ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Generating habits...
+            </>
+          ) : (
+            <>
+              Generate Habits
+              <Sparkles className="ml-2 h-4 w-4 group-hover:scale-110 transition-transform" />
+            </>
+          )}
+        </Button>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="text-center mb-6">
-        <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-200 dark:from-green-900/30 dark:to-emerald-900/30 rounded-xl flex items-center justify-center mx-auto mb-4">
-          <Sparkles className="w-6 h-6 text-green-600 dark:text-green-400" />
-        </div>
-        <h3 className="text-lg font-semibold text-foreground mb-3">
-          Your Personalized Habits
+      <div className="text-center space-y-2 mb-4">
+        <h3 className="text-lg font-light text-foreground">
+          Your personalized habits
         </h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          Select and customize the habits you want to track. All fields are
-          editable.
+        <p className="text-sm text-muted-foreground">
+          Select and customize the habits you want to track
         </p>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {habits.map((habit) => (
-          <Card
+          <div
             key={habit.id}
-            className="border border-border hover:border-indigo-300 dark:hover:border-indigo-600 transition-all"
+            className="bg-muted/30 border border-border/50 rounded-xl p-4 transition-all hover:border-primary/30"
           >
-            <CardContent className="p-4">
-              <div className="flex items-center gap-4 sm:gap-3">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleHabitToggle(habit.id)}
-                  className={cn(
-                    "w-6 h-6 p-0 rounded-full transition-all flex-shrink-0",
-                    selectedHabits.has(habit.id)
-                      ? "text-green-600 hover:text-green-700 hover:bg-green-100"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  )}
-                >
-                  {selectedHabits.has(habit.id) ? (
-                    <CheckCircle2 className="w-4 h-4" />
-                  ) : (
-                    <Circle className="w-4 h-4" />
-                  )}
-                </Button>
-                <div className="flex-1 min-w-0 space-y-3 sm:space-y-4">
-                  {}
-                  {editingId === habit.id ? (
-                    <div className="space-y-3">
-                      <Textarea
-                        ref={(el) => {
-                          textareaRefs.current[habit.id] = el;
-                        }}
-                        value={editText}
-                        onChange={(e) => {
-                          setEditText(e.target.value);
-                          adjustTextareaHeight(e.target);
-                        }}
-                        className="min-h-[60px] resize-none border-indigo-300 dark:border-indigo-600 focus:border-indigo-500 dark:focus:border-indigo-400 rounded-lg"
-                        placeholder="Edit your habit..."
-                      />
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          onClick={() => saveEdit(habit.id)}
-                          className="bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg px-3 py-1.5 text-xs"
-                        >
-                          <Save className="w-3 h-3 mr-1" />
-                          Save
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={cancelEdit}
-                          className="border-border rounded-lg px-3 py-1.5 text-xs"
-                        >
-                          <X className="w-3 h-3 mr-1" />
-                          Cancel
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div
-                      className="text-sm text-foreground leading-relaxed cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors group"
-                      onClick={() => startEditing(habit.id, habit.text)}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="flex-1 break-words">{habit.text}</span>
-                        <Edit3 className="w-3 h-3 text-muted-foreground group-hover:text-indigo-500 flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </div>
-                    </div>
-                  )}
-
-                  {}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-                    {}
-                    <div className="space-y-2">
-                      <label className="text-xs font-medium text-muted-foreground block">
-                        Frequency
-                      </label>
-                      <Select
-                        value={habit.frequency}
-                        onValueChange={(value) =>
-                          updateHabitField(habit.id, "frequency", value)
-                        }
+            <div className="flex items-start gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleHabitToggle(habit.id)}
+                className={cn(
+                  "w-5 h-5 p-0 rounded-full transition-all flex-shrink-0 mt-0.5",
+                  selectedHabits.has(habit.id)
+                    ? "text-primary hover:text-primary/80"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {selectedHabits.has(habit.id) ? (
+                  <CheckCircle2 className="w-4 h-4" />
+                ) : (
+                  <Circle className="w-4 h-4" />
+                )}
+              </Button>
+              <div className="flex-1 min-w-0 space-y-3">
+                {editingId === habit.id ? (
+                  <div className="space-y-3">
+                    <Textarea
+                      ref={(el) => {
+                        textareaRefs.current[habit.id] = el;
+                      }}
+                      value={editText}
+                      onChange={(e) => {
+                        setEditText(e.target.value);
+                        adjustTextareaHeight(e.target);
+                      }}
+                      className="min-h-[60px] resize-none bg-background border-border/50 focus:border-primary/50 rounded-xl text-sm"
+                      placeholder="Edit your habit..."
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => saveEdit(habit.id)}
+                        className="bg-primary/90 hover:bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-xs"
                       >
-                        <SelectTrigger className="text-sm border-transparent justify-start" hideIcon>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="daily">Daily</SelectItem>
-                          <SelectItem value="weekly">Weekly</SelectItem>
-                          <SelectItem value="monthly">Monthly</SelectItem>
-                          <SelectItem value="quarterly">Quarterly</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {}
-                    <div>
-                      <label className="text-xs font-medium text-muted-foreground mb-1 block">
-                        Start Date
-                      </label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            variant="outline"
-                            className={cn(
-                              "w-full justify-start text-left text-sm sm:text-base h-10 px-3 py-2 border-transparent",
-                              !habit.startDate && "text-muted-foreground"
-                            )}
-                          >
-                            {habit.startDate
-                              ? format(habit.startDate, "MMM d")
-                              : "Pick date"}
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
-                            mode="single"
-                            selected={habit.startDate}
-                            onSelect={(date) =>
-                              date &&
-                              updateHabitField(habit.id, "startDate", date)
-                            }
-                            initialFocus
-                            className="p-3 pointer-events-auto"
-                          />
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-
-                    {}
-                    <div>
-                      <label className="text-xs font-medium text-muted-foreground mb-1 block">
-                        Time
-                      </label>
-                      <Select
-                        value={habit.notificationTime}
-                        onValueChange={(value) =>
-                          updateHabitField(habit.id, "notificationTime", value)
-                        }
+                        <Save className="w-3 h-3 mr-1" />
+                        Save
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={cancelEdit}
+                        className="text-muted-foreground rounded-lg px-3 py-1.5 text-xs"
                       >
-                        <SelectTrigger className="text-sm border-transparent justify-start" hideIcon>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="max-h-48">
-                          {generateTimeOptions().map((time) => (
-                            <SelectItem key={time} value={time}>
-                              {time}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        Cancel
+                      </Button>
                     </div>
                   </div>
+                ) : (
+                  <div
+                    className="text-sm text-foreground/90 leading-relaxed cursor-pointer hover:text-foreground transition-colors group"
+                    onClick={() => startEditing(habit.id, habit.text)}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="flex-1 break-words">{habit.text}</span>
+                      <Edit3 className="w-3 h-3 text-muted-foreground group-hover:text-primary flex-shrink-0 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <Select
+                    value={habit.frequency}
+                    onValueChange={(value) =>
+                      updateHabitField(habit.id, "frequency", value)
+                    }
+                  >
+                    <SelectTrigger className="h-7 text-xs border-0 bg-transparent p-0 w-auto gap-1 hover:text-foreground" hideIcon>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="daily">Daily</SelectItem>
+                      <SelectItem value="weekly">Weekly</SelectItem>
+                      <SelectItem value="monthly">Monthly</SelectItem>
+                      <SelectItem value="quarterly">Quarterly</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <span className="text-border">•</span>
+
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button className="text-xs hover:text-foreground transition-colors">
+                        {habit.startDate
+                          ? format(habit.startDate, "MMM d")
+                          : "Pick date"}
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={habit.startDate}
+                        onSelect={(date) =>
+                          date &&
+                          updateHabitField(habit.id, "startDate", date)
+                        }
+                        initialFocus
+                        className="p-3 pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
+
+                  <span className="text-border">•</span>
+
+                  <Select
+                    value={habit.notificationTime}
+                    onValueChange={(value) =>
+                      updateHabitField(habit.id, "notificationTime", value)
+                    }
+                  >
+                    <SelectTrigger className="h-7 text-xs border-0 bg-transparent p-0 w-auto gap-1 hover:text-foreground" hideIcon>
+                      <Clock className="w-3 h-3" />
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-48">
+                      {generateTimeOptions().map((time) => (
+                        <SelectItem key={time} value={time}>
+                          {time}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         ))}
 
-        {}
         {showCustomInput ? (
-          <Card className="border-2 border-dashed border-indigo-300 dark:border-indigo-600">
-            <CardContent className="p-4">
-              <div className="space-y-3">
-                <Textarea
-                  value={customHabit}
-                  onChange={(e) => setCustomHabit(e.target.value)}
-                  placeholder="Enter your custom habit..."
-                  className="min-h-[60px] resize-none border-indigo-300 dark:border-indigo-600 focus:border-indigo-500 dark:focus:border-indigo-400 rounded-lg"
-                />
-                <div className="flex gap-2">
-                  <Button
-                    size="sm"
-                    onClick={addCustomHabit}
-                    disabled={!customHabit.trim()}
-                    className="bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg px-3 py-1.5 text-xs"
-                  >
-                    <Plus className="w-3 h-3 mr-1" />
-                    Add Habit
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setShowCustomInput(false);
-                      setCustomHabit("");
-                    }}
-                    className="border-border rounded-lg px-3 py-1.5 text-xs"
-                  >
-                    <X className="w-3 h-3 mr-1" />
-                    Cancel
-                  </Button>
-                </div>
+          <div className="border border-dashed border-primary/30 rounded-xl p-4">
+            <div className="space-y-3">
+              <Textarea
+                value={customHabit}
+                onChange={(e) => setCustomHabit(e.target.value)}
+                placeholder="Enter your custom habit..."
+                className="min-h-[60px] resize-none bg-background border-border/50 focus:border-primary/50 rounded-xl text-sm"
+              />
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  onClick={addCustomHabit}
+                  disabled={!customHabit.trim()}
+                  className="bg-primary/90 hover:bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-xs"
+                >
+                  <Plus className="w-3 h-3 mr-1" />
+                  Add
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setShowCustomInput(false);
+                    setCustomHabit("");
+                  }}
+                  className="text-muted-foreground rounded-lg px-3 py-1.5 text-xs"
+                >
+                  Cancel
+                </Button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         ) : (
-          <Button
-            variant="outline"
+          <button
             onClick={() => setShowCustomInput(true)}
-            className="w-full border-2 border-dashed border-indigo-300 dark:border-indigo-600 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-xl py-3"
+            className="w-full border border-dashed border-primary/30 text-muted-foreground hover:text-foreground hover:border-primary/50 rounded-xl py-3 text-sm transition-colors"
           >
-            <Plus className="mr-2 h-4 w-4" />
-            Add Custom Habit
-          </Button>
+            <Plus className="inline-block mr-2 h-4 w-4" />
+            Add custom habit
+          </button>
         )}
       </div>
 
       {selectedHabits.size > 0 && (
-        <div className="space-y-3">
-          <div className="text-center">
-            <p className="text-sm text-indigo-600 dark:text-indigo-400 font-medium">
-              {selectedHabits.size} habit{selectedHabits.size !== 1 ? "s" : ""}{" "}
-              selected
-            </p>
-          </div>
+        <div className="space-y-3 pt-2">
+          <p className="text-xs text-center text-muted-foreground">
+            {selectedHabits.size} habit{selectedHabits.size !== 1 ? "s" : ""} selected
+          </p>
 
           <Button
             onClick={saveSelectedHabits}
             disabled={isSaving}
-            className="w-full bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 text-white rounded-xl py-3 text-base font-semibold"
+            className="w-full bg-primary/90 hover:bg-primary text-primary-foreground rounded-2xl py-5 h-auto transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] text-sm"
           >
             {isSaving ? (
               <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Saving Habits...
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Saving...
               </>
             ) : (
-              `Save ${selectedHabits.size} Selected Habit${
-                selectedHabits.size !== 1 ? "s" : ""
-              }`
+              `Save ${selectedHabits.size} Habit${selectedHabits.size !== 1 ? "s" : ""}`
             )}
           </Button>
         </div>
       )}
 
-      <Button
+      <button
         onClick={generateHabits}
-        variant="outline"
-        className="w-full border-indigo-300 dark:border-indigo-600 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-xl py-3"
+        className="w-full text-muted-foreground hover:text-foreground text-sm py-2 transition-colors"
       >
-        <Sparkles className="mr-2 h-4 w-4" />
-        Generate New Habits
-      </Button>
+        <Sparkles className="inline-block mr-2 h-3 w-3" />
+        Regenerate habits
+      </button>
     </div>
   );
 };
