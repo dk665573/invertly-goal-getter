@@ -20,25 +20,17 @@ const screens: Screen[] = [
   {
     id: 1,
     type: 'hook',
-    headline: "Have you ever set a goal...",
-    subtext: "...and watched it slip away?",
+    headline: "Goals fail.",
   },
   {
     id: 2,
     type: 'empathy',
-    headline: "You're not alone.",
-    subtext: "Most goals fail because we focus only on what to do—not what could go wrong.",
+    headline: "Usually because we don't plan for failure.",
   },
   {
     id: 3,
     type: 'insight',
-    headline: "What if you could see exactly how you'll fail...",
-    subtext: "...before it happens?",
-  },
-  {
-    id: 4,
-    type: 'solution',
-    headline: "Inverso flips your failures into bulletproof habits.",
+    headline: "Inverso helps you do that.",
     showCta: true,
   },
 ];
