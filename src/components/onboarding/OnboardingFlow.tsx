@@ -29,6 +29,9 @@ const screens: Screen[] = [
   },
 ];
 
+// Reading time in ms for each screen (based on text length)
+const screenDurations = [3500, 4500, 5500];
+
 const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
   const [currentScreen, setCurrentScreen] = useState(0);
   const [isReady, setIsReady] = useState(false);
@@ -39,30 +42,26 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
     return () => clearTimeout(timer);
   }, [currentScreen]);
 
-  const handleNext = () => {
-    if (currentScreen < screens.length - 1) {
+  const screen = screens[currentScreen];
+
+  // Auto-advance screens (except the last one with CTA)
+  useEffect(() => {
+    if (screen.showCta) return;
+    
+    const duration = screenDurations[currentScreen] || 4000;
+    const timer = setTimeout(() => {
       setIsReady(false);
       setTimeout(() => {
         setCurrentScreen(prev => prev + 1);
-      }, 300);
-    } else {
-      onComplete();
-    }
-  };
+      }, 400);
+    }, duration);
 
-  const screen = screens[currentScreen];
-
-  const handleTap = (e: React.MouseEvent) => {
-    // Don't advance if clicking on button
-    if ((e.target as HTMLElement).closest('button')) return;
-    if (screen.showCta) return;
-    handleNext();
-  };
+    return () => clearTimeout(timer);
+  }, [currentScreen, screen.showCta]);
 
   return (
     <div 
-      className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center overflow-hidden cursor-pointer"
-      onClick={handleTap}
+      className="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center overflow-hidden"
     >
       {/* Ambient flowing gradient orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -180,18 +179,6 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
       >
         Skip
       </motion.button>
-
-      {/* Tap indicator */}
-      {!screen.showCta && (
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: isReady ? 0.4 : 0 }}
-          transition={{ delay: 1.2, duration: 0.5 }}
-          className="absolute bottom-28 text-xs uppercase tracking-[0.15em] text-muted-foreground"
-        >
-          Tap to continue
-        </motion.p>
-      )}
     </div>
   );
 };
