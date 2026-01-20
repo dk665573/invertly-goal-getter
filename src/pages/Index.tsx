@@ -11,6 +11,8 @@ import Account from "@/components/Account";
 import Navigation from "@/components/Navigation";
 import AuthModal from "@/components/AuthModal";
 import PaywallModal from "@/components/PaywallModal";
+import { OnboardingFlow } from "@/components/onboarding";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus,
   Target,
@@ -52,6 +54,7 @@ const Index = () => {
   const [testMode, setTestMode] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [postPurchaseContext, setPostPurchaseContext] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   const { planType, isSubscribed, refreshSubscription } = useSubscription();
   const { toast } = useToast();
@@ -124,6 +127,13 @@ const Index = () => {
     // First time we know auth state → bootstrap view
     if (!hasBootstrapped) {
       console.log("[Index] Bootstrapping with user:", user?.id);
+      
+      // Check if user has seen onboarding
+      const hasSeenOnboarding = localStorage.getItem("inverso-onboarding-complete");
+      if (!hasSeenOnboarding) {
+        setShowOnboarding(true);
+      }
+      
       // Always start at goals (no auth gating)
       setCurrentView("goals");
       
@@ -185,6 +195,11 @@ const Index = () => {
       deviceIdService.getOrCreateDeviceId();
     }
   }, [authLoading, user?.id, hasBootstrapped]);
+
+  const handleOnboardingComplete = () => {
+    localStorage.setItem("inverso-onboarding-complete", "true");
+    setShowOnboarding(false);
+  };
 
   const loadUserData = async (userId: string) => {
     try {
@@ -592,65 +607,94 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-transparent dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700">
-      <div className="pb-20">
-        {currentView === "auth" && renderAuthView()}
-        {currentView === "goals" && renderGoalsFlow()}
-        {currentView === "history" && (
-          <div className="safe-area-top">
-            <GoalHistory
-              history={goalHistory}
-              onBack={() => setCurrentView("goals")}
-              onAddAnother={resetFlow}
-              onSelectGoal={handleSelectGoal}
-            />
-          </div>
+    <>
+      {/* Onboarding overlay */}
+      <AnimatePresence>
+        {showOnboarding && (
+          <OnboardingFlow onComplete={handleOnboardingComplete} />
         )}
-        {currentView === "habits" && (
-          <div className="max-w-4xl mx-auto px-4 pb-24 safe-area-top">
-            <HabitTracker onPaywallTrigger={() => setShowPaywall(true)} />
-          </div>
+      </AnimatePresence>
+
+      <motion.div 
+        className="min-h-screen bg-transparent dark:bg-gradient-to-br dark:from-gray-900 dark:via-gray-800 dark:to-gray-700"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className="pb-20">
+          {currentView === "auth" && renderAuthView()}
+          {currentView === "goals" && renderGoalsFlow()}
+          {currentView === "history" && (
+            <motion.div 
+              className="safe-area-top"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <GoalHistory
+                history={goalHistory}
+                onBack={() => setCurrentView("goals")}
+                onAddAnother={resetFlow}
+                onSelectGoal={handleSelectGoal}
+              />
+            </motion.div>
+          )}
+          {currentView === "habits" && (
+            <motion.div 
+              className="max-w-4xl mx-auto px-4 pb-24 safe-area-top"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <HabitTracker onPaywallTrigger={() => setShowPaywall(true)} />
+            </motion.div>
+          )}
+          {currentView === "account" && (
+            <motion.div 
+              className="max-w-2xl mx-auto px-4 sm:px-6 pb-24 safe-area-top"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Account />
+            </motion.div>
+          )}
+        </div>
+
+        {currentView !== "auth" && (
+          <Navigation
+            currentView={currentView}
+            onViewChange={setCurrentView}
+            goalCount={goalHistory.length}
+            habitCount={habitCount}
+          />
         )}
-        {currentView === "account" && (
-          <div className="max-w-2xl mx-auto px-4 sm:px-6 pb-24 safe-area-top">
-            <Account />
-          </div>
+
+        {showAuthModal && !showPaywall && (
+          <AuthModal
+            isOpen={showAuthModal}
+            onClose={() => {
+              setShowAuthModal(false);
+              setPendingHabitSave(false);
+              setPostPurchaseContext(false);
+            }}
+            onSuccess={() => {
+              setShowAuthModal(false);
+              setPostPurchaseContext(false);
+            }}
+            postPurchaseContext={postPurchaseContext}
+          />
         )}
-      </div>
 
-      {currentView !== "auth" && (
-        <Navigation
-          currentView={currentView}
-          onViewChange={setCurrentView}
-          goalCount={goalHistory.length}
-          habitCount={habitCount}
-        />
-      )}
-
-      {showAuthModal && !showPaywall && (
-        <AuthModal
-          isOpen={showAuthModal}
-          onClose={() => {
-            setShowAuthModal(false);
-            setPendingHabitSave(false);
-            setPostPurchaseContext(false);
-          }}
-          onSuccess={() => {
-            setShowAuthModal(false);
-            setPostPurchaseContext(false);
-          }}
-          postPurchaseContext={postPurchaseContext}
-        />
-      )}
-
-      {showPaywall && !showAuthModal && (
-        <PaywallModal
-          isOpen={showPaywall}
-          onClose={handlePaywallClose}
-          onUpgrade={handleUpgrade}
-        />
-      )}
-    </div>
+        {showPaywall && !showAuthModal && (
+          <PaywallModal
+            isOpen={showPaywall}
+            onClose={handlePaywallClose}
+            onUpgrade={handleUpgrade}
+          />
+        )}
+      </motion.div>
+    </>
   );
 };
 
