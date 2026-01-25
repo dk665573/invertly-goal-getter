@@ -177,6 +177,14 @@ const HabitGenerator = ({
     }
   }, [habits, selectedHabits]);
 
+  // Auto-generate habits on mount if not already generated
+  useEffect(() => {
+    if (!hasGenerated && !isGenerating) {
+      generateHabits();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const generateHabits = async () => {
     if (testMode) {
       const mockHabits: GeneratedHabit[] = [
@@ -512,35 +520,22 @@ const HabitGenerator = ({
     }
   };
 
+  // Show loading state while generating
   if (!hasGenerated) {
     return (
       <div className="space-y-6">
         <div className="text-center space-y-3">
           <h3 className="text-lg font-light text-foreground">
-            Ready to build habits
+            Building your habits
           </h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            Transform your success strategies into daily habits that make achievement automatic.
+            Transforming your success strategies into daily habits...
           </p>
         </div>
 
-        <Button
-          onClick={generateHabits}
-          disabled={isGenerating}
-          className="w-full bg-primary/90 hover:bg-primary text-primary-foreground rounded-2xl py-6 h-auto transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] text-sm group"
-        >
-          {isGenerating ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Generating habits...
-            </>
-          ) : (
-            <>
-              Generate Habits
-              <Sparkles className="ml-2 h-4 w-4 group-hover:scale-110 transition-transform" />
-            </>
-          )}
-        </Button>
+        <div className="flex items-center justify-center py-8">
+          <Loader2 className="h-8 w-8 animate-spin text-primary/60" />
+        </div>
       </div>
     );
   }
