@@ -129,7 +129,7 @@ const FailureInput = ({ goal, onSubmit, testMode = false }: FailureInputProps) =
           disabled={filledFailuresCount === 0}
           className="w-full bg-primary/90 hover:bg-primary text-primary-foreground rounded-2xl py-6 h-auto transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] text-sm group"
         >
-          Continue with {filledFailuresCount} obstacles
+          Continue
           <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
         </Button>
       )}
