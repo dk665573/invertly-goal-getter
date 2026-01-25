@@ -24,8 +24,7 @@ const screens: Screen[] = [
   },
   {
     id: 3,
-    text: "Name the goal. Watch AI identify the behavior that causes failure. Invert it into habits that work.",
-    showCta: true,
+    text: "Name the goal. Watch AI identify common obstacles. Invert it into habits that work.",
   },
 ];
 
@@ -44,15 +43,17 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
 
   const screen = screens[currentScreen];
 
-  // Auto-advance screens (except the last one with CTA)
+  // Auto-advance screens, complete after last one
   useEffect(() => {
-    if (screen.showCta) return;
-    
     const duration = screenDurations[currentScreen] || 4000;
     const timer = setTimeout(() => {
       setIsReady(false);
       setTimeout(() => {
-        setCurrentScreen(prev => prev + 1);
+        if (currentScreen < screens.length - 1) {
+          setCurrentScreen(prev => prev + 1);
+        } else {
+          onComplete();
+        }
       }, 400);
     }, duration);
 
@@ -120,31 +121,6 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
               </motion.p>
             </div>
 
-            {/* CTA Button */}
-            {screen.showCta && (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-                transition={{ 
-                  duration: 1.0, 
-                  delay: 1.2,
-                  ease: [0.25, 0.1, 0.25, 1] 
-                }}
-                className="pt-4"
-              >
-                <Button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onComplete();
-                  }}
-                  size="lg"
-                  className="px-10 py-6 text-base font-medium rounded-full bg-primary/90 hover:bg-primary text-primary-foreground transition-all duration-500 hover:shadow-[0_0_40px_-10px_hsl(var(--primary))] group"
-                >
-                  Start
-                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
-                </Button>
-              </motion.div>
-            )}
           </motion.div>
         </AnimatePresence>
       </div>
