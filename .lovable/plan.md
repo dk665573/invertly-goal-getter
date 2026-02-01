@@ -1,106 +1,104 @@
 
 
-# Plan: iPad Air 11-inch Layout Optimization
+# Plan: Paywall Feature Cleanup + iPad Full-Width Layout
 
 ## Overview
-Your app is currently optimized for mobile phones with max-width containers (`max-w-lg`) that look narrow and cramped on larger screens like the iPad Air 11-inch (820x1180 portrait). This plan adds tablet-specific responsive breakpoints to make better use of the available screen space.
 
-## Current Issues
-1. Content containers are capped at `max-w-lg` (512px) which looks too narrow on an 820px wide iPad screen
-2. The navigation bar is designed for phone-sized screens
-3. Cards and form inputs don't expand to use available space
-4. Typography and spacing don't scale for medium screens
-5. The onboarding flow uses fixed `max-w-md` which appears small on tablets
-
-## Solution Summary
-Add tablet-specific breakpoints (`md:` for 768px+) throughout the app to provide a better layout on iPad-sized screens while maintaining the mobile-first design.
+This plan addresses two separate issues:
+1. **Paywall** - Clean up the premium features list to show only the 4 requested features
+2. **iPad Layout** - Make the app use full screen width on iPad while keeping the narrow mobile layout on iPhone
 
 ---
 
-## Technical Changes
+## Part 1: Paywall Feature Cleanup
 
-### 1. Update Index.tsx Layout Containers
-Expand the main content containers for tablet screens:
+### Current State
+The paywall currently lists these features:
+- Unlimited habits tracking
+- Unlimited goal sessions
+- Advanced analytics
+- Custom reminders
+- Ad-free experience
 
-**Goals Flow Container (line 408)**
-- Change: `max-w-lg md:max-w-xl lg:max-w-2xl` 
-- To: `max-w-lg md:max-w-2xl lg:max-w-3xl`
+### Target State
+Replace with exactly these 4 features:
+- Unlimited goals
+- Unlimited habit generation
+- Unlimited habit reminders
+- Premium support
 
-**Habits View Container (line 611)**
-- Change: `max-w-4xl`
-- To: `max-w-lg md:max-w-2xl lg:max-w-4xl` (add progressive expansion)
+### Files to Update
+1. `src/components/RevenueCatPaywall.tsx` (line 431-437)
+2. `src/components/RevenueCatPaywallModal.tsx` (line 421-427)
+3. `src/components/Paywall.tsx` (line 36-42) - the fallback paywall
 
-### 2. Update HabitTracker.tsx
-Expand habit tracker containers for tablets:
+---
 
-**Empty state container (line 558)**
-- Change: `max-w-lg`
-- To: `max-w-lg md:max-w-2xl`
+## Part 2: iPad Full-Width Layout
 
-**Main habit list container (line 586)**
-- Change: `max-w-lg`
-- To: `max-w-lg md:max-w-2xl`
+### Current Problem
+The recent update added `md:max-w-2xl` breakpoints which expand content from 512px to 672px on tablets. However, on an iPad Air 11-inch (820px), this still leaves significant empty space on the sides.
 
-### 3. Update GoalHistory.tsx
-Expand goal history for tablets:
+### Solution
+Change the tablet breakpoint strategy:
+- **iPhone (below 768px)**: Keep `max-w-lg` (512px) for the narrow phone layout
+- **iPad/Tablet (768px+)**: Remove max-width constraints entirely so content uses full available width
 
-**Main container (line 30)**
-- Change: `max-w-lg`
-- To: `max-w-lg md:max-w-2xl`
+### Technical Changes
 
-### 4. Update OnboardingFlow.tsx
-Make onboarding text container wider on tablets:
+**1. Index.tsx - Goals Flow Container (line 408)**
+- Current: `max-w-lg md:max-w-2xl lg:max-w-3xl`
+- Change to: `max-w-lg md:max-w-none`
 
-**Content container (line 98)**
-- Change: `max-w-md`
-- To: `max-w-md md:max-w-xl lg:max-w-2xl`
+**2. Index.tsx - Habits View Container (line 611)**
+- Current: `max-w-4xl`
+- Change to: `max-w-lg md:max-w-none`
 
-### 5. Update Navigation.tsx
-Expand navigation bar for better tablet spacing:
+**3. Index.tsx - Account View Container (line 621)**
+- Current: `max-w-lg`
+- Change to: `max-w-lg md:max-w-none`
 
-**Navigation container (line 38)**
-- Add: `md:max-w-lg` to the inner flex container to give more breathing room
+**4. HabitTracker.tsx - Empty State (line 558)**
+- Current: `max-w-lg md:max-w-2xl`
+- Change to: `max-w-lg md:max-w-none`
 
-**Button sizing (line 47)**
-- Add: `md:px-4 md:py-3` for slightly larger touch targets on tablets
+**5. HabitTracker.tsx - Main Container (line 586)**
+- Current: `max-w-lg md:max-w-2xl`
+- Change to: `max-w-lg md:max-w-none`
 
-### 6. Update src/index.css
-Add tablet-specific typography and spacing:
+**6. GoalHistory.tsx - Main Container (line 30)**
+- Current: `max-w-lg md:max-w-2xl`
+- Change to: `max-w-lg md:max-w-none`
 
-```css
-/* Tablet responsive (768px - 1024px) */
-@media (min-width: 768px) and (max-width: 1024px) {
-  h1 {
-    font-size: 2.25rem;
-  }
-  
-  h2 {
-    font-size: 1.75rem;
-  }
-  
-  h3 {
-    font-size: 1.25rem;
-  }
-}
-```
-
-### 7. Update Account.tsx
-Ensure account settings use full width on tablets:
-
-**Main container (line 388)**
-- Already has appropriate constraints from parent, but cards can be wider
-- Update card sections to use `md:p-6` for more padding on tablets
+**7. Navigation.tsx - Inner Container (line 38)**
+- Current: `max-w-md md:max-w-lg`
+- Change to: `max-w-md md:max-w-none` (allow nav to spread on tablets)
 
 ---
 
 ## Files to Modify
-1. `src/pages/Index.tsx` - Main layout containers
-2. `src/components/HabitTracker.tsx` - Habit list width
-3. `src/components/GoalHistory.tsx` - History view width
-4. `src/components/onboarding/OnboardingFlow.tsx` - Onboarding content width
-5. `src/components/Navigation.tsx` - Bottom nav spacing
-6. `src/index.css` - Tablet typography breakpoints
 
-## Expected Result
-On iPad Air 11-inch, content will expand from 512px to approximately 672px (2xl), making better use of the screen real estate while maintaining the elegant, centered design aesthetic. The app will feel native to iPad rather than a stretched phone app.
+| File | Changes |
+|------|---------|
+| `src/components/RevenueCatPaywall.tsx` | Update features list to 4 items |
+| `src/components/RevenueCatPaywallModal.tsx` | Update features list to 4 items |
+| `src/components/Paywall.tsx` | Update features list to 4 items |
+| `src/pages/Index.tsx` | Change `md:max-w-2xl/3xl` to `md:max-w-none` |
+| `src/components/HabitTracker.tsx` | Change `md:max-w-2xl` to `md:max-w-none` |
+| `src/components/GoalHistory.tsx` | Change `md:max-w-2xl` to `md:max-w-none` |
+| `src/components/Navigation.tsx` | Change `md:max-w-lg` to `md:max-w-none` |
+
+---
+
+## Expected Results
+
+**Paywall**: Will display exactly:
+- Unlimited goals
+- Unlimited habit generation  
+- Unlimited habit reminders
+- Premium support
+
+**iPad Air 11-inch**: Content will stretch to use the full 820px width with horizontal padding, making the app feel native to iPad rather than a stretched phone layout.
+
+**iPhone**: Layout remains unchanged with the narrow centered design.
 
