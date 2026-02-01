@@ -95,7 +95,7 @@ const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onComplete }) => {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 max-w-md mx-auto px-8 text-center">
+      <div className="relative z-10 max-w-md md:max-w-xl lg:max-w-2xl mx-auto px-8 text-center">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentScreen}
