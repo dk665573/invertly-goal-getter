@@ -36,7 +36,7 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
 
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-card/80 backdrop-blur-xl border-t border-border/50 px-2 py-2 z-50 safe-area-inset-bottom">
-      <div className="flex justify-around items-center max-w-md mx-auto">
+      <div className="flex justify-around items-center max-w-md md:max-w-lg mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentView === item.id;
@@ -46,7 +46,7 @@ const Navigation = ({ currentView, onViewChange, goalCount, habitCount }: Naviga
               key={item.id}
               variant="ghost"
               onClick={() => onViewChange(item.id)}
-              className={`relative flex flex-col items-center gap-1 p-3 h-auto min-h-[52px] transition-all duration-300 rounded-xl touch-manipulation ${
+              className={`relative flex flex-col items-center gap-1 p-3 md:px-4 md:py-3 h-auto min-h-[52px] transition-all duration-300 rounded-xl touch-manipulation ${
                 isActive 
                   ? 'text-primary' 
                   : 'text-muted-foreground hover:text-foreground'

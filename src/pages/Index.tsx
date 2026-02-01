@@ -405,7 +405,7 @@ const Index = () => {
         {/* Ambient background */}
         <div className="inverso-ambient" />
         
-        <div className="relative z-10 max-w-lg mx-auto px-5 pb-28 pt-8">
+        <div className="relative z-10 max-w-lg md:max-w-2xl lg:max-w-3xl mx-auto px-5 md:px-8 pb-28 pt-8">
           {/* Header */}
           <motion.div 
             className="text-center mb-10"
