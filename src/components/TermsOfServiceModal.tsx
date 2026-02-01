@@ -1,4 +1,3 @@
-// TermsOfServiceModal.tsx
 import React from "react";
 import {
   Dialog,
@@ -14,17 +13,17 @@ interface TermsOfServiceModalProps {
   onClose: () => void;
 }
 
-// 👉 Shared body used by both modal and full page
+// Shared body used by both modal and full page
 export const TermsOfServiceBody: React.FC = () => {
   const platform = Capacitor.getPlatform();
 
   return (
     <div className="space-y-6 text-sm">
       <section>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+        <h2 className="text-base font-medium text-foreground mb-3">
           1. Acceptance of Terms
         </h2>
-        <p className="text-gray-700 dark:text-gray-300">
+        <p className="text-muted-foreground leading-relaxed">
           By downloading, installing, or using the Inverso goal tracking
           application ("Service," "App"), you agree to be bound by these Terms
           of Service ("Terms"). If you do not agree to these Terms, do not use
@@ -33,15 +32,15 @@ export const TermsOfServiceBody: React.FC = () => {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+        <h2 className="text-base font-medium text-foreground mb-3">
           2. Description of Service
         </h2>
-        <p className="text-gray-700 dark:text-gray-300 mb-2">
+        <p className="text-muted-foreground mb-2">
           Inverso is a mobile application designed to help users set goals,
           track habits, and build positive behavioral patterns. The Service
           includes:
         </p>
-        <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
+        <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
           <li>Goal setting and tracking functionality</li>
           <li>Habit formation tools and reminders</li>
           <li>Progress analytics and insights</li>
@@ -51,13 +50,13 @@ export const TermsOfServiceBody: React.FC = () => {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+        <h2 className="text-base font-medium text-foreground mb-3">
           3. User Accounts
         </h2>
-        <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">
+        <h3 className="text-sm font-medium text-foreground/80 mb-2">
           3.1 Account Creation
         </h3>
-        <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
+        <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
           <li>
             You must create an account using email and password authentication
           </li>
@@ -71,21 +70,21 @@ export const TermsOfServiceBody: React.FC = () => {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+        <h2 className="text-base font-medium text-foreground mb-3">
           4. Acceptable Use
         </h2>
-        <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">
+        <h3 className="text-sm font-medium text-foreground/80 mb-2">
           4.1 Permitted Uses
         </h3>
-        <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+        <ul className="list-disc pl-5 space-y-1 text-muted-foreground mb-4">
           <li>Personal goal tracking and habit formation</li>
           <li>Legitimate use of app features as intended</li>
         </ul>
 
-        <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">
+        <h3 className="text-sm font-medium text-foreground/80 mb-2">
           4.2 Prohibited Activities
         </h3>
-        <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+        <ul className="list-disc pl-5 space-y-1 text-muted-foreground mb-4">
           <li>Using the Service for any unlawful purpose</li>
           <li>Attempting to reverse engineer or hack the application</li>
           <li>Sharing account credentials with others</li>
@@ -95,23 +94,23 @@ export const TermsOfServiceBody: React.FC = () => {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+        <h2 className="text-base font-medium text-foreground mb-3">
           5. Subscription Services
         </h2>
-        <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">
+        <h3 className="text-sm font-medium text-foreground/80 mb-2">
           5.1 Pro Subscription Features
         </h3>
-        <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+        <ul className="list-disc pl-5 space-y-1 text-muted-foreground mb-4">
           <li>Enhanced goal tracking capabilities</li>
           <li>Advanced analytics and insights</li>
           <li>Priority customer support</li>
           <li>Additional customization options</li>
         </ul>
 
-        <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">
+        <h3 className="text-sm font-medium text-foreground/80 mb-2">
           5.2 Billing and Payments
         </h3>
-        <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+        <ul className="list-disc pl-5 space-y-1 text-muted-foreground mb-4">
           <li>
             Subscriptions are billed through your mobile platform (iOS App Store
             or Google Play)
@@ -120,32 +119,31 @@ export const TermsOfServiceBody: React.FC = () => {
           <li>All sales are final; refunds are subject to platform policies</li>
         </ul>
 
-        <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">
+        <h3 className="text-sm font-medium text-foreground/80 mb-2">
           5.3 Cancellation
         </h3>
-        <p className="text-gray-700 dark:text-gray-300 mb-2">
-          You may cancel your subscription through your platform&apos;s
+        <p className="text-muted-foreground mb-2">
+          You may cancel your subscription through your platform's
           subscription management:
         </p>
-        <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+        <ul className="list-disc pl-5 space-y-1 text-muted-foreground mb-4">
           <li>
-            <strong>iOS:</strong> Settings {`>`} [Your Name] {`>`} Subscriptions
+            <span className="text-foreground">iOS:</span> Settings {`>`} [Your Name] {`>`} Subscriptions
           </li>
           <li>
-            <strong>Android:</strong> Google Play Store {`>`} Menu {`>`}{" "}
-            Subscriptions
+            <span className="text-foreground">Android:</span> Google Play Store {`>`} Menu {`>`} Subscriptions
           </li>
         </ul>
-        <p className="text-gray-700 dark:text-gray-300">
+        <p className="text-muted-foreground">
           Cancellation takes effect at the end of the current billing period.
         </p>
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+        <h2 className="text-base font-medium text-foreground mb-3">
           6. Privacy and Data Protection
         </h2>
-        <p className="text-gray-700 dark:text-gray-300">
+        <p className="text-muted-foreground">
           Our Privacy Policy explains how we collect, use, and protect your
           information. By using the Service, you consent to data practices
           described in our Privacy Policy.
@@ -153,13 +151,13 @@ export const TermsOfServiceBody: React.FC = () => {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+        <h2 className="text-base font-medium text-foreground mb-3">
           7. Limitation of Liability
         </h2>
-        <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">
+        <h3 className="text-sm font-medium text-foreground/80 mb-2">
           7.1 Service Disclaimers
         </h3>
-        <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300 mb-4">
+        <ul className="list-disc pl-5 space-y-1 text-muted-foreground mb-4">
           <li>
             The Service is provided "as is" without warranties of any kind
           </li>
@@ -172,10 +170,10 @@ export const TermsOfServiceBody: React.FC = () => {
           </li>
         </ul>
 
-        <h3 className="text-base font-medium text-gray-800 dark:text-gray-200 mb-2">
+        <h3 className="text-sm font-medium text-foreground/80 mb-2">
           7.2 Liability Limits
         </h3>
-        <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
+        <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
           <li>
             Our total liability is limited to the amount you paid for the
             Service in the past 12 months
@@ -187,64 +185,61 @@ export const TermsOfServiceBody: React.FC = () => {
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+        <h2 className="text-base font-medium text-foreground mb-3">
           8. Age Requirements
         </h2>
-        <p className="text-gray-700 dark:text-gray-300">
-          You must be at least{" "}
-          <span className="bg-yellow-100 dark:bg-yellow-900/30 px-1 rounded font-semibold">
-            13 years old
-          </span>{" "}
-          to use the Service. Users between 13-17 need parental consent.
+        <p className="text-muted-foreground">
+          You must be at least <span className="text-foreground">13 years old</span> to use the Service. Users between 13-17 need parental consent.
         </p>
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+        <h2 className="text-base font-medium text-foreground mb-3">
           9. Changes to Terms
         </h2>
-        <p className="text-gray-700 dark:text-gray-300">
+        <p className="text-muted-foreground">
           We reserve the right to modify these Terms at any time. Material
           changes will be communicated through the app or email. Continued use
           after changes constitutes acceptance of new Terms.
         </p>
       </section>
-      <section>
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">
+
+      <section className="bg-muted/30 p-4 rounded-xl border border-border/30">
+        <h2 className="text-base font-medium text-foreground mb-3">
           10. Contact Information
         </h2>
-        <p className="text-gray-700 dark:text-gray-300">
-          <strong>General Inquiries:</strong> dianalyse­nko111@gmail.com
+        <p className="text-muted-foreground text-sm">
+          <span className="text-foreground">General Inquiries:</span> dianalyse­nko111@gmail.com
           <br />
-          <strong>Subject:</strong> "Terms of Service Inquiry"
+          <span className="text-foreground">Subject:</span> "Terms of Service Inquiry"
           <br />
-          <strong>Customer Support:</strong> Use the support feature within the
-          app
+          <span className="text-foreground">Customer Support:</span> Use the support feature within the app
           <br />
-          <strong>Response Time:</strong> We aim to respond within 48 hours
+          <span className="text-foreground">Response Time:</span> We aim to respond within 48 hours
         </p>
       </section>
 
-      <div className="text-center text-gray-500 dark:text-gray-400 text-xs pt-4 border-t">
-        <strong>Effective Date:</strong> August 18, 2025
+      <div className="text-center text-muted-foreground text-xs pt-4 border-t border-border/30">
+        <span className="text-foreground/70">Effective Date:</span> August 18, 2025
         <br />
         {platform === "ios" && (
           <p className="text-xs text-muted-foreground mt-4">
-            For iOS users, usage of the app is also governed by Apple’s Standard
+            For iOS users, usage of the app is also governed by Apple's Standard
             Licensed Application End User License Agreement (EULA):{" "}
             <a
               href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-blue-600"
+              className="underline text-primary hover:text-primary/80"
             >
-              https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+              View EULA
             </a>
           </p>
         )}
-        <br />
-        These Terms of Service ensure compliance with mobile platform
-        requirements and international regulations.
+        <span className="mt-2 block">
+          These Terms of Service ensure compliance with mobile platform
+          requirements and international regulations.
+        </span>
       </div>
     </div>
   );
@@ -256,12 +251,12 @@ const TermsOfServiceModal: React.FC<TermsOfServiceModalProps> = ({
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[80vh] p-0">
+      <DialogContent className="max-w-4xl max-h-[80vh] p-0 bg-background border-border/50">
         <DialogHeader className="p-6 pb-0">
-          <DialogTitle className="text-2xl font-bold text-blue-600">
-            Terms of Service for Inverso Goal Tracker
+          <DialogTitle className="text-xl font-light text-foreground">
+            Terms of Service
           </DialogTitle>
-          <p className="text-sm text-muted-foreground font-semibold">
+          <p className="text-xs text-muted-foreground">
             Last updated: August 18, 2025
           </p>
         </DialogHeader>

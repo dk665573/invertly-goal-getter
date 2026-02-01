@@ -581,7 +581,7 @@ const Account = () => {
                     }
                     className="w-full text-left text-sm text-muted-foreground hover:text-foreground transition-colors py-2"
                   >
-                    End User License Agreement
+                    Terms of Use (EULA)
                   </button>
                 )}
                 <button
