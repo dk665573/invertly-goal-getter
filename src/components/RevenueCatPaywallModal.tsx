@@ -423,7 +423,6 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                     "Unlimited goal sessions",
                     "Advanced analytics",
                     "Custom reminders",
-                    "Priority support",
                     "Ad-free experience",
                   ].map((f, i) => (
                     <li key={i} className="flex items-start gap-2.5">
@@ -435,6 +434,12 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                     </li>
                   ))}
                 </ul>
+                
+                {/* Free tier comparison */}
+                <div className="mt-4 pt-4 border-t border-border/30">
+                  <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wide">Free Plan Includes</p>
+                  <p className="text-sm text-muted-foreground">5 habits • 3 goal sessions</p>
+                </div>
               </CardContent>
             </Card>
 
@@ -541,6 +546,28 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
               <p className="text-xs text-center text-muted-foreground">
                 Manage your subscription using {storeName}. Subscriptions
                 automatically renew; you can cancel anytime in your account.
+              </p>
+              
+              <p className="text-[11px] text-center text-muted-foreground/70 mt-2 space-x-1">
+                <span>By subscribing, you agree to our</span>
+                <a
+                  href="https://www.notion.so/Privacy-Policy-Inverso-24fb622ddbf6800c8eedd1e015b3745c"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline text-muted-foreground hover:text-primary transition-colors"
+                >
+                  Privacy Policy
+                </a>
+                <span>and</span>
+                <a
+                  href={platform === "ios" ? "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" : "/terms-of-service"}
+                  target={platform === "ios" ? "_blank" : undefined}
+                  rel={platform === "ios" ? "noopener noreferrer" : undefined}
+                  className="underline text-muted-foreground hover:text-primary transition-colors"
+                >
+                  Terms of Use (EULA)
+                </a>
+                <span>.</span>
               </p>
             </div>
           </div>
