@@ -429,11 +429,10 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                 <h3 className="font-medium text-foreground mb-4 text-sm uppercase tracking-wide">Premium Features</h3>
                 <ul className="space-y-3">
                   {[
-                    "Unlimited habits tracking",
-                    "Unlimited goal sessions",
-                    "Advanced analytics",
-                    "Custom reminders",
-                    "Ad-free experience",
+                    "Unlimited goals",
+                    "Unlimited habit generation",
+                    "Unlimited habit reminders",
+                    "Premium support",
                   ].map((f, i) => (
                     <li key={i} className="flex items-start gap-2.5">
                       <Check

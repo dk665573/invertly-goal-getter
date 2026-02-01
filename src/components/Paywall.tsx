@@ -28,12 +28,10 @@ const Paywall = ({ isOpen, onClose, onSubscribe }: PaywallProps) => {
   }, [isOpen, refreshSubscription]);
   
   const premiumFeatures = [
-    "Unlimited habits tracking",
-    "Advanced analytics & insights", 
-    "Custom habit categories",
-    "Cloud sync across devices",
-    "Premium themes & customization",
-    "Priority customer support"
+    "Unlimited goals",
+    "Unlimited habit generation",
+    "Unlimited habit reminders",
+    "Premium support"
   ];
 
   return (

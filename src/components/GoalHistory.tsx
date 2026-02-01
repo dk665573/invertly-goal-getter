@@ -27,7 +27,7 @@ const GoalHistory = ({ history, onBack, onAddAnother, onSelectGoal }: GoalHistor
   };
 
   return (
-    <div className="max-w-lg md:max-w-2xl mx-auto px-5 md:px-8 py-8 pb-28 inverso-bg min-h-screen">
+    <div className="max-w-lg md:max-w-none mx-auto px-5 md:px-8 py-8 pb-28 inverso-bg min-h-screen">
       <div className="inverso-ambient" />
       
       <div className="relative z-10 space-y-6">
