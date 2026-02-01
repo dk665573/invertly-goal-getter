@@ -434,11 +434,6 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                   ))}
                 </ul>
                 
-                {/* Free tier comparison */}
-                <div className="mt-4 pt-4 border-t border-border/30">
-                  <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wide">Free Plan Includes</p>
-                  <p className="text-sm text-muted-foreground">5 habits • 3 goal sessions</p>
-                </div>
               </CardContent>
             </Card>
 
