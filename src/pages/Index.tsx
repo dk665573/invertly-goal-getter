@@ -405,7 +405,7 @@ const Index = () => {
         {/* Ambient background */}
         <div className="inverso-ambient" />
         
-        <div className="relative z-10 max-w-lg md:max-w-2xl lg:max-w-3xl mx-auto px-5 md:px-8 pb-28 pt-8">
+        <div className="relative z-10 max-w-lg md:max-w-none mx-auto px-5 md:px-8 pb-28 pt-8">
           {/* Header */}
           <motion.div 
             className="text-center mb-10"
@@ -608,7 +608,7 @@ const Index = () => {
           )}
           {currentView === "habits" && (
             <motion.div 
-              className="max-w-4xl mx-auto px-4 pb-24 pt-8 safe-area-top"
+              className="max-w-lg md:max-w-none mx-auto px-4 pb-24 pt-8 safe-area-top"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
@@ -618,7 +618,7 @@ const Index = () => {
           )}
           {currentView === "account" && (
             <motion.div 
-              className="max-w-lg mx-auto px-5 pb-24 pt-8 safe-area-top"
+              className="max-w-lg md:max-w-none mx-auto px-5 pb-24 pt-8 safe-area-top"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}

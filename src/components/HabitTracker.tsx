@@ -555,7 +555,7 @@ const HabitTracker = ({
 
   if (habits.length === 0 && !showAddForm) {
     return (
-      <div className="w-full max-w-lg md:max-w-2xl mx-auto">
+      <div className="w-full max-w-lg md:max-w-none mx-auto">
         <div className="flex items-center justify-center min-h-[50vh]">
           <div className="text-center space-y-4 max-w-md w-full">
             <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto">
@@ -583,7 +583,7 @@ const HabitTracker = ({
   }
 
   return (
-    <div className="w-full max-w-lg md:max-w-2xl mx-auto space-y-6">
+    <div className="w-full max-w-lg md:max-w-none mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
