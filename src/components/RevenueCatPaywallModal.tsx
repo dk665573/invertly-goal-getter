@@ -544,8 +544,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                 Restore Purchases
               </Button>
               <p className="text-xs text-center text-muted-foreground">
-                Manage your subscription using {storeName}. Subscriptions
-                automatically renew; you can cancel anytime in your account.
+                Manage your subscription in the {storeName}. Subscriptions renew automatically and can be canceled anytime.
               </p>
               
               <p className="text-[11px] text-center text-muted-foreground/70 mt-2 space-x-1">
