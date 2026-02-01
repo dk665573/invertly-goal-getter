@@ -558,40 +558,40 @@ const Account = () => {
               </div>
 
               {/* Footer */}
-              <div className="pt-4 border-t border-border/50">
-                <div className="flex justify-center flex-wrap gap-4 mb-4">
+              <div className="pt-6 border-t border-border/30 space-y-3">
+                <button
+                  onClick={() => setShowPrivacyPolicy(true)}
+                  className="w-full text-left text-sm text-muted-foreground hover:text-foreground transition-colors py-2"
+                >
+                  Privacy Policy
+                </button>
+                <button
+                  onClick={() => setShowTermsOfService(true)}
+                  className="w-full text-left text-sm text-muted-foreground hover:text-foreground transition-colors py-2"
+                >
+                  Terms of Service
+                </button>
+                {Capacitor.getPlatform() === "ios" && (
                   <button
-                    onClick={() => setShowPrivacyPolicy(true)}
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    onClick={() =>
+                      window.open(
+                        "https://www.apple.com/legal/internet-services/itunes/dev/stdeula",
+                        "_blank"
+                      )
+                    }
+                    className="w-full text-left text-sm text-muted-foreground hover:text-foreground transition-colors py-2"
                   >
-                    Privacy
+                    End User License Agreement
                   </button>
-                  <button
-                    onClick={() => setShowTermsOfService(true)}
-                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    Terms
-                  </button>
-                  {Capacitor.getPlatform() === "ios" && (
-                    <button
-                      onClick={() =>
-                        window.open(
-                          "https://www.apple.com/legal/internet-services/itunes/dev/stdeula",
-                          "_blank"
-                        )
-                      }
-                      className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      EULA
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setShowDeleteAccount(true)}
-                    className="text-xs text-muted-foreground hover:text-destructive transition-colors"
-                  >
-                    Delete Account
-                  </button>
-                </div>
+                )}
+                <button
+                  onClick={() => setShowDeleteAccount(true)}
+                  className="w-full text-left text-sm text-destructive/70 hover:text-destructive transition-colors py-2"
+                >
+                  Delete Account
+                </button>
+              </div>
+              <div className="pt-4">
                 <Button
                   onClick={handleSignOut}
                   disabled={signingOut}
