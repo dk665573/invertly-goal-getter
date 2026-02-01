@@ -433,7 +433,6 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                     "Unlimited goal sessions",
                     "Advanced analytics",
                     "Custom reminders",
-                    "Priority support",
                     "Ad-free experience",
                   ].map((f, i) => (
                     <li key={i} className="flex items-start gap-2.5">
@@ -445,6 +444,12 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                     </li>
                   ))}
                 </ul>
+                
+                {/* Free tier comparison */}
+                <div className="mt-4 pt-4 border-t border-border/30">
+                  <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wide">Free Plan Includes</p>
+                  <p className="text-sm text-muted-foreground">5 habits • 3 goal sessions</p>
+                </div>
               </CardContent>
             </Card>
 
@@ -589,7 +594,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                   href={PRIVACY_POLICY_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className="underline text-muted-foreground hover:text-primary transition-colors"
                 >
                   Privacy Policy
                 </a>
@@ -598,7 +603,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                   href={termsHref}
                   target={termsTarget}
                   rel={termsRel}
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className="underline text-muted-foreground hover:text-primary transition-colors"
                 >
                   Terms of Use (EULA)
                 </a>
