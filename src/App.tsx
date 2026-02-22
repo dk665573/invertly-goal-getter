@@ -13,6 +13,7 @@ import ResetPassword from "./pages/ResetPassword";
 import EmailConfirmed from "./pages/EmailConfirmed";
 import IAPTesting from "./pages/IAPTesting";
 import NotFound from "./pages/NotFound";
+import PrivacyPolicyPage from "./pages/PrivacyPolicy";
 
 import "./App.css";
 import TermsOfServicePage from "./pages/TermsOfService";
@@ -47,6 +48,7 @@ const AppContent = () => {
           <Route path="/success" element={<Success />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
           <Route path="/email-confirmed" element={<EmailConfirmed />} />
           <Route path="/iap-testing" element={<IAPTesting />} />
           <Route path="/cancel" element={<Index />} />

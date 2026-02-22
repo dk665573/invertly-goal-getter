@@ -544,9 +544,7 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
               <p className="text-[11px] text-center text-muted-foreground/70 mt-2 space-x-1">
                 <span>By subscribing, you agree to our</span>
                 <a
-                  href="https://www.notion.so/Privacy-Policy-Inverso-24fb622ddbf6800c8eedd1e015b3745c"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/privacy-policy"
                   className="underline text-muted-foreground hover:text-primary transition-colors"
                 >
                   Privacy Policy
