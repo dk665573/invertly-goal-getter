@@ -25,9 +25,7 @@ interface RevenueCatPaywallProps {
 const APPLE_EULA_URL =
   "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
 
-// Replace these with your real URLs or env variables:
-const PRIVACY_POLICY_URL =
-  "https://www.notion.so/Privacy-Policy-Inverso-24fb622ddbf6800c8eedd1e015b3745c";
+const PRIVACY_POLICY_URL = "/privacy-policy";
 
 const TERMS_PAGE_PATH = "/terms-of-service";
 
@@ -585,8 +583,6 @@ const RevenueCatPaywall: React.FC<RevenueCatPaywallProps> = ({
                 <span>By subscribing, you agree to our</span>
                 <a
                   href={PRIVACY_POLICY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="underline text-muted-foreground hover:text-primary transition-colors"
                 >
                   Privacy Policy
